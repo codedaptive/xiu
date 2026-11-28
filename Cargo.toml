@@ -1,0 +1,10 @@
+# Code Chi Xiu workspace: one crate per lane (files, edits, refactor, ting, cli), the binary ccxiu in cli
+# (docs/spec/CHARTER-xiu.md). Empty until the lanes add their crates.
+[workspace]
+members = ["crates/*"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false

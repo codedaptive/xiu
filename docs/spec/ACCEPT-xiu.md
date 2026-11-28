@@ -1,0 +1,43 @@
+# Acceptance: Code Chi Xiu
+
+`make accept` runs every item below on this Mac, plus the Windows run on gammaAI (`make windows-run`). It passes only when every item passes on both. Each item is one test against the real built `ccxiu`, in a scratch git repository it makes itself. Items that need Ting run against the real installed `ccting`; on a machine without it, they report "not run", never "passed".
+
+## Step 1: files
+
+- **A1.** `edit-file` replaces an exact string and returns the new hash. A second edit that passes that hash as `base_hash` succeeds with no read in between.
+- **A2.** `edit-file` with a wrong `base_hash` exits 4 and the file is unchanged, byte for byte.
+- **A3.** `edit-file` with LF text on a CRLF file matches, and the file is still CRLF after the write. The same holds the other way round.
+- **A4.** `write` with `base_hash: absent` on an existing file exits 1 and changes nothing. On a new file it creates the file and returns its hash.
+- **A5.** `--dry-run` on every command writes nothing (the folder's tree hash is unchanged) and returns the planned change.
+- **A6.** `batch` with four items, the last of which fails its hash, changes nothing: all four files are byte-identical afterwards.
+- **A7.** `batch` killed after its second file is written. The next `ccxiu` call in the repository finishes it or undoes it from its record, reports which, and leaves no half state.
+- **A8.** `undo <batch_id>` restores every file of a finished batch.
+- **A9.** Every exit code in `SPEC-xiu-surface.md` is shown by one case. The tokens-saved line counts once per file per session and at most 8 files, and counts nothing when `CODETEAM_SESSION` is unset.
+
+## Step 2: symbol edits
+
+- **A10.** `edit <id>` changes only that symbol's lines. Every other byte of the file is unchanged.
+- **A11.** `edit` whose new source does not parse exits 1, with the parser's line and column, and writes nothing.
+- **A12.** `edit` on a name matching two symbols exits 1 and lists both ids.
+- **A13.** After `edit`, Ting's `symbol <id>` answers the new source at once, with no wait for its watcher.
+
+## Step 3: rename and delete
+
+- **A14.** `rename Get Fetch` changes every verified reference and every test name that contains `Get` as a whole word, and leaves `GetUser` alone. Rust and Python fixtures.
+- **A15.** `rename` where one target file changed after Ting answered exits 4 and writes no file.
+- **A16.** `rename` lists the name-only (unverified) places in its answer and does not change them.
+- **A17.** `delete` of a symbol that something reaches exits 1 and names the caller. `delete` of a symbol only tests reach exits 1 unless `allow_test_callers` is given.
+- **A18.** `delete --cascade apply` removes a chain of three symbols left unreached, one by one, and stops at the first that is still reached. `--cascade preview` lists the same chain and writes nothing.
+
+## Step 4: move and inline (Rust and Python)
+
+- **A19.** `move` to another module rewrites every importing file. The project still builds (`cargo check`, or `python -m py_compile` on every changed file), and its tests pass under `ccjin run`.
+- **A20.** `move` to a file that does not exist creates it with the right module header and imports.
+- **A21.** `inline` of a one-expression function replaces every call, and the tests pass. With `--delete`, the definition is gone.
+- **A22.** `inline` refuses, one case each, with the reason named: a body that defers or uses `Drop` order (Rust) or `finally` (Python); one that starts a thread or task; one that captures surrounding variables; one that returns several values; and one call whose argument has side effects.
+- **A23.** `move` and `inline` on a language other than Rust and Python exit 3 with "not supported for <language> yet".
+- **A24.** The Windows run passes A1 to A23.
+
+## Step 5
+
+- **A25.** In a codeteam-jj session with zone walls, `xiu_edit_file` on a path outside the walls is refused by the zone guard. `xiu_rename` whose references reach outside the walls is refused by Xiu itself (exit 1, the zone guard's text). In both cases nothing is written.
