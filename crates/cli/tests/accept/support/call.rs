@@ -57,9 +57,9 @@ impl<'a> Call<'a> {
         let mut cmd = Command::new(bin);
         cmd.args(&argv).current_dir(self.scratch.repo());
         // Never the user's real configuration or state: home and the XDG folders point into the scratch home.
-        // The running session's codeteam and Code Chi variables, and the batch stop hook, are removed: zone walls
-        // would refuse writes in the scratch repository, and a session would count tokens saved.
-        for key in ["CODETEAM_SESSION", "CODETEAM_ZONE_WALLS", "CODECHI_REPO", "CODECHI_FORMAT", "XIU_TEST_STOP_AFTER"] {
+        // Zone walls would refuse scratch writes; a session switches the savings line on, but recording happens either way.
+        // Remove the line switch and batch stop hook as well as the session's Code Chi variables.
+        for key in ["CODETEAM_SESSION", "CCXIU_TOKENS_SAVED", "CODETEAM_ZONE_WALLS", "CODECHI_REPO", "CODECHI_FORMAT", "XIU_TEST_STOP_AFTER"] {
             cmd.env_remove(key);
         }
         let home = self.scratch.home();

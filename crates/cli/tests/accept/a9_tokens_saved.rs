@@ -30,12 +30,12 @@ fn a9_tokens_saved() {
         got
     };
 
-    // The helper removes CODETEAM_SESSION, so this call is outside any session.
+    // Equal files with equal-length names earn the same credit without and with a session.
     let run = edit(&s, None, "n0.txt", "token", "TOKEN");
-    want("no session", &run, &|t| t == 0);
+    let no_session = want("no session still records", &run, &|t| t > 0);
 
     let run = edit(&s, Some("accept-a9-once"), "s0.txt", "token", "TOKEN");
-    want("first edit of s0.txt", &run, &|t| t > 0);
+    want("first edit of s0.txt", &run, &|t| Some(t) == no_session && t > 0);
     let run = edit(&s, Some("accept-a9-once"), "s0.txt", "text", "TEXT");
     want("second edit of s0.txt, same session", &run, &|t| t == 0);
     let run = edit(&s, Some("accept-a9-other"), "s0.txt", "TEXT", "text");

@@ -250,7 +250,7 @@ fn written_savings() {
         check(&output, 0, Some("written"), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if json { assert!(field(stdout, "tokens_saved").parse::<u64>().unwrap() > 0); }
-        else { assert!(stdout.lines().any(|line| line.starts_with("[ccxiu] tokens saved ≈ ")), "{stdout}"); }
+        else { assert!(stdout.lines().any(|line| line.starts_with("[ccxiu] saved ≈")), "{stdout}"); }
         assert!(fs::read_to_string(s.repo.join("a.txt")).unwrap().starts_with("new"));
     }
 }
