@@ -1,8 +1,10 @@
 //! Xiu's refactor lane: rename, delete with cascade, move, inline, and each language's import writer.
 //! The crate holds the removal of one symbol's lines from a file's content, with its target check, and delete's
 //! refusal decision and cascade driver, which take Ting's B2 and B3 answers as data. It also holds rename's pure
-//! rewrite: Ting's B1 places, as byte spans, applied to file contents.
+//! rewrite: Ting's B1 places, as byte spans, applied to file contents; and the zone-walls check, the one place the
+//! CODETEAM_ZONE_WALLS format and its refusal text live.
 
+mod check_walls;
 mod delete;
 mod file_places;
 mod file_rewrite;
@@ -19,7 +21,9 @@ mod removed_symbol;
 mod rename_test_name;
 mod rewrite_file;
 mod rewrite_plan;
+mod walls_verdict;
 
+pub use check_walls::check_walls;
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
     delete_cascade,
@@ -35,7 +39,10 @@ pub use remove_symbol_lines::remove_symbol_lines;
 pub use removed_symbol::RemovedSymbol;
 pub use rewrite_file::rewrite_file;
 pub use rewrite_plan::rewrite_plan;
+pub use walls_verdict::WallsVerdict;
 
+#[cfg(test)]
+mod check_walls_tests;
 #[cfg(test)]
 mod line_of_tests;
 #[cfg(test)]
