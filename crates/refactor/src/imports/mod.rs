@@ -1,6 +1,7 @@
 //! The import writers for move: given Ting's C1 and C2 answers as data, the line edits that make a file import a
 //! moved item from its new module.
 
+mod has_word;
 mod import_edit;
 mod import_edits;
 mod import_line;
@@ -17,6 +18,7 @@ mod rust_import_edits;
 mod rust_insert_after;
 mod rust_old_use_edits;
 mod rust_use;
+mod sort_edits;
 
 pub use import_edit::ImportEdit;
 pub use import_edits::import_edits;
@@ -26,6 +28,8 @@ pub use module_path::ModulePath;
 pub use python_import_edits::python_import_edits;
 pub use rust_import_edits::rust_import_edits;
 
+#[cfg(test)]
+mod has_word_tests;
 #[cfg(test)]
 mod import_edits_tests;
 #[cfg(test)]
@@ -46,3 +50,5 @@ mod rust_import_edits_tests;
 mod rust_insert_after_tests;
 #[cfg(test)]
 mod rust_old_use_edits_tests;
+#[cfg(test)]
+mod sort_edits_tests;

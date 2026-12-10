@@ -44,21 +44,28 @@ fn parse_rust_use_rows() {
             "use a::{x, y as z,};",
             read("a", vec![name("x", None), name("y", Some("z"))], ""),
         ),
-        ("leading ::", "use ::a::x;", refused(unreadable)),
-        ("nested braces", "use a::{b::{c}, d};", refused(unreadable)),
-        ("two statements", "use a::x; use b::y;", refused(unreadable)),
+        ("leading ::", "use ::a::x;", refused("a use with a leading ::")),
+        ("nested braces", "use a::{b::{c}, d};", refused("a use with nested braces")),
+        ("two statements", "use a::x; use b::y;", refused("two statements on one line")),
+        ("path in a group", "use a::{b::c, d};", refused(unreadable)),
         ("glob", "use a::*;", refused("a glob import")),
+        ("glob in a group", "use a::{b::*, c};", refused("a glob import")),
         ("self in group", "use a::{self, x};", refused("a group with self")),
         ("relative", "use self::a::x;", refused("a relative use")),
         ("attribute", "#[cfg(test)] use a::x;", refused("a re-export or attributed use")),
     ];
-    for (row, text, expected) in rows {
-        let import = ImportLine {
-            line: 4,
-            text: text.to_string(),
-            names: Vec::new(),
-            from: String::new(),
-        };
-        assert_eq!(parse_rust_use(&import), expected, "row {row:?}");
-    }
+    let failures: Vec<String> = rows
+        .into_iter()
+        .filter_map(|(row, text, expected)| {
+            let import = ImportLine {
+                line: 4,
+                text: text.to_string(),
+                names: Vec::new(),
+                from: String::new(),
+            };
+            let answer = parse_rust_use(&import);
+            (answer != expected).then(|| format!("row {row:?}: {answer:?} != {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
 }
