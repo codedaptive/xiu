@@ -56,7 +56,7 @@ mod matches_whole_name_tests;
 #[cfg(test)]
 mod order_places_tests;
 #[cfg(test)]
-mod remove_refusal_tests;
+mod remove_refusal_display_tests;
 #[cfg(test)]
 mod remove_symbol_lines_tests;
 #[cfg(test)]
