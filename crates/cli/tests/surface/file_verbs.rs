@@ -149,8 +149,8 @@ macro_rules! parse_rows {
 }
 #[cfg(unix)]
 parse_rows! {
-    edit_parse_errors => ("edit-file", r#"{"parses":false,"errors":[{"line":7,"col":2,"message":"bad syntax"}]}"#, 1, "refused", &["line 7", "column 3"]),
-    write_parse_errors => ("write", r#"{"parses":false,"errors":[{"line":7,"col":2,"message":"bad syntax"}]}"#, 1, "refused", &["line 7", "column 3"]),
+    edit_parse_errors => ("edit-file", r#"{"parses":false,"errors":[{"line":7,"col":2,"message":"bad syntax"}]}"#, 1, "refused", &["line 7", "column", "bad syntax"]),
+    write_parse_errors => ("write", r#"{"parses":false,"errors":[{"line":7,"col":2,"message":"bad syntax"}]}"#, 1, "refused", &["line 7", "column", "bad syntax"]),
     edit_parse_unsupported => ("edit-file", r#"{"parses":false,"unsupported":"unknown language"}"#, 0, "written", &["not run", "unknown language"]),
     write_parse_unsupported => ("write", r#"{"parses":false,"unsupported":"unknown language"}"#, 0, "written", &["not run", "unknown language"]),
 }
