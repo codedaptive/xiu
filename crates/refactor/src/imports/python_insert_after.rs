@@ -3,10 +3,11 @@
 /// Where a new import goes in a Python file that has none: after the leading block of the shebang, the encoding
 /// cookie and other `#` comment lines (an import above them would break a shebang or a coding line), and after a
 /// module docstring: a first statement starting with `"""` or `'''`, optionally prefixed r, u, R or U, ending at the
-/// line that closes it, possibly the same line. Blank lines between are skipped. Answers the 1-based number of the
-/// block's last non-blank line, 0 when there is none; a docstring not closed within `leading_lines` is not counted.
-pub(crate) fn python_insert_after(leading_lines: &[&str]) -> usize {
-    let mut lines = leading_lines
+/// line that closes it, possibly the same line. Blank lines between are skipped. `file_lines` are every line of the
+/// file, in order; only their start is read. Answers the 1-based number of the block's last non-blank line, 0 when
+/// there is none; a docstring not closed within `file_lines` is not counted.
+pub(crate) fn python_insert_after(file_lines: &[&str]) -> usize {
+    let mut lines = file_lines
         .iter()
         .map(|l| l.trim())
         .enumerate()

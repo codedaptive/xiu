@@ -6,13 +6,12 @@ use super::{ImportLine, ImportRefusal};
 
 /// Reads `import`, a Python `from m import ...` as Ting's C2 answer gives it, into a [`PythonFrom`]; a leading indent
 /// is read past (the writer judges it). Reads `from m import a, b as c` on one line, with or without parentheses, and
-/// a parenthesized import over several lines with comment lines inside. Anything else, a backslash continuation
-/// included, is refused as `UnsafeForm` at the import's line.
+/// a parenthesized import over several lines with comment lines inside. An import over several lines without
+/// parentheses is refused as "a backslash continuation", and anything else as "an import form the writer does not
+/// read", each as `UnsafeForm` at the import's line.
 pub(crate) fn parse_python_from(import: &ImportLine) -> Result<PythonFrom, ImportRefusal> {
-    let refuse = || ImportRefusal::UnsafeForm {
-        line: import.line,
-        form: "an import form the writer does not read",
-    };
+    let refuse_as = |form| ImportRefusal::UnsafeForm { line: import.line, form };
+    let refuse = || refuse_as("an import form the writer does not read");
     let lines: Vec<&str> = import
         .text
         .split('\n')
@@ -21,8 +20,9 @@ pub(crate) fn parse_python_from(import: &ImportLine) -> Result<PythonFrom, Impor
     let (code, comment) = split_comment(lines[0]);
     let (module, rest) = head(code.trim()).ok_or_else(refuse)?;
     let parenthesized = rest.starts_with('(');
+    // An import over several lines without parentheses goes on with a backslash.
     if lines.len() > 1 && !parenthesized {
-        return Err(refuse());
+        return Err(refuse_as("a backslash continuation"));
     }
     let mut segments = vec![(import.line, rest)];
     segments.extend(

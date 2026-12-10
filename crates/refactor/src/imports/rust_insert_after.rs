@@ -1,21 +1,22 @@
 // Where a new use line goes in a file with none.
 
 /// The line a new `use` goes after in a file with no `use`: after the leading inner block, since a `use` before
-/// inner docs or a `#![...]` attribute breaks the build. Scans from line 1 over blank lines, `//` comments
+/// inner docs or a `#![...]` attribute breaks the build. `file_lines` are every line of the file, in order; only
+/// their start is read. Scans from line 1 over blank lines, `//` comments
 /// (`//!` included), `/* ... */` and `/*! ... */` block comments (possibly over several lines) and `#![ ... ]`
 /// inner attributes (possibly over several lines, ending at the first line whose trimmed text ends with `]`), and
 /// stops at the first other line. Answers the 1-based number of the last line that was part of a `//!` line, a
 /// `/*! */` block or a `#![...]` attribute; 0 when there is none, so the new line goes first. Running out of lines
 /// ends the scan; a block or attribute the lines end inside is not counted, since where it ends is not known.
-pub(crate) fn rust_insert_after(leading_lines: &[&str]) -> usize {
+pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
     let mut last = 0;
     let mut at = 0;
-    while let Some(line) = leading_lines.get(at) {
+    while let Some(line) = file_lines.get(at) {
         let line = line.trim();
         let end = if let Some(rest) = line.strip_prefix("/*") {
-            block_end(leading_lines, at, |l| l.contains("*/"), rest)
+            block_end(file_lines, at, |l| l.contains("*/"), rest)
         } else if line.starts_with("#![") {
-            block_end(leading_lines, at, |l| l.trim_end().ends_with(']'), line)
+            block_end(file_lines, at, |l| l.trim_end().ends_with(']'), line)
         } else if line.is_empty() || line.starts_with("//") {
             Some(at)
         } else {

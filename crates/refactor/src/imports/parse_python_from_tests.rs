@@ -24,7 +24,11 @@ fn parse_python_from_rows() {
             Ok(from(".m", vec![n("a", None, 8), n("b", Some("c"), 10), n("d", None, 10)], true, 5, None)),
         ),
         ("glob", "from m import *", Ok(from("m", vec![n("*", None, 7)], false, 1, None))),
-        ("backslash continuation", "from m import a, \\\n    b", Err(unread())),
+        (
+            "backslash continuation",
+            "from m import a, \\\n    b",
+            Err(ImportRefusal::UnsafeForm { line: 7, form: "a backslash continuation" }),
+        ),
         ("not a from import", "import m", Err(unread())),
     ];
     for (name, text, expected) in rows {

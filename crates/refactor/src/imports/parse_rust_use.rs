@@ -23,6 +23,7 @@ pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefus
     if text.starts_with(char::is_whitespace) {
         return Err(refuse("a use inside a block"));
     }
+    // The text is the file's own line, which can hold an attribute before the `use` on the same line.
     if text.starts_with("pub ") || text.starts_with("pub(") || text.starts_with('#') {
         return Err(refuse("a re-export or attributed use"));
     }
@@ -42,14 +43,15 @@ pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefus
     if body.starts_with("::") {
         return Err(refuse("a use with a leading ::"));
     }
+    // A glob is named before the braces or any entry is read: `use a::{b::c, d::*};` and `use a::{b::{*}};` are
+    // refused as globs. In a use body `*` is only ever a glob.
+    if body.contains('*') {
+        return Err(refuse("a glob import"));
+    }
     if body.matches('{').count() > 1 {
         return Err(refuse("a use with nested braces"));
     }
     let (module, entries) = split_path(body).ok_or(refuse(UNREADABLE))?;
-    // A glob is named before any other entry is read: `use a::{b::c, d::*};` is refused as a glob.
-    if entries.iter().any(|entry| *entry == "*" || entry.ends_with("::*")) {
-        return Err(refuse("a glob import"));
-    }
     let names = entries
         .into_iter()
         .map(|entry| read_name(entry, import.line).map_err(refuse))

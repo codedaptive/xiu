@@ -3,7 +3,7 @@
 use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, python_import_edits};
 
 const NEW: &str = "from pkg.new import receipt";
-const UNREAD: &str = "an import form the writer does not read";
+const BACKSLASH: &str = "a backslash continuation";
 const SAME: &str = "a different item of the same name";
 
 // One row: name, the imports (line, Ting's text), the file's lines (none: each import's text at its line), the
@@ -85,13 +85,32 @@ fn python_import_edits_rows() {
             "name sharing a parenthesized line",
             vec![(1, "from pkg.old import (\n    other, receipt,\n)")],
             vec![],
-            refused(1, UNREAD),
+            refused(1, "a moved name sharing a line of a multi-line import"),
+        ),
+        ("backslash continuation", vec![(3, "from pkg.old import other, \\\n    receipt")], vec![], refused(3, BACKSLASH)),
+        (
+            "two old imports, plain then aliased, each keeps its binding",
+            vec![(1, "from pkg.old import receipt"), (2, "from pkg.old import receipt as r")],
+            vec![],
+            Ok(vec![rep(1, NEW), rep(2, "from pkg.new import receipt as r")]),
         ),
         (
-            "backslash continuation",
-            vec![(3, "from pkg.old import other, \\\n    receipt")],
+            "two old imports, aliased then plain, each keeps its binding",
+            vec![(1, "from pkg.old import receipt as r"), (2, "from pkg.old import receipt")],
             vec![],
-            refused(3, UNREAD),
+            Ok(vec![rep(1, "from pkg.new import receipt as r"), rep(2, NEW)]),
+        ),
+        (
+            "the item named only in a trailing comment",
+            vec![(1, "from .models import Thing")],
+            vec!["from .models import Thing  # receipt"],
+            Ok(vec![ins(1, NEW)]),
+        ),
+        (
+            "an unreadable import binding the old import's alias",
+            vec![(1, "from pkg.old import receipt as r"), (2, "from b import x as r, \\\n    y")],
+            vec![],
+            refused(2, BACKSLASH),
         ),
         (
             "same name from another module",

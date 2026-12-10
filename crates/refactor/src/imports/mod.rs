@@ -2,6 +2,7 @@
 //! moved item from its new module.
 
 mod attribute_lines_above;
+mod code_part;
 mod has_word;
 mod import_edit;
 mod import_edits;
@@ -33,6 +34,8 @@ pub use rust_import_edits::rust_import_edits;
 
 #[cfg(test)]
 mod attribute_lines_above_tests;
+#[cfg(test)]
+mod code_part_tests;
 #[cfg(test)]
 mod has_word_tests;
 #[cfg(test)]

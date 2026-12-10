@@ -9,7 +9,8 @@ use super::{ImportEdit, ImportRefusal};
 /// multi-line import are deleted. A sole name's import is replaced where it stands rather than deleted with the new
 /// line added after the last import: the file then imports the item from the new module, with fewer edits. With
 /// other names: a one-line import is rewritten without the name, and a multi-line import loses the name's line,
-/// refused when another name or a parenthesis shares it. Answers the edits and whether `new_line` was written.
+/// refused as "a moved name sharing a line of a multi-line import" when another name or a parenthesis shares it.
+/// Answers the edits and whether `new_line` was written.
 pub(crate) fn python_old_import_edits(
     start: usize,
     from: &PythonFrom,
@@ -37,7 +38,7 @@ pub(crate) fn python_old_import_edits(
     if line == start || line == last || from.names.iter().filter(|n| n.line == line).count() > 1 {
         return Err(ImportRefusal::UnsafeForm {
             line: start,
-            form: "an import form the writer does not read",
+            form: "a moved name sharing a line of a multi-line import",
         });
     }
     Ok((vec![ImportEdit::Delete { line }], false))
