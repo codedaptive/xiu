@@ -23,6 +23,7 @@ enum Case {
     Planned,
     BadConfig,
     Rotation,
+    BelowRotation,
     OlderKey,
     #[cfg(unix)]
     UnreadableConfig,
@@ -81,11 +82,13 @@ fn count_savings(case: Case) {
         fs::write(&config, contents).unwrap();
     }
     let older_log = log.with_file_name("savings.jsonl.1");
-    if matches!(case, Case::Rotation | Case::OlderKey) {
+    if matches!(case, Case::Rotation | Case::BelowRotation | Case::OlderKey) {
         fs::create_dir_all(log.parent().unwrap()).unwrap();
         if matches!(case, Case::Rotation) {
             fs::write(&log, vec![b'x'; 16 * 1024 * 1024]).unwrap();
             fs::write(&older_log, "old backup").unwrap();
+        } else if matches!(case, Case::BelowRotation) {
+            fs::write(&log, vec![b'x'; 16 * 1024 * 1024 - 1]).unwrap();
         } else {
             let file = scratch.repo.join("file0.txt");
             fs::write(&older_log, format!("{{\"session\":\"session-one\",\"files\":[{:?}]}}\n", file.to_string_lossy())).unwrap();
@@ -157,6 +160,14 @@ fn count_savings(case: Case) {
         assert_eq!(fs::read(&older_log).unwrap(), vec![b'x'; 16 * 1024 * 1024]);
     }
     let text = fs::read_to_string(&log).unwrap();
+    let text = if matches!(case, Case::BelowRotation) {
+        assert!(!older_log.exists());
+        let (old, appended) = text.split_at(16 * 1024 * 1024 - 1);
+        assert_eq!(old.as_bytes(), vec![b'x'; 16 * 1024 * 1024 - 1]);
+        appended
+    } else {
+        &text
+    };
     assert!(text.ends_with('\n'));
     let lines: Vec<_> = text.lines().collect();
     assert_eq!(lines.len(), 1);
@@ -212,6 +223,7 @@ savings_rows! {
     planned => Planned,
     bad_config => BadConfig,
     rotation => Rotation,
+    below_rotation => BelowRotation,
     older_key => OlderKey,
 }
 
