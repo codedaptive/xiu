@@ -1,19 +1,22 @@
 use std::io::{BufRead, Write};
 use std::path::Path;
 
-use super::{answer_call, render_answer, settle_savings};
-use crate::answer::Answer;
+use serde_json::Value;
+
+use super::{answer_call, render_answer, run_stats, settle_savings};
+use crate::answer::answer_json;
 use crate::args::{read_command_line, read_verb_args, resolve_settings, CommandLine, Settings, UsageError, Verb, VerbCall};
 use crate::exit::exit_code_for;
 use edits::LiveTing;
 use crate::help::{describe_line, help_text, version_line};
 use crate::mcp::serve_mcp;
+use crate::savings::read_savings_stats;
 
 /// Runs one ccxiu command line and returns its exit code.
 ///
 /// `words` is the command line without the program name. The shared flags `--help`, `--describe` and `--version`
-/// answer at once; otherwise the command runs in the repository the settings name, its answer goes to stdout and
-/// its warnings to stderr (none with `--quiet`). A command line that cannot be read writes nothing to stdout, the
+/// answer at once, and `stats` answers from the savings log without a repository; otherwise the command runs in the
+/// repository the settings name, its answer goes to stdout and its warnings to stderr (none with `--quiet`). A command line that cannot be read writes nothing to stdout, the
 /// problem and the next step to stderr, and returns 2.
 pub fn run_main(
     words: &[String],
@@ -60,6 +63,15 @@ fn run_command(
         Ok(settings) => settings,
         Err(error) => return usage(stderr, &error.message),
     };
+    if word == "stats" {
+        let text = match run_stats(&line.rest, settings.json, env, now_secs) {
+            Ok(text) => text,
+            Err(error) => return usage(stderr, &error.message),
+        };
+        // As in `run_main`: the exit code carries the outcome even when stdout has gone.
+        let _ = stdout.write_all(text.as_bytes());
+        return 0;
+    }
     if !settings.repo.is_dir() {
         return usage(stderr, &format!("the repository `{}` is not a folder", settings.repo.display()));
     }
@@ -84,7 +96,8 @@ fn run_command(
     exit_code_for(answer.outcome).number()
 }
 
-/// `ccxiu serve --mcp`: answers MCP messages from stdin until it ends; 5 when stdin or stdout fails.
+/// `ccxiu serve --mcp`: answers MCP messages from stdin until it ends; 5 when stdin or stdout fails. `xiu_stats`
+/// answers with the same JSON as `ccxiu stats --json`; every other tool with the command's JSON Answer.
 fn serve(
     settings: &Settings,
     env: &dyn Fn(&str) -> Option<String>,
@@ -94,10 +107,14 @@ fn serve(
     now_secs: u64,
 ) -> i32 {
     let mut warn = warner(settings.quiet, stderr);
-    let mut run = |call: VerbCall| -> Result<Answer, UsageError> {
+    let mut run = |call: VerbCall| -> Result<Value, UsageError> {
+        if call.verb == Verb::Stats {
+            let since = call.args.get("since").and_then(Value::as_str);
+            return read_savings_stats(env, now_secs, since).map_err(|message| UsageError { message });
+        }
         let mut answer = answer_call(&call, &settings.repo, &LiveTing)?;
         settle_savings(&mut answer, true, &settings.repo, env, now_secs, &mut warn);
-        Ok(answer)
+        Ok(answer_json(&answer))
     };
     match serve_mcp(stdin, stdout, &mut run) {
         Ok(()) => 0,
