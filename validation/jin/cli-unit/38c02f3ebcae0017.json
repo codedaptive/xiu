@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "aac545868735d0c60b045b962e194877020a5c7bb847044e055f65a0a0e9aa08",
-    "before": "aac545868735d0c60b045b962e194877020a5c7bb847044e055f65a0a0e9aa08",
+    "after": "ba1454ccf0fc2fc131617e90650e3443e9212231aa5219c246e2c308ecc8234d",
+    "before": "ba1454ccf0fc2fc131617e90650e3443e9212231aa5219c246e2c308ecc8234d",
     "clean": true,
-    "commit": "f1e00ba1f7477840f7ad4b64f9a90d73c3c59634",
+    "commit": "376c4472bd15b729a95f6c4869f3440ca7755c72",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -456,7 +456,7 @@
       "crates/ting/tests/support/remove_repo.rs": "cc794217b65519a8a71fab9d2d044838e938f3b4be36753fa15a64493f4c06ad",
       "install.ps1": "df78c0ab241f3b60f6ef8ccc312231259b1e08586a98eaf4a49dc0e30fac0d1a",
       "install.sh": "f5b4638a0aefd7ede9453ea072158fbbd62c35fdfa39e45cf8fb111b6af1bc09",
-      "llms.txt": "b362c8551114af87b9d4286440a0e37d2fd779035b78d036acad8ff53e9ec813",
+      "llms.txt": "cd85ce1beac24d4d65df1223e7adec5b9060fd9588d804adb61a295a0f6aa315",
       "tao.toml": "caffec4bd094fa154958f6d59a05971f3494d016b4f1c423492d2be66c4a5dc0"
     },
     "paths": [],
@@ -467,10 +467,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "109e26e9911a6a43",
+  "id": "38c02f3ebcae0017",
   "log": {
-    "chars": 5312,
-    "hash": "8fad67622ca8d55a6945b75897821faf785729561e7ccd9a8b9c25581c414ab5"
+    "chars": 5031,
+    "hash": "6cfa9ba102fb02496fc33d5d2d42e75bf3f596aa3db40d4173c98a6ccfb4cd60"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -480,25 +480,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "e5740b3e23d5c66f81e7a49f8684b7202e2ac2917c9641a97540fc55764c8026",
+  "signature": "e7c069a0703b0e7be05ebf2acb810c4358ac302c40d790b0379ff6fea54df4cf",
   "tests": {
-    "earlier_list": "54ef1171a41ec192",
+    "earlier_list": "9dae42e65113967e",
     "failed": 0,
     "failures": [],
     "list": "9dae42e65113967e",
-    "missing": [
-      "run::settle_savings_tests::settle_savings_counts_nothing_without_a_session",
-      "savings::savings_numbers_tests::savings_numbers_gives_saved_and_percent"
-    ],
+    "missing": [],
     "passed": 54,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 6.67,
-    "cpu_seconds": 1.41,
+    "build_seconds": 0.34,
+    "cpu_seconds": 0.31,
     "load": null,
-    "started_ms": 1796942735852,
-    "wall_seconds": 11.133828209
+    "started_ms": 1796942835818,
+    "wall_seconds": 4.648687708
   },
   "tools": {
     "cargo": "1.100.1",
