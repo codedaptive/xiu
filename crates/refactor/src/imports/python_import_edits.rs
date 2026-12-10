@@ -3,13 +3,14 @@
 use super::parse_python_from::parse_python_from;
 use super::python_from::PythonFrom;
 use super::python_insert_after::python_insert_after;
+use super::python_old_import_edits::python_old_import_edits;
 use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
 const FUTURE: &str = "__future__";
 
 /// The Python import writer: the line edits that leave the file importing `item` with `from <new_module> import
 /// <item>` (keeping an `as` alias the old import had) and no longer from `old_module`; or a refusal, and then nothing
-/// is edited. Plain `import m` lines are never edited, but count as imports when the new line is placed after the
+/// is edited. A `from <new_module>` import of the item binding the same name counts as already there. Plain `import m` lines are never edited, but count as imports when the new line is placed after the
 /// last unindented import. An import touching the item in a form it cannot rewrite safely is refused: a glob from
 /// `old_module`, a relative or `__future__` import, one inside a block, a backslash continuation or a moved name
 /// sharing a line of a multi-line import, and an import from another module binding the name the new line binds.
@@ -43,15 +44,21 @@ pub fn python_import_edits(
         Some(alias) => format!("from {new} import {item} as {alias}"),
         None => format!("from {new} import {item}"),
     };
+    // Already imported only when the new module's import binds the name the old import binds: `from new import
+    // receipt` does not stand in for `from old import receipt as r`, whose uses name `r`.
     let already = froms.iter().any(|(i, f)| {
-        f.module == new && !indented(i) && f.names.iter().any(|n| n.name == item)
+        f.module == new
+            && !indented(i)
+            && (f.names.iter()).any(|n| n.name == item && n.alias.as_deref().unwrap_or(item) == bound)
     });
     let mut edits = Vec::new();
     let mut replaced = false;
     for (import, from) in froms.iter().filter(|(_, f)| f.module == old) {
         if let Some(pos) = from.names.iter().position(|n| n.name == item) {
-            let have_new = already || replaced;
-            replaced |= old_import_edits(import.line, from, pos, have_new, &new_line, &mut edits)?;
+            let (old_edits, wrote_new) =
+                python_old_import_edits(import.line, from, pos, already || replaced, &new_line)?;
+            edits.extend(old_edits);
+            replaced |= wrote_new;
         }
     }
     if !already && !replaced {
@@ -112,55 +119,6 @@ fn check_touching(
         return Ok(());
     };
     Err(refuse(import.line, form))
-}
-
-/// The edits for one import from the old module naming the item at `pos`, starting at line `start`. A sole name is
-/// replaced by `new_line`, or deleted when the file already has it; answers whether it was replaced.
-fn old_import_edits(
-    start: usize,
-    from: &PythonFrom,
-    pos: usize,
-    have_new: bool,
-    new_line: &str,
-    edits: &mut Vec<ImportEdit>,
-) -> Result<bool, ImportRefusal> {
-    let last = start + from.lines - 1;
-    if from.names.len() == 1 {
-        edits.push(match have_new {
-            true => ImportEdit::Delete { line: start },
-            false => ImportEdit::Replace {
-                line: start,
-                text: format!("{new_line}{}", from.comment.as_deref().unwrap_or("")),
-            },
-        });
-        edits.extend((start + 1..=last).map(|line| ImportEdit::Delete { line }));
-        return Ok(!have_new);
-    }
-    if from.lines == 1 {
-        edits.push(ImportEdit::Replace { line: start, text: without(from, pos) });
-        return Ok(false);
-    }
-    // Deleting the name's line is safe only when nothing else sits on it: no other name and no parenthesis.
-    let line = from.names[pos].line;
-    if line == start || line == last || from.names.iter().filter(|n| n.line == line).count() > 1 {
-        return Err(refuse(start, "an import form the writer does not read"));
-    }
-    edits.push(ImportEdit::Delete { line });
-    Ok(false)
-}
-
-/// The one-line import without the name at `pos`, parentheses and trailing comment kept.
-fn without(from: &PythonFrom, pos: usize) -> String {
-    let names: Vec<String> = (from.names.iter().enumerate())
-        .filter(|(i, _)| *i != pos)
-        .map(|(_, n)| match &n.alias {
-            Some(alias) => format!("{} as {alias}", n.name),
-            None => n.name.clone(),
-        })
-        .collect();
-    let list = names.join(", ");
-    let list = if from.parenthesized { format!("({list})") } else { list };
-    format!("from {} import {list}{}", from.module, from.comment.as_deref().unwrap_or(""))
 }
 
 fn has_word(text: &str, word: &str) -> bool {
