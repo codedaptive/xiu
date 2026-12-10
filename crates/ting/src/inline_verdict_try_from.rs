@@ -2,7 +2,7 @@
 use crate::inline_verdict::InlineVerdict;
 use crate::raw_verdict::RawVerdict;
 
-/// `inlinable` true needs a body (no params is none); false needs a reason. A missing one is the error text.
+/// `inlinable` true needs a body (missing params are empty); false needs a reason. A missing one is the error text.
 impl TryFrom<RawVerdict> for InlineVerdict {
     type Error = String;
 
