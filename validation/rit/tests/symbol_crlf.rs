@@ -16,8 +16,7 @@ const EXPECTED: &str = "// café\r\n\r\npub fn chosen() -> i32 {\r\n    2\r\n}\r
 fn ting_symbol_disk_offsets_join_edits_plan_symbol_edit_on_crlf() {
     match Command::new("ccting").arg("--version").output() {
         Err(error) if error.kind() == ErrorKind::NotFound => {
-            println!("not run: ccting is not available; CRLF symbol offsets were not checked");
-            return;
+            panic!("ccting is required; CRLF symbol offsets were not checked");
         }
         result => {
             let output = result.expect("could not execute ccting --version");

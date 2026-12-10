@@ -40,10 +40,10 @@
     "level": "integration"
   },
   "code": {
-    "after": "8d441ad18a6779fdbfa03244f99faa04d12eb0dd8d8bef3e10c364d22764d3bc",
-    "before": "8d441ad18a6779fdbfa03244f99faa04d12eb0dd8d8bef3e10c364d22764d3bc",
-    "clean": true,
-    "commit": "abf1276268fb75a26457f8a22694a7bffa4241d7",
+    "after": "e29679c500fd8ffd5efea0c3ca7a377966a9a63d1b3444329dae3b756e0ee5ae",
+    "before": "e29679c500fd8ffd5efea0c3ca7a377966a9a63d1b3444329dae3b756e0ee5ae",
+    "clean": false,
+    "commit": "2566d3035aa67ccb46cc610e1d40627f85d85815",
     "cover": "declared",
     "files": {
       "Cargo.lock": "2300a76d73bc471255b2fec67fc5de5195ccccd0288360e54710e4f2d0b3084f",
@@ -277,7 +277,7 @@
       "validation/rit/Cargo.toml": "d6c85d395041d3d02b477384b94b2e5f81e4bb4f7ef80af2c4ffbbb80b85e852",
       "validation/rit/tests/support/mod.rs": "0c99db6e6469efd5d0e23993171177781876b930415b9e91491f03b99813c230",
       "validation/rit/tests/support/with_repo.rs": "da5b6049973c0ca46d90a7f1021bdc4cb10f75d7149bccca2a0320959af5c516",
-      "validation/rit/tests/symbol_crlf.rs": "b1857fe19684689630e4262e0673a82d5886e8812290b8d2198c86a5b440ee7c"
+      "validation/rit/tests/symbol_crlf.rs": "697739bdf2938b951bc81712a773635f7d45662cccffdfb11d5dec4ee2f32321"
     },
     "paths": [
       "validation/rit",
@@ -294,10 +294,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "d0f76699ca6b5d6d",
+  "id": "d39dde48984f6147",
   "log": {
-    "chars": 1327,
-    "hash": "f3aba65e4b574686bcb56dc3e2aec7750d409de2d3fa54b9a8dea351cd03a8e3"
+    "chars": 1425,
+    "hash": "56ed186309f7db911cb7016f2628e292dd3104dced963078966c7f79748a1f82"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -307,7 +307,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "fef48bab10582162fb498b75754d9f421a3d3c678bb08a702eafca2a57925c1a",
+  "signature": "2216093cee2ab576c24807371db6044b98da272c9b38e83f2a6327cbc5bea309",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -317,10 +317,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.87,
+    "cpu_seconds": 2.9699999999999998,
     "load": null,
-    "started_ms": 1796941932334,
-    "wall_seconds": 16.777716292
+    "started_ms": 1796942603308,
+    "wall_seconds": 17.607563042
   },
   "tools": {}
 }
