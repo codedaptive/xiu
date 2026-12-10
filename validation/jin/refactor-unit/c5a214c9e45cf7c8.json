@@ -1,0 +1,104 @@
+{
+  "build": "07086e07443b3dbe0b6a05127b2bc46d15de3240",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": [
+        "crates/refactor"
+      ],
+      "env": {},
+      "file": "crates/refactor/jin.toml",
+      "fresh": null,
+      "id": "refactor-unit",
+      "ignore": [],
+      "kind": "command",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "sh",
+        "-c",
+        "cd ../.. && sh scripts/test_one.sh crates/refactor unit"
+      ],
+      "runner": null,
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "aab2d478460c2df42788196d282a4179e924c6359e64ced4d4fa7db983f4f48f",
+    "id": "refactor-unit",
+    "kind": "command",
+    "level": "unit"
+  },
+  "code": {
+    "after": "f1863f702b07efb98461a4d265c55083428cd74d4bafa8c195b7f1eafd617638",
+    "before": "f1863f702b07efb98461a4d265c55083428cd74d4bafa8c195b7f1eafd617638",
+    "clean": true,
+    "commit": "6765b8cee3a9660c8bf8bf391d6974a60a463a27",
+    "cover": "declared",
+    "files": {
+      "crates/refactor/Cargo.toml": "0c2c4f4970eff391cf9199a6cf03f8ef0b18bd51fccd0e2e591aa4af94d0f1c1",
+      "crates/refactor/src/file_places.rs": "172faabe17eb6a23ce5bd315127177dcc96484c2045d1e053c566a0b2fdda05f",
+      "crates/refactor/src/file_rewrite.rs": "72229ab7a6dc6e0e2dc9b5eb113d76618c08f3bd99e4b2fa7534c3b0c095c67c",
+      "crates/refactor/src/lib.rs": "a5c1b750ea435cae127479b08840811461ffc17cac59d4d0835a56223b43c0be",
+      "crates/refactor/src/line_of.rs": "4d5a8b6418c7586ec0e7c134d4bd4dd3702f70dda356ba538a418dfab6bc91c3",
+      "crates/refactor/src/line_of_tests.rs": "a97a9b1184cb6238a15cd997340d6231817a9db866cee5f44c5ef24c0fb1737f",
+      "crates/refactor/src/matches_whole_name.rs": "5b59f6113d8f26d4e0096cba49cd0b9c87e68be6736b293a8d0d959615200a66",
+      "crates/refactor/src/matches_whole_name_tests.rs": "78b317d26a599af3b403315329c4b061bb03f49601a844a7996c0eddd9698fa1",
+      "crates/refactor/src/order_places.rs": "6e68bd6760ce606923ec63ca32355e321ca2c23e81fda9a29e66878f1f337796",
+      "crates/refactor/src/order_places_tests.rs": "022340714e0aa744af00529c779d75d2b886aef472ca546ede33c21bc35a69cd",
+      "crates/refactor/src/place.rs": "67b37398a85495b8df324a2a7892e55753554bccc6ec3d93315de45010a0988f",
+      "crates/refactor/src/place_kind.rs": "54a350b7594cdf2251f22b2c6f2cbab00a222d3e7c58d20c3cd4b88d4040ca21",
+      "crates/refactor/src/plan_refusal.rs": "7ed13c826d30bb96321ffd4cccbed671c6ce7592eaac8b2e7728acd07efd002c",
+      "crates/refactor/src/refusal.rs": "3821a9c5fc14298d0d584179dc9f79390ef0fb99518fb91409ba6daacffe5638",
+      "crates/refactor/src/rename_test_name.rs": "d82229b876a4e61398f7286cec9ae329202f9c736eae2e54a050a89cfaf69277",
+      "crates/refactor/src/rename_test_name_tests.rs": "19defb32c058c8fde9112b8541453fa8e286c84bfe4177ed0e90bc270c3dbd5a",
+      "crates/refactor/src/rewrite_file.rs": "9a7d676e3d7f2d04c26aa9c4daf1f4251647fac17c3ba6b87a0dfffa8b33f203",
+      "crates/refactor/src/rewrite_file_tests.rs": "3b726385d3649addbf9ca68b4ef1e2c03bed7ae7ac49a4b65a4bba03cbdd5115",
+      "crates/refactor/src/rewrite_plan.rs": "1029a7abf8ea02d6ed64c7e15a448bbd4157072cae10abac9f33eeea3190ca55",
+      "crates/refactor/src/rewrite_plan_tests.rs": "2e3f03f95981d20aa00608bd19beaf832907c42b2c8c4fe3ead8d86ae0596652"
+    },
+    "paths": [
+      "crates/refactor"
+    ],
+    "sealed": false
+  },
+  "durations": {
+    "build": "not_observed",
+    "cpu": "measured",
+    "wall": "measured"
+  },
+  "id": "c5a214c9e45cf7c8",
+  "log": {
+    "chars": 1408,
+    "hash": "91e2be4551b0fe4bd23939d4ae269eb6a40386f7544000ea3174e7c824e31dae"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "5b47118c63368210edb318ad0fee993485687ad22f7bab50574921ac904c8aa0",
+  "tests": {
+    "earlier_list": "e3b0c44298fc1c14",
+    "failures": [],
+    "list": "e3b0c44298fc1c14",
+    "missing": [],
+    "not_counted": true
+  },
+  "time": {
+    "build_seconds": null,
+    "cpu_seconds": 0.71,
+    "load": null,
+    "started_ms": 1796915138001,
+    "wall_seconds": 6.248788334
+  },
+  "tools": {}
+}
