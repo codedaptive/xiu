@@ -1,5 +1,5 @@
 # The refactor lane: rename, delete with cascade, move, inline, and each language's import writer.
-# It will depend on edits and ting once they land (rules/product.md); it has no dependencies yet.
+# It will depend on edits and ting (docs/spec/SETUP-xiu-team.md, lane table); it has no dependencies yet.
 [package]
 name = "refactor"
 version.workspace = true
