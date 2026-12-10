@@ -1,10 +1,11 @@
-// Puts one file's places in order and refuses places outside the file or overlapping each other.
+// Puts one file's places in order and refuses empty places, places outside the file and places overlapping each other.
 use crate::line_of::line_of;
 use crate::place::Place;
 use crate::refusal::Refusal;
 
 /// The places sorted by start_byte, exact duplicates taken once. Refuses the first place outside the file, else the
-/// later-starting place of the first overlapping pair; spans that only touch do not overlap.
+/// later-starting place of the first overlapping pair; spans that only touch do not overlap. An empty span counts as
+/// outside the file.
 pub(crate) fn order_places(content: &[u8], places: &[Place]) -> Result<Vec<Place>, Refusal> {
     if let Some(outside) = places
         .iter()
