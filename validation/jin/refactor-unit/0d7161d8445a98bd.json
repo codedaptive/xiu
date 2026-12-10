@@ -35,10 +35,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "93e90474116efb494ba1172b1aae2d3a226f18abf2dbd6019ad613ef0d25acb2",
-    "before": "93e90474116efb494ba1172b1aae2d3a226f18abf2dbd6019ad613ef0d25acb2",
+    "after": "c2094b39132f115ec48bd9c91fc152c6147c97c32926a5dea4640b9b7bb27ab9",
+    "before": "c2094b39132f115ec48bd9c91fc152c6147c97c32926a5dea4640b9b7bb27ab9",
     "clean": true,
-    "commit": "66b65bb0dd56d73c0d04e2f8b3ef0d5aaf35b96a",
+    "commit": "a47e51d292005e962128bf70037951996c2bcfab",
     "cover": "declared",
     "files": {
       "crates/refactor/Cargo.toml": "0c2c4f4970eff391cf9199a6cf03f8ef0b18bd51fccd0e2e591aa4af94d0f1c1",
@@ -94,8 +94,8 @@
       "crates/refactor/src/imports/python_refuse_clash_tests.rs": "d8e9808c40c0b6c77e2c019bf8c26d0707e66808cf49cdf179347e8c7e57eaf9",
       "crates/refactor/src/imports/rust_import_edits.rs": "105f72c6499021ffaefd16b23ccb4e87ad4cb063cb24614b0b21ff762422a66c",
       "crates/refactor/src/imports/rust_import_edits_tests.rs": "f0303adfb0c7733479fdd2a0d5234309a4d471ddeebcb295e439cce5c6dca71f",
-      "crates/refactor/src/imports/rust_insert_after.rs": "bd3de8abf31392b8372cbe087a17905eedb7c6ff95b730ffea62991891668f5f",
-      "crates/refactor/src/imports/rust_insert_after_tests.rs": "771c379afb3cd78abcd0940c3b359fae6c1b644e5dcb5de0b57b37c1a6aab695",
+      "crates/refactor/src/imports/rust_insert_after.rs": "2d7a4f0fc3aceb0a3a364b63aa67a192430f524f68307fc32985d20dca2863ea",
+      "crates/refactor/src/imports/rust_insert_after_tests.rs": "beae9abb59deabc6cc7c1c12ffe954874dc4253fd2d7573b2609450dc0df217d",
       "crates/refactor/src/imports/rust_line_code.rs": "b2db66191bf16c92cf50ea67503bc811550f9795c2251de85a995a0b9dd84d58",
       "crates/refactor/src/imports/rust_line_code_tests.rs": "7b60e3b43384aecc76d54788d2d7b8889d451bb11df30664856176c729635021",
       "crates/refactor/src/imports/rust_old_use_edits.rs": "03da6b1aa7262b6e448056d900828362c6144dbd970b3bf9aa9e5681315bd537",
@@ -138,10 +138,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "a79dc86f24788ea1",
+  "id": "0d7161d8445a98bd",
   "log": {
     "chars": 2319,
-    "hash": "293331091b66a266a853cf3fe1dce33033176a5e9aa4d9e931059ada5d5436ac"
+    "hash": "20efcc83b34ad4a305a51b43bfcd727e1ff658793628ae901f9c56a720ccf52f"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -151,7 +151,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "6832b29be38897caf7c2dae4c5b1eb870f5a9ad1bf9b5dfd72d0e0dc604e5faa",
+  "signature": "9edf3130bcdf5be4993185dda144fcd1962c468f8eb774ec1a38e557a0bd79fe",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -161,10 +161,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.39,
+    "cpu_seconds": 0.33,
     "load": null,
-    "started_ms": 1796943169246,
-    "wall_seconds": 5.366348459
+    "started_ms": 1796946660356,
+    "wall_seconds": 6.726743375
   },
   "tools": {}
 }
