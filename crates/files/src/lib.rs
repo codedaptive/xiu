@@ -1,15 +1,22 @@
-//! The hash, reading a file's current bytes, atomic writes, line endings and file errors.
+//! The hash, reading a file's current bytes, atomic writes, line endings, file errors, and the batch record behind batches, recovery and undo.
 
+mod batch;
 mod eol;
 mod error;
 mod hash;
 #[cfg(test)]
 mod integration;
 mod read;
+mod record;
 mod write;
 
+pub use batch::{
+    apply_batch, plan_batch, plan_recovery, plan_undo, recover, undo_batch, BatchItem, BatchOutcome, Recovered,
+    RecoveryAction,
+};
 pub use eol::{detect_eol, to_eol, Eol};
 pub use error::FilesError;
 pub use hash::{hash_bytes, hash_file};
 pub use read::read_current;
+pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 pub use write::{create_atomic, delete_file, write_atomic};
