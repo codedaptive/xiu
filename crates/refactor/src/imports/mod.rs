@@ -20,6 +20,7 @@ mod python_old_import_edits;
 mod python_refuse_clash;
 mod rust_import_edits;
 mod rust_insert_after;
+mod rust_line_code;
 mod rust_old_use_edits;
 mod rust_use;
 mod sort_edits;
@@ -60,6 +61,8 @@ mod python_refuse_clash_tests;
 mod rust_import_edits_tests;
 #[cfg(test)]
 mod rust_insert_after_tests;
+#[cfg(test)]
+mod rust_line_code_tests;
 #[cfg(test)]
 mod rust_old_use_edits_tests;
 #[cfg(test)]
