@@ -1,4 +1,4 @@
-// Reads a part B answer text into a Lookup of its typed answer.
+// Reads a part B or C answer text into a Lookup of its typed answer.
 use crate::lookup::Lookup;
 use crate::parse_answer::parse_answer;
 use crate::symbol_place::SymbolPlace;
