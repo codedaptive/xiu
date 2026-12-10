@@ -17,8 +17,9 @@ pub struct Answer {
     pub reason: Option<String>,
     /// Names the caller may have meant, when a name was ambiguous or not found.
     pub candidates: Vec<String>,
-    /// The batch a killed run left half-done, undone before this call ran.
-    pub recovered: Option<Recovered>,
+    /// Every batch a killed run left half-done, undone before this call ran (or, under `--dry-run`, that would be
+    /// undone); empty when there was none.
+    pub recovered: Vec<Recovered>,
     /// The next step for the caller, printed last.
     pub next: String,
     /// The tokens this answer saved against reading the changed files.

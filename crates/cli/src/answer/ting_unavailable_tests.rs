@@ -23,7 +23,7 @@ fn ting_unavailable_answers_unavailable_naming_the_command() {
             batch_id: None,
             reason: Some(reason.to_string()),
             candidates: Vec::new(),
-            recovered: None,
+            recovered: Vec::new(),
             next: next_step(Outcome::Unavailable).to_string(),
             tokens_saved: 0,
         };
