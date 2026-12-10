@@ -11,6 +11,6 @@ pub(crate) fn available_with(
 ) -> bool {
     match lookup() {
         None => decide(false, &[]),
-        Some(ccting) => decide(true, &[run(&ccting, &probe_args(None))]),
+        Some(ccting) => decide(true, &[run(&ccting, probe_args(false))]),
     }
 }

@@ -2,9 +2,9 @@
 use crate::answers_with::answers_with;
 use crate::locate_ccting::locate_ccting;
 use crate::part::Part;
-use crate::run_probe::run_probe;
+use crate::read_help::read_help;
 
-/// True only when `ccting` is on PATH and `ccting <cmd> --help` exits 0 for every command of `part`.
+/// True only when `ccting` is on PATH, `ccting --help` exits 0 and its Commands table lists every command of `part`.
 pub fn answers(part: Part) -> bool {
-    answers_with(part, locate_ccting, run_probe)
+    answers_with(part, locate_ccting, read_help)
 }

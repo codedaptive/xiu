@@ -5,8 +5,8 @@ use crate::probe_exit::ProbeExit;
 fn classify_exit_rows() {
     let rows = [
         (Some(0), ProbeExit::Zero),
-        (Some(2), ProbeExit::UnknownCommand),
-        (Some(1), ProbeExit::Other),
+        (Some(1), ProbeExit::UnknownCommand),
+        (Some(2), ProbeExit::Other),
         (Some(127), ProbeExit::Other),
         (None, ProbeExit::Other),
     ];

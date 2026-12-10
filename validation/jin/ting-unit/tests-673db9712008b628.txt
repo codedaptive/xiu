@@ -1,8 +1,0 @@
-answers_with_tests::answers_with_rows
-available_with_tests::available_with_rows
-candidate_names_tests::candidate_names_rows
-classify_exit_tests::classify_exit_rows
-decide_tests::decide_rows
-find_on_path_tests::find_on_path_rows
-part_commands_tests::commands
-probe_args_tests::probe_args_rows

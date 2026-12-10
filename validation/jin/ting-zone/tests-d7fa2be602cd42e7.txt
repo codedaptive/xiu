@@ -1,0 +1,2 @@
+empty_path_makes_ting_unavailable
+part_a_real_ccting

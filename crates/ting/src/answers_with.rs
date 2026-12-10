@@ -1,25 +1,14 @@
-// Whether Ting answers a part, with the lookup and the probe passed in so the rule is tested without a real ccting.
-use crate::decide::decide;
+// Whether Ting answers a part, with the lookup and the help reader passed in so the rule is tested without a real
+// ccting.
+use crate::lists_part::lists_part;
 use crate::part::Part;
-use crate::probe_args::probe_args;
-use crate::probe_exit::ProbeExit;
 use std::path::{Path, PathBuf};
 
-/// Looks ccting up, and if found probes each command of `part`; `decide` gives the answer.
+/// Looks ccting up, and if found reads its `--help`; `lists_part` gives the answer.
 pub(crate) fn answers_with(
     part: Part,
     lookup: impl FnOnce() -> Option<PathBuf>,
-    run: impl Fn(&Path, &[&str]) -> ProbeExit,
+    help: impl FnOnce(&Path) -> Option<String>,
 ) -> bool {
-    match lookup() {
-        None => decide(false, &[]),
-        Some(ccting) => decide(
-            true,
-            &part
-                .commands()
-                .iter()
-                .map(|command| run(&ccting, &probe_args(Some(command))))
-                .collect::<Vec<_>>(),
-        ),
-    }
+    lookup().is_some_and(|ccting| lists_part(help(&ccting).as_deref(), part.commands()))
 }

@@ -1,0 +1,41 @@
+// Runs one typed ccting call in a repository and returns its answer text: the runner every typed call shares.
+use crate::ccting_args::ccting_args;
+use crate::locate_ccting::locate_ccting;
+use crate::read_output::read_output;
+use crate::ting_error::TingError;
+use std::io::Write;
+use std::path::Path;
+use std::process::{Command, Stdio};
+
+/// Runs `ccting <command> --path <repo> --json <operands>...` in `repo`, giving it `stdin` when there is some,
+/// and returns its stdout. No `ccting` on PATH, or one that cannot be started, is `NotAvailable`.
+pub(crate) fn run_ccting(
+    repo: &Path,
+    command: &str,
+    operands: &[&str],
+    stdin: Option<&[u8]>,
+) -> Result<String, TingError> {
+    let ccting = locate_ccting().ok_or(TingError::NotAvailable)?;
+    let mut child = Command::new(ccting)
+        .args(ccting_args(command, repo, operands))
+        .current_dir(repo)
+        .stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|_| TingError::NotAvailable)?;
+    // The input is written from its own thread while this one reads the output, so a large input cannot fill
+    // the pipe while ccting waits for its stdout to be read. The pipe is dropped when the write ends, which closes
+    // ccting's stdin. A write error means ccting stopped reading; its exit and stderr then say why.
+    let pipe = child.stdin.take();
+    let output = std::thread::scope(|scope| {
+        if let (Some(mut pipe), Some(bytes)) = (pipe, stdin) {
+            scope.spawn(move || {
+                let _ = pipe.write_all(bytes);
+            });
+        }
+        child.wait_with_output()
+    })
+    .map_err(|error| TingError::Failed { code: None, stderr: error.to_string() })?;
+    read_output(output.status.code(), output.stdout, output.stderr)
+}

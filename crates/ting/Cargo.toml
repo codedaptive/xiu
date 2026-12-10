@@ -1,7 +1,11 @@
 # The ting crate: the client for docs/spec/SPEC-ting-xiu.md, the only place Xiu talks to Ting. It depends on
-# nothing.
+# serde and serde_json only, to read Ting's JSON answers, and on no other crate of the workspace.
 [package]
 name = "ting"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
