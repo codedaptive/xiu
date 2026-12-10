@@ -1,14 +1,17 @@
-// Runs one typed ccting call in a repository and returns its answer text: the runner every typed call shares.
+// Runs one typed ccting call on a folder and returns its answer text: the runner every typed call shares.
 use crate::ccting_args::ccting_args;
 use crate::locate_ccting::locate_ccting;
 use crate::read_output::read_output;
 use crate::ting_error::TingError;
+use crate::wait_error::wait_error;
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// Runs `ccting <command> --path <repo> --json <operands>...` in `repo`, giving it `stdin` when there is some,
-/// and returns its stdout. No `ccting` on PATH, or one that cannot be started, is `NotAvailable`.
+/// Runs `ccting <command> --path <repo> --json <operands>...`, giving it `stdin` when there is some, and returns
+/// its stdout. The folder reaches ccting only as `--path`, so a relative `repo` is relative to this process's
+/// working directory. No `ccting` on PATH, or one that cannot be started, is `NotAvailable`; a missing or
+/// unindexed folder is `Failed` with ccting's stderr.
 pub(crate) fn run_ccting(
     repo: &Path,
     command: &str,
@@ -18,7 +21,6 @@ pub(crate) fn run_ccting(
     let ccting = locate_ccting().ok_or(TingError::NotAvailable)?;
     let mut child = Command::new(ccting)
         .args(ccting_args(command, repo, operands))
-        .current_dir(repo)
         .stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -36,6 +38,6 @@ pub(crate) fn run_ccting(
         }
         child.wait_with_output()
     })
-    .map_err(|error| TingError::Failed { code: None, stderr: error.to_string() })?;
+    .map_err(wait_error)?;
     read_output(output.status.code(), output.stdout, output.stderr)
 }

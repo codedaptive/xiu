@@ -9,7 +9,8 @@ pub enum TingError {
     /// `ccting` exits 1 for a usage error and for a folder with no index. The cli is to map `Failed`
     /// and `NotAvailable` to exit 3 (docs/spec/SPEC-xiu-surface.md).
     Failed { code: Option<i32>, stderr: String },
-    /// `ccting` exited 0 but its stdout was not the JSON answer expected.
+    /// `ccting`'s answer could not be read: it exited 0 but its stdout was not the JSON answer expected, or its
+    /// output could not be collected.
     Unreadable { detail: String },
 }
 

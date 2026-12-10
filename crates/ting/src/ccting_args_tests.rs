@@ -4,7 +4,7 @@ use std::path::Path;
 
 #[test]
 fn ccting_args_rows() {
-    let rows: [(&str, &str, &[&str], &[&str]); 2] = [
+    let rows: [(&str, &str, &[&str], &[&str]); 3] = [
         ("changed", "/tmp/repo", &[], &["changed", "--path", "/tmp/repo", "--json"]),
         (
             "changed",
@@ -12,6 +12,7 @@ fn ccting_args_rows() {
             &["src/a.rs", "b.rs"],
             &["changed", "--path", "/tmp/repo", "--json", "src/a.rs", "b.rs"],
         ),
+        ("symbol", "sub/x", &["name"], &["symbol", "--path", "sub/x", "--json", "name"]),
     ];
     for (command, repo, operands, expected) in rows {
         let expected: Vec<OsString> = expected.iter().map(OsString::from).collect();

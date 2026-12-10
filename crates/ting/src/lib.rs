@@ -42,6 +42,7 @@ mod symbols_in_answer;
 mod syntax_error;
 mod ting_error;
 mod ting_error_display;
+mod wait_error;
 
 pub use answers::answers;
 pub use changed::changed;
@@ -98,3 +99,5 @@ mod probe_args_tests;
 mod read_output_tests;
 #[cfg(test)]
 mod ting_error_display_tests;
+#[cfg(test)]
+mod wait_error_tests;
