@@ -126,6 +126,14 @@ name = "refactor"
 version = "0.1.0"
 
 [[package]]
+name = "rit"
+version = "0.1.0"
+dependencies = [
+ "edits",
+ "ting",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"

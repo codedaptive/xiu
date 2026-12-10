@@ -18,8 +18,8 @@ any of which can miss a reference or clip a longer name.
 
 Code Chi Xiu (`ccxiu`) takes the symbol's name and the change, and touches nothing else. It edits one function or
 type, renames, moves, inlines or deletes code across files, and writes several changes as one, without the agent
-reading whole files first. Every write is guarded by the file's hash, lands whole or not at all, and must still
-parse.
+reading whole files first. Every write is guarded by the file's hash, lands whole or not at all, and, when Ting is
+there to check it, must still parse.
 
 ## What it does
 
@@ -38,13 +38,14 @@ Every command takes `--dry-run`, which writes nothing and returns exactly what w
 
 **What Xiu is built to guarantee:** a write carries the hash of the file as the caller last saw it and is refused if the file
 changed; every success returns the new hash, so the next edit needs no read. A change Xiu cannot make safely is
-refused with the reason and changes nothing. It works the same on macOS, Linux and Windows.
+refused with the reason and changes nothing. It is built to work the same on macOS, Linux and Windows; the Windows run is not proven
+yet.
 
 ## Status
 
 Xiu is gamma. It is being built now on [Code Chi Ting](https://github.com/codedaptive/ting)'s shipped symbol, parse
 and change answers. Its first release, with the commands that work, the one-line installer and Homebrew, is the
-team's next milestone; full beta comes before Christmas. Today the source builds and its tests pass (`make check`); nothing is installable yet, and the commands below are
+team's next milestone; full beta comes before Christmas. Today the source builds (`make check`) and its unit tests run with `make test`; nothing is installable yet, and the commands below are
 what the first release brings.
 
 There is no install command yet. The first release brings `ccxiu` with the one-line installer, Homebrew and a
@@ -56,6 +57,7 @@ five-minute walkthrough, like the other Code Chi tools.
 git clone https://github.com/codedaptive/xiu
 cd xiu
 make check
+make test
 ```
 
 Xiu needs Code Chi Ting for the symbol commands; `edit-file` and `write` work without it.
@@ -66,9 +68,9 @@ Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agen
 [Ting](https://github.com/codedaptive/ting) reads the code, [Tao](https://github.com/codedaptive/tao) checks it
 against your rules, [Jin](https://github.com/codedaptive/jin) proves the tests ran,
 [Wuji](https://github.com/codedaptive/wuji) keeps git history clean, Xiu changes the code, and
-[Dan](https://code-chi.ai/dan) runs the team. Xiu works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: Code Chi keeps each run honest, and MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see its trends, is coming.
+[Dan](https://code-chi.ai/dan) runs the team. Xiu works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see its trends, is coming.
 
 ## Contribute
 
 Xiu is moving fast and help is welcome. The specification is in `docs/spec/`, and `docs/spec/CHARTER-xiu.md` wins
-where any file disagrees. Build and test with `make check`, and open an issue or a pull request.
+where any file disagrees. Type-check with `make check`, run the unit tests with `make test`, and open an issue or a pull request.

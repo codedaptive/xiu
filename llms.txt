@@ -58,7 +58,7 @@ This is the surface the specification defines. None of these commands is wired i
 
 ## Memory across runs
 
-Code Chi keeps each run honest, MOOT (https://mootx01.ai) remembers across runs.
+MOOT (https://mootx01.ai) keeps what your agents learn from one session to the next.
 
 ## Sibling tools
 
