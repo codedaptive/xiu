@@ -1,0 +1,22 @@
+//! The acceptance drive for Step 1 of docs/spec/ACCEPT-xiu.md (items A1 to A9), against the surface in
+//! docs/spec/SPEC-xiu-surface.md.
+//!
+//! Every item test is `#[ignore]`d, so a plain test run skips them; the root Makefile's `accept` runs them with
+//! `--ignored --test-threads=1`. Each item runs the real built `ccxiu` in a scratch git repository it makes and
+//! removes. With `ACCEPT_REPORT` set to a file path, each item appends one line `<id>: <title>: <verdict>` to it.
+//!
+//! The binary's path is read at compile time from `CARGO_BIN_EXE_ccxiu` with `option_env!`, so this target
+//! still compiles when the package has no `ccxiu` binary target; every item then reports "not run" and fails.
+
+mod support;
+
+mod a1_edit_file_chain;
+mod a2_stale_hash;
+mod a3_line_endings;
+mod a4_write_absent;
+mod a5_dry_run;
+mod a6_batch_all_or_nothing;
+mod a7_batch_kill_recovery;
+mod a8_undo;
+mod a9_exit_codes;
+mod a9_tokens_saved;
