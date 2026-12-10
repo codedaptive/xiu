@@ -19,6 +19,7 @@ fn ok_is_true_for_written_and_planned_only() {
             batch_id: None,
             reason: None,
             candidates: Vec::new(),
+            recovered: None,
             next: String::new(),
             tokens_saved: 0,
         };

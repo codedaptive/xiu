@@ -1,4 +1,4 @@
-use super::{FileChange, Outcome};
+use super::{FileChange, Outcome, Recovered};
 use crate::args::Verb;
 
 /// One command's answer, printed as text or JSON.
@@ -16,6 +16,8 @@ pub struct Answer {
     pub reason: Option<String>,
     /// Names the caller may have meant, when a name was ambiguous or not found.
     pub candidates: Vec<String>,
+    /// The batch a killed run left half-done, undone before this call ran.
+    pub recovered: Option<Recovered>,
     /// The next step for the caller, printed last.
     pub next: String,
     /// The tokens this answer saved against reading the changed files.
