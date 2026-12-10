@@ -16,6 +16,10 @@ fn ting_error_display_rows() {
             TingError::Unreadable { detail: "expected value at line 1 column 1".to_string() },
             "ccting's answer could not be read: expected value at line 1 column 1",
         ),
+        (
+            TingError::OutsideRepo { index: "/tmp/parent".to_string() },
+            "ccting answered from the index at /tmp/parent, not this repository's; refused",
+        ),
     ];
     for (error, expected) in rows {
         assert_eq!(error.to_string(), expected, "error {error:?}");

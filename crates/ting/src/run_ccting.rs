@@ -1,27 +1,32 @@
-// Runs one typed ccting call in a repository and returns its answer text: the runner every typed call shares.
-use crate::ccting_args::ccting_args;
+// Runs one typed ccting call on a folder and returns its answer text: the runner every typed call shares.
+use crate::ccting_command::ccting_command;
+use crate::check_index_root::check_index_root;
 use crate::locate_ccting::locate_ccting;
 use crate::read_output::read_output;
 use crate::ting_error::TingError;
+use crate::wait_error::wait_error;
 use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
 
-/// Runs `ccting <command> --path <repo> --json <operands>...` in `repo`, giving it `stdin` when there is some,
-/// and returns its stdout. No `ccting` on PATH, or one that cannot be started, is `NotAvailable`.
+/// Runs `ccting <command> --path <repo> --json <operands>...`, giving it `stdin` when there is some, and returns
+/// its stdout. The folder reaches ccting only as `--path`, so a relative `repo` is relative to this process's
+/// working directory. `repo` must be an existing folder, else `NotAvailable`. ccting answers from the nearest
+/// index at or above `--path`: an answer whose `indexState` names another folder's index is `OutsideRepo`, and a
+/// `repo` with no index at or above it is `Failed` with ccting's stderr (exit 1). No `ccting` on PATH, or one
+/// that cannot be started, is `NotAvailable`.
 pub(crate) fn run_ccting(
     repo: &Path,
     command: &str,
     operands: &[&str],
     stdin: Option<&[u8]>,
 ) -> Result<String, TingError> {
+    // The canonical path is compared because ccting reports the canonical root (`/private/var` on macOS).
+    let root = std::fs::canonicalize(repo).map_err(|_| TingError::NotAvailable)?;
+    if !root.is_dir() {
+        return Err(TingError::NotAvailable);
+    }
     let ccting = locate_ccting().ok_or(TingError::NotAvailable)?;
-    let mut child = Command::new(ccting)
-        .args(ccting_args(command, repo, operands))
-        .current_dir(repo)
-        .stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() })
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+    let mut child = ccting_command(&ccting, command, repo, operands, stdin.is_some())
         .spawn()
         .map_err(|_| TingError::NotAvailable)?;
     // The input is written from its own thread while this one reads the output, so a large input cannot fill
@@ -36,6 +41,8 @@ pub(crate) fn run_ccting(
         }
         child.wait_with_output()
     })
-    .map_err(|error| TingError::Failed { code: None, stderr: error.to_string() })?;
-    read_output(output.status.code(), output.stdout, output.stderr)
+    .map_err(wait_error)?;
+    let text = read_output(output.status.code(), output.stdout, output.stderr)?;
+    check_index_root(&text, &root)?;
+    Ok(text)
 }

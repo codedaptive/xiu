@@ -1,7 +1,7 @@
 // One syntax error from Ting's A3 `parse-check`.
 
-/// One syntax error A3 `parse-check` found. `line` and `col` are as ccting gives them: the installed ccting gives
-/// lines from 1 and col 0 for the first column.
+/// One syntax error A3 `parse-check` found. `line` is 1-based and `col` 0-based, in UTF-16 units, as ccting
+/// gives them.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
 pub struct SyntaxError {
     pub line: u32,

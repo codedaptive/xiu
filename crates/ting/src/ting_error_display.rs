@@ -11,6 +11,9 @@ impl fmt::Display for TingError {
             }
             TingError::Failed { code: None, stderr } => write!(f, "ccting failed (exit signal): {}", stderr.trim()),
             TingError::Unreadable { detail } => write!(f, "ccting's answer could not be read: {detail}"),
+            TingError::OutsideRepo { index } => {
+                write!(f, "ccting answered from the index at {index}, not this repository's; refused")
+            }
         }
     }
 }
