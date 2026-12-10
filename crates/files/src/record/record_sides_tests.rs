@@ -1,0 +1,61 @@
+//! record_sides: one side per write, create and delete, two per move; bad hex or a move with no destination refused.
+
+use super::{record_sides, BatchRecord, BatchState, RecordFile, RecordOp, Side};
+use crate::FilesError;
+use std::path::PathBuf;
+
+fn file(op: RecordOp, path: &str, destination: Option<&str>, old: Option<&str>, hashes: [Option<&str>; 2]) -> RecordFile {
+    RecordFile {
+        op,
+        path: PathBuf::from(path),
+        destination: destination.map(PathBuf::from),
+        old_content: old.map(str::to_string),
+        old_hash: hashes[0].map(str::to_string),
+        new_hash: hashes[1].map(str::to_string),
+    }
+}
+
+fn side(path: &str, old_hash: Option<&str>, new_hash: Option<&str>, old_bytes: Option<&[u8]>) -> Side {
+    Side {
+        path: PathBuf::from(path),
+        old_hash: old_hash.map(str::to_string),
+        new_hash: new_hash.map(str::to_string),
+        old_bytes: old_bytes.map(<[u8]>::to_vec),
+    }
+}
+
+#[test]
+fn record_sides_cases() {
+    let cases = [
+        (
+            "write, create, delete, move",
+            vec![
+                file(RecordOp::Write, "w.txt", None, Some("6f6c640a"), [Some("o"), Some("n")]),
+                file(RecordOp::Write, "c.txt", None, None, [None, Some("n")]),
+                file(RecordOp::Delete, "d.txt", None, Some("00ff"), [Some("o"), None]),
+                file(RecordOp::Move, "m.txt", Some("sub/m.txt"), Some("6f6c640a"), [Some("o"), None]),
+            ],
+            Ok(vec![
+                side("w.txt", Some("o"), Some("n"), Some(b"old\n")),
+                side("c.txt", None, Some("n"), None),
+                side("d.txt", Some("o"), None, Some(&[0x00, 0xff])),
+                side("m.txt", Some("o"), None, Some(b"old\n")),
+                side("sub/m.txt", None, Some("o"), None),
+            ]),
+        ),
+        (
+            "bad hex",
+            vec![file(RecordOp::Write, "w.txt", None, Some("6g"), [Some("o"), Some("n")])],
+            Err("w.txt"),
+        ),
+        ("move with no destination", vec![file(RecordOp::Move, "m.txt", None, Some(""), [Some("o"), None])], Err("m.txt")),
+    ];
+    for (name, files, expected) in cases {
+        let record = BatchRecord { batch_id: "a".repeat(64), state: BatchState::Done, files };
+        let outcome = record_sides(&record).map_err(|error| match error {
+            FilesError::Refused { path, reason } if reason == "unreadable batch record" => path,
+            other => panic!("{name}: {other:?}"),
+        });
+        assert_eq!(outcome, expected.map_err(PathBuf::from), "{name}");
+    }
+}

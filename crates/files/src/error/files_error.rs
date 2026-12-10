@@ -11,6 +11,10 @@ pub enum FilesError {
     Exists { path: PathBuf },
     /// The path does not exist.
     Missing { path: PathBuf },
+    /// A file's hash is not the one given (cli exit 4). `None` means the file is absent.
+    Stale { path: PathBuf, expected: Option<String>, found: Option<String> },
+    /// The call is refused and nothing was changed (cli exit 1); `reason` names what blocked it.
+    Refused { path: PathBuf, reason: String },
 }
 
 impl fmt::Display for FilesError {
@@ -21,6 +25,14 @@ impl fmt::Display for FilesError {
             }
             Self::Exists { path } => write!(f, "{} already exists", path.display()),
             Self::Missing { path } => write!(f, "{} does not exist", path.display()),
+            Self::Stale { path, expected, found } => write!(
+                f,
+                "{} has changed: expected {}, found {}",
+                path.display(),
+                expected.as_deref().unwrap_or("absent"),
+                found.as_deref().unwrap_or("absent"),
+            ),
+            Self::Refused { path, reason } => write!(f, "{}: {reason}", path.display()),
         }
     }
 }
