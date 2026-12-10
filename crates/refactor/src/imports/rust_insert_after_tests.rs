@@ -4,7 +4,7 @@ use super::rust_insert_after::rust_insert_after;
 
 #[test]
 fn rust_insert_after_rows() {
-    let rows: [(&str, &[&str], usize); 12] = [
+    let rows: [(&str, &[&str], usize); 21] = [
         ("empty", &[], 0),
         ("inner doc then fn", &["//! Docs.", "fn main() {}"], 1),
         (
@@ -29,6 +29,35 @@ fn rust_insert_after_rows() {
         ("inner attribute with a trailing block comment", &["//! Docs.", "#![deny(x)] /* c */", "fn main() {}"], 2),
         ("inner attribute after a block comment", &["/* c */ #![deny(x)]", "fn main() {}"], 1),
         ("inner attribute after a block comment closes", &["/* a", "b */ #![deny(x)]", "fn main() {}"], 2),
+        (
+            "second block comment before an inner attribute",
+            &["/* a */ /* b */ #![deny(x)]", "fn main() {}"],
+            1,
+        ),
+        ("inner doc after a block comment", &["/* a */ //! Docs.", "fn main() {}"], 1),
+        ("inner block comment after a block comment", &["/* a */ /*! b */", "fn main() {}"], 1),
+        (
+            "inner block comment over lines after a block comment",
+            &["/* a */ /*! b", "c */", "fn main() {}"],
+            2,
+        ),
+        ("attribute's trailing block comment over lines", &["#![deny(x)] /* c", "d */", "fn main() {}"], 2),
+        (
+            "attribute's trailing block comment over lines, then attribute",
+            &["#![deny(x)] /* c", "d */", "#![allow(y)]", "fn main() {}"],
+            3,
+        ),
+        (
+            "attribute after a block comment, its trailing comment over lines",
+            &["/* a */ #![deny(x)] /* c", "d */", "fn main() {}"],
+            2,
+        ),
+        (
+            "attribute's trailing block comment never closes",
+            &["#![deny(x)] /* c", "d", "#![allow(y)]", "fn main() {}"],
+            0,
+        ),
+        ("code after a block comment", &["/* a */ fn main() {}", "#![x]", "fn"], 0),
     ];
     for (name, lines, expected) in rows {
         assert_eq!(rust_insert_after(lines), expected, "row {name:?}");

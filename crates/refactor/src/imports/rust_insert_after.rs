@@ -4,18 +4,18 @@ use super::rust_line_code::rust_line_code;
 
 /// The line a new `use` goes after in a file with no `use`: after the leading inner block, since a `use` before
 /// inner docs or a `#![...]` attribute breaks the build. `file_lines` are every line of the file, in order; only
-/// their start is read. Scans from line 1 over blank lines, `//` comments (`//!` included), `/* ... */` and
-/// `/*! ... */` block comments (possibly over several lines) and `#![ ... ]` inner attributes (possibly over several
-/// lines, ending at the first line whose code, as rust_line_code answers, ends with `]`), and stops at
-/// the first other line. An inner attribute may start on the line a block comment closes on, after its `*/`
-/// (`/* c */ #![deny(x)]`). Answers the 1-based number of the last line that was part of a `//!` line, a
-/// `/*! */` block or a `#![...]` attribute; 0 when there is none, so the new line goes first. Running out of lines
-/// ends the scan; a block or attribute the lines end inside is not counted, since where it ends is not known.
+/// their start is read. Scans from line 1 over constructs: a blank line, a `//` comment, a block comment (over
+/// several lines too) and an inner attribute (over several lines too, closed on the line whose code, as
+/// rust_line_code answers, ends with `]`, or whose code before a block comment opening there does). What follows a
+/// comment's `*/` on its line is read as the start of a line, so constructs chain (`/* c */ #![deny(x)]`); any
+/// other code ends the scan. Answers the 1-based number of the last line of the last construct with a `//!`,
+/// `/*!` or `#![` part; 0 when there is none, so the new line goes first. A construct the lines end inside is not
+/// counted, since where it ends is not known.
 pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
     let mut last = 0;
     let mut at = 0;
     while let Some(line) = file_lines.get(at) {
-        let Some((end, inner)) = construct_end(file_lines, at, line.trim()) else {
+        let Some((end, inner)) = construct_end(file_lines, at, line) else {
             return last;
         };
         if inner {
@@ -26,40 +26,46 @@ pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
     last
 }
 
-// The 0-based index of the last line of the construct `line` (line `at`, trimmed) starts, and whether the construct
-// is part of the inner block; None when the line is other code or the lines run out inside the construct.
-fn construct_end(lines: &[&str], at: usize, line: &str) -> Option<(usize, bool)> {
-    if let Some(rest) = line.strip_prefix("/*") {
-        let end = block_end(lines, at, |l| l.contains("*/"), rest)?;
-        let closing = if end == at { rest } else { lines[end] };
-        let after = closing.split_once("*/").map_or("", |(_, after)| after).trim_start();
-        if after.starts_with("#![") {
-            return Some((attribute_end(lines, end, after)?, true));
+// The 0-based index of the last line of the construct `text`, on line `at`, starts when read as the start of a line,
+// and whether it is inner; None when it holds other code or the lines run out inside it.
+fn construct_end<'a>(lines: &[&'a str], at: usize, text: &'a str) -> Option<(usize, bool)> {
+    let text = text.trim();
+    if let Some(rest) = text.strip_prefix("/*") {
+        let (end, after) = comment_close(lines, at, rest)?;
+        let (end, inner) = construct_end(lines, end, after)?;
+        return Some((end, inner || rest.starts_with('!')));
+    }
+    if text.starts_with("#![") {
+        return attribute_end(lines, at, text);
+    }
+    (text.is_empty() || text.starts_with("//")).then_some((at, text.starts_with("//!")))
+}
+
+// The 0-based index of the line holding the `*/` that closes the block comment whose text after `/*`, on line `at`,
+// is `rest`, and the text after that `*/`.
+fn comment_close<'a>(lines: &[&'a str], at: usize, rest: &'a str) -> Option<(usize, &'a str)> {
+    if let Some((_, after)) = rest.split_once("*/") {
+        return Some((at, after));
+    }
+    (at + 1..lines.len()).find_map(|end| lines[end].split_once("*/").map(|(_, after)| (end, after)))
+}
+
+// The end of the inner attribute `first` opens on line `at`, as construct_end answers it.
+fn attribute_end<'a>(lines: &[&'a str], at: usize, first: &'a str) -> Option<(usize, bool)> {
+    let following = lines[at + 1..].iter().copied();
+    for (end, line) in (at..).zip(std::iter::once(first).chain(following)) {
+        if ends_attribute(line) {
+            return Some((end, true));
         }
-        return Some((end, line.starts_with("/*!")));
+        // A block comment opening after the `]` hides the line's code: judge the code before it, then follow it.
+        if let Some(open) = line.rfind("/*").filter(|&open| ends_attribute(&line[..open])) {
+            return construct_end(lines, end, &line[open..]).map(|(end, _)| (end, true));
+        }
     }
-    if line.starts_with("#![") {
-        return Some((attribute_end(lines, at, line)?, true));
-    }
-    (line.is_empty() || line.starts_with("//")).then_some((at, line.starts_with("//!")))
+    None
 }
 
-// The 0-based index of the line that closes the inner attribute opened at `start`, `first` being its text there.
-fn attribute_end(lines: &[&str], start: usize, first: &str) -> Option<usize> {
-    // A line opening or closing a block comment over several lines has no code to judge: it closes nothing.
-    block_end(lines, start, |l| rust_line_code(l).is_some_and(|code| code.ends_with(']')), first)
-}
-
-// The 0-based index of the line that closes a construct opened at `start`; `first` is the opening line's text (after
-// the `/*` for a block comment), the part the close may sit in. None when the lines run out first.
-fn block_end(
-    lines: &[&str],
-    start: usize,
-    closes: impl Fn(&str) -> bool,
-    first: &str,
-) -> Option<usize> {
-    if closes(first) {
-        return Some(start);
-    }
-    (start + 1..lines.len()).find(|&at| closes(lines[at]))
+// Whether `line`'s code ends with `]`; a line rust_line_code cannot judge alone ends nothing.
+fn ends_attribute(line: &str) -> bool {
+    rust_line_code(line).is_some_and(|code| code.ends_with(']'))
 }
