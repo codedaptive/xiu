@@ -5,7 +5,7 @@ use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath, python_import_edi
 /// The line edits that make a file import `item` from `new_module` instead of `old_module`, by the file's
 /// language. The language names are C1's `<language>` argument, lower case: `rust` and `python`; any other is
 /// refused. `imports` is Ting's C2 answer for the file; `file_lines` are every line of the file, in order (a trailing
-/// '\r' is ignored): the writers read each import's text there, and its start to place a new import when the file
+/// '\r' is ignored): the writers read each import's text there, and the file's first lines to place a new import when the file
 /// has none.
 pub fn import_edits(
     language: &str,
