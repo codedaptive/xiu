@@ -8,8 +8,8 @@ humans and AI agents to the maintained sources.
 ## Status
 
 Gamma, moving fast; the full beta comes before Christmas. Today the library crates (files, edits, refactor, ting) work
-and have tests; the `ccxiu` binary builds, and `edit-file`, `write` and `serve --mcp` run; `edit`, `rename`, `move`, `inline`, `delete`, `batch` and `undo` are not wired yet. No release is published: install.sh and install.ps1
-carry placeholder signing keys and refuse to install. The planned first release, v0.1.0-gamma1, is a GitHub
+and have tests; the `ccxiu` binary builds, and `edit-file`, `write` and `serve --mcp` run; `edit`, `rename`, `move`, `inline`, `delete`, `batch` and `undo` are not wired yet. No release is published yet, so install.sh
+and install.ps1 find nothing to install. The planned first release, v0.1.0-gamma1, is a GitHub
 pre-release with zips and tarballs and minisign-signed checksums, installed with install.sh (macOS, Linux) or
 install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
 

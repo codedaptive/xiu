@@ -21,11 +21,11 @@ set -eu
 REPO="${CCXIU_REPO:-codedaptive/xiu}"
 
 # The release's minisign public key: its key ID and its base64 line. Embedded
-# because under `curl | sh` there is no repository to read it from.
-# PLACEHOLDER: xiu's release key is not set yet; while these hold the
-# placeholder, install refuses to run (see the check before the download).
-MINISIGN_KEY_ID="XIU_MINISIGN_KEY_ID_PLACEHOLDER"
-MINISIGN_PUBKEY="XIU_MINISIGN_PUBKEY_PLACEHOLDER"
+# because under `curl | sh` there is no repository to read it from. It is the
+# Codedaptive release key every Code Chi tool uses; distribution/minisign.pub
+# holds the same key.
+MINISIGN_KEY_ID="BC4D1E6ABCB5B788"
+MINISIGN_PUBKEY="RWSIt7W8ah5NvMXMLQ3+T2flXrQ+J6xoDxDrL62I+8iEkR04YIAlXa12"
 
 # macOS: the binary must be signed by an Apple-issued certificate of Codedaptive's
 # team (G94X5T5GK7, the Developer ID Application identity release.yml signs with).

@@ -77,10 +77,10 @@ if (-not $Version.StartsWith('v')) { $Version = "v$Version" }
 if ($Version -notmatch '^v[0-9]+(\.[0-9]+){2}(-[0-9A-Za-z.-]+)?$') { Write-Error "ccxiu: invalid version: $Version"; exit 1 }
 
 # The release public key, embedded so a compromised download host cannot substitute a key: its
-# key id and its base64 line. PLACEHOLDER: xiu's release key is not set yet; while these hold the
-# placeholder, install refuses to run (the check below).
-$MinisignKeyId = 'XIU_MINISIGN_KEY_ID_PLACEHOLDER'
-$MinisignPubKeyB64 = 'XIU_MINISIGN_PUBKEY_PLACEHOLDER'
+# key id and its base64 line. It is the Codedaptive release key every Code Chi tool uses;
+# distribution/minisign.pub holds the same key.
+$MinisignKeyId = 'BC4D1E6ABCB5B788'
+$MinisignPubKeyB64 = 'RWSIt7W8ah5NvMXMLQ3+T2flXrQ+J6xoDxDrL62I+8iEkR04YIAlXa12'
 if (($MinisignKeyId + $MinisignPubKeyB64) -like '*PLACEHOLDER*') {
     Write-Error 'ccxiu: this installer carries no release signing key yet, so it cannot verify a download; nothing was installed.'
     exit 1
