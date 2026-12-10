@@ -1,4 +1,4 @@
-/// The switches in `~/.config/ccxiu/config.toml`.
+/// The switch in `~/.config/ccxiu/config.toml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct SavingsConfig {
     /// Whether a counted text answer carries the tokens-saved line; absent means the next rule in the precedence

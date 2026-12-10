@@ -16,8 +16,8 @@ use crate::savings::read_savings_stats;
 ///
 /// `words` is the command line without the program name. The shared flags `--help`, `--describe` and `--version`
 /// answer at once, and `stats` answers from the savings log without a repository; otherwise the command runs in the
-/// repository the settings name, its answer goes to stdout and its warnings to stderr (none with `--quiet`). A command line that cannot be read writes nothing to stdout, the
-/// problem and the next step to stderr, and returns 2.
+/// repository the settings name, its answer goes to stdout and its warnings to stderr (none with `--quiet`). A
+/// command line that cannot be read writes nothing to stdout, the problem and the next step to stderr, and returns 2.
 pub fn run_main(
     words: &[String],
     env: &dyn Fn(&str) -> Option<String>,

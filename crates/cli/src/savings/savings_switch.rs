@@ -1,6 +1,6 @@
 use super::SavingsConfig;
 
-/// The switches read from the text of `~/.config/ccxiu/config.toml`.
+/// The `savings_line` switch read from the text of `~/.config/ccxiu/config.toml`.
 ///
 /// Blank lines and `#` comments are skipped; every other line is `key = value`, with an optional trailing
 /// `# comment`. The one key is `savings_line`, `true` or `false`; left out, it stays None. The error says why the
