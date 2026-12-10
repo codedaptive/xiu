@@ -22,13 +22,25 @@ mod settings;
 mod shared_flags;
 mod usage_error;
 mod verb;
+mod verb_all;
+#[cfg(test)]
+mod verb_all_tests;
 mod verb_built;
 #[cfg(test)]
 mod verb_built_tests;
 mod verb_call;
-mod verb_names;
+mod verb_cli_name;
 #[cfg(test)]
-mod verb_names_tests;
+mod verb_cli_name_tests;
+mod verb_from_cli_name;
+#[cfg(test)]
+mod verb_from_cli_name_tests;
+mod verb_from_mcp_name;
+#[cfg(test)]
+mod verb_from_mcp_name_tests;
+mod verb_mcp_name;
+#[cfg(test)]
+mod verb_mcp_name_tests;
 mod verb_params;
 #[cfg(test)]
 mod verb_params_tests;

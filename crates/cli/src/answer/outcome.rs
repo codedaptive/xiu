@@ -11,6 +11,7 @@ pub enum Outcome {
     Stale,
     /// A service the command needs (Code Chi Ting) is not available; nothing was written.
     Unavailable,
-    /// The disk or file system failed.
+    /// The disk or file system failed; nothing is left half-written. The outcome for exit 5 in SPEC-xiu-surface's
+    /// exit code table.
     Failed,
 }

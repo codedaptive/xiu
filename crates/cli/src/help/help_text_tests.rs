@@ -1,7 +1,7 @@
 use super::help_text;
 
 #[test]
-fn help_text_lists_commands_flags_and_exit_codes_ending_with_next() {
+fn help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next() {
     let text = help_text();
     let lines: Vec<&str> = text.lines().collect();
     let rows = [
@@ -32,4 +32,17 @@ fn help_text_lists_commands_flags_and_exit_codes_ending_with_next() {
         assert!(lines.contains(&row), "missing {row:?} in:\n{text}");
     }
     assert_eq!(lines.last(), Some(&"next: ccxiu --json <command> ... to get one JSON answer"));
+    // The tokens-saved paragraph: the switches, files and variable a person or program acts on.
+    let tokens = [
+        "CODETEAM_SESSION",
+        "savings_line = false",
+        "state = false",
+        "~/.config/ccxiu/config.toml",
+        "~/.local/state/ccxiu/savings.jsonl",
+        "tokens_saved",
+        "characters / 4",
+    ];
+    for token in tokens {
+        assert!(text.contains(token), "missing {token:?} in:\n{text}");
+    }
 }

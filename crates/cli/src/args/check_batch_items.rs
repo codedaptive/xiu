@@ -6,12 +6,12 @@ use super::UsageError;
 const OPS: [(&str, &[&str]); 4] = [
     ("edit", &["symbol", "old_source", "new_source"]),
     ("edit_file", &["path", "old_string", "new_string"]),
-    ("move_file", &["path", "destination"]),
+    ("move_file", &["path"]),
     ("delete_file", &["path"]),
 ];
 
 /// Keys an item may carry beyond its op's needed ones; when present they must be strings.
-const OPTIONAL_TEXT: [&str; 2] = ["base_hash", "expected_hash"];
+const OPTIONAL_TEXT: [&str; 3] = ["base_hash", "expected_hash", "destination"];
 
 /// Checks a batch's `items`: a non-empty JSON array of objects, each with a known `op` and the keys that op needs.
 pub fn check_batch_items(items: &Value) -> Result<(), UsageError> {
