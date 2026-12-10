@@ -3,6 +3,7 @@ use crate::args::{Param, ParamKind, Verb};
 const HEAD: &str = "\
 usage: ccxiu [--json] [--quiet] [--repo <path>] <command> <main arguments> [--dry-run] [--<argument> <value>]
        ccxiu serve --mcp
+       ccxiu stats [--since <span>] [--json]
 
 Every command takes --dry-run: it writes nothing and answers as a real run would.
 
@@ -22,13 +23,15 @@ environment:
   CODECHI_REPO      the repository, when --repo is not given
   CODECHI_FORMAT    text or json
   CODECHI_NO_COLOR  1 turns colour off
+  CCXIU_TOKENS_SAVED  1 prints the tokens-saved line, 0 never
 
 tokens saved:
-  When CODETEAM_SESSION is set and a call wrote files, the text answer carries an estimate of the tokens saved
-  against reading those files whole, at characters / 4; it is an upper bound.
-  savings_line = false in ~/.config/ccxiu/config.toml turns the line off; tokens_saved stays in the JSON answer.
-  Each counted call appends one line to ~/.local/state/ccxiu/savings.jsonl.
-  state = false in the same config file stops the recording and the counting.
+  Every call that writes files records an estimate of the tokens saved against reading those files whole, at
+  characters / 4, as one line in ~/.local/state/ccxiu/savings.jsonl. A dry run records nothing.
+  The text answer prints `[ccxiu] saved ≈ N tokens (estimate)` only when the line is on; it is off by default.
+  CCXIU_TOKENS_SAVED=1 or 0 decides; else savings_line = true or false in ~/.config/ccxiu/config.toml decides;
+  else a CODETEAM_SESSION turns it on. tokens_saved is in the JSON answer either way.
+  ccxiu stats sums the recorded estimates per repository (default: the last 7 days).
 
 exit codes:
   0 done, or planned under --dry-run

@@ -12,6 +12,7 @@ fn cli_name_gives_each_verbs_word() {
         (Verb::Delete, "delete"),
         (Verb::Batch, "batch"),
         (Verb::Undo, "undo"),
+        (Verb::Stats, "stats"),
     ];
     for (verb, cli) in rows {
         assert_eq!(verb.cli_name(), cli, "{verb:?}");

@@ -42,5 +42,6 @@ fn description(verb: Verb) -> &'static str {
         Verb::Delete => "Delete a symbol, and with cascade the code only it uses.",
         Verb::Batch => "Write several changes as one, whole or not at all.",
         Verb::Undo => "Undo a written batch by its id.",
+        Verb::Stats => "Sum the recorded tokens-saved estimates per repository over a period (default 7 days).",
     }
 }

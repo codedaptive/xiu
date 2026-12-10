@@ -1,11 +1,13 @@
-use super::{commit_planned, plan_edit_file, read_current, request_json, resolve_repo_path, TingClient};
+use super::{commit_planned, request_json, resolve_repo_path};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{UsageError, VerbCall};
-use edits::EditFileRequest;
+use edits::{plan_edit_file, EditFileRequest, TingClient};
+use files::read_current;
 use std::path::Path;
 
 /// `edit-file` in the repository `repo`: reads the request (one the edits crate will not read, such as base_hash
-/// `absent`, is a usage error), resolves the path, reads the file, plans the edit and commits it.
+/// `absent`, is a usage error), resolves the path, reads the file, has the edits crate plan the edit (its parse
+/// check through `ting` included) and commits it.
 pub fn run_edit_file(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Result<Answer, UsageError> {
     let request: EditFileRequest =
         serde_json::from_value(request_json(call)).map_err(|error| UsageError { message: error.to_string() })?;
@@ -17,7 +19,7 @@ pub fn run_edit_file(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Res
         Ok(current) => current,
         Err(error) => return Ok(file_answer(call.verb, Outcome::Failed, Vec::new(), Some(error.to_string()))),
     };
-    Ok(match plan_edit_file(&path, &request, current.as_deref()) {
+    Ok(match plan_edit_file(repo, &path, &request, current.as_deref(), ting) {
         Ok(plan) => commit_planned(call.verb, plan, request.dry_run, repo, &target, ting),
         Err(refusal) => file_answer(call.verb, refusal.outcome.into(), Vec::new(), Some(refusal.reason)),
     })

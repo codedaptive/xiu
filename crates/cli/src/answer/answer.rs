@@ -12,7 +12,8 @@ pub struct Answer {
     pub files: Vec<FileChange>,
     /// The batch record's id, when the change was written as a batch.
     pub batch_id: Option<String>,
-    /// Why the command did not write, or, on a written or planned answer, the check it could not run and why.
+    /// Why the command did not write, or, on a written or planned answer, the edits crate's note: a check not run,
+    /// or Ting not told of the change, and why.
     pub reason: Option<String>,
     /// Names the caller may have meant, when a name was ambiguous or not found.
     pub candidates: Vec<String>,

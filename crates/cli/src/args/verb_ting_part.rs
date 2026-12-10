@@ -9,7 +9,7 @@ impl Verb {
             Verb::Edit => Some(Part::A),
             Verb::Rename | Verb::Delete => Some(Part::B),
             Verb::Move | Verb::Inline => Some(Part::C),
-            Verb::EditFile | Verb::Write | Verb::Batch | Verb::Undo => None,
+            Verb::EditFile | Verb::Write | Verb::Batch | Verb::Undo | Verb::Stats => None,
         }
     }
 }

@@ -8,6 +8,7 @@ What the binary `ccxiu` offers an agent. The rules behind it are in `docs/spec/S
 ```
 ccxiu [--json] [--quiet|-q] [--repo <path>] <command> <main arguments> [--dry-run] [--<argument> <value>]
 ccxiu serve --mcp
+ccxiu stats [--since <span>] [--json]
 ```
 
 The shared flags come before the command: `--help` (`-h`), `--describe`, `--version`, `--json`, `--quiet` (`-q`) and
@@ -27,6 +28,7 @@ The main arguments are given by position, not by flag:
 | `delete` | `<symbol>` |
 | `undo` | `<batch_id>` |
 | `batch` | none; it takes `--items` |
+| `stats` | none; it takes `[--since <n>d\|<n>h\|YYYY-MM-DD]`, needs no repository and no Ting, and ignores `--repo` |
 
 A main argument given as a flag exits 2. Every other argument is `--<name>` with `_` written as `-`, then its value
 (`--old-string x`, or `--old-string=x`). A flag argument (`--dry-run`, `--replace-all`) is bare, or followed by `true`
@@ -52,7 +54,7 @@ One answer per command. As JSON:
 | `outcome` | `written`, `planned`, `refused`, `stale`, `unavailable` or `failed` |
 | `files` | always there; each `{path, old_hash?, new_hash?, lines_changed, eol?}` |
 | `batch_id` | when the change was written as a batch |
-| `reason` | why nothing was written; or, on a written or planned answer, a check that was not run |
+| `reason` | why nothing was written; or, on a written or planned answer, a check that was not run, or Ting not told of the change, and why |
 | `candidates` | names the caller may have meant; only when there are some |
 | `recovered` | `{batch_id, action: "undone"}`: a batch a killed run left half-done, undone before this call |
 | `next` | the next step |
@@ -92,10 +94,7 @@ is refused.
 `new_string` are put in the file's own line ending before they are matched, so the file keeps its ending. `write`
 over an existing file that holds a line break also takes that file's ending.
 
-The new content goes to Ting's parse check before any write, dry runs included, when Ting answers part A. A file that
-would not parse is refused (exit 1) with the first error's line and column, both 1-based. If Ting is not reachable,
-fails, or has no parser for the file, the write goes ahead and `reason` says the parse check was not run. An answer
-from another folder's index is refused.
+The edits crate sends the new content to Ting's parse check before any write, dry runs included, when Ting answers part A. A file that would not parse is refused (exit 1) with the first error's line and column, both 1-based. If Ting is not reachable, fails, or has no parser for the file, the write goes ahead and `reason` says the parse check was not run. An answer from another folder's index is refused. After a good write the edits crate tells Ting of the change (A4). If Ting is not told, the write still stands, `reason` says Code Chi Ting was not told of the change (joined to any parse-check note with "; "), and the next line is `run ccting changed <path> once Code Chi Ting answers, or let its watcher catch up`.
 
 A write is atomic: `create` when `base_hash` is `absent`, replace otherwise. A disk failure is `failed` (exit 5).
 
@@ -110,28 +109,42 @@ exits 3 when `ting::answers` is false for its part, and exits 2 "not in this bui
 `ccxiu serve --mcp` speaks JSON-RPC 2.0 over stdio, one message per line, and ends when stdin ends (exit 5 if stdin or
 stdout fails). It answers `initialize`, `ping`, `tools/list` and `tools/call`; a message without an id gets no reply.
 
-The tools are `xiu_edit_file`, `xiu_write`, `xiu_edit`, `xiu_rename`, `xiu_move`, `xiu_inline` and `xiu_delete`. Each
-takes its command's named arguments, the main arguments too, plus `dry_run`. A call answers `content` (the answer's
-JSON as text), `structuredContent` (the answer's JSON) and `isError`, true when the answer is not `ok`. An unknown tool,
+The tools are `xiu_edit_file`, `xiu_write`, `xiu_edit`, `xiu_rename`, `xiu_move`, `xiu_inline`, `xiu_delete` and `xiu_stats`. Each
+takes its command's named arguments, the main arguments too, plus `dry_run`; `xiu_stats` takes `since`. A call answers `content` (the answer's
+JSON as text), `structuredContent` (the answer's JSON) and `isError`, true when the answer is not `ok`. `xiu_stats` answers `structuredContent` with the same JSON as `ccxiu stats --json`, and is never `isError`. An unknown tool,
 or arguments that fail the command's checks, answer error -32602. Unknown methods answer -32601 and text that is not
 JSON answers -32700.
 
 ## The tokens-saved line
 
-Described in `~/devlop/tao/docs/spec/SPEC-savings.md`. In a text answer, before `next:`:
+The line, printed before `next:` in a text answer, is:
 
-`[ccxiu] tokens saved ≈ N (P%) — this output ≈ X tok vs reading the F file(s) it changed ≈ B tok (estimate).`
+`[ccxiu] saved ≈ N tokens (estimate)`
 
-followed by a request to tell the user the total. Tokens are characters / 4, rounded half up. X is the answer as
-printed without the count: under `--json`, without the `tokens_saved` key. B is the changed files read whole, as
-they were before the write; a file the call created counts 0 but is still credited.
+N is grouped by commas. Tokens are characters / 4, rounded half up. N is the tokens of the changed files read whole, as
+they were before the write, less the tokens of the answer as printed without the count (under `--json`, without the
+`tokens_saved` key), and not below 0. A file the call created counts 0 but is still credited.
 
-- Only a `written` answer is counted, and only with `CODETEAM_SESSION` set to a plain name. A dry run is never counted.
-- Each file is credited once per session, by absolute path, and at most 8 files per call.
-- `~/.config/ccxiu/config.toml` holds `savings_line` and `state`, both true unless set. `savings_line = false` drops
-  the line from text answers; `tokens_saved` stays in JSON. `state = false` reads and writes no log, so nothing is
-  counted. A config file that cannot be read or parsed is ignored with a warning on stderr (none under `--quiet`).
-- `~/.local/state/ccxiu/savings.jsonl` gets one line per counted call: `time`, `folder`, `verb`, `output_tokens`,
+- The line is off by default. `CCXIU_TOKENS_SAVED` set to `1` or `0` decides first (any other value is ignored); else
+  `savings_line = true|false` in `~/.config/ccxiu/config.toml`; else a plain `CODETEAM_SESSION` turns it on.
+- `tokens_saved` is in every counted JSON answer, whether the line is on or off.
+- Every written answer is recorded; a dry run is not. A call with no session, or one that is not plain, is logged with
+  `"session":""` and credits its changed files, at most 8. A named session credits each file once, by absolute path.
+  A write whose files were all credited before in that session is still logged, with `"files":[]` and
+  `"baseline_tokens":0`, and counts 0; when the line is on it prints `saved ≈ 0`.
+- The config's only key is `savings_line`. Any other key, `state` included, means the file is ignored with one warning
+  on stderr (none under `--quiet`); so does a file that cannot be read or parsed.
+- `~/.local/state/ccxiu/savings.jsonl` gets one line per recorded call: `time`, `folder`, `verb`, `output_tokens`,
   `baseline_tokens`, `session`, `files`. At 16 MiB it becomes `savings.jsonl.1`, replacing the older one. A link at the
   log's path stops the write; a failure to write is silent.
 - The home folder is `HOME`, else `USERPROFILE`; on Windows `USERPROFILE` first.
+
+## stats
+
+`ccxiu stats [--since <span>]` sums `savings.jsonl.1` and `savings.jsonl` per folder, from `--since` (default 7 days).
+`<span>` is `<n>d`, `<n>h` or `YYYY-MM-DD` at UTC midnight; anything else exits 2. It needs no repository and no Ting,
+and exits 0 with an empty log. As JSON:
+
+`{"since","repos":[{"repo","calls","tokens_saved"}],"total":{"calls","tokens_saved"},"estimate"}`
+
+`repos` is ordered by `tokens_saved`, largest first. The text answer ends with `next:`.

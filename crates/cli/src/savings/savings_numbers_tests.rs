@@ -1,20 +1,19 @@
 use super::{savings_numbers, Savings};
 
 #[test]
-fn savings_numbers_gives_saved_and_percent() {
+fn savings_numbers_gives_baseline_output_and_saved() {
     let rows = [
-        // (files, baseline chars, output chars) -> (B, X, N, P)
-        ((1, 400, 100), (100, 25, 75, 75)),
-        ((2, 2_161_007, 400), (540_252, 100, 540_152, 99)),
+        // (baseline chars, output chars) -> (B, X, N)
+        ((400, 100), (100, 25, 75)),
+        ((2_161_007, 400), (540_252, 100, 540_152)),
         // The output outweighs the baseline: saved is floored at 0.
-        ((1, 40, 400), (10, 100, 0, 0)),
-        // A baseline of 0 tokens gives 0%.
-        ((1, 1, 0), (0, 0, 0, 0)),
-        // P rounds down: 2 of 3 is 66%.
-        ((3, 12, 4), (3, 1, 2, 66)),
+        ((40, 400), (10, 100, 0)),
+        ((1, 0), (0, 0, 0)),
+        // Half up: 6 characters are 2 tokens, 2 characters are 1.
+        ((6, 2), (2, 1, 1)),
     ];
-    for ((files, baseline, output), (b, x, n, p)) in rows {
-        let want = Savings { files, baseline_tokens: b, output_tokens: x, saved: n, percent: p };
-        assert_eq!(savings_numbers(files, baseline, output), want, "{files} {baseline} {output}");
+    for ((baseline, output), (b, x, n)) in rows {
+        let want = Savings { baseline_tokens: b, output_tokens: x, saved: n };
+        assert_eq!(savings_numbers(baseline, output), want, "{baseline} {output}");
     }
 }

@@ -16,20 +16,21 @@ fn tools_list_and_call() {
         "{{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}}\n",
         "{{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}}\n",
         "{{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{{\"name\":\"xiu_rename\",\"arguments\":{{\"symbol\":\"lib.rs::f\",\"new_name\":\"g\"}}}}}}\n",
-        "{{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{{\"name\":\"xiu_edit_file\",\"arguments\":{{\"path\":\"a.txt\",\"old_string\":\"old\",\"new_string\":\"new\"}}}}}}\n"
+        "{{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{{\"name\":\"xiu_edit_file\",\"arguments\":{{\"path\":\"a.txt\",\"old_string\":\"old\",\"new_string\":\"new\"}}}}}}\n",
+        "{{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{{\"name\":\"xiu_stats\",\"arguments\":{{\"since\":\"1d\"}}}}}}\n"
     )).unwrap();
     drop(input);
     let output = child.wait_with_output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let text = std::str::from_utf8(&output.stdout).unwrap();
     let lines: Vec<_> = text.lines().collect();
-    assert_eq!(lines.len(), 4, "{text}");
+    assert_eq!(lines.len(), 5, "{text}");
     assert_eq!(field(lines[0], "id"), "1");
     assert_eq!(field(lines[1], "id"), "2");
     assert_eq!(field(lines[2], "id"), "3");
     let tools = entries(field(field(lines[1], "result"), "tools"), '[', ']');
     let names: Vec<_> = tools.iter().map(|tool| field(tool, "name")).collect();
-    assert_eq!(names, ["\"xiu_edit\"", "\"xiu_edit_file\"", "\"xiu_write\"", "\"xiu_rename\"", "\"xiu_move\"", "\"xiu_inline\"", "\"xiu_delete\""]);
+    assert_eq!(names, ["\"xiu_edit\"", "\"xiu_edit_file\"", "\"xiu_write\"", "\"xiu_rename\"", "\"xiu_move\"", "\"xiu_inline\"", "\"xiu_delete\"", "\"xiu_stats\""]);
     for (name, params) in [
         ("\"xiu_edit\"", &["symbol", "old_source", "new_source", "base_hash"][..]),
         ("\"xiu_edit_file\"", &["path", "old_string", "new_string", "replace_all", "base_hash"][..]),
@@ -38,6 +39,7 @@ fn tools_list_and_call() {
         ("\"xiu_move\"", &["symbol", "target_path"][..]),
         ("\"xiu_inline\"", &["symbol", "delete"][..]),
         ("\"xiu_delete\"", &["symbol", "cascade", "allow_test_callers"][..]),
+        ("\"xiu_stats\"", &["since"][..]),
     ] {
         let tool = tools.iter().find(|tool| field(tool, "name") == name).unwrap();
         let schema = field(tool, "inputSchema");
@@ -62,4 +64,15 @@ fn tools_list_and_call() {
     let files = entries(field(answer, "files"), '[', ']');
     assert_eq!(field(files[0], "new_hash"), "\"7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c\"");
     assert_eq!(std::fs::read(scratch.repo.join("a.txt")).unwrap(), b"new\n");
+    assert_eq!(field(lines[4], "id"), "5");
+    let stats = field(field(lines[4], "result"), "structuredContent");
+    assert!(field(stats, "since").ends_with("Z\""));
+    assert_eq!(field(field(stats, "total"), "calls"), "1");
+    assert_eq!(field(field(stats, "total"), "tokens_saved"), "0");
+    let repos = entries(field(stats, "repos"), '[', ']');
+    assert_eq!(repos.len(), 1);
+    assert_eq!(field(repos[0], "repo"), format!("{:?}", scratch.repo.to_string_lossy()));
+    assert_eq!(field(repos[0], "calls"), "1");
+    assert_eq!(field(repos[0], "tokens_saved"), "0");
+    assert!(field(stats, "estimate").starts_with('"'));
 }

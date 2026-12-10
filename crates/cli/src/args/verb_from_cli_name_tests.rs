@@ -12,6 +12,7 @@ fn from_cli_name_finds_each_verb_and_nothing_else() {
         ("delete", Some(Verb::Delete)),
         ("batch", Some(Verb::Batch)),
         ("undo", Some(Verb::Undo)),
+        ("stats", Some(Verb::Stats)),
         ("serve", None),
         ("edit_file", None),
         ("xiu_edit", None),

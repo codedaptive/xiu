@@ -6,7 +6,8 @@ use super::{read_verb_args, Verb};
 fn read_verb_args_fills_positionals_and_named_arguments() {
     /// (verb, words, Ok((dry_run, args)) or Err(message))
     type Row = (Verb, &'static [&'static str], Result<(bool, Value), &'static str>);
-    let rows: [Row; 21] = [
+    let rows: [Row; 22] = [
+        (Verb::Stats, &["--since", "7d"], Ok((false, json!({"since": "7d"})))),
         (Verb::Rename, &["a.rs::f", "g", "--dry-run"], Ok((true, json!({"symbol": "a.rs::f", "new_name": "g"})))),
         (Verb::Rename, &["--dry-run", "a.rs::f", "g"], Ok((true, json!({"symbol": "a.rs::f", "new_name": "g"})))),
         (Verb::Move, &["f", "b.rs"], Ok((false, json!({"symbol": "f", "target_path": "b.rs"})))),

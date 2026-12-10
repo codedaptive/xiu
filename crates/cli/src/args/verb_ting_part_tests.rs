@@ -13,6 +13,7 @@ fn ting_part_follows_the_needs_ting_column() {
         (Verb::Delete, Some(Part::B)),
         (Verb::Batch, None),
         (Verb::Undo, None),
+        (Verb::Stats, None),
     ];
     for (verb, part) in rows {
         assert_eq!(verb.ting_part(), part, "{verb:?}");

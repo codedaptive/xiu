@@ -46,7 +46,7 @@ esac
     pub fn command(&self) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccxiu"));
         command.current_dir(&self.repo).env("PATH", self.root.join("empty-path"));
-        for key in ["CODETEAM_SESSION", "CODETEAM_ZONE_WALLS", "CODECHI_REPO", "CODECHI_FORMAT"] {
+        for key in ["CODETEAM_SESSION", "CCXIU_TOKENS_SAVED", "CODETEAM_ZONE_WALLS", "CODECHI_REPO", "CODECHI_FORMAT"] {
             command.env_remove(key);
         }
         for key in ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"] {

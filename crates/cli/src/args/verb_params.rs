@@ -78,6 +78,9 @@ const BATCH: &[Param] = &[param(
 
 const UNDO: &[Param] = &[main_arg("batch_id", "the id of the written batch to undo")];
 
+const STATS: &[Param] =
+    &[param("since", ParamKind::Text, false, "the period to sum: <n>d, <n>h or a date YYYY-MM-DD; default 7d")];
+
 impl Verb {
     /// The arguments the command takes, in order. `dry_run`, which every command takes, is not listed.
     pub fn params(self) -> &'static [Param] {
@@ -91,6 +94,7 @@ impl Verb {
             Verb::Delete => DELETE,
             Verb::Batch => BATCH,
             Verb::Undo => UNDO,
+            Verb::Stats => STATS,
         }
     }
 }

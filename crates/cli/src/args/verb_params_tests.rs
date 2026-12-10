@@ -9,7 +9,7 @@ type Row = (&'static str, ParamKind, bool, bool);
 #[test]
 fn params_lists_each_verbs_arguments_in_order() {
     // Written out from the surface spec's table of arguments.
-    let rows: [(Verb, &[Row]); 9] = [
+    let rows: [(Verb, &[Row]); 10] = [
         (
             Verb::Edit,
             &[("symbol", T, true, true), ("old_source", T, true, false), ("new_source", T, true, false), ("base_hash", T, false, false)],
@@ -38,6 +38,7 @@ fn params_lists_each_verbs_arguments_in_order() {
         ),
         (Verb::Batch, &[("items", ParamKind::Items, true, false)]),
         (Verb::Undo, &[("batch_id", T, true, true)]),
+        (Verb::Stats, &[("since", T, false, false)]),
     ];
     for (verb, expected) in rows {
         let got: Vec<_> = verb.params().iter().map(|p| (p.name, p.kind, p.required, p.positional)).collect();

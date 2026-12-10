@@ -1,9 +1,9 @@
 use super::answer_call;
 use crate::answer::{Answer, Outcome};
 use crate::args::{UsageError, Verb, VerbCall};
-use crate::file_verbs::TingClient;
+use edits::TingClient;
 use std::path::Path;
-use ting::{ParseCheckAnswer, Part, TingError};
+use ting::{ChangedAnswer, ParseCheckAnswer, Part, TingError};
 
 /// A Ting that answers every part, or none.
 struct FakeTing {
@@ -16,6 +16,10 @@ impl TingClient for FakeTing {
     }
 
     fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+        Err(TingError::NotAvailable)
+    }
+
+    fn changed(&self, _repo: &Path, _paths: &[&str]) -> Result<ChangedAnswer, TingError> {
         Err(TingError::NotAvailable)
     }
 }

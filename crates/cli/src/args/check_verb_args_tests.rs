@@ -10,7 +10,8 @@ fn map(value: Value) -> Map<String, Value> {
 fn check_verb_args_takes_out_dry_run_and_checks_each_argument() {
     /// (verb, args, Ok((dry_run, args left)) or Err(message))
     type Row = (Verb, Value, Result<(bool, Value), &'static str>);
-    let rows: [Row; 15] = [
+    let rows: [Row; 16] = [
+        (Verb::Stats, json!({}), Ok((false, json!({})))),
         (Verb::Rename, json!({"symbol": "a.rs::f", "new_name": "g"}), Ok((false, json!({"symbol": "a.rs::f", "new_name": "g"})))),
         (
             Verb::Rename,

@@ -1,5 +1,4 @@
 use super::mcp_tools;
-use crate::answer::{answer_json, Answer};
 use crate::args::{check_verb_args, UsageError, Verb, VerbCall};
 use serde_json::{json, Map, Value};
 
@@ -8,10 +7,11 @@ const METHOD_NOT_FOUND: i64 = -32601;
 const INVALID_PARAMS: i64 = -32602;
 
 /// Answers one JSON-RPC 2.0 message line from an MCP client. Returns the response line, or None for a
-/// notification (a message without an id), which gets no response.
+/// notification (a message without an id), which gets no response. `run` answers a checked tool call with the
+/// result's `structuredContent`.
 pub fn handle_mcp_message(
     line: &str,
-    run: &mut dyn FnMut(VerbCall) -> Result<Answer, UsageError>,
+    run: &mut dyn FnMut(VerbCall) -> Result<Value, UsageError>,
 ) -> Option<String> {
     let Ok(message) = serde_json::from_str::<Value>(line) else {
         return Some(response(Value::Null, Err((PARSE_ERROR, "the message is not JSON".to_string()))));
@@ -37,10 +37,12 @@ fn initialize(params: &Value) -> Value {
     })
 }
 
-/// Runs a `tools/call`: a built command's tool name, its arguments checked as the command line's are.
+/// Runs a `tools/call`: a built command's tool name, its arguments checked as the command line's are. The result is
+/// an error exactly when the structured answer's `ok` is `false`: a command's Answer carries `ok`, while the `stats`
+/// answer has none and is never an error.
 fn call_tool(
     params: &Value,
-    run: &mut dyn FnMut(VerbCall) -> Result<Answer, UsageError>,
+    run: &mut dyn FnMut(VerbCall) -> Result<Value, UsageError>,
 ) -> Result<Value, (i64, String)> {
     let name = params.get("name").and_then(Value::as_str).unwrap_or_default();
     let verb = Verb::from_mcp_name(name)
@@ -52,12 +54,11 @@ fn call_tool(
         Some(_) => return Err((INVALID_PARAMS, "`arguments` must be an object".to_string())),
     };
     let invalid = |error: UsageError| (INVALID_PARAMS, error.message);
-    let answer = run(check_verb_args(verb, arguments).map_err(invalid)?).map_err(invalid)?;
-    let structured = answer_json(&answer);
+    let structured = run(check_verb_args(verb, arguments).map_err(invalid)?).map_err(invalid)?;
     Ok(json!({
         "content": [{"type": "text", "text": structured.to_string()}],
+        "isError": structured.get("ok") == Some(&Value::Bool(false)),
         "structuredContent": structured,
-        "isError": !answer.ok(),
     }))
 }
 

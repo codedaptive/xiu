@@ -7,6 +7,7 @@ fn help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next() {
     let rows = [
         "usage: ccxiu [--json] [--quiet] [--repo <path>] <command> <main arguments> [--dry-run] [--<argument> <value>]",
         "       ccxiu serve --mcp",
+        "       ccxiu stats [--since <span>] [--json]",
         "  edit <symbol> --old-source <value> --new-source <value> [--base-hash <value>]",
         "  edit-file <path> --old-string <value> --new-string <value> [--replace-all] [--base-hash <value>]",
         "  write <path> --content <value> [--base-hash <value>]",
@@ -16,6 +17,7 @@ fn help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next() {
         "  delete <symbol> [--cascade <value>] [--allow-test-callers]",
         "  batch --items <value> (not in this build yet)",
         "  undo <batch_id> (not in this build yet)",
+        "  stats [--since <value>]",
         "  -h, --help        this text",
         "  --repo <path>     the repository to change (default: the current folder)",
         "  CODECHI_REPO      the repository, when --repo is not given",
@@ -35,8 +37,10 @@ fn help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next() {
     // The tokens-saved paragraph: the switches, files and variable a person or program acts on.
     let tokens = [
         "CODETEAM_SESSION",
-        "savings_line = false",
-        "state = false",
+        "CCXIU_TOKENS_SAVED",
+        "savings_line = true",
+        "ccxiu stats",
+        "[ccxiu] saved ≈",
         "~/.config/ccxiu/config.toml",
         "~/.local/state/ccxiu/savings.jsonl",
         "tokens_saved",

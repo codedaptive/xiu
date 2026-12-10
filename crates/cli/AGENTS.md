@@ -1,7 +1,7 @@
 # cli: the zone guide
 
 The cli zone: the binary `ccxiu`. It reads the command line, runs the command, and prints the answer as text or JSON
-with a fixed exit code. It also serves `ccxiu serve --mcp`, counts the tokens-saved line, and reads `batch` and
+with a fixed exit code. It also serves `ccxiu serve --mcp`, counts and records the tokens-saved estimate, answers `ccxiu stats`, and reads `batch` and
 `undo`, which then exit 2 "not in this build yet".
 
 It depends on `files`, `edits`, `ting` and `serde_json`. It does not depend on `refactor`, and the symbol
@@ -16,8 +16,8 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
 - `src/answer`: the `Answer`, its `Outcome`, and its text and JSON forms.
 - `src/exit`: `ExitCode` and the one mapping from outcome to exit code.
 - `src/run`: `run_main`, which the binary calls: one command line in, one exit code out.
-- `src/file_verbs`: `edit-file` and `write`: the path check, the plan, the parse check through Ting, the whole write.
-- `src/savings`: the tokens-saved count, its config file and its log.
+- `src/file_verbs`: edit-file and write: the path check, then the edits crate's plan (with its parse check through Ting) and whole write, and the answer from them.
+- `src/savings`: the tokens-saved count, the line switch, its config file, its log, and the `stats` sum.
 - `src/mcp`: the `serve --mcp` loop and its tool list.
 - `src/help`: the `--help`, `--describe` and `--version` text.
 
@@ -36,7 +36,7 @@ The checks are declared in `crates/cli/jin.toml`. Build and test through `make z
 - The ZITs pin `PATH` to an empty folder, so no `ccting` is found. The rows that need a parse check put a fake `ccting`
   first on `PATH`. That is unix only (`tests/surface/support.rs`).
 - The installed `ccting` exits 1 on `parse-check` in a folder it has not indexed, which is every scratch repository.
-  The cli treats any such error as "the parse check was not run" and goes ahead with the write (`parse_gate`).
+  The edits crate treats any such error as "the parse check was not run" and the write goes ahead (`edits::plan_edit_file`, `edits::plan_write`; the cli only passes the note on).
 - Any `match` on `ting::TingError` must handle `OutsideRepo`: it is refused (exit 1) and nothing is written.
 - A request folder runs `crates/cli/tests/accept` whole 4 times; after that, filter the run to the items concerned.
 - After a dependency change the first `ccjin` run can fail while cargo rewrites `Cargo.lock`. Save the lock lines, then
