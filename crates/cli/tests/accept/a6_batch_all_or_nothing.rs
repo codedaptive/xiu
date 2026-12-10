@@ -1,11 +1,11 @@
 //! Acceptance item A6: a `batch` is all or nothing (docs/spec/ACCEPT-xiu.md, Step 1).
 
-use crate::support::{ccxiu, item, sha256_hex, Scratch};
+use crate::support::{ccxiu, sha256_hex, Item, Scratch};
 
 #[test]
 #[ignore]
 fn a6_batch_all_or_nothing() {
-    let _item = item("A6", "batch with a stale last item changes nothing");
+    let _item = Item::new("A6", "batch with a stale last item changes nothing");
     let s = Scratch::new("a6");
     // (path, content, a word in it that each item replaces)
     let files = [

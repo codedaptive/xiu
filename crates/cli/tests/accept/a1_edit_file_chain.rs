@@ -1,16 +1,16 @@
 //! Acceptance item A1: an `edit-file` chain on the returned hash (docs/spec/ACCEPT-xiu.md, Step 1).
 
-use crate::support::{ccxiu, item, sha256_hex, Scratch};
+use crate::support::{ccxiu, sha256_hex, Item, Scratch};
 
 #[test]
 #[ignore]
 fn a1_edit_file_chain() {
-    let _item = item("A1", "edit-file chain on the returned hash");
+    let _item = Item::new("A1", "edit-file chain on the returned hash");
     let s = Scratch::new("a1");
     s.write("a.txt", b"hello world\n");
 
     let first = ccxiu(&s, "edit-file")
-        .arg("path", "a.txt")
+        .positional("a.txt")
         .arg("old_string", "hello")
         .arg("new_string", "howdy")
         .run();
@@ -21,7 +21,7 @@ fn a1_edit_file_chain() {
 
     // No read between the two edits: the second one's base_hash is the first one's answer.
     let second = ccxiu(&s, "edit-file")
-        .arg("path", "a.txt")
+        .positional("a.txt")
         .arg("old_string", "world")
         .arg("new_string", "there")
         .arg("base_hash", &hash)

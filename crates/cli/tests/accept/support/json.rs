@@ -1,7 +1,5 @@
-//! A small JSON value for ccxiu's `--json` answers: the acceptance target uses std only, so no serde. The reader
-//! itself is in json_parser.rs.
-
-use super::json_parser::Parser;
+//! A small JSON value for ccxiu's `--json` answers: the acceptance target uses std only, so no serde. parse.rs
+//! builds it from text.
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Json {
@@ -11,11 +9,6 @@ pub enum Json {
     Str(String),
     Arr(Vec<Json>),
     Obj(Vec<(String, Json)>),
-}
-
-/// Parses `text` as exactly one JSON value, with whitespace allowed around it.
-pub fn parse(text: &str) -> Result<Json, String> {
-    Parser::new(text).document()
 }
 
 impl Json {
@@ -44,13 +37,6 @@ impl Json {
     pub fn as_array(&self) -> Option<&[Json]> {
         match self {
             Json::Arr(items) => Some(items),
-            _ => None,
-        }
-    }
-
-    pub fn as_bool(&self) -> Option<bool> {
-        match self {
-            Json::Bool(b) => Some(*b),
             _ => None,
         }
     }

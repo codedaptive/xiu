@@ -1,7 +1,7 @@
 //! Acceptance item A3: `edit-file` matches across line endings and keeps the file's own
 //! (docs/spec/ACCEPT-xiu.md, Step 1).
 
-use crate::support::{ccxiu, item, parse, Scratch};
+use crate::support::{ccxiu, parse, Item, Scratch};
 
 /// One case: the file's name and bytes, the edit's old and new text, the bytes and `eol` expected after.
 struct Row {
@@ -35,7 +35,7 @@ const ROWS: [Row; 2] = [
 #[test]
 #[ignore]
 fn a3_line_endings() {
-    let _item = item("A3", "edit-file across line endings keeps the file's endings");
+    let _item = Item::new("A3", "edit-file across line endings keeps the file's endings");
     let s = Scratch::new("a3");
     let failures: Vec<String> = ROWS.iter().filter_map(|row| check(&s, row)).collect();
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
@@ -44,7 +44,7 @@ fn a3_line_endings() {
 fn check(s: &Scratch, row: &Row) -> Option<String> {
     s.write(row.file, row.before);
     let run = ccxiu(s, "edit-file")
-        .arg("path", row.file)
+        .positional(row.file)
         .arg("old_string", row.old_string)
         .arg("new_string", row.new_string)
         .run();

@@ -1,4 +1,4 @@
-//! The recursive-descent reader behind `json::parse`: strings with every escape (surrogate pairs included),
+//! The recursive-descent reader behind `parse`: strings with every escape (surrogate pairs included),
 //! numbers with sign, fraction and exponent.
 
 use super::json::Json;

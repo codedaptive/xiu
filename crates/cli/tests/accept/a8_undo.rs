@@ -1,11 +1,11 @@
 //! Acceptance item A8: `undo <batch_id>` restores a finished batch (docs/spec/ACCEPT-xiu.md, Step 1).
 
-use crate::support::{ccxiu, diff, item, sha256_hex, snapshot, Scratch};
+use crate::support::{ccxiu, diff, sha256_hex, snapshot, Item, Scratch};
 
 #[test]
 #[ignore]
 fn a8_undo() {
-    let _item = item("A8", "undo restores every file of a finished batch");
+    let _item = Item::new("A8", "undo restores every file of a finished batch");
     let s = Scratch::new("a8");
     let files = [("u1.txt", "uniform one\n"), ("u2.txt", "uniform two\n"), ("u3.txt", "uniform three\n")];
     for (path, text) in files {

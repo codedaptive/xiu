@@ -1,7 +1,7 @@
 //! The report line for one acceptance item: held for the length of the item's test, it writes the verdict when
 //! dropped, so a panicking item still reports FAIL.
 
-use super::ccxiu::binary;
+use super::binary::binary;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::Path;
@@ -11,8 +11,10 @@ pub struct Item {
     title: &'static str,
 }
 
-pub fn item(id: &'static str, title: &'static str) -> Item {
-    Item { id, title }
+impl Item {
+    pub fn new(id: &'static str, title: &'static str) -> Item {
+        Item { id, title }
+    }
 }
 
 impl Drop for Item {
