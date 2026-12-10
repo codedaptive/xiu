@@ -52,7 +52,7 @@ fn read_verb_args_fills_positionals_and_named_arguments() {
             Err(message) => assert_eq!(got.map_err(|error| error.message), Err(message.to_string()), "{verb:?} {words:?}"),
         }
     }
-    // The contract fixes the message's start; the rest is the JSON reader's own words.
+    // The message starts with the flag and `is not JSON`; the rest is the JSON reader's own words.
     let not_json = read_verb_args(Verb::Batch, &["--items".to_string(), "[{".to_string()]).map_err(|error| error.message);
     assert!(not_json.as_ref().is_err_and(|message| message.starts_with("`--items` is not JSON: ")), "{not_json:?}");
 }
