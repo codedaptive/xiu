@@ -7,9 +7,11 @@ humans and AI agents to the maintained sources.
 
 ## Status
 
-Gamma, version 0.1.0-gamma1: usable today and moving fast; the full beta comes before Christmas. Gamma releases are
-GitHub pre-releases with zips and tarballs and minisign-signed checksums, installed with install.sh (macOS, Linux)
-or install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
+Gamma, moving fast; the full beta comes before Christmas. Today the library crates (files, edits, refactor, ting) work
+and have tests; the `ccxiu` binary builds but has no commands yet. No release is published: install.sh and install.ps1
+carry placeholder signing keys and refuse to install. The planned first release, v0.1.0-gamma1, is a GitHub
+pre-release with zips and tarballs and minisign-signed checksums, installed with install.sh (macOS, Linux) or
+install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
 
 ## Start here
 
@@ -28,6 +30,8 @@ or install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
 A specification says what Xiu must do. It does not say the code already does it. For what is built, read the code.
 
 ## The facts an agent needs
+
+This is the surface the specification defines. None of these commands is wired in the binary yet.
 
 - Binary: `ccxiu`, the `ccxiu` bin of the `cli` package (crates/cli). Use `ccxiu` in scripts, hooks and MCP
   configuration.
