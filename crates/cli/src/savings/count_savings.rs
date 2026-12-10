@@ -15,9 +15,10 @@ use crate::answer::{Answer, Outcome};
 /// Returns the numbers and whether the line is switched on, or None when nothing is counted: no plain
 /// `CODETEAM_SESSION`, an answer that wrote nothing (a dry run is never counted), `state = false` in the config, or
 /// no changed file that is new to this session and can be read. Each changed file is credited once per session,
-/// keyed by its absolute path in the log's lines, `savings.jsonl.1` and then `savings.jsonl`. A config file that is
+/// keyed by its absolute path, as found in the lines of `savings.jsonl.1` and `savings.jsonl`. A config file that is
 /// there but cannot be read or parsed is reported through `warn` and leaves both switches on. The log is never
-/// written through a link, is kept under 16 MiB with one older file, and a failure to write it is silent.
+/// written through a link found at its path beforehand (see `append_savings_log` for the open), is rolled over to one
+/// older file at 16 MiB, and a failure to write it is silent.
 pub fn count_savings(
     answer: &Answer,
     output_chars: u64,
