@@ -6,8 +6,8 @@ use crate::{delete_file, FilesError};
 use std::iter;
 use std::path::Path;
 
-/// `record_file` is the record's own path. A file at neither side refuses the whole record: nothing is touched and
-/// the record is kept. With dry_run nothing is written or deleted.
+/// `record_file` is the record's own path; a refusal names it relative to `root`. A file at neither side refuses the
+/// whole record: nothing is touched and the record is kept. With dry_run nothing is written or deleted.
 pub(crate) fn recover_record(
     root: &Path,
     record_file: &Path,
@@ -19,7 +19,7 @@ pub(crate) fn recover_record(
             path,
             reason: format!(
                 "matches neither side of batch record {}; nothing in that batch was touched",
-                record_file.display()
+                record_file.strip_prefix(root).unwrap_or(record_file).display()
             ),
         },
         other => other,

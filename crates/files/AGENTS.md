@@ -16,8 +16,8 @@ Its public API is in `crates/files/INTERFACE.md`.
 
 Unit tests (`ccjin run --level unit crates/files`): the pure tests. The disk tests run with the zone tests.
 
-Zone tests (`tests/` and `src/integration/`): `files-zone`. The batch disk tests are in `src/integration/` (17 files);
-`tests/support/mod.rs` serves the `tests/` ZITs.
+Zone tests (`tests/` and `src/integration/`): `files-zone`. The batch disk tests are in `src/integration/`;
+`tests/support/` serves the `tests/` ZITs.
 
 Check: `make zone-check DIR=crates/files`.
 

@@ -1,21 +1,26 @@
-//! prepare_batch: recognise a repeat, or check every item against the disk and build the batch's pending record.
+//! prepare_batch: refuse a path check_batch_path refuses, then recognise a repeat, or check every item against the
+//! disk and build the batch's pending record.
 
 use super::{BatchItem, BatchOutcome};
-use crate::record::{current_hash, read_record, record_path, record_sides, to_hex};
+use crate::record::{check_batch_path, current_hash, read_record, record_path, record_sides, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::{hash_bytes, read_current, FilesError};
 use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-/// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was.
+/// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
+/// checked before the disk is read, so a refused path reads nothing.
 pub(crate) fn prepare_batch(
     root: &Path,
     canonical: &[u8],
     items: &[BatchItem],
 ) -> Result<(BatchRecord, BatchOutcome), FilesError> {
-    let batch_id = hash_bytes(canonical);
     let changes: Vec<FileChange> = items.iter().map(item_change).collect();
+    for change in &changes {
+        std::iter::once(&change.path).chain(&change.destination).try_for_each(|path| check_batch_path(path))?;
+    }
+    let batch_id = hash_bytes(canonical);
     if let Some(record) = finished_record(root, &batch_id)? {
         return Ok((record, BatchOutcome { batch_id, files: changes, already_done: true }));
     }

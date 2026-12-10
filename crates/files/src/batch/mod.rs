@@ -14,6 +14,7 @@ mod recover;
 mod recover_record;
 mod recovered;
 mod recovery_action;
+mod relative_error;
 mod stop_after;
 mod sweep_temps;
 mod undo_batch;
@@ -22,6 +23,8 @@ mod write_record;
 mod recovered_tests;
 #[cfg(test)]
 mod recovery_action_tests;
+#[cfg(test)]
+mod relative_error_tests;
 #[cfg(test)]
 mod stop_after_tests;
 
@@ -40,6 +43,7 @@ pub(crate) use done_record::done_record;
 pub(crate) use pending_records::pending_records;
 pub(crate) use prepare_batch::prepare_batch;
 pub(crate) use recover_record::recover_record;
+pub(crate) use relative_error::relative_error;
 pub(crate) use stop_after::stop_after;
 pub(crate) use sweep_temps::sweep_temps;
 pub(crate) use write_record::write_record;
