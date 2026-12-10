@@ -1,6 +1,6 @@
 //! Acceptance item A9: one case for every exit code in SPEC-xiu-surface.md (docs/spec/ACCEPT-xiu.md, Step 1).
 
-use crate::support::{ccxiu, item, parse, sha256_hex, Json, Run, Scratch};
+use crate::support::{ccxiu, parse, sha256_hex, Item, Json, Run, Scratch};
 use std::fs;
 use std::path::Path;
 
@@ -18,7 +18,7 @@ struct Row<'a> {
 #[test]
 #[ignore]
 fn a9_exit_codes() {
-    let _item = item("A9", "every exit code shown by one case");
+    let _item = Item::new("A9", "every exit code shown by one case");
     let s = Scratch::new("a9-codes");
     for path in ["e0.txt", "e1.txt", "e4.txt", "ro/f.txt"] {
         s.write(path, TEXT);
@@ -26,7 +26,7 @@ fn a9_exit_codes() {
     s.write("lib.rs", LIB);
     let no_ting = s.empty_dir("no-ccting").to_string_lossy().into_owned();
     let edit_file = |path: &str, old: &str| {
-        ccxiu(&s, "edit-file").arg("path", path).arg("old_string", old).arg("new_string", "gamma")
+        ccxiu(&s, "edit-file").positional(path).arg("old_string", old).arg("new_string", "gamma")
     };
     let rows = vec![
         Row { code: 0, outcome: Some("written"), unchanged: None, run: Box::new(|| edit_file("e0.txt", "beta").run()) },
@@ -44,7 +44,7 @@ fn a9_exit_codes() {
             // PATH holds only an empty folder, so no ccting is reachable.
             run: Box::new(|| {
                 ccxiu(&s, "edit")
-                    .arg("symbol", "lib.rs::f")
+                    .positional("lib.rs::f")
                     .arg("old_source", "fn f() {}")
                     .arg("new_source", "fn f() { }")
                     .env("PATH", &no_ting)

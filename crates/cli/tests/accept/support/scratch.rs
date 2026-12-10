@@ -19,17 +19,18 @@ impl Scratch {
         fs::create_dir_all(&raw).expect("create scratch folder");
         // Canonical, so paths compare equal to what ccxiu reports (macOS: /var is /private/var).
         let base = fs::canonicalize(&raw).expect("canonicalize scratch folder");
-        let repo = base.join("repo");
-        let home = base.join("home");
-        fs::create_dir_all(&repo).expect("create repo folder");
-        fs::create_dir_all(&home).expect("create home folder");
+        // The value exists before anything else can fail, so a failing create or git init panics with it alive
+        // and Drop removes the folder.
+        let scratch = Scratch { repo: base.join("repo"), home: base.join("home"), base };
+        fs::create_dir_all(&scratch.repo).expect("create repo folder");
+        fs::create_dir_all(&scratch.home).expect("create home folder");
         let status = Command::new("git")
             .args(["-c", "init.defaultBranch=main", "init", "-q"])
-            .current_dir(&repo)
+            .current_dir(&scratch.repo)
             .status()
             .expect("run git init");
-        assert!(status.success(), "git init failed in {}", repo.display());
-        Scratch { base, repo, home }
+        assert!(status.success(), "git init failed in {}", scratch.repo.display());
+        scratch
     }
 
     pub fn repo(&self) -> &Path {
@@ -38,10 +39,6 @@ impl Scratch {
 
     pub fn home(&self) -> &Path {
         &self.home
-    }
-
-    pub fn base(&self) -> &Path {
-        &self.base
     }
 
     pub fn path(&self, rel: &str) -> PathBuf {

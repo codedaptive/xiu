@@ -1,20 +1,26 @@
 //! Shared support for the acceptance items: scratch repositories, running ccxiu, reading its JSON answer,
 //! SHA-256, the report line and folder snapshots.
 
-// Each item uses only some of these helpers; the rest would warn as unused in that item's view.
-#![allow(dead_code)]
-
-pub mod ccxiu;
-pub mod json;
+mod binary;
+mod call;
+mod ccxiu;
+mod diff;
+mod item;
+mod json;
 mod json_parser;
-pub mod report;
-pub mod scratch;
-pub mod sha256;
-pub mod tree;
+mod parse;
+mod run;
+mod scratch;
+mod sha256;
+mod snapshot;
 
-pub use ccxiu::{ccxiu, Call, Run};
-pub use json::{parse, Json};
-pub use report::item;
+pub use call::Call;
+pub use ccxiu::ccxiu;
+pub use diff::diff;
+pub use item::Item;
+pub use json::Json;
+pub use parse::parse;
+pub use run::Run;
 pub use scratch::Scratch;
 pub use sha256::sha256_hex;
-pub use tree::{diff, snapshot};
+pub use snapshot::snapshot;

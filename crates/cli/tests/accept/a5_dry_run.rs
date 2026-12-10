@@ -1,15 +1,15 @@
 //! Acceptance item A5: `--dry-run` writes nothing and returns the planned change (docs/spec/ACCEPT-xiu.md, Step 1).
 //!
-//! The rows are Step 1's verbs: edit-file, write, batch and undo. Batch items are passed as one JSON array in
-//! `--items` (the call helper's pick); undo takes the batch id as its positional argument, as ACCEPT A8 writes
-//! `undo <batch_id>`.
+//! The rows are Step 1's verbs: edit-file, write, batch and undo, in the command-line form support/call.rs
+//! describes.
 
-use crate::support::{ccxiu, diff, item, parse, sha256_hex, snapshot, Call, Scratch};
+use crate::support::{ccxiu, diff, parse, sha256_hex, snapshot, Call, Item, Scratch};
+use std::collections::BTreeSet;
 
 #[test]
 #[ignore]
 fn a5_dry_run() {
-    let _item = item("A5", "--dry-run writes nothing and returns the planned change");
+    let _item = Item::new("A5", "--dry-run writes nothing and returns the planned change");
     let s = Scratch::new("a5");
     s.write("a.txt", b"alpha\n");
     s.write("b.txt", b"beta\n");
@@ -37,17 +37,21 @@ fn a5_dry_run() {
         sha256_hex(b"gamma\n")
     );
     let alpha_hash = sha256_hex(b"alpha\n");
-    let rows: Vec<(&str, Call)> = vec![
-        ("edit-file", ccxiu(&s, "edit-file").arg("path", "a.txt")
-            .arg("old_string", "alpha").arg("new_string", "ALPHA")),
-        ("write new", ccxiu(&s, "write").arg("path", "new.txt").arg("content", "x\n").arg("base_hash", "absent")),
-        ("write existing", ccxiu(&s, "write").arg("path", "a.txt").arg("content", "y\n").arg("base_hash", &alpha_hash)),
-        ("batch", ccxiu(&s, "batch").arg("items", &dry_items)),
-        ("undo", ccxiu(&s, "undo").positional(&batch_id)),
+    // (row, call, every path the real call would write). For the move, its source is enough: where the plan
+    // names the destination is the binary's pick.
+    let rows: Vec<(&str, Call, &[&str])> = vec![
+        ("edit-file", ccxiu(&s, "edit-file").positional("a.txt")
+            .arg("old_string", "alpha").arg("new_string", "ALPHA"), &["a.txt"]),
+        ("write new", ccxiu(&s, "write").positional("new.txt").arg("content", "x\n").arg("base_hash", "absent"),
+            &["new.txt"]),
+        ("write existing", ccxiu(&s, "write").positional("a.txt").arg("content", "y\n").arg("base_hash", &alpha_hash),
+            &["a.txt"]),
+        ("batch", ccxiu(&s, "batch").arg("items", &dry_items), &["a.txt", "b.txt", "c.txt"]),
+        ("undo", ccxiu(&s, "undo").positional(&batch_id), &["d.txt"]),
     ];
 
     let mut failures = Vec::new();
-    for (name, call) in rows {
+    for (name, call, paths) in rows {
         let run = call.flag("--dry-run").run();
         let changed = diff(&before, &snapshot(s.repo()));
         let mut wrong = Vec::new();
@@ -60,9 +64,17 @@ fn a5_dry_run() {
         if outcome.as_deref() != Some("planned") {
             wrong.push(format!("outcome {outcome:?}, expected planned"));
         }
-        let planned = answer.as_ref().and_then(|a| a.get("files")).and_then(|f| f.as_array()).map_or(0, <[_]>::len);
-        if planned == 0 {
-            wrong.push("files is empty, expected the planned change".to_string());
+        let planned: BTreeSet<&str> = answer
+            .as_ref()
+            .and_then(|a| a.get("files"))
+            .and_then(|f| f.as_array())
+            .into_iter()
+            .flatten()
+            .filter_map(|file| file.get("path").and_then(|p| p.as_str()))
+            .collect();
+        let missing: Vec<&str> = paths.iter().copied().filter(|path| !planned.contains(path)).collect();
+        if !missing.is_empty() {
+            wrong.push(format!("files[].path {planned:?} lacks {missing:?}"));
         }
         if !changed.is_empty() {
             wrong.push(format!("folder changed: {}", changed.join(", ")));
