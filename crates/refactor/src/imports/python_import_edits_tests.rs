@@ -36,6 +36,18 @@ fn python_import_edits_rows() {
             vec![],
             Ok(vec![del(2)]),
         ),
+        (
+            "aliased old with the plain name already imported: replaced, alias kept",
+            vec![(1, "from pkg.new import receipt"), (2, "from pkg.old import receipt as r")],
+            vec![],
+            Ok(vec![rep(2, "from pkg.new import receipt as r")]),
+        ),
+        (
+            "plain old with only an alias already imported: replaced in place",
+            vec![(1, "from pkg.new import receipt as r"), (2, "from pkg.old import receipt")],
+            vec![],
+            Ok(vec![rep(2, NEW)]),
+        ),
         ("already imported adds nothing", vec![(1, "from pkg.new import receipt")], vec![], Ok(vec![])),
         (
             "other names kept",
