@@ -1,0 +1,9 @@
+# The refactor crate's unit tests (ZUTs): its library tests through test_one.sh. ccjin runs a check in its
+# jin.toml's folder and reads covers from there, so the run steps up to the repository root, where test_one.sh
+# takes its crates/ paths.
+[[check]]
+id     = "refactor-unit"
+kind   = "command"
+run    = "sh -c 'cd ../.. && sh scripts/test_one.sh crates/refactor unit'"
+covers = ["."]
+level  = "unit"
