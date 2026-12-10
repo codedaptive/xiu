@@ -1,21 +1,46 @@
 //! Xiu's refactor lane: rename, delete with cascade, move, inline, and each language's import writer.
 //! The crate holds the removal of one symbol's lines from a file's content, with its target check, and delete's
-//! refusal decision and cascade driver, which take Ting's B2 and B3 answers as data.
+//! refusal decision and cascade driver, which take Ting's B2 and B3 answers as data. It also holds rename's pure
+//! rewrite: Ting's B1 places, as byte spans, applied to file contents.
 
 mod delete;
+mod file_places;
+mod file_rewrite;
+mod line_of;
+mod matches_whole_name;
+mod order_places;
+mod place;
+mod place_kind;
+mod plan_refusal;
+mod refusal;
 mod remove_refusal;
 mod remove_symbol_lines;
 mod removed_symbol;
+mod rename_test_name;
 
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
     delete_cascade,
 };
+pub use file_places::FilePlaces;
+pub use file_rewrite::FileRewrite;
+pub use place::Place;
+pub use place_kind::PlaceKind;
+pub use plan_refusal::PlanRefusal;
+pub use refusal::Refusal;
 pub use remove_refusal::RemoveRefusal;
 pub use remove_symbol_lines::remove_symbol_lines;
 pub use removed_symbol::RemovedSymbol;
 
 #[cfg(test)]
+mod line_of_tests;
+#[cfg(test)]
+mod matches_whole_name_tests;
+#[cfg(test)]
+mod order_places_tests;
+#[cfg(test)]
 mod remove_refusal_tests;
 #[cfg(test)]
 mod remove_symbol_lines_tests;
+#[cfg(test)]
+mod rename_test_name_tests;
