@@ -14,7 +14,13 @@ enum Case {
     NewSession,
     TenFiles,
     SwitchOff,
+    StateOff,
+    Planned,
     BadConfig,
+    Rotation,
+    OlderKey,
+    #[cfg(unix)]
+    UnreadableConfig,
     #[cfg(unix)]
     Symlink,
 }
@@ -34,7 +40,7 @@ fn count_savings(case: Case) {
         .collect();
     let answer = Answer {
         verb: Verb::Write,
-        outcome: Outcome::Written,
+        outcome: if matches!(case, Case::Planned) { Outcome::Planned } else { Outcome::Written },
         files,
         batch_id: None,
         reason: None,
@@ -43,13 +49,43 @@ fn count_savings(case: Case) {
         next: String::new(),
         tokens_saved: 0,
     };
-    let mut vars = HashMap::from([("HOME", home.to_string_lossy().into_owned())]);
+    let mut vars = HashMap::from([
+        ("HOME", home.to_string_lossy().into_owned()),
+        ("USERPROFILE", home.to_string_lossy().into_owned()),
+    ]);
     if !matches!(case, Case::NoSession) {
         vars.insert("CODETEAM_SESSION", if matches!(case, Case::InvalidSession) { "a/b" } else { "session-one" }.into());
     }
-    if matches!(case, Case::SwitchOff | Case::BadConfig) {
+    if matches!(case, Case::SwitchOff | Case::StateOff | Case::BadConfig) {
         fs::create_dir_all(config.parent().unwrap()).unwrap();
-        fs::write(&config, if matches!(case, Case::SwitchOff) { "savings_line = false\n" } else { "not toml\n" }).unwrap();
+        let contents = match case {
+            Case::SwitchOff => "savings_line = false\n",
+            Case::StateOff => "state = false\n",
+            _ => "not toml\n",
+        };
+        fs::write(&config, contents).unwrap();
+    }
+    let older_log = log.with_file_name("savings.jsonl.1");
+    if matches!(case, Case::Rotation | Case::OlderKey) {
+        fs::create_dir_all(log.parent().unwrap()).unwrap();
+        if matches!(case, Case::Rotation) {
+            fs::write(&log, vec![b'x'; 16 * 1024 * 1024]).unwrap();
+            fs::write(&older_log, "old backup").unwrap();
+        } else {
+            let file = scratch.repo.join("file0.txt");
+            fs::write(&older_log, format!("{{\"session\":\"session-one\",\"files\":[{:?}]}}\n", file.to_string_lossy())).unwrap();
+        }
+    }
+    #[cfg(unix)]
+    if matches!(case, Case::UnreadableConfig) {
+        use std::os::unix::fs::PermissionsExt;
+        fs::create_dir_all(config.parent().unwrap()).unwrap();
+        fs::write(&config, "savings_line = false\n").unwrap();
+        fs::set_permissions(config.parent().unwrap(), fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::read_dir(config.parent().unwrap()).is_ok() {
+            fs::set_permissions(config.parent().unwrap(), fs::Permissions::from_mode(0o700)).unwrap();
+            return;
+        }
     }
     #[cfg(unix)]
     let target = if matches!(case, Case::Symlink) {
@@ -64,7 +100,12 @@ fn count_savings(case: Case) {
 
     let mut warnings = Vec::new();
     let result = cli::count_savings(&answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
-    if matches!(case, Case::NoSession | Case::InvalidSession) {
+    #[cfg(unix)]
+    if matches!(case, Case::UnreadableConfig) {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(config.parent().unwrap(), fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    if matches!(case, Case::NoSession | Case::InvalidSession | Case::StateOff | Case::Planned | Case::OlderKey) {
         assert_eq!(result, None);
         assert!(!log.exists());
         assert!(warnings.is_empty());
@@ -76,9 +117,13 @@ fn count_savings(case: Case) {
         Savings { files: 1, baseline_tokens: 10, output_tokens: 2, saved: 8, percent: 80 }
     };
     assert_eq!(result, Some((expected, !matches!(case, Case::SwitchOff))));
-    if matches!(case, Case::BadConfig) {
+    #[cfg(unix)]
+    let unreadable = matches!(case, Case::UnreadableConfig);
+    #[cfg(not(unix))]
+    let unreadable = false;
+    if matches!(case, Case::BadConfig) || unreadable {
         assert_eq!(warnings.len(), 1);
-        assert!(warnings[0].starts_with("ccxiu: ignoring"));
+        assert!(warnings[0].starts_with("ccxiu: ignoring ~/.config/ccxiu/config.toml:"));
     } else {
         assert!(warnings.is_empty());
     }
@@ -86,6 +131,10 @@ fn count_savings(case: Case) {
     if let Some(target) = target {
         assert_eq!(fs::read_to_string(target).unwrap(), "untouched");
         return;
+    }
+    if matches!(case, Case::Rotation) {
+        assert_eq!(fs::metadata(&older_log).unwrap().len(), 16_777_216);
+        assert_eq!(fs::read(&older_log).unwrap(), vec![b'x'; 16 * 1024 * 1024]);
     }
     let text = fs::read_to_string(&log).unwrap();
     assert!(text.ends_with('\n'));
@@ -131,8 +180,15 @@ savings_rows! {
     same_file_new_session => NewSession,
     ten_files => TenFiles,
     switch_off => SwitchOff,
+    state_off => StateOff,
+    planned => Planned,
     bad_config => BadConfig,
+    rotation => Rotation,
+    older_key => OlderKey,
 }
 
 #[cfg(unix)]
-savings_rows! { symlink_log => Symlink }
+savings_rows! {
+    unreadable_config => UnreadableConfig,
+    symlink_log => Symlink,
+}
