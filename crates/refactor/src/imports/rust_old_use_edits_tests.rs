@@ -47,7 +47,8 @@ fn rust_old_use_edits_rows() {
         let import = ImportLine { line: 3, text: text.to_string(), names: vec![], from: String::new() };
         let parsed = parse_rust_use(&import).expect("a readable use");
         let entry = parsed.names.iter().find(|entry| entry.name == "receipt").cloned().expect("receipt named");
-        let edits = rust_old_use_edits(&[(parsed, entry)], "crate::new", &mut bound, 9);
-        assert_eq!((edits, bound), (expected, bound_after), "row {name:?}");
+        let file = ["", "", text];
+        let edits = rust_old_use_edits(&[(parsed, entry)], "crate::new", &mut bound, 9, &file);
+        assert_eq!((edits, bound), (Ok(expected), bound_after), "row {name:?}");
     }
 }

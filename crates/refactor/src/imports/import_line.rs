@@ -5,8 +5,10 @@
 pub struct ImportLine {
     /// The 1-based number of the import's first line.
     pub line: usize,
-    /// The import's whole text, its lines joined by '\n' when it spans several; a trailing '\r' on a line may be
-    /// present and is ignored.
+    /// The import's text as Ting gives it: from its keyword (`use`, `from`, `import`) to its end (`;` in Rust, the
+    /// closing `)` of a parenthesized Python import), its lines joined by '\n' when it spans several, with no
+    /// indentation, trailing comment or attribute. The writers take the indentation, the trailing comment and any
+    /// attribute lines from the file's own lines at `line`.
     pub text: String,
     /// The names the import brings in.
     pub names: Vec<String>,

@@ -6,8 +6,8 @@ const NEW: &str = "from pkg.new import receipt";
 const UNREAD: &str = "an import form the writer does not read";
 const SAME: &str = "a different item of the same name";
 
-// One row: name, the imports (line, text), the file's leading lines, the expected answer. The item is `receipt`,
-// moved from `pkg.old` to `pkg.new`.
+// One row: name, the imports (line, Ting's text), the file's lines (none: each import's text at its line), the
+// expected answer. The item is `receipt`, moved from `pkg.old` to `pkg.new`.
 type Row = (
     &'static str,
     Vec<(usize, &'static str)>,
@@ -82,12 +82,6 @@ fn python_import_edits_rows() {
         ("relative", vec![(4, "from .old import receipt")], vec![], refused(4, "a relative import")),
         ("future", vec![(1, "from __future__ import receipt")], vec![], refused(1, "a __future__ import")),
         (
-            "indented",
-            vec![(5, "    from pkg.old import receipt")],
-            vec![],
-            refused(5, "an import inside a block"),
-        ),
-        (
             "name sharing a parenthesized line",
             vec![(1, "from pkg.old import (\n    other, receipt,\n)")],
             vec![],
@@ -114,12 +108,30 @@ fn python_import_edits_rows() {
         ("plain import of the name", vec![(1, "import os"), (2, "import receipt")], vec![], refused(2, SAME)),
         ("plain import aliased to the name", vec![(3, "import x as receipt")], vec![], refused(3, SAME)),
         ("dotted plain import aliased to the name", vec![(1, "import os, a.b as receipt")], vec![], refused(1, SAME)),
+        (
+            "Ting's text unindented, the file's line inside a block",
+            vec![(2, "from pkg.old import receipt")],
+            vec!["if TYPE_CHECKING:", "    from pkg.old import receipt"],
+            refused(2, "an import inside a block"),
+        ),
+        (
+            "trailing comment taken from the file",
+            vec![(1, "from pkg.old import receipt, other")],
+            vec!["from pkg.old import receipt, other  # noqa"],
+            Ok(vec![rep(1, "from pkg.old import other  # noqa"), ins(1, NEW)]),
+        ),
+        (
+            "the file's line is another import",
+            vec![(1, "from pkg.old import receipt")],
+            vec!["from pkg.other import receipt"],
+            refused(1, "an import that does not match the file"),
+        ),
     ];
     let old = ModulePath("pkg.old".to_string());
     let new = ModulePath("pkg.new".to_string());
     let failures: Vec<String> = rows
         .into_iter()
-        .filter_map(|(name, imports, leading, expected)| {
+        .filter_map(|(name, imports, lines, expected)| {
             let imports: Vec<ImportLine> = imports
                 .into_iter()
                 .map(|(line, text)| ImportLine {
@@ -129,7 +141,9 @@ fn python_import_edits_rows() {
                     from: String::new(),
                 })
                 .collect();
-            let answer = python_import_edits("receipt", &old, &new, &imports, &leading);
+            let file = file_of(&imports, &lines);
+            let file: Vec<&str> = file.iter().map(String::as_str).collect();
+            let answer = python_import_edits("receipt", &old, &new, &imports, &file);
             (answer != expected).then(|| format!("{name}: {answer:?} != {expected:?}"))
         })
         .collect();
@@ -158,4 +172,21 @@ fn del(line: usize) -> ImportEdit {
 
 fn refused(line: usize, form: &'static str) -> Result<Vec<ImportEdit>, ImportRefusal> {
     Err(ImportRefusal::UnsafeForm { line, form })
+}
+
+// The file a row's writer reads: the row's own lines, or, when it gives none, each import's text at its line.
+fn file_of(imports: &[ImportLine], lines: &[&str]) -> Vec<String> {
+    let mut file: Vec<String> = lines.iter().map(|line| line.to_string()).collect();
+    if !lines.is_empty() {
+        return file;
+    }
+    for import in imports {
+        for (at, text) in (import.line - 1..).zip(import.text.split('\n')) {
+            if file.len() <= at {
+                file.resize(at + 1, String::new());
+            }
+            file[at] = text.to_string();
+        }
+    }
+    file
 }
