@@ -1,0 +1,43 @@
+# cli: the zone guide
+
+The cli zone: the binary `ccxiu`. It reads the command line, runs the command, and prints the answer as text or JSON
+with a fixed exit code. It also serves `ccxiu serve --mcp`, counts the tokens-saved line, and reads `batch` and
+`undo`, which then exit 2 "not in this build yet".
+
+It depends on `files`, `edits`, `ting` and `serde_json`. It does not depend on `refactor`, and the symbol
+commands (`edit`, `rename`, `move`, `inline`, `delete`) do not run yet. The rules are in `docs/spec/SPEC-xiu-surface.md`
+and `docs/spec/CLI-SPEC-codechi.md`. What the binary offers is in `crates/cli/INTERFACE.md`.
+
+Every product file in `src/` holds one public symbol, and has a sibling `<name>_tests.rs` where it has pure behaviour.
+
+## Modules
+
+- `src/args`: the shared flags, the command and its arguments (`Verb`, `Param`), the environment (`Settings`).
+- `src/answer`: the `Answer`, its `Outcome`, and its text and JSON forms.
+- `src/exit`: `ExitCode` and the one mapping from outcome to exit code.
+- `src/run`: `run_main`, which the binary calls: one command line in, one exit code out.
+- `src/file_verbs`: `edit-file` and `write`: the path check, the plan, the parse check through Ting, the whole write.
+- `src/savings`: the tokens-saved count, its config file and its log.
+- `src/mcp`: the `serve --mcp` loop and its tool list.
+- `src/help`: the `--help`, `--describe` and `--version` text.
+
+## Tests
+
+- Unit tests are the sibling `*_tests.rs` files in `src/`. `ccjin` check `cli-unit`, level unit.
+- `tests/surface` runs the built `ccxiu` in throwaway repositories it makes and removes. They are ZITs. `ccjin` check
+  `cli-zone`, level zone, run by the coordinator.
+- `tests/accept` is the acceptance drive for `docs/spec/ACCEPT-xiu.md`, items A1 to A9. Every test is `#[ignore]`d.
+  `make accept` at the root runs them.
+
+The checks are declared in `crates/cli/jin.toml`. Build and test through `make zone-test-one` or `ccjin`.
+
+## Traps
+
+- The ZITs pin `PATH` to an empty folder, so no `ccting` is found. The rows that need a parse check put a fake `ccting`
+  first on `PATH`. That is unix only (`tests/surface/support.rs`).
+- The installed `ccting` exits 1 on `parse-check` in a folder it has not indexed, which is every scratch repository.
+  The cli treats any such error as "the parse check was not run" and goes ahead with the write (`parse_gate`).
+- Any `match` on `ting::TingError` must handle `OutsideRepo`: it is refused (exit 1) and nothing is written.
+- A request folder runs `crates/cli/tests/accept` whole 4 times; after that, filter the run to the items concerned.
+- After a dependency change the first `ccjin` run can fail while cargo rewrites `Cargo.lock`. Save the lock lines, then
+  run it again. The root `Cargo.lock` is Orc-Xiu's.

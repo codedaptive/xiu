@@ -1,0 +1,65 @@
+use super::support::{entries, field, Scratch};
+use std::io::Write;
+use std::process::Stdio;
+
+#[test]
+fn tools_list_and_call() {
+    let scratch = Scratch::new();
+    std::fs::write(scratch.repo.join("a.txt"), "old\n").unwrap();
+    let mut child = scratch.command()
+        .arg("--repo").arg(&scratch.repo).args(["serve", "--mcp"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().unwrap();
+    let mut input = child.stdin.take().unwrap();
+    write!(input, concat!(
+        "{{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{{}},\"clientInfo\":{{\"name\":\"test\",\"version\":\"1\"}}}}}}\n",
+        "{{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}}\n",
+        "{{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}}\n",
+        "{{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{{\"name\":\"xiu_rename\",\"arguments\":{{\"symbol\":\"lib.rs::f\",\"new_name\":\"g\"}}}}}}\n",
+        "{{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{{\"name\":\"xiu_edit_file\",\"arguments\":{{\"path\":\"a.txt\",\"old_string\":\"old\",\"new_string\":\"new\"}}}}}}\n"
+    )).unwrap();
+    drop(input);
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let text = std::str::from_utf8(&output.stdout).unwrap();
+    let lines: Vec<_> = text.lines().collect();
+    assert_eq!(lines.len(), 4, "{text}");
+    assert_eq!(field(lines[0], "id"), "1");
+    assert_eq!(field(lines[1], "id"), "2");
+    assert_eq!(field(lines[2], "id"), "3");
+    let tools = entries(field(field(lines[1], "result"), "tools"), '[', ']');
+    let names: Vec<_> = tools.iter().map(|tool| field(tool, "name")).collect();
+    assert_eq!(names, ["\"xiu_edit\"", "\"xiu_edit_file\"", "\"xiu_write\"", "\"xiu_rename\"", "\"xiu_move\"", "\"xiu_inline\"", "\"xiu_delete\""]);
+    for (name, params) in [
+        ("\"xiu_edit\"", &["symbol", "old_source", "new_source", "base_hash"][..]),
+        ("\"xiu_edit_file\"", &["path", "old_string", "new_string", "replace_all", "base_hash"][..]),
+        ("\"xiu_write\"", &["path", "content", "base_hash"][..]),
+        ("\"xiu_rename\"", &["symbol", "new_name"][..]),
+        ("\"xiu_move\"", &["symbol", "target_path"][..]),
+        ("\"xiu_inline\"", &["symbol", "delete"][..]),
+        ("\"xiu_delete\"", &["symbol", "cascade", "allow_test_callers"][..]),
+    ] {
+        let tool = tools.iter().find(|tool| field(tool, "name") == name).unwrap();
+        let schema = field(tool, "inputSchema");
+        assert_eq!(field(schema, "type"), "\"object\"");
+        let properties = field(schema, "properties");
+        assert_eq!(entries(properties, '{', '}').len(), params.len() + 1, "{name}: {properties}");
+        for param in params {
+            let kind = match *param {
+                "delete" | "allow_test_callers" | "replace_all" => "\"boolean\"",
+                _ => "\"string\"",
+            };
+            assert_eq!(field(field(properties, param), "type"), kind, "{name}: {param}");
+        }
+        assert_eq!(field(field(properties, "dry_run"), "type"), "\"boolean\"");
+    }
+    let result = field(lines[2], "result");
+    assert_eq!(field(result, "isError"), "true");
+    assert_eq!(field(field(result, "structuredContent"), "outcome"), "\"unavailable\"");
+    assert_eq!(field(lines[3], "id"), "4");
+    let answer = field(field(lines[3], "result"), "structuredContent");
+    assert_eq!(field(answer, "outcome"), "\"written\"");
+    let files = entries(field(answer, "files"), '[', ']');
+    assert_eq!(field(files[0], "new_hash"), "\"7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c\"");
+    assert_eq!(std::fs::read(scratch.repo.join("a.txt")).unwrap(), b"new\n");
+}

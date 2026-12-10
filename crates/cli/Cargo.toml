@@ -1,3 +1,6 @@
+# The cli crate: the binary ccxiu, and the test target `accept`, the acceptance drive (the root Makefile's `accept`)
+# run against the built ccxiu. cargo also finds the test target `surface` (tests/surface), the zone's tests of the
+# binary.
 [package]
 name = "cli"
 version.workspace = true
@@ -7,3 +10,13 @@ publish.workspace = true
 [[bin]]
 name = "ccxiu"
 path = "src/main.rs"
+
+[[test]]
+name = "accept"
+path = "tests/accept/main.rs"
+
+[dependencies]
+edits = { path = "../edits" }
+files = { path = "../files" }
+serde_json.workspace = true
+ting = { path = "../ting" }
