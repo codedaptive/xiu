@@ -1,0 +1,89 @@
+{
+  "build": "07086e07443b3dbe0b6a05127b2bc46d15de3240",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": [
+        "crates/refactor"
+      ],
+      "env": {},
+      "file": "crates/refactor/jin.toml",
+      "fresh": null,
+      "id": "refactor-unit",
+      "ignore": [],
+      "kind": "command",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "sh",
+        "-c",
+        "cd ../.. && sh scripts/test_one.sh crates/refactor unit"
+      ],
+      "runner": null,
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "aab2d478460c2df42788196d282a4179e924c6359e64ced4d4fa7db983f4f48f",
+    "id": "refactor-unit",
+    "kind": "command",
+    "level": "unit"
+  },
+  "code": {
+    "after": "eb9c1416b3aa7e1eeb2eff7d1b73391c48c2d35dedbf6ed1ddd0730f27ddb1d5",
+    "before": "eb9c1416b3aa7e1eeb2eff7d1b73391c48c2d35dedbf6ed1ddd0730f27ddb1d5",
+    "clean": true,
+    "commit": "3691a1545439fb3be766ad81501b814a5c55a6c2",
+    "cover": "declared",
+    "files": {
+      "crates/refactor/Cargo.toml": "0c2c4f4970eff391cf9199a6cf03f8ef0b18bd51fccd0e2e591aa4af94d0f1c1",
+      "crates/refactor/src/check_walls.rs": "12ecdc7b7a20208f6c5b2c2ed52281b9397405b835de3baf802a6b45f3b92ae8",
+      "crates/refactor/src/check_walls_tests.rs": "52d7f3cffef8db906b905eb8333d9d8a8d548793adc6956aa0591c17e810c666",
+      "crates/refactor/src/lib.rs": "18eca5df72b859ace909e7f1de09720207f844dc6fb18d254e9cf24edf7bfbb0",
+      "crates/refactor/src/walls_verdict.rs": "e2cae6fde0525a1dec724d947718be9a70f0cf4f6f0f90fa572ebe7412af5ce4"
+    },
+    "paths": [
+      "crates/refactor"
+    ],
+    "sealed": false
+  },
+  "durations": {
+    "build": "not_observed",
+    "cpu": "measured",
+    "wall": "measured"
+  },
+  "id": "90ab00e73e3c7b47",
+  "log": {
+    "chars": 1154,
+    "hash": "a034fa1de4261fbfdf566f0663a81788aeabf8e409fbde9d1e279abcaf9e0630"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "18caac9e89eb118698e53eafb03c67e693439833ad82c1629762e5389025f445",
+  "tests": {
+    "earlier_list": "e3b0c44298fc1c14",
+    "failures": [],
+    "list": "e3b0c44298fc1c14",
+    "missing": [],
+    "not_counted": true
+  },
+  "time": {
+    "build_seconds": null,
+    "cpu_seconds": 0.46,
+    "load": null,
+    "started_ms": 1796914980485,
+    "wall_seconds": 4.565764375
+  },
+  "tools": {}
+}
