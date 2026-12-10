@@ -4,10 +4,15 @@ use super::savings_paths;
 
 #[test]
 fn savings_paths_finds_the_home_folder() {
-    let rows: [(Option<&str>, Option<&str>, Option<&str>); 5] = [
+    // (HOME, USERPROFILE, the home folder): the platform's own variable wins when both are set.
+    let rows: [(Option<&str>, Option<&str>, Option<&str>); 6] = [
         (Some("/home/a"), None, Some("/home/a")),
+        #[cfg(not(windows))]
         (Some("/home/a"), Some("/users/b"), Some("/home/a")),
+        #[cfg(windows)]
+        (Some("/home/a"), Some("/users/b"), Some("/users/b")),
         (Some(""), Some("/users/b"), Some("/users/b")),
+        (Some("/home/a"), Some(""), Some("/home/a")),
         (None, Some("/users/b"), Some("/users/b")),
         (None, Some(""), None),
     ];
