@@ -57,7 +57,7 @@ fn import_edits_rows() {
             &ModulePath(old.to_string()),
             &ModulePath(new.to_string()),
             &imports,
-            &[],
+            &["", "", text],
         );
         assert_eq!(answer, expected, "language {language:?}");
     }

@@ -2,6 +2,7 @@
 
 use super::has_word::has_word;
 use super::import_name::ImportName;
+use super::import_text_at::import_text_at;
 use super::parse_rust_use::parse_rust_use;
 use super::rust_insert_after::rust_insert_after;
 use super::rust_old_use_edits::rust_old_use_edits;
@@ -10,34 +11,41 @@ use super::sort_edits::sort_edits;
 use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
 /// The Rust import writer: the line edits that make a Rust file import `item` from `new_module` instead of
-/// `old_module`, or a refusal, and then nothing is edited. An import touches the item when its C2 names or its
-/// text (as a whole word) name it, or it is a glob from `old_module`, braced or not; every touching import must be
-/// a form parse_rust_use reads, and modules are compared by the path read from the text. Each import from
-/// `old_module` loses the item, as rust_old_use_edits answers: the name it bound the item to stays bound, through
-/// `new_module`, by exactly one use. New lines go after the last unindented import, or after the file's leading
-/// inner block when it has none. With no import from `old_module`, `use <new_module>::<item>;` is added unless a
-/// use of `new_module` already binds the item's name. A touching import, from any module, that binds a name the
-/// item is bound by with an entry that is not the item itself is refused.
+/// `old_module`, or a refusal, and then nothing is edited. `imports` is Ting's C2 answer for the file and
+/// `file_lines` every line of the file, in order: each import's text is read from the file's own lines at its line,
+/// as import_text_at answers, so its indentation and trailing comment are the file's. An import touches the item when
+/// its C2 names or its text (as a whole word) name the item or a name an old entry binds it to, or it is a glob from
+/// `old_module`, braced or not; every touching import must be a form parse_rust_use reads, and modules are compared
+/// by the path read from the text. Each import from `old_module` loses the item, as rust_old_use_edits answers,
+/// attributes above it included: the name it bound the item to stays bound, through `new_module`, by exactly one
+/// use. New lines go after the last unindented import, or after the file's leading inner block when it has none.
+/// With no import from `old_module`, `use <new_module>::<item>;` is added unless a use of `new_module` already binds
+/// the item's name. A touching import, from any module, that binds a name the item is bound by with an entry that is
+/// not the item itself is refused.
 pub fn rust_import_edits(
     item: &str,
     old_module: &ModulePath,
     new_module: &ModulePath,
     imports: &[ImportLine],
-    leading_lines: &[&str],
+    file_lines: &[&str],
 ) -> Result<Vec<ImportEdit>, ImportRefusal> {
     let (old, new) = (old_module.0.as_str(), new_module.0.as_str());
-    let uses = read_touching(item, old, imports)?;
-    let olds: Vec<(RustUse, ImportName)> = (uses.iter())
-        .filter(|(_, parsed)| parsed.module == old)
-        .filter_map(|(_, parsed)| Some((parsed.clone(), parsed.names.iter().find(|n| n.name == item)?.clone())))
+    let imports = (imports.iter().map(|import| import_text_at(import, file_lines))).collect::<Result<Vec<_>, _>>()?;
+    // A name an old entry binds the item to is itself touched: a third module's `use x::thing as r;` beside
+    // `use old::item as r;` is found by `r`, though its text never names the item.
+    let by_item = read_touching(&[item.to_string()], old, &imports)?;
+    let words: Vec<String> = (std::iter::once(item.to_string()))
+        .chain(old_entries(&by_item, item, old).iter().map(|(_, entry)| bound(entry)))
         .collect();
+    let uses = read_touching(&words, old, &imports)?;
+    let olds = old_entries(&uses, item, old);
     let mut new_binds: Vec<String> = (uses.iter())
         .filter(|(_, parsed)| parsed.module == new)
         .flat_map(|(_, parsed)| parsed.names.iter().filter(|name| name.name == item).map(bound))
         .collect();
     refuse_clash(&uses, &olds, item, [old, new])?;
-    let insert_at = insert_line(imports, leading_lines);
-    let mut edits = rust_old_use_edits(&olds, new, &mut new_binds, insert_at);
+    let insert_at = insert_line(&imports, file_lines);
+    let mut edits = rust_old_use_edits(&olds, new, &mut new_binds, insert_at, file_lines)?;
     if olds.is_empty() && !new_binds.iter().any(|name| name == item) {
         edits.push(ImportEdit::InsertAfter {
             line: insert_at,
@@ -48,14 +56,21 @@ pub fn rust_import_edits(
     Ok(edits)
 }
 
-// The touching imports, each read, with its line.
-fn read_touching(item: &str, old: &str, imports: &[ImportLine]) -> Result<Vec<(usize, RustUse)>, ImportRefusal> {
+// Each use of the old module that names the item, with its entry for it.
+fn old_entries(uses: &[(usize, RustUse)], item: &str, old: &str) -> Vec<(RustUse, ImportName)> {
+    (uses.iter())
+        .filter(|(_, parsed)| parsed.module == old)
+        .filter_map(|(_, parsed)| Some((parsed.clone(), parsed.names.iter().find(|n| n.name == item)?.clone())))
+        .collect()
+}
+
+// The imports touching any of `words`, or globbing `old`, each read, with its line.
+fn read_touching(words: &[String], old: &str, imports: &[ImportLine]) -> Result<Vec<(usize, RustUse)>, ImportRefusal> {
     let glob = format!("{old}::*");
     imports
         .iter()
         .filter(|import| {
-            import.names.iter().any(|name| name == item)
-                || has_word(&import.text, item)
+            words.iter().any(|word| import.names.contains(word) || has_word(&import.text, word))
                 || has_word(&import.text, &glob)
                 || braced_glob(&import.text, &glob)
         })
@@ -104,11 +119,11 @@ fn refuse_clash(
 }
 
 // The last line of the last unindented import, or the end of the file's leading inner block when there is none.
-fn insert_line(imports: &[ImportLine], leading_lines: &[&str]) -> usize {
+fn insert_line(imports: &[ImportLine], file_lines: &[&str]) -> usize {
     imports
         .iter()
         .filter(|import| !import.text.starts_with(char::is_whitespace))
         .map(|import| import.line + import.text.matches('\n').count())
         .max()
-        .unwrap_or_else(|| rust_insert_after(leading_lines))
+        .unwrap_or_else(|| rust_insert_after(file_lines))
 }

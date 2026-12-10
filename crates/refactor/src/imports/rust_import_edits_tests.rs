@@ -2,7 +2,7 @@
 
 use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, rust_import_edits};
 
-// One row: its name, C2's imports, the file's leading lines, the expected answer.
+// One row: its name, C2's imports, the file's lines (none: each import's text at its line), the expected answer.
 type Row = (
     &'static str,
     Vec<ImportLine>,
@@ -35,10 +35,28 @@ fn refused(line: usize, form: &'static str) -> Result<Vec<ImportEdit>, ImportRef
     Err(ImportRefusal::UnsafeForm { line, form })
 }
 
+// The file a row's writer reads: the row's own lines, or, when it gives none, each import's text at its line.
+fn file_of(imports: &[ImportLine], lines: &[&str]) -> Vec<String> {
+    let mut file: Vec<String> = lines.iter().map(|line| line.to_string()).collect();
+    if !lines.is_empty() {
+        return file;
+    }
+    for import in imports {
+        for (at, text) in (import.line - 1..).zip(import.text.split('\n')) {
+            if file.len() <= at {
+                file.resize(at + 1, String::new());
+            }
+            file[at] = text.to_string();
+        }
+    }
+    file
+}
+
 #[test]
 fn rust_import_edits_rows() {
     let new_line = "use crate::new::receipt;";
     let unreadable = "a use form the writer does not read";
+    let unmatched = "an import that does not match the file";
     let rows: Vec<Row> = vec![
         (
             "add after the last use",
@@ -150,12 +168,6 @@ fn rust_import_edits_rows() {
             refused(1, "a relative use"),
         ),
         (
-            "inside a block",
-            vec![old(7, "    use crate::old::receipt;", &["receipt"])],
-            &[],
-            refused(7, "a use inside a block"),
-        ),
-        (
             "re-export",
             vec![old(1, "pub use crate::old::receipt;", &["receipt"])],
             &[],
@@ -198,12 +210,80 @@ fn rust_import_edits_rows() {
             &[],
             refused(3, "a glob import"),
         ),
+        (
+            "Ting's text unindented, the file's line inside a block",
+            vec![old(3, "use crate::old::receipt;", &["receipt"])],
+            &["fn f() {}", "mod tests {", "    use crate::old::receipt;", "}"],
+            refused(3, "a use inside a block"),
+        ),
+        (
+            "a use inside mod tests is not the insert anchor",
+            vec![
+                import(1, "use std::fmt;", &["fmt"], "std"),
+                import(6, "use crate::x::y;", &["y"], "crate::x"),
+            ],
+            &["use std::fmt;", "", "fn f() {}", "", "mod tests {", "    use crate::x::y;", "}"],
+            Ok(vec![insert(1, new_line)]),
+        ),
+        (
+            "a deleted use's attribute deleted with it",
+            vec![import(1, new_line, &["receipt"], "crate::new"), old(3, "use crate::old::receipt;", &["receipt"])],
+            &["use crate::new::receipt;", "#[cfg(test)]", "use crate::old::receipt;"],
+            Ok(vec![ImportEdit::Delete { line: 2 }, ImportEdit::Delete { line: 3 }]),
+        ),
+        (
+            "a replaced sole use keeps its attribute",
+            vec![old(2, "use crate::old::receipt;", &["receipt"])],
+            &["#[cfg(test)]", "use crate::old::receipt;"],
+            Ok(vec![replace(2, new_line)]),
+        ),
+        (
+            "trailing comment taken from the file",
+            vec![old(1, "use crate::old::{receipt, other};", &["receipt", "other"])],
+            &["use crate::old::{receipt, other}; // keep"],
+            Ok(vec![replace(1, "use crate::old::other; // keep"), insert(1, new_line)]),
+        ),
+        (
+            "attributed group",
+            vec![old(2, "use crate::old::{receipt, other};", &["receipt", "other"])],
+            &["#[cfg(test)]", "use crate::old::{receipt, other};"],
+            refused(2, "an attributed use group"),
+        ),
+        (
+            "attribute over several lines",
+            vec![import(1, new_line, &["receipt"], "crate::new"), old(4, "use crate::old::receipt;", &["receipt"])],
+            &["use crate::new::receipt;", "#[cfg(any(test,", "    feature = \"x\"))]", "use crate::old::receipt;"],
+            refused(4, "an attribute over several lines"),
+        ),
+        (
+            "a third module's import bound to the old entry's alias",
+            vec![
+                old(1, "use crate::old::receipt as r;", &["receipt"]),
+                import(2, "use crate::third::thing as r;", &["thing"], "crate::third"),
+            ],
+            &[],
+            refused(2, "a different item of the same name"),
+        ),
+        (
+            "the file's line is another import",
+            vec![old(2, "use crate::old::receipt;", &["receipt"])],
+            &["use std::fmt;", "use crate::other::receipt;"],
+            refused(2, unmatched),
+        ),
+        (
+            "the import's line is past the file's end",
+            vec![old(3, "use crate::old::receipt;", &["receipt"])],
+            &["use std::fmt;", "use crate::old::receipt;"],
+            refused(3, unmatched),
+        ),
     ];
     let (old_module, new_module) = (ModulePath("crate::old".into()), ModulePath("crate::new".into()));
     let failures: Vec<String> = rows
         .into_iter()
-        .filter_map(|(name, imports, leading, expected)| {
-            let answer = rust_import_edits("receipt", &old_module, &new_module, &imports, leading);
+        .filter_map(|(name, imports, lines, expected)| {
+            let file = file_of(&imports, lines);
+            let file: Vec<&str> = file.iter().map(String::as_str).collect();
+            let answer = rust_import_edits("receipt", &old_module, &new_module, &imports, &file);
             (answer != expected).then(|| format!("row {name:?}: {answer:?} != {expected:?}"))
         })
         .collect();
