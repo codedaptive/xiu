@@ -16,7 +16,7 @@ use super::rust_use::RustUse;
 /// as "an attributed use group" when the group has attributes above it, which the inserted line would not carry.
 /// A sole entry is replaced where it stands rather than deleted with the new line added after the last import:
 /// the file then imports the item from the new module, with fewer edits. `file_lines` are every line of the file,
-/// read for the attributes; an attribute over several lines is refused as attribute_lines_above answers.
+/// read for the attributes; an attribute form it cannot read safely is refused as attribute_lines_above answers.
 pub(crate) fn rust_old_use_edits(
     olds: &[(RustUse, ImportName)],
     new_module: &str,
