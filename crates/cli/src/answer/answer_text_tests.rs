@@ -1,0 +1,59 @@
+use super::{answer_text, Answer, FileChange, Outcome, Recovered};
+use crate::args::Verb;
+use edits::{Eol, LinesChanged};
+
+fn bare(verb: Verb, outcome: Outcome) -> Answer {
+    Answer {
+        verb,
+        outcome,
+        files: Vec::new(),
+        batch_id: None,
+        reason: None,
+        candidates: Vec::new(),
+        recovered: None,
+        next: "do this".to_string(),
+        tokens_saved: 0,
+    }
+}
+
+#[test]
+fn answer_text_prints_each_part_on_its_line_with_next_last() {
+    let full = Answer {
+        files: vec![
+            FileChange {
+                path: "a/x.rs".to_string(),
+                old_hash: Some("h0".to_string()),
+                old_chars: 30,
+                new_hash: Some("h1".to_string()),
+                lines_changed: LinesChanged(Some((3, 3))),
+                eol: Some(Eol::Lf),
+            },
+            FileChange {
+                path: "b.rs".to_string(),
+                old_hash: Some("h2".to_string()),
+                old_chars: 12,
+                new_hash: None,
+                lines_changed: LinesChanged(None),
+                eol: None,
+            },
+        ],
+        batch_id: Some("b1".to_string()),
+        reason: Some("why".to_string()),
+        candidates: vec!["a.rs::f".to_string(), "b.rs::f".to_string()],
+        recovered: Some(Recovered { batch_id: "old".to_string() }),
+        ..bare(Verb::Move, Outcome::Written)
+    };
+    let rows = [
+        (bare(Verb::Edit, Outcome::Unavailable), None, "edit: unavailable\nnext: do this\n"),
+        (bare(Verb::EditFile, Outcome::Planned), Some("[ccxiu] saved"), "edit-file: planned\n[ccxiu] saved\nnext: do this\n"),
+        (
+            full,
+            Some("[ccxiu] saved"),
+            "move: written\nfile a/x.rs h1\nfile b.rs\nbatch_id: b1\nreason: why\ncandidate: a.rs::f\n\
+             candidate: b.rs::f\nrecovered: batch old undone\n[ccxiu] saved\nnext: do this\n",
+        ),
+    ];
+    for (answer, line, expected) in rows {
+        assert_eq!(answer_text(&answer, line), expected, "{answer:?}");
+    }
+}
