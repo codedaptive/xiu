@@ -5,6 +5,7 @@ use super::{answer_call, render_answer, settle_savings};
 use crate::answer::Answer;
 use crate::args::{read_command_line, read_verb_args, resolve_settings, CommandLine, Settings, UsageError, Verb, VerbCall};
 use crate::exit::exit_code_for;
+use crate::file_verbs::LiveTing;
 use crate::help::{describe_line, help_text, version_line};
 use crate::mcp::serve_mcp;
 
@@ -71,7 +72,7 @@ fn run_command(
     let Some(verb) = Verb::from_cli_name(word) else {
         return usage(stderr, &format!("unknown command `{word}`"));
     };
-    let mut answer = match read_verb_args(verb, &line.rest).and_then(|call| answer_call(&call)) {
+    let mut answer = match read_verb_args(verb, &line.rest).and_then(|call| answer_call(&call, &settings.repo, &LiveTing)) {
         Ok(answer) => answer,
         Err(error) => return usage(stderr, &error.message),
     };
@@ -94,7 +95,7 @@ fn serve(
 ) -> i32 {
     let mut warn = warner(settings.quiet, stderr);
     let mut run = |call: VerbCall| -> Result<Answer, UsageError> {
-        let mut answer = answer_call(&call)?;
+        let mut answer = answer_call(&call, &settings.repo, &LiveTing)?;
         settle_savings(&mut answer, true, &settings.repo, env, now_secs, &mut warn);
         Ok(answer)
     };
