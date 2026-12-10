@@ -74,5 +74,8 @@ fn tools_list_and_call() {
     assert_eq!(field(repos[0], "repo"), format!("{:?}", scratch.repo.to_string_lossy()));
     assert_eq!(field(repos[0], "calls"), "1");
     assert_eq!(field(repos[0], "tokens_saved"), "0");
-    assert!(field(stats, "estimate").starts_with('"'));
+    assert_eq!(
+        field(stats, "estimate"),
+        "\"characters / 4 of each changed file the agent did not have to read (at most 8 files a call, each once per named session), less the answer's own size\""
+    );
 }
