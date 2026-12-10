@@ -52,8 +52,8 @@ pub fn run_batch(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Result<
 }
 
 /// A repeat is recognised first, by asking the files crate about the batch id with no items: it reads only the
-/// batch's own record, and the items could not be planned again anyway, since the first run changed the files
-/// they name. Anything else is planned, then written as one (only checked under `dry_run`).
+/// batch's own record and the files it names, and the items could not be planned again anyway, since the first run
+/// changed the files they name. Anything else is planned, then written as one (only checked under `dry_run`).
 fn write_batch(
     dry_run: bool,
     repo: &Path,
