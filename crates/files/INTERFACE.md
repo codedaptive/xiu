@@ -79,9 +79,13 @@ and that batch's record is kept. `apply_batch` and `undo_batch` do not recover f
 
 Every `plan_*` function returns the same answer as its writing twin and writes nothing.
 
-Error paths: the `Stale`, `Missing`, `Exists` and `Refused` that `apply_batch` gives while checking, and the `Stale` of
-undo and recovery, are relative to `root`. Every other error path (`Disk`, an item that fails while writing, a record
-that is unknown or unreadable) is joined to `root`.
+Error paths: every path in an error that `apply_batch`, `plan_batch`, `undo_batch`, `plan_undo`, `recover` or
+`plan_recovery` returns is relative to `root`, including `Disk`, an item that fails while writing, and a record that is
+unknown or unreadable (`.xiu/batches/<id>.json`). A path outside `root` is given as it is.
+
+Batch paths: an item's `path` or a Move's `destination` that is absolute, has a `..` component, or names no file (empty,
+or only `.`) is `Refused` with the path as given, before anything is read or written; no record is made. `.` components
+elsewhere are accepted. Undo and recovery refuse a record holding such a path or destination and leave it as it is.
 
 Record JSON: `{"batch_id","state":"pending"|"done","files":[{"op":"write"|"move"|"delete","path","destination",
 "old_content" (lowercase hex, or null when absent),"old_hash","new_hash"}]}`. `null` means absent. A move's record holds
@@ -116,5 +120,6 @@ pub enum FilesError {
 ```
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
 the path in the reason (its Display names the path). `Stale` is a file whose hash is not the one given (exit 4); `None`
-means absent. `Refused` is a call refused (exit 1); a refused batch, undo or record is left unchanged, and records
-`recover` undid before the refusal stay undone.
+means absent. `Refused` is a call refused (exit 1). This includes a batch path or recorded path that is absolute, has
+`..`, or names no file. A refused batch, undo or record is left unchanged, and records `recover` undid before the
+refusal stay undone.

@@ -1,9 +1,9 @@
 //! recover_record: a pending move undone with the temps beside both sides swept and the record deleted; a dry run
 //! touches nothing; a file at neither side is refused naming the record, and nothing is touched.
 
+use super::scratch_dir_tests::ScratchDir;
 use crate::batch::{recover_record, Recovered, RecoveryAction};
 use crate::record::{BatchRecord, BatchState, RecordFile, RecordOp};
-use super::scratch_dir_tests::ScratchDir;
 use crate::FilesError;
 use std::fs;
 use std::path::PathBuf;
@@ -50,10 +50,7 @@ fn recover_record_cases() {
         }
         let record_file = dir.path().join(RECORD);
         let outcome = recover_record(dir.path(), &record_file, &record, dry_run).map_err(|error| match error {
-            FilesError::Refused { path, reason } => {
-                // The scratch folder's name is dropped from the reason, so the expected text is a literal.
-                format!("refused {}: {}", path.display(), reason.replace(&format!("{}/", dir.path().display()), ""))
-            }
+            FilesError::Refused { path, reason } => format!("refused {}: {}", path.display(), reason),
             other => format!("{other:?}"),
         });
         assert_eq!(outcome, expected, "{name}");

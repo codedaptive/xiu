@@ -2,6 +2,7 @@
 
 mod batch_record;
 mod batch_state;
+mod check_batch_path;
 mod current_hash;
 mod file_change;
 mod from_hex;
@@ -19,6 +20,8 @@ mod undo_steps;
 mod batch_record_tests;
 #[cfg(test)]
 mod batch_state_tests;
+#[cfg(test)]
+mod check_batch_path_tests;
 #[cfg(test)]
 mod file_change_tests;
 #[cfg(test)]
@@ -41,6 +44,7 @@ pub use batch_state::BatchState;
 pub use file_change::FileChange;
 pub use record_file::RecordFile;
 pub use record_op::RecordOp;
+pub(crate) use check_batch_path::check_batch_path;
 pub(crate) use current_hash::current_hash;
 pub(crate) use from_hex::from_hex;
 pub(crate) use read_record::read_record;

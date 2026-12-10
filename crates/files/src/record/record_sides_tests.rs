@@ -1,4 +1,5 @@
-//! record_sides: one side per write, create and delete, two per move; bad hex or a move with no destination refused.
+//! record_sides: one side per write, create and delete, two per move; bad hex, a move with no destination,
+//! a `..` path and an absolute destination refused.
 
 use super::{record_sides, BatchRecord, BatchState, RecordFile, RecordOp, Side};
 use crate::FilesError;
@@ -49,11 +50,22 @@ fn record_sides_cases() {
             Err("w.txt"),
         ),
         ("move with no destination", vec![file(RecordOp::Move, "m.txt", None, Some(""), [Some("o"), None])], Err("m.txt")),
+        ("write outside the repository", vec![file(RecordOp::Write, "../w.txt", None, None, [None, Some("n")])], Err("../w.txt")),
+        (
+            "move to an absolute destination",
+            vec![file(RecordOp::Move, "m.txt", Some("/abs/m.txt"), Some(""), [Some("o"), None])],
+            Err("/abs/m.txt"),
+        ),
+        (
+            "write naming an absolute destination",
+            vec![file(RecordOp::Write, "w.txt", Some("/abs/dir/x"), None, [None, Some("n")])],
+            Err("/abs/dir/x"),
+        ),
     ];
     for (name, files, expected) in cases {
         let record = BatchRecord { batch_id: "a".repeat(64), state: BatchState::Done, files };
         let outcome = record_sides(&record).map_err(|error| match error {
-            FilesError::Refused { path, reason } if reason == "unreadable batch record" => path,
+            FilesError::Refused { path, .. } => path,
             other => panic!("{name}: {other:?}"),
         });
         assert_eq!(outcome, expected.map_err(PathBuf::from), "{name}");

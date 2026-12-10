@@ -1,14 +1,18 @@
 //! apply_batch: make every item's change or none, behind a pending record that recovery can undo after a kill.
 
-use super::{apply_item, prepare_batch, stop_after, write_record, BatchItem, BatchOutcome};
+use super::{apply_item, prepare_batch, relative_error, stop_after, write_record, BatchItem, BatchOutcome};
 use crate::record::{from_hex, record_path, restore_record, BatchRecord, BatchState};
 use crate::{delete_file, FilesError};
 use std::path::Path;
 
 /// The record is written `pending` before any file and rewritten `done` after the last, where it stays as the
 /// receipt undo reads. `XIU_TEST_STOP_AFTER=<n>` (tests only) exits the process with status 9 right after the n-th
-/// item is written, leaving the record pending as a kill would.
+/// item is written, leaving the record pending as a kill would. An error names its path relative to `root`.
 pub fn apply_batch(root: &Path, canonical: &[u8], items: &[BatchItem]) -> Result<BatchOutcome, FilesError> {
+    apply_all(root, canonical, items).map_err(|error| relative_error(root, error))
+}
+
+fn apply_all(root: &Path, canonical: &[u8], items: &[BatchItem]) -> Result<BatchOutcome, FilesError> {
     let (record, outcome) = prepare_batch(root, canonical, items)?;
     if outcome.already_done {
         return Ok(outcome);
