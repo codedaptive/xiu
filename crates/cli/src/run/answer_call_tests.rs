@@ -39,7 +39,7 @@ fn usage(message: &str) -> Result<(Outcome, String), UsageError> {
 }
 
 #[test]
-fn answer_call_answers_symbol_verbs_by_ting_and_refuses_batch_and_undo() {
+fn answer_call_answers_symbol_verbs_by_ting() {
     let rows = [
         (Verb::Edit, false, unavailable("edit")),
         (Verb::Rename, false, unavailable("rename")),
@@ -51,8 +51,6 @@ fn answer_call_answers_symbol_verbs_by_ting_and_refuses_batch_and_undo() {
         (Verb::Move, true, usage("`move` is not in this build yet")),
         (Verb::Inline, true, usage("`inline` is not in this build yet")),
         (Verb::Delete, true, usage("`delete` is not in this build yet")),
-        (Verb::Batch, true, usage("`batch` is not in this build yet: it comes with the files crate's batch record")),
-        (Verb::Undo, false, usage("`undo` is not in this build yet: it comes with the files crate's batch record")),
     ];
     for (verb, answers, want) in rows {
         let call = VerbCall { verb, dry_run: false, args: serde_json::Map::new() };

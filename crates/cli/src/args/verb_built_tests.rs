@@ -1,7 +1,7 @@
 use super::Verb;
 
 #[test]
-fn is_built_is_true_for_every_verb_but_batch_and_undo() {
+fn is_built_is_true_for_every_verb() {
     let rows = [
         (Verb::Edit, true),
         (Verb::EditFile, true),
@@ -10,8 +10,8 @@ fn is_built_is_true_for_every_verb_but_batch_and_undo() {
         (Verb::Move, true),
         (Verb::Inline, true),
         (Verb::Delete, true),
-        (Verb::Batch, false),
-        (Verb::Undo, false),
+        (Verb::Batch, true),
+        (Verb::Undo, true),
         (Verb::Stats, true),
     ];
     for (verb, built) in rows {
