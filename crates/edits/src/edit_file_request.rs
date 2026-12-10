@@ -1,4 +1,3 @@
-use serde::de::{Deserializer, Error};
 use serde::Deserialize;
 
 /// The arguments of `edit-file` (SPEC-xiu-surface, Commands): replace `old_string` with `new_string` in `path`.
@@ -11,16 +10,8 @@ pub struct EditFileRequest {
     pub new_string: String,
     #[serde(default)]
     pub replace_all: bool,
-    #[serde(default, deserialize_with = "hash_only")]
+    #[serde(default, deserialize_with = "crate::hash_only::hash_only")]
     pub base_hash: Option<String>,
     #[serde(default)]
     pub dry_run: bool,
-}
-
-fn hash_only<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
-    let base_hash = Option::<String>::deserialize(deserializer)?;
-    if base_hash.as_deref() == Some("absent") {
-        return Err(D::Error::custom("base_hash absent is only for write; edit-file takes the file's hash"));
-    }
-    Ok(base_hash)
 }

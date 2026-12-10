@@ -1,0 +1,9 @@
+apply_changed_error
+apply_changed_refused
+apply_create
+apply_create_when_file_appeared
+apply_without_part_a
+edit_file_crlf_round_trip
+read_current_directory
+read_current_file
+read_current_missing
