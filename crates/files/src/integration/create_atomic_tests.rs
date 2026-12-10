@@ -1,9 +1,12 @@
 //! create_atomic: a new target gets the bytes; an existing one is left as it was; no temp is left in these cases.
+//! After a good link, failure to remove the temp still returns Ok and leaves it under .<name>.xiu-tmp-<pid>-<n>.
 
-use crate::create_atomic;
 use super::scratch_dir_tests::ScratchDir;
+use crate::create_atomic;
+use crate::write::create_atomic_with::create_atomic_with;
 use crate::FilesError;
 use std::fs;
+use std::io;
 
 #[test]
 fn create_atomic_outcomes() {
@@ -29,4 +32,27 @@ fn create_atomic_outcomes() {
         let left: Vec<_> = fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().file_name()).collect();
         assert!(left.iter().all(|entry| !entry.to_string_lossy().contains(".xiu-tmp-")), "{name}: {left:?}");
     }
+}
+
+#[test]
+fn create_atomic_keeps_target_when_temp_removal_fails() {
+    let dir = ScratchDir::new();
+    let target = dir.path().join("target");
+    let mut removed = None;
+    let result = create_atomic_with(&target, b"new bytes\n", |path| {
+        removed = Some(path.to_path_buf());
+        Err(io::Error::other("removal failed"))
+    });
+
+    assert!(result.is_ok());
+    assert_eq!(fs::read(&target).unwrap(), b"new bytes\n");
+    let entries: Vec<_> = fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().path()).collect();
+    assert_eq!(entries.len(), 2);
+    assert!(entries.contains(&target));
+    let temp = entries.iter().find(|path| *path != &target).unwrap();
+    let name = temp.file_name().unwrap().to_str().unwrap();
+    let prefix = format!(".target.xiu-tmp-{}-", std::process::id());
+    let suffix = name.strip_prefix(&prefix).unwrap();
+    assert!(!suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_digit()));
+    assert_eq!(Some(temp), removed.as_ref());
 }

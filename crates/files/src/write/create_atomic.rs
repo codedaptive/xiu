@@ -1,20 +1,10 @@
 //! create_atomic: create a new file whole or not at all, never replacing one that exists.
 
-use super::write_temp::write_temp;
+use super::create_atomic_with::create_atomic_with;
 use crate::FilesError;
 use std::fs;
-use std::io::ErrorKind;
 use std::path::Path;
 
 pub fn create_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
-    let temp = write_temp(path, bytes)?;
-    // A hard link fails if the target exists, so a file created since the caller looked is never clobbered.
-    let linked = fs::hard_link(&temp, path);
-    // Ignored: once the link succeeded the target is whole, so the call returns Ok; a temp that could not be
-    // removed is left under its .xiu-tmp- name. When the link failed, the link error is the one worth reporting.
-    let _ = fs::remove_file(&temp);
-    linked.map_err(|source| match source.kind() {
-        ErrorKind::AlreadyExists => FilesError::Exists { path: path.to_path_buf() },
-        _ => FilesError::Disk { path: path.to_path_buf(), action: "create", source },
-    })
+    create_atomic_with(path, bytes, |temp| fs::remove_file(temp))
 }

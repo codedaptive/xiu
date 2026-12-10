@@ -1,7 +1,8 @@
 # files: the zone guide
 
-The files zone: the hash, reading a file's current bytes, atomic writes, line endings and the crate's error type. It
-depends on no workspace crate; its external dependencies are sha2 and serde, with serde_json as a dev-dependency.
+The files zone: the hash, reading a file's current bytes, atomic writes, line endings, the crate's error type, and
+batches with their record, undo and recovery. It depends on no workspace crate; its external dependencies are sha2,
+serde and serde_json.
 
 Every product file in `src/` holds one public symbol. Its pure tests sit in a sibling `<name>_tests.rs`; the tests that
 touch the disk sit in `src/integration/`, the lib's `integration::` group.
@@ -15,10 +16,11 @@ Its public API is in `crates/files/INTERFACE.md`.
 
 Unit tests (`ccjin run --level unit crates/files`): the pure tests. The disk tests run with the zone tests.
 
-Zone tests (`tests/` and `src/integration/`): `files-zone`.
+Zone tests (`tests/` and `src/integration/`): `files-zone`. The batch disk tests are in `src/integration/` (17 files);
+`tests/support/mod.rs` serves the `tests/` ZITs.
 
 Check: `make zone-check DIR=crates/files`.
 
-## Still to come
+## Batches
 
-The `.xiu/batches` record, recovery after a kill, and undo (wo-files-batch).
+`src/record/` holds the record, its JSON and restoring it; `src/batch/` holds apply, undo and recovery.

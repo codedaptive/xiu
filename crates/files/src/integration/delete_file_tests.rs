@@ -1,7 +1,7 @@
 //! delete_file: an existing file is removed; a missing path and a folder say why not.
 
-use crate::delete_file;
 use super::scratch_dir_tests::ScratchDir;
+use crate::delete_file;
 use crate::FilesError;
 use std::fs;
 

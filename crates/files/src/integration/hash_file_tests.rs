@@ -1,7 +1,7 @@
 //! hash_file on files with known hashes, a missing path and a path that cannot be read as a file.
 
-use crate::hash_file;
 use super::scratch_dir_tests::ScratchDir;
+use crate::hash_file;
 use crate::FilesError;
 use std::fs;
 

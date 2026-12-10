@@ -1,7 +1,7 @@
 //! write_temp: the temp file's place, name and bytes, and no temp left behind when it fails.
 
-use crate::write::write_temp::write_temp;
 use super::scratch_dir_tests::ScratchDir;
+use crate::write::write_temp::write_temp;
 use crate::FilesError;
 use std::fs;
 

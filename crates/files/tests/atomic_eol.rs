@@ -1,35 +1,10 @@
+mod support;
+
 use files::{create_atomic, detect_eol, hash_bytes, hash_file, to_eol, write_atomic, FilesError};
 use std::fs;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
-
-static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
-
-struct ScratchDir(PathBuf);
-
-impl ScratchDir {
-    fn new() -> Self {
-        let path = std::env::temp_dir().join(format!(
-            "xiu-atomic-eol-{}-{}-{}",
-            std::process::id(),
-            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(),
-            NEXT_DIR.fetch_add(1, Ordering::Relaxed),
-        ));
-        fs::create_dir(&path).unwrap();
-        Self(path)
-    }
-
-    fn path(&self) -> &Path {
-        &self.0
-    }
-}
-
-impl Drop for ScratchDir {
-    fn drop(&mut self) {
-        fs::remove_dir_all(&self.0).unwrap();
-    }
-}
+#[cfg(unix)]
+use std::path::PathBuf;
+use support::ScratchDir;
 
 #[cfg(unix)]
 struct RestorePermissions(PathBuf, fs::Permissions);

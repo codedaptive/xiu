@@ -1,6 +1,7 @@
 //! Writing a file whole or not at all, creating one without clobbering, and deleting one.
 
 mod create_atomic;
+pub(crate) mod create_atomic_with;
 mod delete_file;
 mod write_atomic;
 pub(crate) mod write_temp;
