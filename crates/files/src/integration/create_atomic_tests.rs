@@ -1,7 +1,7 @@
 //! create_atomic: a new target gets the bytes; an existing one is left as it was; no temp is left in these cases.
 
-use super::create_atomic::create_atomic;
-use crate::scratch_dir_tests::ScratchDir;
+use crate::create_atomic;
+use super::scratch_dir_tests::ScratchDir;
 use crate::FilesError;
 use std::fs;
 

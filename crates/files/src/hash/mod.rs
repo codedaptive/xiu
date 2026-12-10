@@ -4,8 +4,6 @@ mod hash_bytes;
 mod hash_file;
 #[cfg(test)]
 mod hash_bytes_tests;
-#[cfg(test)]
-mod hash_file_tests;
 
 pub use hash_bytes::hash_bytes;
 pub use hash_file::hash_file;

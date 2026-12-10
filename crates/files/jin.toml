@@ -1,5 +1,8 @@
-# The files crate's unit tests (ZUTs) and its zone tests (ZITs, tests/), each through make test-one. ccjin runs a
-# check in its jin.toml's folder, so make steps up to the repository root, where test-one takes its crates/ paths.
+# The files crate's unit tests (ZUTs) and its zone tests (ZITs, tests/ and src/integration/), each through make
+# test-one. ccjin runs a check in its jin.toml's folder, so make steps up to the repository root, where test-one takes
+# its crates/ paths.
+# Not zone-test-one: on a ccjin team zone-test-one runs the check that covers its DIR, so it would run this check
+# again and wait on itself.
 [[check]]
 id     = "files-unit"
 kind   = "command"
