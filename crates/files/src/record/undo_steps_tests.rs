@@ -15,6 +15,9 @@ fn side(path: &str, old_hash: Option<&str>, new_hash: Option<&str>, old_bytes: O
     }
 }
 
+/// (name, each path's hash on disk, the step paths in order or "<stale path> <found hash>")
+type Case = (&'static str, &'static [(&'static str, &'static str)], Result<&'static [&'static str], &'static str>);
+
 #[test]
 fn undo_steps_cases() {
     // A move a -> b, a create c, a write u that left the file unchanged, then a write w.
@@ -27,7 +30,7 @@ fn undo_steps_cases() {
             side("w", Some("w0"), Some("w1"), Some(b"W")),
         ]
     };
-    let cases: [(&str, &[(&str, &str)], Result<&[&str], &str>); 4] = [
+    let cases: [Case; 4] = [
         // u is at its new hash too, but that is also its old hash: dropped, not rewritten.
         ("all at new: writes back first, unchanged u dropped", &[("b", "ha"), ("c", "hc"), ("u", "u0"), ("w", "w1")], Ok(&["a", "w", "b", "c"])),
         ("all at old: nothing to do", &[("a", "ha"), ("u", "u0"), ("w", "w0")], Ok(&[])),

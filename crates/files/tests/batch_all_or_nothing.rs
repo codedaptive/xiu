@@ -7,6 +7,9 @@ mod integration {
     use files::{apply_batch, hash_bytes, plan_batch, BatchItem, BatchOutcome, FilesError};
     use std::path::Path;
 
+    /// plan_batch and apply_batch share this shape.
+    type BatchCall = fn(&Path, &[u8], &[BatchItem]) -> Result<BatchOutcome, FilesError>;
+
     #[test]
     fn stale_fourth_item_rejects_the_whole_batch() {
         let dir = ScratchDir::new();
@@ -26,8 +29,7 @@ mod integration {
                 bytes: b"replacement\n".to_vec(),
             }
         }).collect();
-        let calls: [(&str, fn(&Path, &[u8], &[BatchItem]) -> Result<BatchOutcome, FilesError>); 2] =
-            [("plan", plan_batch), ("apply", apply_batch)];
+        let calls: [(&str, BatchCall); 2] = [("plan", plan_batch), ("apply", apply_batch)];
         for (name, call) in calls {
             match call(root, b"A6 four writes", &items) {
                 Err(FilesError::Stale { path, expected, found }) => {

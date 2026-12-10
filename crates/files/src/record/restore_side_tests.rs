@@ -7,9 +7,12 @@ mod integration {
     use std::fs;
     use std::path::PathBuf;
 
+    /// (name, side path, old bytes, the target's bytes after the restore or the error's short form)
+    type Case = (&'static str, &'static str, Option<&'static [u8]>, Result<Option<&'static [u8]>, &'static str>);
+
     #[test]
     fn restore_side_cases() {
-        let cases: [(&str, &str, Option<&[u8]>, Result<Option<&[u8]>, &str>); 5] = [
+        let cases: [Case; 5] = [
             ("write back over a file", "a.txt", Some(b"old\n"), Ok(Some(b"old\n"))),
             ("write back into a gone folder", "gone/a.txt", Some(b"old\n"), Ok(Some(b"old\n"))),
             ("delete", "a.txt", None, Ok(None)),
