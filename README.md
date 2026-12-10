@@ -10,7 +10,7 @@ To change ten lines, an agent usually reads the whole file, edits it, and often 
 
 ## Works with MOOT
 
-Code Chi keeps each run honest, [MOOT](https://mootx01.ai) remembers across runs. Xiu is MOOT compatible: an agent that keeps its memory in MOOT carries what it learned in one session into the next while Xiu makes the edits.
+Code Chi keeps each run honest, [MOOT](https://mootx01.ai) remembers across runs. Xiu is MOOT compatible: an agent that keeps its memory in MOOT carries what it learned in one session into the next while Xiu makes the edits; Xiu itself has no MOOT mode.
 
 ## Install
 
