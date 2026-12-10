@@ -63,9 +63,9 @@ fn handle_mcp_message_answers_each_method() {
         (r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#.into(), Ok(answer(Outcome::Written)), result(json!(2), json!({}))),
         (r#"{"jsonrpc":"2.0","id":3,"method":"nope"}"#.into(), Ok(answer(Outcome::Written)), error(json!(3), -32601, "unknown method `nope`")),
         (
-            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"xiu_write","arguments":{}}}"#.into(),
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"xiu_batch","arguments":{}}}"#.into(),
             Ok(answer(Outcome::Written)),
-            error(json!(4), -32602, "unknown tool `xiu_write`"),
+            error(json!(4), -32602, "unknown tool `xiu_batch`"),
         ),
         (call(r#"{"symbol":"a.rs::f","new_name":"g"}"#), Ok(answer(Outcome::Written)), result(json!(7), tool_result("written", true))),
         (call(r#"{"symbol":"a.rs::f","new_name":"g"}"#), Ok(answer(Outcome::Unavailable)), result(json!(7), tool_result("unavailable", false))),

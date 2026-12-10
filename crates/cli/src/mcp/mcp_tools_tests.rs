@@ -6,6 +6,9 @@ fn mcp_tools_lists_the_built_commands_with_their_schemas() {
     let rows = [
         ("xiu_edit", &[("symbol", "string"), ("old_source", "string"), ("new_source", "string"), ("base_hash", "string")][..],
             &["symbol", "old_source", "new_source"][..]),
+        ("xiu_edit_file", &[("path", "string"), ("old_string", "string"), ("new_string", "string"), ("replace_all", "boolean"),
+            ("base_hash", "string")][..], &["path", "old_string", "new_string"][..]),
+        ("xiu_write", &[("path", "string"), ("content", "string"), ("base_hash", "string")][..], &["path", "content"][..]),
         ("xiu_rename", &[("symbol", "string"), ("new_name", "string")][..], &["symbol", "new_name"][..]),
         ("xiu_move", &[("symbol", "string"), ("target_path", "string")][..], &["symbol", "target_path"][..]),
         ("xiu_inline", &[("symbol", "string"), ("delete", "boolean")][..], &["symbol"][..]),
@@ -27,5 +30,5 @@ fn mcp_tools_lists_the_built_commands_with_their_schemas() {
             assert_eq!(listed[*property]["type"], *kind, "{name} {property}");
         }
     }
-    assert_eq!(tools[4]["inputSchema"]["properties"]["cascade"]["enum"], json!(["off", "preview", "apply"]));
+    assert_eq!(tools[6]["inputSchema"]["properties"]["cascade"]["enum"], json!(["off", "preview", "apply"]));
 }

@@ -1,13 +1,13 @@
 use super::Verb;
 
 impl Verb {
-    /// Whether this build runs the command. The symbol commands are built (they answer `unavailable` until Code Chi
-    /// Ting is reachable); the file commands are read and checked, then answered as a usage error (exit 2) until the
-    /// files crate runs them.
+    /// Whether this build runs the command: a built command is listed in help without the "not in this build yet"
+    /// note and in the MCP tool list. The symbol commands answer `unavailable` while Code Chi Ting does not answer
+    /// the part they need; `batch` and `undo` are read and checked, then answered as a usage error (exit 2).
     pub fn is_built(self) -> bool {
         match self {
-            Verb::Edit | Verb::Rename | Verb::Move | Verb::Inline | Verb::Delete => true,
-            Verb::EditFile | Verb::Write | Verb::Batch | Verb::Undo => false,
+            Verb::Edit | Verb::EditFile | Verb::Write | Verb::Rename | Verb::Move | Verb::Inline | Verb::Delete => true,
+            Verb::Batch | Verb::Undo => false,
         }
     }
 }

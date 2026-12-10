@@ -1,11 +1,11 @@
 use super::Verb;
 
 #[test]
-fn is_built_is_true_for_the_symbol_verbs_only() {
+fn is_built_is_true_for_every_verb_but_batch_and_undo() {
     let rows = [
         (Verb::Edit, true),
-        (Verb::EditFile, false),
-        (Verb::Write, false),
+        (Verb::EditFile, true),
+        (Verb::Write, true),
         (Verb::Rename, true),
         (Verb::Move, true),
         (Verb::Inline, true),

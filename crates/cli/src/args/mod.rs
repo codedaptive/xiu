@@ -44,6 +44,9 @@ mod verb_mcp_name_tests;
 mod verb_params;
 #[cfg(test)]
 mod verb_params_tests;
+mod verb_ting_part;
+#[cfg(test)]
+mod verb_ting_part_tests;
 
 pub use check_batch_items::check_batch_items;
 pub use check_verb_args::check_verb_args;
