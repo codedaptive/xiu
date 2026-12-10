@@ -1,6 +1,6 @@
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
-use ting::{changed, parse_check, symbol, symbols_in, ParseCheckAnswer, SymbolAnswer, SymbolsInAnswer};
+use ting::{changed, parse_check, symbol, symbols_in, ParseCheckAnswer, SymbolAnswer, SymbolsInAnswer, TingError};
 
 #[test]
 fn part_a_real_ccting() {
@@ -28,6 +28,15 @@ fn part_a_real_ccting() {
         if !init.status.success() {
             return Err(format!("ccting init failed: {}", String::from_utf8_lossy(&init.stderr)));
         }
+        let cwd = std::env::current_dir().and_then(std::fs::canonicalize).map_err(|e| e.to_string())?;
+        let absolute_repo = std::fs::canonicalize(&repo).map_err(|e| e.to_string())?;
+        let common = cwd.components().zip(absolute_repo.components())
+            .take_while(|(left, right)| left == right).count();
+        let mut relative_repo: std::path::PathBuf = cwd.components().skip(common).map(|_| "..").collect();
+        relative_repo.extend(absolute_repo.components().skip(common).map(|part| part.as_os_str()));
+        let relative_found = symbol(&relative_repo, "unique_one");
+        let missing_repo = symbol(&repo.join("no-such-folder"), "unique_one");
+        let position = parse_check(&repo, "src/lib.rs", b"fn f() {\n    let x = ;\n}");
         let found = symbol(&repo, "unique_one");
         let ambiguous = symbol(&repo, "repeated");
         let missing_symbol = symbol(&repo, "nope_nothing");
@@ -40,11 +49,13 @@ fn part_a_real_ccting() {
             "pub fn unique_one() { let n = 2; }\npub fn repeated() {}\n",
         ).map_err(|e| e.to_string())?;
         let notification = changed(&repo, &["src/lib.rs"]);
-        Ok((found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification))
+        Ok(((found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification),
+            (relative_found, missing_repo, position)))
     })();
     let cleanup = std::fs::remove_dir_all(&repo);
     assert!(cleanup.is_ok(), "failed to remove temporary repository: {cleanup:?}");
-    let (found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification) =
+    let ((found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification),
+        (relative_found, missing_repo, position)) =
         results.expect("failed to set up temporary ccting repository");
     let is_hash = |hash: &str| {
         hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
@@ -87,4 +98,24 @@ fn part_a_real_ccting() {
         other => panic!("expected syntax errors, got {other:?}"),
     }
     assert!(notification.expect("changed command failed").accepted.contains(&"src/lib.rs".to_owned()));
+
+    let checks = [
+        ("relative repository", std::panic::catch_unwind(|| {
+            assert!(matches!(&relative_found, Ok(SymbolAnswer::Found(found))
+                if found.place.name == "unique_one" && found.place.file == "src/lib.rs"),
+                "relative repository should find unique_one in src/lib.rs: {relative_found:?}");
+        })),
+        ("missing repository", std::panic::catch_unwind(|| {
+            assert!(matches!(&missing_repo, Err(TingError::Failed { code: Some(1), stderr })
+                if !stderr.trim().is_empty()),
+                "missing repository should fail with exit 1 and stderr: {missing_repo:?}");
+        })),
+        ("syntax position", std::panic::catch_unwind(|| {
+            assert!(matches!(&position, Ok(ParseCheckAnswer::Errors(errors))
+                if errors.iter().any(|error| error.line == 2 && error.col == 10)),
+                "syntax error should be at line 2, column 10: {position:?}");
+        })),
+    ];
+    let failed: Vec<_> = checks.iter().filter(|(_, result)| result.is_err()).map(|(name, _)| *name).collect();
+    assert!(failed.is_empty(), "failed checks: {failed:?}; syntax position: {position:?}");
 }
