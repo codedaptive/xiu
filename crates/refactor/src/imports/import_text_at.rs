@@ -4,8 +4,8 @@ use super::{ImportLine, ImportRefusal};
 
 /// A copy of `import` whose `text` is the file's own lines at the import: from `line` through `line` plus the
 /// number of '\n' in Ting's text, each with a trailing '\r' taken off, joined by '\n'. Ting's text runs from its
-/// visibility (`pub`, `pub(crate)`) or keyword to `;` or `)` and carries no indentation or trailing comment; the
-/// file's whole lines carry both, so the writers read
+/// visibility (`pub`, `pub(crate)`) or keyword to its end (`;` in Rust, the closing `)` of a parenthesized Python
+/// import) and carries no indentation or trailing comment; the file's whole lines carry both, so the writers read
 /// those from here. `file_lines` are every line of the file, in order. Refused as "an import that does not match
 /// the file" when those lines are outside the file, or when the first of them, its leading whitespace trimmed, does
 /// not start with the first line of Ting's text, trimmed.
