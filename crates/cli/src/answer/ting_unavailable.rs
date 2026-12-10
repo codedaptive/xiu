@@ -15,7 +15,7 @@ pub fn ting_unavailable(verb: Verb) -> Answer {
             verb.cli_name()
         )),
         candidates: Vec::new(),
-        recovered: None,
+        recovered: Vec::new(),
         next: next_step(Outcome::Unavailable).to_string(),
         tokens_saved: 0,
     }

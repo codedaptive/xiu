@@ -11,7 +11,7 @@ pub fn file_answer(verb: Verb, outcome: Outcome, files: Vec<FileChange>, reason:
         batch_id: None,
         reason,
         candidates: Vec::new(),
-        recovered: None,
+        recovered: Vec::new(),
         next: next_step(outcome).to_string(),
         tokens_saved: 0,
     }

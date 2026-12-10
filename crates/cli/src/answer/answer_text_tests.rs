@@ -10,7 +10,7 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         batch_id: None,
         reason: None,
         candidates: Vec::new(),
-        recovered: None,
+        recovered: Vec::new(),
         next: "do this".to_string(),
         tokens_saved: 0,
     }
@@ -40,7 +40,10 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
         batch_id: Some("b1".to_string()),
         reason: Some("why".to_string()),
         candidates: vec!["a.rs::f".to_string(), "b.rs::f".to_string()],
-        recovered: Some(Recovered { batch_id: "old".to_string() }),
+        recovered: vec![
+            Recovered { batch_id: "old".to_string(), planned: false },
+            Recovered { batch_id: "older".to_string(), planned: true },
+        ],
         ..bare(Verb::Move, Outcome::Written)
     };
     let rows = [
@@ -50,7 +53,8 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
             full,
             Some("[ccxiu] saved"),
             "move: written\nfile a/x.rs h1\nfile b.rs\nbatch_id: b1\nreason: why\ncandidate: a.rs::f\n\
-             candidate: b.rs::f\nrecovered: batch old undone\n[ccxiu] saved\nnext: do this\n",
+             candidate: b.rs::f\nrecovered: batch old undone\nrecovered: batch older would be undone\n\
+             [ccxiu] saved\nnext: do this\n",
         ),
     ];
     for (answer, line, expected) in rows {

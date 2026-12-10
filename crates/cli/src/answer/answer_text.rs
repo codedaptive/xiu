@@ -13,7 +13,10 @@ pub fn answer_text(answer: &Answer, savings_line: Option<&str>) -> String {
     lines.extend(answer.batch_id.iter().map(|id| format!("batch_id: {id}")));
     lines.extend(answer.reason.iter().map(|reason| format!("reason: {reason}")));
     lines.extend(answer.candidates.iter().map(|candidate| format!("candidate: {candidate}")));
-    lines.extend(answer.recovered.iter().map(|recovered| format!("recovered: batch {} undone", recovered.batch_id)));
+    lines.extend(answer.recovered.iter().map(|recovered| {
+        let action = if recovered.planned { "would be undone" } else { "undone" };
+        format!("recovered: batch {} {action}", recovered.batch_id)
+    }));
     lines.extend(savings_line.map(str::to_string));
     lines.push(format!("next: {}", answer.next));
     lines.join("\n") + "\n"
