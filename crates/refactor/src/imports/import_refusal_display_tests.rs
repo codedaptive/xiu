@@ -1,4 +1,4 @@
-// tests for import_refusal.rs
+// tests for import_refusal_display.rs
 
 use crate::ImportRefusal;
 

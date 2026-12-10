@@ -10,6 +10,7 @@ mod import_line;
 mod import_name;
 mod import_text_at;
 mod import_refusal;
+mod import_refusal_display;
 mod module_path;
 mod parse_python_from;
 mod parse_rust_use;
@@ -42,7 +43,7 @@ mod has_word_tests;
 #[cfg(test)]
 mod import_edits_tests;
 #[cfg(test)]
-mod import_refusal_tests;
+mod import_refusal_display_tests;
 #[cfg(test)]
 mod import_text_at_tests;
 #[cfg(test)]
