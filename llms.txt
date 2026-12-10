@@ -62,11 +62,16 @@ MOOT (https://mootx01.ai) keeps what your agents learn from one session to the n
 
 ## Sibling tools
 
-Xiu (`ccxiu`) is one of the Code Chi tools, each with one job: Code Chi Ting (`ccting`, https://github.com/codedaptive/ting)
-indexes code and answers where each symbol is, Code Chi Tao (`cctao`, https://github.com/codedaptive/tao) checks code
-against a repository's rules, Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin) runs tests and keeps receipts,
-and Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji) writes version-control history. Xiu needs Ting and
-nothing from the others.
+Xiu (`ccxiu`) is one of the Code Chi tools (https://code-chi.ai), each with one job:
+- Code Chi Ting (https://github.com/codedaptive/ting): reads the code and graphs it.
+- Code Chi Tao (https://github.com/codedaptive/tao): checks the code for lint against standards.
+- Code Chi Jin (https://github.com/codedaptive/jin): proves the code via tests and receipts.
+- Code Chi Wuji (https://github.com/codedaptive/wuji): keeps agents apart and lands their work in plain git.
+- Code Chi Xiu: changes code by name.
+- Code Chi Dan (https://code-chi.ai/dan): runs a standing team of agents.
+- ccvcslib (https://github.com/codedaptive/ccvcslib): the git library.
+- MOOT (https://mootx01.ai): the memory layer for coding agents.
+Xiu needs Ting and nothing from the others.
 
 ## What not to infer
 
