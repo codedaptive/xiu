@@ -84,7 +84,7 @@ fn reachable_real_ccting() {
     assert_eq!(answer.id, "src/lib.rs::helper");
     assert!(answer.reached);
     assert!(!answer.from_outside);
-    for (id, line, kind) in [("src/lib.rs::invokes_helper", 6, ReachKind::Call), ("src/lib.rs::helper_works", 11, ReachKind::Test)] {
+    for (id, line, kind) in [("src/lib.rs::invokes_helper", 6, ReachKind::Call), ("src/lib.rs::helper_works", 12, ReachKind::Test)] {
         assert!(answer.by.iter().any(|p| p.id.as_deref() == Some(id) && p.file == "src/lib.rs" && p.line == line && p.kind == kind), "missing {kind:?} from {id}: {:?}", answer.by);
     }
     assert_file_hash(&answer.files, "src/lib.rs");
