@@ -42,7 +42,7 @@ pub fn rust_import_edits(
 }
 
 // The touching imports, read: those from the old module that name the item (with that entry), those from any
-// third module (with the import's line), and the names the new module's imports bind the item to.
+// other module (with the import's line), and the names the new module's imports bind the item to.
 struct Touching {
     olds: Vec<(RustUse, ImportName)>,
     others: Vec<(usize, RustUse)>,
