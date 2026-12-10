@@ -2,7 +2,7 @@ use super::Verb;
 
 impl Verb {
     /// Every command, in help order.
-    pub const ALL: [Verb; 9] = [
+    pub const ALL: [Verb; 10] = [
         Verb::Edit,
         Verb::EditFile,
         Verb::Write,
@@ -12,5 +12,6 @@ impl Verb {
         Verb::Delete,
         Verb::Batch,
         Verb::Undo,
+        Verb::Stats,
     ];
 }

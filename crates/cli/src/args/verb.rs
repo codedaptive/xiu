@@ -19,4 +19,6 @@ pub enum Verb {
     Batch,
     /// Undo a written batch.
     Undo,
+    /// Sum the recorded tokens-saved estimates per repository.
+    Stats,
 }

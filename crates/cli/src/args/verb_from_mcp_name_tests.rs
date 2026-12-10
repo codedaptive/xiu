@@ -12,6 +12,7 @@ fn from_mcp_name_finds_each_verb_and_nothing_else() {
         ("xiu_delete", Some(Verb::Delete)),
         ("xiu_batch", Some(Verb::Batch)),
         ("xiu_undo", Some(Verb::Undo)),
+        ("xiu_stats", Some(Verb::Stats)),
         ("edit", None),
         ("xiu_edit-file", None),
         ("xiu_serve", None),

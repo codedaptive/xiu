@@ -12,6 +12,7 @@ fn all_lists_every_verb_in_order() {
         Verb::Delete,
         Verb::Batch,
         Verb::Undo,
+        Verb::Stats,
     ];
     assert_eq!(Verb::ALL, expected);
 }

@@ -13,6 +13,7 @@ impl Verb {
             Verb::Delete => "xiu_delete",
             Verb::Batch => "xiu_batch",
             Verb::Undo => "xiu_undo",
+            Verb::Stats => "xiu_stats",
         }
     }
 }
