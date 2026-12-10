@@ -1,0 +1,10 @@
+# Cross-zone interface tests only; no product library or binary.
+[package]
+name = "rit"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+edits = { path = "../../crates/edits" }
+ting = { path = "../../crates/ting" }

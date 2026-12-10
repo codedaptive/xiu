@@ -1,7 +1,7 @@
 # Code Chi Xiu workspace: one crate per lane (files, edits, refactor, ting, cli), the binary ccxiu in cli
 # (docs/spec/CHARTER-xiu.md). Every folder under crates/ is a member and must hold its Cargo.toml.
 [workspace]
-members = ["crates/*"]
+members = ["crates/*", "validation/rit"]
 resolver = "2"
 
 [workspace.package]

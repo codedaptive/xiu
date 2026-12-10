@@ -9,3 +9,12 @@ kind   = "command"
 run    = "sh scripts/test_one_tests.sh"
 covers = ["scripts/"]
 level  = "unit"
+
+# RIT: Ting A1's disk-byte offsets (CRLF included) feed edits' symbol planner.
+# The prerequisite exits 127 when ccting is missing: Jin records not available, never a passing skipped test.
+[[check]]
+id     = "rit-symbol-crlf"
+kind   = "command"
+run    = "sh -c 'ccting --version && cargo test --manifest-path validation/rit/Cargo.toml --test symbol_crlf -- --nocapture'"
+covers = ["validation/rit", "crates/ting", "crates/edits", "crates/files", "Cargo.toml", "Cargo.lock"]
+level  = "integration"
