@@ -10,8 +10,8 @@ use crate::rename_test_name::rename_test_name;
 
 /// Renames `old_name` to `new_name` at every verified place, and at every test-name place, verified or not. Each
 /// byte outside the rewritten spans, line endings included, is kept. Unverified places of any other kind are left
-/// untouched and returned. Refuses the first place that is outside the file or overlaps another, a definition, use
-/// or import whose text is not `old_name` as a whole identifier, and a test name without `old_name` as a whole word.
+/// untouched and returned. Refuses the first place that is outside the file or overlaps another, a verified definition,
+/// use or import whose text is not `old_name` as a whole identifier, and a test name without `old_name` as a whole word.
 pub fn rewrite_file(
     content: &[u8],
     old_name: &str,

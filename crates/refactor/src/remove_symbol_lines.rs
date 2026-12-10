@@ -5,8 +5,8 @@ use crate::{RemoveRefusal, RemovedSymbol};
 /// Removes lines `start_line..=end_line` of `content`, each with its own line ending (LF or CRLF), and keeps
 /// every other byte. `start_line` and `end_line` are 1-based and both included, as Ting gives them (Ting's
 /// SPEC-codegraph-server-2026-10-30.md rule 33; SPEC-ting-xiu A1 `symbol`). A last line with no final newline is
-/// a line. Checking that `name` is a whole identifier in the range is the target check: the lines on disk are
-/// still the symbol's (CHARTER-xiu "What is always true" 3). Refuses, changing nothing, on an empty or inverted
+/// a line. Checking that `name` is a whole identifier in the range is the name half of the target check
+/// (CHARTER-xiu "What is always true" 3); the caller passes the bytes it read from disk. Refuses, changing nothing, on an empty or inverted
 /// range, a range outside the file, or a name not in the range.
 pub fn remove_symbol_lines(
     content: &[u8],
