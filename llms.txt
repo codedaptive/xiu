@@ -8,7 +8,7 @@ humans and AI agents to the maintained sources.
 ## Status
 
 Gamma, moving fast; the full beta comes before Christmas. Today the library crates (files, edits, refactor, ting) work
-and have tests; the `ccxiu` binary builds, and `edit-file` and `write` run; the other commands are not wired yet. No release is published: install.sh and install.ps1
+and have tests; the `ccxiu` binary builds, and `edit-file`, `write` and `serve --mcp` run; `edit`, `rename`, `move`, `inline`, `delete`, `batch` and `undo` are not wired yet. No release is published: install.sh and install.ps1
 carry placeholder signing keys and refuse to install. The planned first release, v0.1.0-gamma1, is a GitHub
 pre-release with zips and tarballs and minisign-signed checksums, installed with install.sh (macOS, Linux) or
 install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
@@ -31,7 +31,7 @@ A specification says what Xiu must do. It does not say the code already does it.
 
 ## The facts an agent needs
 
-This is the surface the specification defines. Only `edit-file` and `write` are wired in the binary so far.
+This is the surface the specification defines. `edit-file`, `write` and `serve --mcp` are wired in the binary; `edit`, `rename`, `move`, `inline`, `delete`, `batch` and `undo` are not yet.
 
 - Binary: `ccxiu`, the `ccxiu` bin of the `cli` package (crates/cli). Use `ccxiu` in scripts, hooks and MCP
   configuration.
