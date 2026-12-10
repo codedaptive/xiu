@@ -23,9 +23,9 @@ use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 /// them. The name it bound the item to stays bound, through `new_module`, by exactly one use. New lines go after the
 /// last unindented import, or after the file's leading inner block when it has none. With no import from `old_module`,
 /// `use <new_module>::<item>;` is added unless a use of `new_module` already binds the item's name. A use of
-/// `new_module` binding the item with attribute lines above it, as attribute_lines_above reads them (its refusal is the
-/// answer), is refused as "an attributed use of the new module": it binds the name only where they hold. A touching
-/// import, from any module, binding a name the item is bound by to another entry is refused.
+/// `new_module` binding the item with attribute lines above it, as attribute_lines_above reads them, is refused as
+/// "an attributed use of the new module": it binds the name only where they hold; a refusal by attribute_lines_above
+/// is passed on. A touching import, from any module, binding a name the item is bound by to another entry is refused.
 pub fn rust_import_edits(
     item: &str,
     old_module: &ModulePath,
