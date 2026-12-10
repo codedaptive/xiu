@@ -13,10 +13,11 @@ use crate::answer::{Answer, Outcome};
 /// Counts the tokens an answer saved against reading the files it changed, and logs the count.
 ///
 /// Returns the numbers and whether the line is switched on (`line_switched_on`), or None when nothing is counted:
-/// an answer that wrote nothing (a dry run is never counted), no changed file, or no changed file credited. The
-/// session is a plain `CODETEAM_SESSION`, else empty. Within a named session each changed file is credited once,
-/// keyed by its absolute path, as found in the lines of `savings.jsonl.1` and `savings.jsonl`; with an empty session
-/// the log is not read and every changed file is credited (at most 8 a call). The baseline is each credited file's
+/// an answer that wrote nothing (a dry run is never counted) or no changed file. The session is a plain
+/// `CODETEAM_SESSION`, else empty. Within a named session each changed file is credited once, keyed by its absolute
+/// path, as found in the lines of `savings.jsonl.1` and `savings.jsonl`; with an empty session the log is not read
+/// and every changed file is credited (at most 8 a call). A call whose changed files were all credited before is
+/// still counted and logged, with no files and a baseline of 0, so it saves 0. The baseline is each credited file's
 /// size before the write (its `old_chars`); no changed file is read. A file the call created (no `old_hash`) counts
 /// 0 but is still credited. A config file that is there but cannot be read or parsed is reported through `warn` and
 /// leaves `savings_line` unset. The log is never written through a link found at its path beforehand (see
@@ -53,9 +54,6 @@ pub fn count_savings(
         .flat_map(|text| seen_files(&text, session))
         .collect();
     let credited = credit_files(&candidates, &seen);
-    if credited.is_empty() {
-        return None;
-    }
     let baseline_chars = credited
         .iter()
         .filter_map(|path| answer.files.iter().zip(&candidates).find(|(_, candidate)| *candidate == path))

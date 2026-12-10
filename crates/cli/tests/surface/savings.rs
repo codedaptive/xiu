@@ -187,8 +187,15 @@ fn count_savings(case: Case) {
         }
         let again = cli::count_savings(&answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
         if matches!(case, Case::Repeat | Case::Created) {
-            assert_eq!(again, None);
-            assert_eq!(fs::read_to_string(&log).unwrap(), text);
+            assert_eq!(again, Some((Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }, true)));
+            let after = fs::read_to_string(&log).unwrap();
+            let lines: Vec<_> = after.lines().collect();
+            assert_eq!(lines.len(), 2);
+            assert_eq!(lines[0], text.trim_end_matches('\n'));
+            assert_eq!(field(lines[1], "session"), "\"session-one\"");
+            assert_eq!(field(lines[1], "baseline_tokens"), "0");
+            assert_eq!(field(lines[1], "output_tokens"), "2");
+            assert!(entries(field(lines[1], "files"), '[', ']').is_empty());
         } else {
             assert_eq!(again, Some((expected, !matches!(case, Case::SessionlessRepeat))));
             let after = fs::read_to_string(&log).unwrap();
@@ -234,7 +241,7 @@ savings_rows! {
 }
 
 #[derive(Clone, Copy)]
-enum StatsCase { Text, JsonAfter, JsonBefore, Hours, Date, BadSince, Empty, Tie }
+enum StatsCase { Text, JsonAfter, JsonBefore, Hours, Date, BadSince, Empty, Tie, BadLine }
 
 fn stats(case: StatsCase) {
     const NOW: u64 = 1_768_003_200;
@@ -253,15 +260,21 @@ fn stats(case: StatsCase) {
             fs::write(log.with_file_name("savings.jsonl.1"), format!("{}{}",
                 line(NOW - 7 * 86400, "/alpha", 1500, 100),
                 line(NOW - 8 * 86400, "/alpha", 9100, 100))).unwrap();
-            fs::write(&log, format!("{}{}{}",
+            let bad_lines = if matches!(case, StatsCase::BadLine) {
+                format!("not json\n{{\"time\":\"{}\",\"folder\":\"/alpha\",\"output_tokens\":100}}\n", cli::utc_timestamp(NOW))
+            } else {
+                String::new()
+            };
+            fs::write(&log, format!("{}{}{}{}",
                 line(NOW - 86400, "/alpha", 200, 100),
+                bad_lines,
                 line(NOW, "/beta", 1000, 100),
                 line(NOW, "/beta", 1, 10))).unwrap();
         }
     }
     let args: &[&str] = match case {
         StatsCase::Text => &["--repo", "/no-such-ccxiu-repo", "stats"],
-        StatsCase::JsonAfter => &["stats", "--json"],
+        StatsCase::JsonAfter | StatsCase::BadLine => &["stats", "--json"],
         StatsCase::JsonBefore => &["--json", "stats"],
         StatsCase::Hours => &["stats", "--since", "24h", "--json"],
         StatsCase::Date => &["stats", "--since", "2026-01-09", "--json"],
@@ -328,6 +341,7 @@ macro_rules! stats_rows {
 stats_rows! {
     stats_text => Text,
     stats_json_after => JsonAfter,
+    stats_bad_line => BadLine,
     stats_json_before => JsonBefore,
     stats_since_hours => Hours,
     stats_since_date => Date,
