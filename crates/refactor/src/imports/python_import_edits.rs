@@ -10,8 +10,9 @@ const FUTURE: &str = "__future__";
 
 /// The Python import writer: the line edits that leave the file importing `item` with `from <new_module> import
 /// <item>` (keeping an `as` alias the old import had) and no longer from `old_module`; or a refusal, and then nothing
-/// is edited. A `from <new_module>` import of the item binding the same name counts as already there. Plain `import m` lines are never edited, but count as imports when the new line is placed after the
-/// last unindented import. An import touching the item in a form it cannot rewrite safely is refused: a glob from
+/// is edited. A `from <new_module>` import of the item binding the same name counts as already there. Plain
+/// `import m` lines are never edited, but count as imports when the new line is placed after the last unindented
+/// import. An import touching the item in a form it cannot rewrite safely is refused: a glob from
 /// `old_module`, a relative or `__future__` import, one inside a block, a backslash continuation or a moved name
 /// sharing a line of a multi-line import, and an import from another module binding the name the new line binds.
 pub fn python_import_edits(

@@ -32,8 +32,8 @@ pub(crate) fn rust_insert_after(leading_lines: &[&str]) -> usize {
     last
 }
 
-// The 0-based index of the line that closes a construct opened at `start`; `first` is the opening line's text after
-// the opener, the part the close may sit in. None when the lines run out first.
+// The 0-based index of the line that closes a construct opened at `start`; `first` is the opening line's text (after
+// the `/*` for a block comment), the part the close may sit in. None when the lines run out first.
 fn block_end(
     lines: &[&str],
     start: usize,

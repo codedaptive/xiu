@@ -4,7 +4,7 @@ use super::python_from::PythonFrom;
 use super::{ImportEdit, ImportRefusal};
 
 /// The edits for one import from the old module, starting at file line `start`, that names the moved item at `pos`
-/// of its names. A sole name: the import is replaced by `new_line` (its trailing comment kept), or deleted when
+/// of its names. A sole name: the import is replaced by `new_line` (a one-line import's trailing comment kept), or deleted when
 /// `have_new` says the file already imports the item from the new module; the other lines of a multi-line import are
 /// deleted. With other names: a one-line import is rewritten without the name, and a multi-line import loses the
 /// name's line, refused when another name or a parenthesis shares it. Answers the edits and whether `new_line` was
