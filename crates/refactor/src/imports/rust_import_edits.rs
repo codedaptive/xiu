@@ -25,8 +25,7 @@ use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 /// With no import from `old_module`, `use <new_module>::<item>;` is added unless a use of `new_module` already binds
 /// the item's name. A use of `new_module` binding the item with attribute lines above it, as attribute_lines_above
 /// reads them, is refused as "an attributed use of the new module": it binds the name only where its attributes
-/// hold. A touching import, from any module, that binds a name the item is bound by with an entry that is not the
-/// item itself is refused.
+/// hold. A touching import, from any module, that binds a name the item is bound by to another entry is refused.
 pub fn rust_import_edits(
     item: &str,
     old_module: &ModulePath,
@@ -36,8 +35,7 @@ pub fn rust_import_edits(
 ) -> Result<Vec<ImportEdit>, ImportRefusal> {
     let (old, new) = (old_module.0.as_str(), new_module.0.as_str());
     let imports = (imports.iter().map(|import| import_text_at(import, file_lines))).collect::<Result<Vec<_>, _>>()?;
-    // A name an old entry binds the item to is itself touched: a third module's `use x::thing as r;` beside
-    // `use old::item as r;` is found by `r`, though its text never names the item.
+    // A name an old entry binds the item to is touched too: `use x::thing as r;` beside `use old::item as r;`.
     let by_item = read_touching(&[item.to_string()], old, &imports)?;
     let words: Vec<String> = (std::iter::once(item.to_string()))
         .chain(old_entries(&by_item, item, old).iter().map(|(_, entry)| bound(entry)))
@@ -66,7 +64,7 @@ fn old_entries(uses: &[(usize, RustUse)], item: &str, old: &str) -> Vec<(RustUse
 }
 
 // The names the uses of `new` bind the item to; refused at a use with attribute lines above it, directly or past
-// blank and `//` lines: deleting the old use beside it would leave the item imported only where they hold.
+// blank and comment lines: deleting the old use beside it would leave the item imported only where they hold.
 fn new_binds(uses: &[(usize, RustUse)], item: &str, new: &str, lines: &[&str]) -> Result<Vec<String>, ImportRefusal> {
     let mut binds = Vec::new();
     for (line, parsed) in uses.iter().filter(|(_, parsed)| parsed.module == new) {
@@ -123,11 +121,14 @@ fn bound(name: &ImportName) -> String {
     name.alias.clone().unwrap_or_else(|| name.name.clone())
 }
 
-// Refuses when a touching import binds a name the item is bound by (each old entry's alias or name, or the item
-// itself when there is no old entry) with an entry that is not the item: any entry of a third module, or another
-// item of the old or new module.
-fn refuse_clash(uses: &[(usize, RustUse)], olds: &[(RustUse, ImportName)], item: &str, modules: [&str; 2])
--> Result<(), ImportRefusal> {
+// The clash refusal the writer's doc names. The names the item is bound by: each old entry's alias or name, else the
+// item's own; an entry not the item is any entry of a third module, or another item of the old or new module.
+fn refuse_clash(
+    uses: &[(usize, RustUse)],
+    olds: &[(RustUse, ImportName)],
+    item: &str,
+    modules: [&str; 2],
+) -> Result<(), ImportRefusal> {
     let mut binds: Vec<String> = olds.iter().map(|(_, entry)| bound(entry)).collect();
     if binds.is_empty() {
         binds.push(item.to_string());

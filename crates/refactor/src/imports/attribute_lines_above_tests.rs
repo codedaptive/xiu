@@ -11,8 +11,9 @@ const USE: &str = "use a::b;";
 #[test]
 fn attribute_lines_above_rows() {
     let separated = |line| Err(ImportRefusal::UnsafeForm { line, form: "an attribute separated from its use" });
-    let rows: [Row; 9] = [
+    let rows: [Row; 10] = [
         ("none", 2, &["use a::c;", USE], Ok(vec![])),
+        ("an attribute with a trailing comment", 2, &["#[cfg(test)] // note", USE], Ok(vec![1])),
         ("first line", 1, &[USE], Ok(vec![])),
         ("a run of two, ascending", 4, &["", "#[cfg(test)]\r", "  #[allow(unused)]", USE], Ok(vec![2, 3])),
         ("an attribute above a blank line", 3, &["#[cfg(test)]", "", USE], separated(3)),
