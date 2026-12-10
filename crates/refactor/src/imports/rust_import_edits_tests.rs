@@ -220,6 +220,12 @@ fn rust_import_edits_rows() {
             refused(2, "an attributed use of the new module"),
         ),
         (
+            "a block comment over several lines above a use of the new module",
+            vec![import(3, new_line, &["receipt"], "crate::new"), old(4, "use crate::old::receipt;", &["receipt"])],
+            &["/* a", "   b */", "use crate::new::receipt;", "use crate::old::receipt;"],
+            refused(3, "a block comment over several lines above a use"),
+        ),
+        (
             "a deleted use's attribute with a trailing comment deleted with it",
             vec![old(2, "use crate::old::receipt;", &["receipt"]), import(3, new_line, &["receipt"], "crate::new")],
             &["#[cfg(test)] // note", "use crate::old::receipt;", "use crate::new::receipt;"],

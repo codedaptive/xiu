@@ -11,7 +11,7 @@ const USE: &str = "use a::b;";
 #[test]
 fn attribute_lines_above_rows() {
     let separated = |line| Err(ImportRefusal::UnsafeForm { line, form: "an attribute separated from its use" });
-    let rows: [Row; 13] = [
+    let rows: [Row; 16] = [
         ("none", 2, &["use a::c;", USE], Ok(vec![])),
         ("an attribute with a trailing comment", 2, &["#[cfg(test)] // note", USE], Ok(vec![1])),
         ("an attribute with a trailing block comment", 2, &["#[cfg(test)] /* note */", USE], Ok(vec![1])),
@@ -35,6 +35,9 @@ fn attribute_lines_above_rows() {
             &["#[cfg(any(", "    test))]", USE],
             Err(ImportRefusal::UnsafeForm { line: 3, form: "an attribute over several lines" }),
         ),
+        ("an attribute on a use directly above", 2, &["#[cfg(test)] use a::c;", USE], Ok(vec![])),
+        ("an attribute on a use past a gap", 3, &["#[cfg(test)] use a::c;", "", USE], Ok(vec![])),
+        ("an attributed item past a gap", 3, &["#[test] fn t() {}", "", USE], Ok(vec![])),
     ];
     let failures: Vec<String> = (rows.into_iter())
         .filter_map(|(name, line, file, expected)| {

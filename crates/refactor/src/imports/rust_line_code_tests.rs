@@ -4,7 +4,7 @@ use super::rust_line_code::rust_line_code;
 
 #[test]
 fn rust_line_code_rows() {
-    let rows: [(&str, &str, Option<&str>); 10] = [
+    let rows: [(&str, &str, Option<&str>); 11] = [
         ("a trailing line comment", "use a::b; // c", Some("use a::b;")),
         ("a `//` inside a string", "#[doc = \"http://x\"]", Some("#[doc = \"http://x\"]")),
         ("a trailing block comment", "#[cfg(test)] /* n */", Some("#[cfg(test)]")),
@@ -15,6 +15,7 @@ fn rust_line_code_rows() {
         ("the close of a block comment opened above", "   b */", None),
         ("an escaped quote in a string", "#[doc = \"a\\\" // b\"] // c", Some("#[doc = \"a\\\" // b\"]")),
         ("a quote char literal", "#[x('\"')] // c", Some("#[x('\"')]")),
+        ("an escaped quote char literal", "#[x('\\\"')] // c", Some("#[x('\\\"')]")),
     ];
     let failures: Vec<String> = (rows.into_iter())
         .filter_map(|(name, line, expected)| {
