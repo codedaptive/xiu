@@ -41,7 +41,6 @@ usage_rows! {
     unknown_verb => ["no-such-verb"],
     rename_missing_new_name => ["rename", "a"],
     rename_main_argument_as_flag => ["rename", "--symbol", "a", "b"],
-    file_verb_unbuilt => ["edit-file", "a.txt", "--old-string", "x", "--new-string", "y"],
     file_verb_bad_argument => ["edit-file", "--bogus", "1"],
 }
 

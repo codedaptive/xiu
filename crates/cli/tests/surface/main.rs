@@ -1,3 +1,5 @@
+#[path = "file_verbs.rs"]
+mod surface_file_verbs;
 #[path = "mcp.rs"]
 mod surface_mcp;
 #[path = "shared_flags.rs"]

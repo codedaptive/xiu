@@ -1,0 +1,210 @@
+use super::support::{entries, field, Scratch};
+use std::fs;
+use std::process::Command;
+
+#[path = "../accept/support/sha256.rs"]
+mod sha256;
+
+fn invoke(s: &Scratch, json: bool, args: &[&str]) -> std::process::Output {
+    let mut command = s.command();
+    if json { command.arg("--json"); }
+    command.arg("--repo").arg(&s.repo).args(args).output().unwrap()
+}
+
+fn check(output: &std::process::Output, code: i32, outcome: Option<&str>, json: bool) {
+    let stdout = std::str::from_utf8(&output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(code), "stdout: {stdout}\nstderr: {}", String::from_utf8_lossy(&output.stderr));
+    if let Some(outcome) = outcome {
+        if json {
+            assert_eq!(field(stdout, "outcome"), format!("\"{outcome}\""));
+        } else {
+            assert!(stdout.lines().last().unwrap_or("").starts_with("next: "), "{stdout}");
+        }
+    }
+}
+
+fn hash(answer: &str) -> &str {
+    let files = entries(field(answer, "files"), '[', ']');
+    field(files[0], "new_hash").trim_matches('"')
+}
+
+#[derive(Clone, Copy)]
+enum Case { Stale, LfToCrlf, CrlfToLf, AbsentExisting, AbsentNew, DryRun, NotFound, Twice, Empty, ReplaceAll, Missing, AbsentEdit, Parent, Absolute, NoTing }
+
+fn file_case(case: Case) {
+    for json in [true, false] {
+        let s = Scratch::new();
+        let root = s.repo.parent().unwrap();
+        let outside = root.join("outside.txt");
+        fs::write(&outside, "outside\n").unwrap();
+        let initial = match case {
+            Case::LfToCrlf => "one\r\ntwo\r\n",
+            Case::CrlfToLf => "one\ntwo\n",
+            Case::Twice | Case::ReplaceAll => "old old\n",
+            _ => "old\n",
+        };
+        if !matches!(case, Case::AbsentNew | Case::Missing) { fs::write(s.repo.join("a.txt"), initial).unwrap(); }
+        let absolute = outside.to_str().unwrap();
+        let path = match case { Case::Parent => "../outside.txt", Case::Absolute => absolute, _ => "a.txt" };
+        let old = match case { Case::NotFound => "missing", Case::Empty => "", Case::LfToCrlf => "one\ntwo", Case::CrlfToLf => "one\r\ntwo", _ => "old" };
+        let new = match case { Case::LfToCrlf => "three\nfour", Case::CrlfToLf => "three\r\nfour", _ => "new" };
+        let mut args = if matches!(case, Case::AbsentExisting | Case::AbsentNew) {
+            vec!["write", path, "--content", "new\n", "--base-hash", "absent"]
+        } else {
+            vec!["edit-file", path, "--old-string", old, "--new-string", new]
+        };
+        let wrong_hash = sha256::sha256_hex(b"wrong");
+        match case {
+            Case::Stale => args.extend(["--base-hash", &wrong_hash]),
+            Case::AbsentEdit => args.extend(["--base-hash", "absent"]),
+            Case::DryRun => args.push("--dry-run"),
+            Case::ReplaceAll => args.push("--replace-all"),
+            _ => {}
+        }
+        let (code, outcome, expected) = match case {
+            Case::Stale => (4, Some("stale"), initial),
+            Case::AbsentExisting | Case::NotFound | Case::Twice | Case::Empty | Case::Parent | Case::Absolute => (1, Some("refused"), initial),
+            Case::Missing => (1, Some("refused"), initial),
+            Case::AbsentEdit => (2, None, initial),
+            Case::DryRun => (0, Some("planned"), initial),
+            Case::LfToCrlf => (0, Some("written"), "three\r\nfour\r\n"),
+            Case::CrlfToLf => (0, Some("written"), "three\nfour\n"),
+            Case::ReplaceAll => (0, Some("written"), "new new\n"),
+            _ => (0, Some("written"), "new\n"),
+        };
+        let output = invoke(&s, json, &args);
+        check(&output, code, outcome, json);
+        if matches!(case, Case::AbsentEdit) {
+            assert!(String::from_utf8_lossy(&output.stderr).contains("absent"), "{:?}", output);
+        }
+        let stdout = std::str::from_utf8(&output.stdout).unwrap();
+        if matches!(case, Case::Missing) { assert!(stdout.contains("a.txt"), "{stdout}"); }
+        if matches!(case, Case::NoTing) { assert!(stdout.contains("not run"), "{stdout}"); }
+        if !matches!(case, Case::Missing) { assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), expected); }
+        assert_eq!(fs::read_to_string(outside).unwrap(), "outside\n");
+        if json && matches!(case, Case::LfToCrlf | Case::CrlfToLf | Case::AbsentNew | Case::DryRun | Case::NoTing) {
+            let files = entries(field(stdout, "files"), '[', ']');
+            if matches!(case, Case::LfToCrlf | Case::CrlfToLf) {
+                assert_eq!(field(files[0], "eol"), if matches!(case, Case::LfToCrlf) { "\"crlf\"" } else { "\"lf\"" });
+            }
+            let bytes = if matches!(case, Case::DryRun) { b"new\n".as_slice() } else { expected.as_bytes() };
+            assert_eq!(hash(stdout), sha256::sha256_hex(bytes));
+            if matches!(case, Case::NoTing) { assert!(field(stdout, "reason").contains("not run")); }
+        }
+    }
+}
+
+macro_rules! rows {
+    ($($name:ident => $case:ident),* $(,)?) => { $(#[test] fn $name() { file_case(Case::$case); })* };
+}
+rows! {
+    stale_hash => Stale, lf_on_crlf => LfToCrlf, crlf_on_lf => CrlfToLf,
+    absent_existing => AbsentExisting, absent_new => AbsentNew, dry_run => DryRun,
+    old_not_found => NotFound, old_ambiguous => Twice, old_empty => Empty,
+    replace_all => ReplaceAll, missing_file => Missing, edit_absent_hash => AbsentEdit,
+    parent_path => Parent, absolute_path => Absolute, no_ting => NoTing,
+}
+
+#[test]
+fn hash_chain() {
+    let s = Scratch::new();
+    fs::write(s.repo.join("a.txt"), "old\n").unwrap();
+    let first = invoke(&s, true, &["edit-file", "a.txt", "--old-string", "old", "--new-string", "middle"]);
+    check(&first, 0, Some("written"), true);
+    let text = std::str::from_utf8(&first.stdout).unwrap();
+    assert_eq!(hash(text), sha256::sha256_hex(b"middle\n"));
+    let second = invoke(&s, true, &["write", "a.txt", "--content", "final\n", "--base-hash", hash(text)]);
+    check(&second, 0, Some("written"), true);
+    assert_eq!(hash(std::str::from_utf8(&second.stdout).unwrap()), sha256::sha256_hex(b"final\n"));
+    assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"final\n");
+}
+
+#[cfg(unix)]
+fn parse_case(verb: &str, answer: &str, code: i32, outcome: &str, reason: &[&str]) {
+    for json in [true, false] {
+        let s = Scratch::new();
+        fs::write(s.repo.join("a.rs"), "old\n").unwrap();
+        let mut command = s.command();
+        s.fake_ting(&mut command, answer);
+        if json { command.arg("--json"); }
+        let args = if verb == "write" {
+            vec!["write", "a.rs", "--content", "new\n"]
+        } else {
+            vec!["edit-file", "a.rs", "--old-string", "old", "--new-string", "new"]
+        };
+        let output = command.arg("--repo").arg(&s.repo).args(args).output().unwrap();
+        check(&output, code, Some(outcome), json);
+        let stdout = std::str::from_utf8(&output.stdout).unwrap();
+        for token in reason { assert!(stdout.contains(token), "{stdout}"); }
+        assert_eq!(fs::read(s.repo.join("a.rs")).unwrap(), if code == 0 { b"new\n" } else { b"old\n" });
+        assert_eq!(fs::read(s.repo.parent().unwrap().join("ting-input")).unwrap(), b"new\n");
+    }
+}
+
+#[cfg(unix)]
+macro_rules! parse_rows {
+    ($($name:ident => ($verb:expr, $answer:expr, $code:expr, $outcome:expr, $reason:expr)),* $(,)?) => {
+        $(#[test] fn $name() { parse_case($verb, $answer, $code, $outcome, $reason); })*
+    };
+}
+#[cfg(unix)]
+parse_rows! {
+    edit_parse_errors => ("edit-file", r#"{"parses":false,"errors":[{"line":7,"col":2,"message":"bad syntax"}]}"#, 1, "refused", &["line 7", "column 3"]),
+    write_parse_errors => ("write", r#"{"parses":false,"errors":[{"line":7,"col":2,"message":"bad syntax"}]}"#, 1, "refused", &["line 7", "column 3"]),
+    edit_parse_unsupported => ("edit-file", r#"{"parses":false,"unsupported":"unknown language"}"#, 0, "written", &["not run", "unknown language"]),
+    write_parse_unsupported => ("write", r#"{"parses":false,"unsupported":"unknown language"}"#, 0, "written", &["not run", "unknown language"]),
+}
+#[cfg(unix)]
+#[test]
+fn symlink_outside() {
+    use std::os::unix::fs::symlink;
+    for json in [true, false] {
+        let s = Scratch::new();
+        let outside = s.repo.parent().unwrap().join("outside");
+        fs::create_dir(&outside).unwrap();
+        fs::write(outside.join("a.txt"), "old\n").unwrap();
+        symlink(&outside, s.repo.join("link")).unwrap();
+        let output = invoke(&s, json, &["edit-file", "link/a.txt", "--old-string", "old", "--new-string", "new"]);
+        check(&output, 1, Some("refused"), json);
+        assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn read_only_directory() {
+    use std::os::unix::fs::PermissionsExt;
+    for json in [true, false] {
+        let s = Scratch::new();
+        let dir = s.repo.join("readonly");
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("a.txt"), "old\n").unwrap();
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o555)).unwrap();
+        if fs::write(dir.join("probe"), "probe").is_ok() {
+            fs::remove_file(dir.join("probe")).unwrap();
+            fs::set_permissions(&dir, fs::Permissions::from_mode(0o755)).unwrap();
+            return;
+        }
+        let output = invoke(&s, json, &["edit-file", "readonly/a.txt", "--old-string", "old", "--new-string", "new"]);
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o755)).unwrap();
+        check(&output, 5, Some("failed"), json);
+        assert_eq!(fs::read(dir.join("a.txt")).unwrap(), b"old\n");
+    }
+}
+
+#[test]
+fn written_savings() {
+    for json in [true, false] {
+        let s = Scratch::new();
+        fs::write(s.repo.join("a.txt"), format!("old{}", "x".repeat(20000))).unwrap();
+        let mut command: Command = s.command();
+        command.env("CODETEAM_SESSION", "zit-session");
+        if json { command.arg("--json"); }
+        let output = command.arg("--repo").arg(&s.repo).args(["edit-file", "a.txt", "--old-string", "old", "--new-string", "new"]).output().unwrap();
+        check(&output, 0, Some("written"), json);
+        let stdout = std::str::from_utf8(&output.stdout).unwrap();
+        if json { assert!(field(stdout, "tokens_saved").parse::<u64>().unwrap() > 0); }
+        else { assert!(stdout.lines().any(|line| line.starts_with("[ccxiu] tokens saved ≈ ")), "{stdout}"); }
+        assert!(fs::read_to_string(s.repo.join("a.txt")).unwrap().starts_with("new"));
+    }
+}

@@ -21,12 +21,31 @@ impl Scratch {
         let repo = root.join("repo");
         fs::create_dir(&repo).expect("create scratch repo");
         fs::create_dir(root.join("home")).expect("create scratch home");
+        fs::create_dir(root.join("empty-path")).expect("create empty PATH");
         Self { root, repo }
+    }
+
+    #[cfg(unix)]
+    pub fn fake_ting(&self, command: &mut Command, answer: &str) {
+        use std::os::unix::fs::PermissionsExt;
+        let bin = self.root.join("ting-bin");
+        fs::create_dir_all(&bin).unwrap();
+        let script = bin.join("ccting");
+        fs::write(&script, r##"#!/bin/sh
+case "$1" in
+  --version) exit 0 ;;
+  --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n\n'; exit 0 ;;
+  parse-check) /bin/cat > "$TING_INPUT"; printf '%s\n' "$TING_ANSWER"; exit 0 ;;
+  *) exit 1 ;;
+esac
+"##).unwrap();
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        command.env("PATH", bin).env("TING_ANSWER", answer).env("TING_INPUT", self.root.join("ting-input"));
     }
 
     pub fn command(&self) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccxiu"));
-        command.current_dir(&self.repo);
+        command.current_dir(&self.repo).env("PATH", self.root.join("empty-path"));
         for key in ["CODETEAM_SESSION", "CODETEAM_ZONE_WALLS", "CODECHI_REPO", "CODECHI_FORMAT"] {
             command.env_remove(key);
         }
