@@ -171,7 +171,7 @@ fn rust_import_edits_rows() {
             "re-export",
             vec![old(1, "pub use crate::old::receipt;", &["receipt"])],
             &[],
-            refused(1, "a re-export or attributed use"),
+            refused(1, "a re-export"),
         ),
         (
             "a path in a group",
@@ -212,6 +212,30 @@ fn rust_import_edits_rows() {
             vec![import(2, new_line, &["receipt"], "crate::new"), old(3, "use crate::old::receipt;", &["receipt"])],
             &["#[cfg(test)]", "use crate::new::receipt;", "use crate::old::receipt;"],
             refused(2, "an attributed use of the new module"),
+        ),
+        (
+            "an attributed use of the new module, the attribute with a trailing comment",
+            vec![import(2, new_line, &["receipt"], "crate::new"), old(3, "use crate::old::receipt;", &["receipt"])],
+            &["#[cfg(test)] // note", "use crate::new::receipt;", "use crate::old::receipt;"],
+            refused(2, "an attributed use of the new module"),
+        ),
+        (
+            "a deleted use's attribute with a trailing comment deleted with it",
+            vec![old(2, "use crate::old::receipt;", &["receipt"]), import(3, new_line, &["receipt"], "crate::new")],
+            &["#[cfg(test)] // note", "use crate::old::receipt;", "use crate::new::receipt;"],
+            Ok(vec![ImportEdit::Delete { line: 1 }, ImportEdit::Delete { line: 2 }]),
+        ),
+        (
+            "an attribute separated by a block comment from a deleted use",
+            vec![old(3, "use crate::old::receipt;", &["receipt"]), import(4, new_line, &["receipt"], "crate::new")],
+            &["#[cfg(test)]", "/* note */", "use crate::old::receipt;", "use crate::new::receipt;"],
+            refused(3, "an attribute separated from its use"),
+        ),
+        (
+            "an attribute on the use's own line",
+            vec![old(1, "use crate::old::receipt;", &["receipt"])],
+            &["#[cfg(test)] use crate::old::receipt;"],
+            refused(1, unmatched),
         ),
         (
             "the item named only in a trailing comment",

@@ -8,7 +8,7 @@ const UNREADABLE: &str = "a use form the writer does not read";
 
 /// Reads the forms the Rust writer rewrites: `use a::b::x;`, `use a::b::x as y;` and one-line
 /// `use a::b::{x, y as z};`, each optionally followed by a comment after `;`. Any other form is refused at the
-/// import's line: a form it recognises (over several lines, inside a block, a re-export or attribute, two
+/// import's line: a form it recognises (over several lines, inside a block, a re-export, two
 /// statements on one line, relative, a leading `::`, nested braces, a glob, a group with `self`) with the short
 /// phrase naming that form, and any other text as "a use form the writer does not read".
 pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefusal> {
@@ -23,9 +23,8 @@ pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefus
     if text.starts_with(char::is_whitespace) {
         return Err(refuse("a use inside a block"));
     }
-    // The text is the file's own line, which can hold an attribute before the `use` on the same line.
-    if text.starts_with("pub ") || text.starts_with("pub(") || text.starts_with('#') {
-        return Err(refuse("a re-export or attributed use"));
+    if text.starts_with("pub ") || text.starts_with("pub(") {
+        return Err(refuse("a re-export"));
     }
     let (body, trailing) = text
         .strip_prefix("use ")

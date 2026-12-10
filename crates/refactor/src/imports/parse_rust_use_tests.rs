@@ -53,7 +53,6 @@ fn parse_rust_use_rows() {
         ("glob in nested braces", "use a::{b::{*}};", refused("a glob import")),
         ("self in group", "use a::{self, x};", refused("a group with self")),
         ("relative", "use self::a::x;", refused("a relative use")),
-        ("attribute", "#[cfg(test)] use a::x;", refused("a re-export or attributed use")),
     ];
     let failures: Vec<String> = rows
         .into_iter()
