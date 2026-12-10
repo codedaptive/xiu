@@ -129,6 +129,28 @@ function Test-MinisignSignature([string]$ChecksumsFile, [string]$SigFile, [strin
     }
 }
 
+function Assert-SafeZipMembers([string]$ZipPath) {
+    # Refuse any member that is absolute (leading '/' or '\'), carries ':' (a drive letter or an NTFS
+    # alternate data stream) or climbs out with a '..' segment. install.sh refuses absolute and '..'
+    # members before tar; the ':' and leading '\' checks are Windows-only. Such a member would make
+    # Expand-Archive write outside the extraction folder. ':' is matched as text
+    # because [IO.Path]::IsPathRooted throws on illegal path characters under .NET Framework.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        foreach ($entry in $zip.Entries) {
+            $name = $entry.FullName
+            if ($name.StartsWith('/') -or $name.StartsWith('\') -or $name.Contains(':') -or (($name -split '[\\/]') -contains '..')) {
+                Write-Error "ccxiu: archive rejected: unsafe member path '$name'."
+                exit 1
+            }
+        }
+    }
+    finally {
+        $zip.Dispose()
+    }
+}
+
 # 3. Download the archive, checksums.txt and its signature; verify both before extracting.
 $asset = "ccxiu-$Version-windows-$arch.zip"
 $base = "https://github.com/$Repo/releases/download/$Version"
@@ -149,6 +171,7 @@ try {
     if ($actual -ne $expected) { Write-Error "ccxiu: checksum mismatch for $asset (expected $expected, got $actual)."; exit 1 }
 
     $extract = Join-Path $tmp 'x'
+    Assert-SafeZipMembers (Join-Path $tmp $asset)
     Expand-Archive -Path (Join-Path $tmp $asset) -DestinationPath $extract
     $exe = Join-Path $extract 'ccxiu.exe'
     if (-not (Test-Path $exe)) { Write-Error 'ccxiu: the archive did not contain ccxiu.exe.'; exit 1 }
