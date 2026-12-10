@@ -1,13 +1,13 @@
-use super::{parse_gate, PlannedWrite, TingClient};
 use crate::answer::{file_answer, file_change_from_entry, Answer, Outcome};
 use crate::args::Verb;
+use edits::{PlannedWrite, TingClient};
 use files::FilesError;
 use std::path::Path;
 
-/// Puts a planned change through the parse check, then writes it to `target` whole (not on a dry run, which
-/// answers `planned` as the real run would). A file that would not parse is refused; a file `create` finds
-/// already there is refused; any other disk failure is `failed` (exit 5). A parse check that was not run is said
-/// in the answer's `reason`.
+/// Answers a planned change: on a dry run `planned` with the plan's note, else written to `target` whole by
+/// `edits::apply`, which then tells Ting of the change, with the note it gives. When Ting was not told, the next
+/// step says how to catch it up. A file `create` finds already there is refused; any other disk failure is
+/// `failed` (exit 5).
 pub fn commit_planned(
     verb: Verb,
     plan: PlannedWrite,
@@ -16,21 +16,21 @@ pub fn commit_planned(
     target: &Path,
     ting: &dyn TingClient,
 ) -> Answer {
-    let note = match parse_gate(ting, repo, &plan.entry.path, &plan.bytes) {
-        Ok(note) => note,
-        Err(refusal) => return file_answer(verb, refusal.outcome.into(), Vec::new(), Some(refusal.reason)),
-    };
-    let file = file_change_from_entry(plan.entry, plan.old_chars);
     if dry_run {
-        return file_answer(verb, Outcome::Planned, vec![file], note);
+        let file = file_change_from_entry(plan.entry, plan.old_chars);
+        return file_answer(verb, Outcome::Planned, vec![file], plan.note);
     }
-    let written = if plan.create {
-        files::create_atomic(target, &plan.bytes)
-    } else {
-        files::write_atomic(target, &plan.bytes)
-    };
-    match written {
-        Ok(()) => file_answer(verb, Outcome::Written, vec![file], note),
+    match edits::apply(repo, target, &plan, ting) {
+        Ok(applied) => {
+            let path = plan.entry.path.clone();
+            let file = file_change_from_entry(plan.entry, plan.old_chars);
+            let mut answer = file_answer(verb, Outcome::Written, vec![file], applied.note);
+            if !applied.ting_told {
+                answer.next =
+                    format!("run ccting changed {path} once Code Chi Ting answers, or let its watcher catch up");
+            }
+            answer
+        }
         Err(error @ FilesError::Exists { .. }) => {
             file_answer(verb, Outcome::Refused, Vec::new(), Some(error.to_string()))
         }

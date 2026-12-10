@@ -5,7 +5,7 @@ use super::{answer_call, render_answer, settle_savings};
 use crate::answer::Answer;
 use crate::args::{read_command_line, read_verb_args, resolve_settings, CommandLine, Settings, UsageError, Verb, VerbCall};
 use crate::exit::exit_code_for;
-use crate::file_verbs::LiveTing;
+use edits::LiveTing;
 use crate::help::{describe_line, help_text, version_line};
 use crate::mcp::serve_mcp;
 

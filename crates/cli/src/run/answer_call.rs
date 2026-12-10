@@ -1,6 +1,7 @@
 use crate::answer::{ting_unavailable, Answer};
 use crate::args::{UsageError, Verb, VerbCall};
-use crate::file_verbs::{run_edit_file, run_write, TingClient};
+use crate::file_verbs::{run_edit_file, run_write};
+use edits::TingClient;
 use std::path::Path;
 
 /// Answers one checked command in the repository `repo`. `edit-file` and `write` run. A symbol command answers
