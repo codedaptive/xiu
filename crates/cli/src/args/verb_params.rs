@@ -5,6 +5,11 @@ const fn param(name: &'static str, kind: ParamKind, required: bool, about: &'sta
     Param { name, kind, required, positional: false, about }
 }
 
+/// A required text argument given by position on the command line (`rename <symbol> <new_name>`).
+const fn main_arg(name: &'static str, about: &'static str) -> Param {
+    Param { name, kind: ParamKind::Text, required: true, positional: true, about }
+}
+
 const BASE_HASH: Param = param(
     "base_hash",
     ParamKind::Text,
@@ -13,14 +18,14 @@ const BASE_HASH: Param = param(
 );
 
 const EDIT: &[Param] = &[
-    param("symbol", ParamKind::Text, true, "the symbol to edit, by name"),
+    main_arg("symbol", "the symbol to edit, by name"),
     param("old_source", ParamKind::Text, true, "the symbol's source as you expect it now"),
     param("new_source", ParamKind::Text, true, "the symbol's new source"),
     BASE_HASH,
 ];
 
 const EDIT_FILE: &[Param] = &[
-    param("path", ParamKind::Text, true, "the file to edit, relative to the repository"),
+    main_arg("path", "the file to edit, relative to the repository"),
     param("old_string", ParamKind::Text, true, "the text to replace"),
     param("new_string", ParamKind::Text, true, "the text to put in its place"),
     param("replace_all", ParamKind::Flag, false, "replace every match instead of exactly one"),
@@ -28,7 +33,7 @@ const EDIT_FILE: &[Param] = &[
 ];
 
 const WRITE: &[Param] = &[
-    param("path", ParamKind::Text, true, "the file to write, relative to the repository"),
+    main_arg("path", "the file to write, relative to the repository"),
     param("content", ParamKind::Text, true, "the file's whole new text"),
     param(
         "base_hash",
@@ -39,22 +44,22 @@ const WRITE: &[Param] = &[
 ];
 
 const RENAME: &[Param] = &[
-    param("symbol", ParamKind::Text, true, "the symbol to rename, by name"),
-    param("new_name", ParamKind::Text, true, "the symbol's new name"),
+    main_arg("symbol", "the symbol to rename, by name"),
+    main_arg("new_name", "the symbol's new name"),
 ];
 
 const MOVE: &[Param] = &[
-    param("symbol", ParamKind::Text, true, "the symbol to move, by name"),
-    param("target_path", ParamKind::Text, true, "the file to move it to, relative to the repository"),
+    main_arg("symbol", "the symbol to move, by name"),
+    main_arg("target_path", "the file to move it to, relative to the repository"),
 ];
 
 const INLINE: &[Param] = &[
-    param("symbol", ParamKind::Text, true, "the symbol to inline, by name"),
+    main_arg("symbol", "the symbol to inline, by name"),
     param("delete", ParamKind::Flag, false, "delete the symbol once every use is inlined"),
 ];
 
 const DELETE: &[Param] = &[
-    param("symbol", ParamKind::Text, true, "the symbol to delete, by name"),
+    main_arg("symbol", "the symbol to delete, by name"),
     param(
         "cascade",
         ParamKind::Choice(&["off", "preview", "apply"]),
@@ -71,13 +76,7 @@ const BATCH: &[Param] = &[param(
     "a JSON array of changes (edit, edit_file, move_file, delete_file), written as one",
 )];
 
-const UNDO: &[Param] = &[Param {
-    name: "batch_id",
-    kind: ParamKind::Text,
-    required: true,
-    positional: true,
-    about: "the id of the written batch to undo",
-}];
+const UNDO: &[Param] = &[main_arg("batch_id", "the id of the written batch to undo")];
 
 impl Verb {
     /// The arguments the command takes, in order. `dry_run`, which every command takes, is not listed.
