@@ -5,7 +5,7 @@ use super::check_batch_items;
 #[test]
 fn check_batch_items_takes_well_formed_items_and_names_the_first_problem() {
     let rows = [
-        // The four ops as the accept driver sends them.
+        // The four ops as the surface spec lists them.
         (
             json!([
                 {"op": "edit", "symbol": "a.rs::f", "old_source": "fn f() {}", "new_source": "fn f() { g() }", "base_hash": "h1"},

@@ -8,7 +8,7 @@ type Row = (&'static str, ParamKind, bool, bool);
 
 #[test]
 fn params_lists_each_verbs_arguments_in_order() {
-    // Written out from the contract's table.
+    // Written out from the surface spec's table of arguments.
     let rows: [(Verb, &[Row]); 9] = [
         (
             Verb::Edit,
