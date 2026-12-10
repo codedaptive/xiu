@@ -8,9 +8,9 @@ use crate::WallsVerdict;
 /// environment): repo-relative folders separated by ':'. `None`, an empty value, or one whose segments are all
 /// empty sets no walls, and every path is allowed. The rules:
 /// - empty colon segments are ignored;
-/// - '/' and '\\' are both separators on every OS, so every platform gives the same answer;
+/// - '/' and '\' are both separators on every OS, so every platform gives the same answer;
 /// - empty and "." components are dropped, and ".." removes the component before it;
-/// - a path that climbs out of the repo with "..", or is absolute (a leading '/' or '\\', or a drive prefix
+/// - a path that climbs out of the repo with "..", or is absolute (a leading '/' or '\', or a drive prefix
 ///   such as `C:`), is outside; a wall like that covers nothing;
 /// - a wall of "." (or "./") covers the whole repo;
 /// - a path is inside a wall when it starts with all of the wall's whole components, so `crates/ref` does not
