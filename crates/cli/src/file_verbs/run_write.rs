@@ -1,7 +1,8 @@
 use super::{commit_planned, request_json, resolve_repo_path};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{UsageError, VerbCall};
-use edits::{plan_write, read_current, TingClient, WriteRequest};
+use edits::{plan_write, TingClient, WriteRequest};
+use files::read_current;
 use std::path::Path;
 
 /// `write` in the repository `repo`: reads the request (one the edits crate will not read is a usage error),
