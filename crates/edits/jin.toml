@@ -1,0 +1,9 @@
+# edits' checks. edits-unit is the unit group as scripts/test_one.sh runs it: the library's tests, minus any
+# `integration::` module. The crate has no zone integration tests yet, so it declares no zone check.
+# covers = "package": this crate, the crates it depends on by path, and the files at the top of the repository.
+
+[[check]]
+id     = "edits-unit"
+run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
+covers = "package"
+level  = "unit"
