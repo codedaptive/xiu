@@ -1,4 +1,7 @@
 empty_path_makes_ting_unavailable
+imports_real_ccting
+inline_check_real_ccting
+module_path_real_ccting
 orphaned_by_real_ccting
 part_a_real_ccting
 reachable_real_ccting

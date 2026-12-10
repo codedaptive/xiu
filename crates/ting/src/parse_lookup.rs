@@ -1,4 +1,4 @@
-// Reads a part B answer text into a Lookup of its typed answer.
+// Reads a part B or C answer text into a Lookup of its typed answer.
 use crate::completeness::Completeness;
 use crate::lookup::Lookup;
 use crate::parse_answer::parse_answer;
@@ -20,7 +20,8 @@ struct Candidates {
     candidates: Vec<SymbolPlace>,
 }
 
-/// Ting's guidance when its index is not caught up or its query did not run. Its `indexState` and `staleFiles` are ignored.
+/// Ting's guidance when its index is not caught up or its query did not run. Its `indexState` and `staleFiles` are
+/// ignored.
 #[derive(serde::Deserialize)]
 struct Guidance {
     message: String,

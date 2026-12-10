@@ -17,7 +17,7 @@ parse_symbols_in_tests::parse_symbols_in_rows
 part_b_tests::orphaned_by_answer_tests::orphaned_by_answer_rows
 part_b_tests::parse_lookup_tests::parse_lookup_rows
 part_b_tests::reachable_answer_tests::reachable_answer_rows
-part_b_tests::reason_kind_tests::reason_kind_rows
+part_b_tests::reason_kind_from_string_tests::reason_kind_rows
 part_b_tests::references_answer_tests::references_answer_rows
 part_commands_tests::commands
 probe_args_tests::probe_args_rows

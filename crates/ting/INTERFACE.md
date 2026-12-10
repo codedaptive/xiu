@@ -10,7 +10,7 @@ For the cli lane.
 - `pub fn answers(part: Part) -> bool`: true only when `ccting` is found, `ccting --help` exits 0 and its Commands table lists every command of the part (`ccting <cmd> --help` exits 1, so it cannot be probed per command).
 - The cli exits 3 "Code Chi Ting is not available" when `!answers(part)` for the part its command needs: `edit` and batch `edit` items need A; `rename` and `delete` need B; `move` and `inline` need C (`SPEC-xiu-surface`, "Needs Ting").
 
-Parts A and B, the typed calls. Each takes the repository folder and returns `Result<_, TingError>`. `repo` must be an existing folder, else `NotAvailable`; a relative `repo` is relative to the caller's working directory.
+Parts A, B and C, the typed calls. Each takes the repository folder and returns `Result<_, TingError>`. `repo` must be an existing folder, else `NotAvailable`; a relative `repo` is relative to the caller's working directory.
 
 - `pub fn symbol(repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError>` (A1).
   - `SymbolAnswer`: `Found(FoundSymbol)`, `Ambiguous(Vec<SymbolPlace>)`, `Stale { hash }`, `NotFound { message }`.
@@ -51,6 +51,27 @@ Part B, the typed calls (B1 to B3).
 - `Completeness`: `complete` and `reasons: Vec<CompletenessReason>`, as Ting gives them. What to do with an incomplete answer is the caller's decision.
   - `CompletenessReason`: `kind: ReasonKind` and `detail`. `ReasonKind`: `NotIndexed`, `Unresolved`, `NameOnly`, `Dynamic`, `Stale`, and `Other(String)` for any kind not named, with Ting's text as given.
 
+Part C, the typed calls (C1 to C3). `Lookup<T>` is part B's.
+
+- `pub fn module_path(repo: &Path, file: &str, language: &str) -> Result<ModulePathAnswer, TingError>` (C1). `language` is `rust` or `python`.
+  - `ModulePathAnswer`: `Found(FileModulePath)`, `NotFound { file, hash, language, message }`, `Unsupported { reason }`.
+  - `FileModulePath`: `file`, `hash`, `language`, `module_path`, `crate_name`, `parent` and `files`; all but `file` and `language` are `Option`. `files` is `None` until Ting sends it.
+  - `NotFound`: Ting gives the file no module path. `hash` is `None` when the file is not on disk.
+  - `Unsupported`: a language other than Rust or Python.
+- `pub fn imports(repo: &Path, file: &str) -> Result<ImportsAnswer, TingError>` (C2).
+  - `ImportsAnswer`: `Found(FileImports)`, `Stale { file, hash }`, `Unsupported { reason }`.
+  - `FileImports`: `file`, `hash: Option<String>`, `imports: Vec<ImportLine>`, `not_indexed: Option<String>` and `files: Option<Vec<FileHash>>` (`None` until Ting sends it). It has no `stale` field.
+  - `ImportLine`: `line` (1-based), `text`, `names: Vec<String>` and `from: Option<String>`.
+  - `Stale`: Ting's index of the file is behind the disk, past its time bound. Only `file` and `hash` come back. A caller refuses it with exit 3.
+- `pub fn inline_check(repo: &Path, id_or_name: &str) -> Result<InlineCheckLookup, TingError>` (C3). Ids are opaque.
+  - `InlineCheckLookup`: `Checked(Lookup<InlineCheckAnswer>)`, `Stale { hash }`, `Unsupported { id: Option<String>, reason }`.
+  - `Stale`: as for `imports`; only the disk `hash` comes back, and a caller refuses it with exit 3.
+  - `Unsupported`: `id` is `None` for a language other than Rust or Python, and `Some` for a symbol that is not a function or method, such as a struct or class.
+  - `InlineCheckAnswer`: `id`, `verdict: InlineVerdict`, `call_sites: Vec<CallSite>`, `files: Vec<FileHash>` and `completeness: Option<Completeness>`.
+  - `InlineVerdict`: `Inlinable { body, params: Vec<InlineParam> }` or `Refused { reason: RefusalReason }`. `InlineParam`: `name: Option<String>` (`None` for a Rust pattern) and `text`.
+  - `RefusalReason`: `Defer`, `Spawn`, `Captures`, `MultiReturn`, `SideEffectArg`, `NotSingleStatement`, and `Other(String)` for any kind not named.
+  - `CallSite`: `file`, `line`, `col`, `end_col` (the called name's span), `verified`, `side_effects` and `kind: Option<PlaceKind>` (`None` until Ting sends it).
+
 What the answers promise:
 
 - `Stale { hash }`: only the disk hash, no lines, bytes or source.
@@ -58,7 +79,7 @@ What the answers promise:
 - `parse_check` writes nothing and changes no index.
 - `not_found` is an answer, not an error.
 - The cli maps `Failed`, `NotAvailable` and `Unreadable` to exit 3 and `OutsideRepo` to exit 1 (refused).
-- `ccting` answers from the nearest index at or above `--path`, so every typed call except `parse_check` (its answer has no `indexState`) refuses an answer whose top-level `indexState` names no folder equal to the canonical `repo`.
+- `ccting` answers from the nearest index at or above `--path`, so every typed call except `parse_check` (its answer has no `indexState`) refuses an answer whose top-level `indexState` names no folder equal to the canonical `repo`. On Windows both are compared in plain form: the `\\?\` verbatim prefix (`\\?\UNC\` included) is dropped and the drive letter's case is ignored.
 - `references` leaves out the places of a stale file; `reachable` and `orphaned_by` keep the entries of a stale file.
 - `not_found` and `NotCaughtUp` are answers, not errors.
 - `SyntaxError`: `line` is 1-based and `col` 0-based, in UTF-16 units.

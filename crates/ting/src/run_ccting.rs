@@ -20,7 +20,8 @@ pub(crate) fn run_ccting(
     operands: &[&str],
     stdin: Option<&[u8]>,
 ) -> Result<String, TingError> {
-    // The canonical path is compared because ccting reports the canonical root (`/private/var` on macOS).
+    // The canonical path is compared because ccting reports the canonical root (`/private/var` on macOS);
+    // check_index_root drops the Windows verbatim prefix (`\\?\`) that canonicalize adds there.
     let root = std::fs::canonicalize(repo).map_err(|_| TingError::NotAvailable)?;
     if !root.is_dir() {
         return Err(TingError::NotAvailable);

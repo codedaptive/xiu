@@ -2,6 +2,9 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use ting::{changed, parse_check, symbol, symbols_in, ParseCheckAnswer, SymbolAnswer, SymbolsInAnswer, TingError};
 
+#[path = "support/remove_repo.rs"]
+mod remove_repo;
+
 #[test]
 fn part_a_real_ccting() {
     let repo = std::env::temp_dir().join(format!(
@@ -57,8 +60,7 @@ fn part_a_real_ccting() {
             (relative_found, missing_repo, position),
             (child_symbol, child_changed, absolute_repo)))
     })();
-    let cleanup = std::fs::remove_dir_all(&repo);
-    assert!(cleanup.is_ok(), "failed to remove temporary repository: {cleanup:?}");
+    remove_repo::remove_repo(&repo);
     let ((found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification),
         (relative_found, missing_repo, position),
         (child_symbol, child_changed, absolute_repo)) =

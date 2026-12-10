@@ -1,10 +1,11 @@
 //! The client for docs/spec/SPEC-ting-xiu.md, the only place Xiu talks to Ting (Code Chi Ting, the `ccting`
 //! program). It answers whether Ting is available and whether it answers a part of that spec, so the cli can
-//! refuse a command that needs Ting with exit 3, and it runs the typed calls of that spec's parts A and B.
+//! refuse a command that needs Ting with exit 3, and it runs the typed calls of that spec's parts A, B and C.
 
 mod answers;
 mod answers_with;
 mod available_with;
+mod call_site;
 mod candidate_names;
 mod ccting_args;
 mod ccting_command;
@@ -16,22 +17,38 @@ mod completeness;
 mod completeness_reason;
 mod decide;
 mod file_hash;
+mod file_imports;
+mod file_module_path;
 mod file_symbol;
 mod file_symbols;
 mod find_on_path;
 mod found_symbol;
+mod import_line;
+mod imports;
+mod imports_answer;
+mod inline_check;
+mod inline_check_answer;
+mod inline_check_lookup;
+mod inline_param;
+mod inline_verdict;
+mod inline_verdict_try_from;
 mod is_available;
 mod listed_commands;
 mod lists_part;
 mod locate_ccting;
 mod lookup;
+mod module_path;
+mod module_path_answer;
 mod orphan;
 mod orphaned_by;
 mod orphaned_by_answer;
 mod parse_answer;
 mod parse_check;
 mod parse_check_answer;
+mod parse_imports;
+mod parse_inline_check;
 mod parse_lookup;
+mod parse_module_path;
 mod parse_parse_check;
 mod parse_symbol;
 mod parse_symbols_in;
@@ -40,6 +57,7 @@ mod part_commands;
 mod place_kind;
 mod probe_args;
 mod probe_exit;
+mod raw_verdict;
 mod reach_kind;
 mod reachable;
 mod reachable_answer;
@@ -51,6 +69,8 @@ mod reason_kind_from_string;
 mod reference_place;
 mod references;
 mod references_answer;
+mod refusal_reason;
+mod refusal_reason_from;
 mod refused_path;
 mod run_ccting;
 mod run_probe;
@@ -65,16 +85,29 @@ mod ting_error_display;
 mod wait_error;
 
 pub use answers::answers;
+pub use call_site::CallSite;
 pub use changed::changed;
 pub use changed_answer::ChangedAnswer;
 pub use completeness::Completeness;
 pub use completeness_reason::CompletenessReason;
 pub use file_hash::FileHash;
+pub use file_imports::FileImports;
+pub use file_module_path::FileModulePath;
 pub use file_symbol::FileSymbol;
 pub use file_symbols::FileSymbols;
 pub use found_symbol::FoundSymbol;
+pub use import_line::ImportLine;
+pub use imports::imports;
+pub use imports_answer::ImportsAnswer;
+pub use inline_check::inline_check;
+pub use inline_check_answer::InlineCheckAnswer;
+pub use inline_check_lookup::InlineCheckLookup;
+pub use inline_param::InlineParam;
+pub use inline_verdict::InlineVerdict;
 pub use is_available::is_available;
 pub use lookup::Lookup;
+pub use module_path::module_path;
+pub use module_path_answer::ModulePathAnswer;
 pub use orphan::Orphan;
 pub use orphaned_by::orphaned_by;
 pub use orphaned_by_answer::OrphanedByAnswer;
@@ -90,6 +123,7 @@ pub use reason_kind::ReasonKind;
 pub use reference_place::ReferencePlace;
 pub use references::references;
 pub use references_answer::ReferencesAnswer;
+pub use refusal_reason::RefusalReason;
 pub use refused_path::RefusedPath;
 pub use symbol::symbol;
 pub use symbol_answer::SymbolAnswer;
@@ -100,46 +134,4 @@ pub use syntax_error::SyntaxError;
 pub use ting_error::TingError;
 
 #[cfg(test)]
-mod answers_with_tests;
-#[cfg(test)]
-mod available_with_tests;
-#[cfg(test)]
-mod candidate_names_tests;
-#[cfg(test)]
-mod ccting_args_tests;
-#[cfg(test)]
-mod ccting_command_tests;
-#[cfg(test)]
-mod changed_answer_tests;
-#[cfg(test)]
-mod check_index_root_tests;
-#[cfg(test)]
-mod classify_exit_tests;
-#[cfg(test)]
-mod decide_tests;
-#[cfg(test)]
-mod find_on_path_tests;
-#[cfg(test)]
-mod listed_commands_tests;
-#[cfg(test)]
-mod lists_part_tests;
-#[cfg(test)]
-mod parse_answer_tests;
-#[cfg(test)]
-mod parse_parse_check_tests;
-#[cfg(test)]
-mod parse_symbol_tests;
-#[cfg(test)]
-mod parse_symbols_in_tests;
-#[cfg(test)]
-mod part_b_tests;
-#[cfg(test)]
-mod part_commands_tests;
-#[cfg(test)]
-mod probe_args_tests;
-#[cfg(test)]
-mod read_output_tests;
-#[cfg(test)]
-mod ting_error_display_tests;
-#[cfg(test)]
-mod wait_error_tests;
+mod test_mods;

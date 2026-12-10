@@ -3,6 +3,9 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use ting::{orphaned_by, reachable, references, FileHash, Lookup, PlaceKind, ReachKind};
 
+#[path = "support/remove_repo.rs"]
+mod remove_repo;
+
 struct Repo(PathBuf);
 
 impl Repo {
@@ -51,7 +54,7 @@ impl Repo {
 
 impl Drop for Repo {
     fn drop(&mut self) {
-        std::fs::remove_dir_all(&self.0).expect("failed to remove temporary repository");
+        remove_repo::remove_repo(&self.0);
     }
 }
 
