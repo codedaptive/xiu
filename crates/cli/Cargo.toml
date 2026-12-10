@@ -16,4 +16,7 @@ name = "accept"
 path = "tests/accept/main.rs"
 
 [dependencies]
+edits = { path = "../edits" }
+files = { path = "../files" }
 serde_json.workspace = true
+ting = { path = "../ting" }
