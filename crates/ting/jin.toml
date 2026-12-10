@@ -1,0 +1,13 @@
+# ting's checks, run by cargo itself so ccjin's cargo runner reads the run: ting-unit is the library's unit tests
+# (ZUT); ting-zone is the tests/ target that looks for Ting on a real PATH holding one empty directory (ZIT).
+[[check]]
+id     = "ting-unit"
+run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
+covers = "package"
+level  = "unit"
+
+[[check]]
+id     = "ting-zone"
+run    = "cargo test --manifest-path Cargo.toml --test availability"
+covers = "package"
+level  = "zone"

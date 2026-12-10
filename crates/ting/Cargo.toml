@@ -1,3 +1,5 @@
+# The ting crate: the client for docs/spec/SPEC-ting-xiu.md, the only place Xiu talks to Ting. It depends on
+# nothing.
 [package]
 name = "ting"
 version.workspace = true

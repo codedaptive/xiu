@@ -1,0 +1,123 @@
+{
+  "build": "07086e07443b3dbe0b6a05127b2bc46d15de3240",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": {
+        "package": null
+      },
+      "env": {},
+      "file": "crates/ting/jin.toml",
+      "fresh": null,
+      "id": "ting-unit",
+      "ignore": [],
+      "kind": "test",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "Cargo.toml",
+        "--lib",
+        "--",
+        "--skip",
+        "integration::"
+      ],
+      "runner": "cargo",
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
+    "id": "ting-unit",
+    "kind": "test",
+    "level": "unit"
+  },
+  "code": {
+    "after": "2ef65ac8cd51b9d5d4bbc6e8ad49711687612958da5c3a6b3a97322576c7b8af",
+    "before": "2ef65ac8cd51b9d5d4bbc6e8ad49711687612958da5c3a6b3a97322576c7b8af",
+    "clean": false,
+    "commit": "b545529a347f9187fc34f3c0657deb3f4374116e",
+    "cover": "package",
+    "files": {
+      ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
+      ".gitignore": "233f53371268277dd9d5a90742ace9bd0834d1ed4c11f2593c703b8a60a23e75",
+      "Cargo.lock": "344740247d761e13bc2574a68e26064fa3986ef9ef5f70546d37161370e1e614",
+      "Cargo.toml": "e377dbe936979ec4519bf26ff0adfa32b5d9602af3e0227797da329d534e8616",
+      "Makefile": "63e40a1c3b7520b70540cf202d71fbb875681c192a358e63320d064be174c53a",
+      "crates/ting/Cargo.toml": "63ca4c0a5f144e1d1d965e270c16588b203901f5271c21b7e821dfb4c06fb8e8",
+      "crates/ting/src/answers.rs": "2f2c6f2be774f860b355fa71f1a6999c17a467acb9924dd7134cc2f924cf13ef",
+      "crates/ting/src/answers_with.rs": "42793ff1b4b193753492a6fbcb78a095fcf9949dc1743c6aedabf6c7caa0378b",
+      "crates/ting/src/answers_with_tests.rs": "9adfe0dad89a6bfad9a95989324f2101497c7a940e67f3e31b551458c13170ad",
+      "crates/ting/src/available_with.rs": "6a6f133a02a106152d154bffed4aec6644a92b29c38c6936aa51eba3b16ccb4a",
+      "crates/ting/src/available_with_tests.rs": "4a35763b8fda6149554ed01b2dd330850396c92742c617266fe577208d976b24",
+      "crates/ting/src/candidate_names.rs": "f65fc814497e400df3d027ded9ddb884d3047294ba82b411c1757e077afc377e",
+      "crates/ting/src/candidate_names_tests.rs": "23e926c58a1ec9f7c4aa0a134e4ee4aea28dc69704f290687f20b0bdd431d16c",
+      "crates/ting/src/classify_exit.rs": "37b2cea07a073e1dcdbcbea522573a5feb3bbc006c61cf248fd13a213bb3ed35",
+      "crates/ting/src/classify_exit_tests.rs": "a99b6f7ebaff60ab262ea221c15606f7770c51dee419ed6dc7b3a341b08e9808",
+      "crates/ting/src/decide.rs": "395f5863999bd698d3d9b39180d80122fa28ca09f6cf0c776ebaa44d90c3a73b",
+      "crates/ting/src/decide_tests.rs": "ae30d4c80963d0569b54920ab255110524a6d69f60e614d682433f03339fbc05",
+      "crates/ting/src/find_on_path.rs": "b82ecbf485c0e77ec0737915668794dfc41d094d6bbff7902be76477ac346bfe",
+      "crates/ting/src/find_on_path_tests.rs": "14381dc7f06eb9051bd323891b8b9a80a9adaa9b15d4f853727e2922b23b7891",
+      "crates/ting/src/is_available.rs": "a52db35f71527234734d3432aa3edc74fe692f7490f50b30da9af3a298cba29f",
+      "crates/ting/src/lib.rs": "8918a781d3e23a5dc07976ce08605485d2086aea5dd65db7898824d2eec780e1",
+      "crates/ting/src/locate_ccting.rs": "cc383fa0d476ab2a6bdb49d079389d32de3afc25e96680b86366aa7b01e76b46",
+      "crates/ting/src/part.rs": "a74832d57f37b37572fe8ad8adf64e94ac4b63a435c44deb62a682d2a9cd7fcb",
+      "crates/ting/src/part_commands.rs": "c3fc0a1ae94dd48c1ab6f20ccb09a90c32ff98a3a8c3c18dffbba6b4a5b28305",
+      "crates/ting/src/part_commands_tests.rs": "892d622d689ed7d1021e907be5a36138ae1f64627f9f6cea2db30fddb8779a85",
+      "crates/ting/src/probe_args.rs": "44a277c0586718ed0388265f96b2e8ff66d2be3fede268afedde6d05a883d6e8",
+      "crates/ting/src/probe_args_tests.rs": "8c9ca0eed861bfaa0d26b81007b8b6d6d590a17562819b4a76c37b427524a155",
+      "crates/ting/src/probe_exit.rs": "2a2a7fea174d19808d41269c4ff25581ce6c83e3b244bda6553a9c59e3900de1",
+      "crates/ting/src/run_probe.rs": "50925f6d3c87dc0dead6982d17d5f0ed3a544dc3987c29f2b331e294111f416c",
+      "crates/ting/tests/availability.rs": "906695031f07ccf22e7d847d0be41b97faac9c579975c86f70ccef296203d8eb",
+      "tao.toml": "caffec4bd094fa154958f6d59a05971f3494d016b4f1c423492d2be66c4a5dc0"
+    },
+    "paths": [],
+    "sealed": false
+  },
+  "durations": {
+    "build": "measured",
+    "cpu": "measured",
+    "wall": "measured"
+  },
+  "id": "d009622f243e6837",
+  "log": {
+    "chars": 1499,
+    "hash": "7160b4cc657ba344944aeec4c292274914cca854b659388528b9171ecce456e6"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "e29a3b3d665ef50cce540d833d177ac5dda2dab24c59388b494d5cbf457ca817",
+  "tests": {
+    "earlier_list": "673db9712008b628",
+    "failed": 0,
+    "failures": [],
+    "list": "673db9712008b628",
+    "missing": [],
+    "passed": 8,
+    "skipped": 0
+  },
+  "time": {
+    "build_seconds": 0.34,
+    "cpu_seconds": 0.19,
+    "load": null,
+    "started_ms": 1796914052418,
+    "wall_seconds": 2.37262475
+  },
+  "tools": {
+    "cargo": "1.100.1",
+    "rustc": "1.100.1"
+  }
+}
