@@ -1,0 +1,101 @@
+//! A throwaway folder per item: a fresh git repository (`repo/`) and a home folder (`home/`) for ccxiu's
+//! configuration and state, removed when the item ends.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+pub struct Scratch {
+    base: PathBuf,
+    repo: PathBuf,
+    home: PathBuf,
+}
+
+impl Scratch {
+    pub fn new(label: &str) -> Scratch {
+        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).expect("clock before 1970").as_nanos();
+        let raw = std::env::temp_dir().join(format!("xiu-accept-{label}-{}-{nanos}", std::process::id()));
+        fs::create_dir_all(&raw).expect("create scratch folder");
+        // Canonical, so paths compare equal to what ccxiu reports (macOS: /var is /private/var).
+        let base = fs::canonicalize(&raw).expect("canonicalize scratch folder");
+        let repo = base.join("repo");
+        let home = base.join("home");
+        fs::create_dir_all(&repo).expect("create repo folder");
+        fs::create_dir_all(&home).expect("create home folder");
+        let status = Command::new("git")
+            .args(["-c", "init.defaultBranch=main", "init", "-q"])
+            .current_dir(&repo)
+            .status()
+            .expect("run git init");
+        assert!(status.success(), "git init failed in {}", repo.display());
+        Scratch { base, repo, home }
+    }
+
+    pub fn repo(&self) -> &Path {
+        &self.repo
+    }
+
+    pub fn home(&self) -> &Path {
+        &self.home
+    }
+
+    pub fn base(&self) -> &Path {
+        &self.base
+    }
+
+    pub fn path(&self, rel: &str) -> PathBuf {
+        self.repo.join(rel)
+    }
+
+    pub fn write(&self, rel: &str, bytes: &[u8]) {
+        let path = self.path(rel);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).unwrap_or_else(|e| panic!("create {}: {e}", parent.display()));
+        }
+        fs::write(&path, bytes).unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
+    }
+
+    pub fn read(&self, rel: &str) -> Vec<u8> {
+        let path = self.path(rel);
+        fs::read(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()))
+    }
+
+    pub fn exists(&self, rel: &str) -> bool {
+        self.path(rel).exists()
+    }
+
+    /// A folder outside the repository, e.g. a PATH that holds no ccting.
+    pub fn empty_dir(&self, name: &str) -> PathBuf {
+        let dir = self.base.join(name);
+        fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("create {}: {e}", dir.display()));
+        dir
+    }
+}
+
+impl Drop for Scratch {
+    // An item may make a folder read-only to force a write failure; removal needs write permission on every
+    // folder, so it is given back first. Errors are ignored: cleanup must not turn a result into a panic.
+    fn drop(&mut self) {
+        make_writable(&self.base);
+        let _ = fs::remove_dir_all(&self.base);
+    }
+}
+
+fn make_writable(path: &Path) {
+    let Ok(meta) = fs::symlink_metadata(path) else { return };
+    if meta.file_type().is_symlink() {
+        return;
+    }
+    let mut perms = meta.permissions();
+    #[allow(clippy::permissions_set_readonly_false)]
+    perms.set_readonly(false);
+    let _ = fs::set_permissions(path, perms);
+    if meta.is_dir() {
+        if let Ok(entries) = fs::read_dir(path) {
+            for entry in entries.flatten() {
+                make_writable(&entry.path());
+            }
+        }
+    }
+}

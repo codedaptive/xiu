@@ -1,3 +1,5 @@
+# The cli crate: the binary ccxiu, and the test target `accept`, the acceptance drive (the root Makefile's `accept`)
+# run against the built ccxiu.
 [package]
 name = "cli"
 version.workspace = true
@@ -7,3 +9,7 @@ publish.workspace = true
 [[bin]]
 name = "ccxiu"
 path = "src/main.rs"
+
+[[test]]
+name = "accept"
+path = "tests/accept/main.rs"
