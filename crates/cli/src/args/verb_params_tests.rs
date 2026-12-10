@@ -12,26 +12,26 @@ fn params_lists_each_verbs_arguments_in_order() {
     let rows: [(Verb, &[Row]); 9] = [
         (
             Verb::Edit,
-            &[("symbol", T, true, false), ("old_source", T, true, false), ("new_source", T, true, false), ("base_hash", T, false, false)],
+            &[("symbol", T, true, true), ("old_source", T, true, false), ("new_source", T, true, false), ("base_hash", T, false, false)],
         ),
         (
             Verb::EditFile,
             &[
-                ("path", T, true, false),
+                ("path", T, true, true),
                 ("old_string", T, true, false),
                 ("new_string", T, true, false),
                 ("replace_all", F, false, false),
                 ("base_hash", T, false, false),
             ],
         ),
-        (Verb::Write, &[("path", T, true, false), ("content", T, true, false), ("base_hash", T, false, false)]),
-        (Verb::Rename, &[("symbol", T, true, false), ("new_name", T, true, false)]),
-        (Verb::Move, &[("symbol", T, true, false), ("target_path", T, true, false)]),
-        (Verb::Inline, &[("symbol", T, true, false), ("delete", F, false, false)]),
+        (Verb::Write, &[("path", T, true, true), ("content", T, true, false), ("base_hash", T, false, false)]),
+        (Verb::Rename, &[("symbol", T, true, true), ("new_name", T, true, true)]),
+        (Verb::Move, &[("symbol", T, true, true), ("target_path", T, true, true)]),
+        (Verb::Inline, &[("symbol", T, true, true), ("delete", F, false, false)]),
         (
             Verb::Delete,
             &[
-                ("symbol", T, true, false),
+                ("symbol", T, true, true),
                 ("cascade", ParamKind::Choice(&["off", "preview", "apply"]), false, false),
                 ("allow_test_callers", F, false, false),
             ],
