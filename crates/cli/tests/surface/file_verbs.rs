@@ -189,6 +189,21 @@ fn symlink_file_outside() {
 
 #[cfg(unix)]
 #[test]
+fn symlink_dangling() {
+    use std::os::unix::fs::symlink;
+    for json in [true, false] {
+        let s = Scratch::new();
+        symlink(s.repo.join("missing.txt"), s.repo.join("a.txt")).unwrap();
+        let output = invoke(&s, json, &["edit-file", "a.txt", "--old-string", "old", "--new-string", "new"]);
+        check(&output, 1, Some("refused"), json);
+        assert!(String::from_utf8_lossy(&output.stdout).contains("cannot be resolved"));
+        assert!(!s.repo.join("missing.txt").exists());
+        assert!(fs::symlink_metadata(s.repo.join("a.txt")).unwrap().file_type().is_symlink());
+    }
+}
+
+#[cfg(unix)]
+#[test]
 fn read_only_directory() {
     use std::os::unix::fs::PermissionsExt;
     for json in [true, false] {
