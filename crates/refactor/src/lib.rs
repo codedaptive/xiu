@@ -16,6 +16,7 @@ mod place_kind;
 mod plan_refusal;
 mod refusal;
 mod remove_refusal;
+mod remove_refusal_display;
 mod remove_symbol_lines;
 mod removed_symbol;
 mod rename_test_name;
