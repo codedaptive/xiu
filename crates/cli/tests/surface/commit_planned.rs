@@ -1,6 +1,4 @@
-use super::commit_planned;
-use crate::answer::Outcome;
-use crate::args::Verb;
+use cli::{commit_planned, Outcome, Verb};
 use edits::{Eol, FileEntry, LinesChanged, PlannedWrite, TingClient};
 use std::fs;
 use std::path::Path;

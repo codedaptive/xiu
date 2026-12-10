@@ -1,3 +1,4 @@
+mod commit_planned;
 #[path = "file_verbs.rs"]
 mod surface_file_verbs;
 #[path = "mcp.rs"]

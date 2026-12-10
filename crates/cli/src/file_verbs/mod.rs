@@ -2,8 +2,6 @@
 //! plan and apply the one whole write.
 
 mod commit_planned;
-#[cfg(test)]
-mod commit_planned_tests;
 mod normalise_repo_path;
 #[cfg(test)]
 mod normalise_repo_path_tests;
