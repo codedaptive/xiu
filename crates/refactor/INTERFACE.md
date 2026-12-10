@@ -32,6 +32,39 @@ Walls (all in `refactor`):
 - `pub enum WallsVerdict { Allowed, Refused { path: String, reason: String } }`.
 - `pub fn check_walls<S: AsRef<str>>(walls: Option<&str>, paths: &[S]) -> WallsVerdict` takes the value of `CODETEAM_ZONE_WALLS` (the caller reads the environment) and the repo-relative paths a call will write; returns `Allowed`, or `Refused` for the first path outside with `reason` = `outside the zone walls: <path>`; the caller exits 1. No value, an empty value, or only empty colon segments: everything is allowed. `/` is a separator on every OS; `\` only on Windows, elsewhere part of a name. Matching is by whole path components. A path that climbs out with `..` or is absolute (`/x`, `C:\x`, `\\server`) is outside on every OS. A wall of `.` covers the whole repo; a drive wall such as `C:\x` stays one wall and covers nothing.
 
+Import writers (all in `refactor`):
+- `pub fn rust_import_edits(item: &str, old_module: &ModulePath, new_module: &ModulePath, imports: &[ImportLine], file_lines: &[&str]) -> Result<Vec<ImportEdit>, ImportRefusal>`: the line edits that make a Rust file import `item` from `new_module` and stop importing it from `old_module`. `imports` is Ting's C2 answer and `file_lines` is every line of the file in order (a trailing `\r` is ignored). C2 supplies `line`, `names` and `from`; each import's own lines are read from `file_lines` at `line`, so indentation and trailing comments come from the file.
+  - Refused before anything is read: an import whose lines are outside the file or do not start with Ting's text (`an import that does not match the file`), and a use with an attribute on its own line (`an attributed use`). This applies to every import in `imports`.
+  - Forms read: `use a::b::x;`, the same with an `as` alias (kept), and a one-line `use a::b::{x, y};`, each with an optional trailing comment (kept when the use is rewritten in place).
+  - An import touches the item when its C2 `names` or its code (the text before any `//` comment, as a whole word) name the item or a name an old entry binds it to, or it is a glob from `old_module` at any brace depth. Every touching import must be a form above. Top-level is judged by the file line's indentation: an indented import that touches the item is refused (`a use inside a block`).
+  - A sole old use is replaced where it stands by `use <new_module>::<entry>;`. When the name is already bound by a use of `new_module`, it is deleted instead. An entry in a group leaves the group (without braces when one name is left), and `use <new_module>::<entry>;` is inserted unless the name is already bound.
+  - "Already imported" counts only a use of `new_module` that binds the same name, alias included. With no use from `old_module`, `use <new_module>::<item>;` is added unless that holds.
+  - A new line goes after the last unindented import. With none, after the leading `//!`, `/*! */` and `#![...]` block; with none of those, before line 1. An indented import is never the insertion point.
+  - Attributes: a deleted use takes the outer attribute lines directly above it with it; a use replaced in place keeps them.
+  - Refused, naming the line and form, with nothing edited:
+    - a glob, `self` in a group, nested braces, a leading `::`, a relative path, a use over several lines, a use inside a block, a re-export, two statements on one line, any other form not read;
+    - where the writer reads the lines above a use (a deleted use, a group whose name moves, a use of the new module): an attribute over several lines, an attribute separated from its use by a gap, and a multi-line block comment above the use;
+    - an attributed group whose name moves (`an attributed use group`), and an attributed use of the new module (`an attributed use of the new module`);
+    - a touching import, from any module, that binds the name the item is bound by to a different item (`a different item of the same name`).
+- `pub fn python_import_edits(item, old_module, new_module, imports, file_lines) -> Result<Vec<ImportEdit>, ImportRefusal>`: the same signature and reading of `imports` and `file_lines`; the same for `from <module> import <item>`.
+  - Forms read: `from m import a, b`, aliases, and parenthesized imports over one or several lines. A one-line import keeps its trailing comment when rewritten in place.
+  - Plain `import m` lines are never edited, but count as imports when a line is placed and when a name clash is judged.
+  - Each import from `old_module` keeps its own binding (its alias, else the item's name). A sole name is replaced where it stands by `from <new_module> import <item>` with its alias, or deleted when that name is already bound. When the item shares the import with other names, it loses the item, and the new line is added after the last unindented import.
+  - "Already imported" counts only an unindented `from <new_module>` import of the item that binds the same name, alias included, or an earlier import from `old_module`. With no import from `old_module`, the line is added unless that holds.
+  - A new line goes after the last unindented import (plain ones included). With none, after the shebang, the coding line, leading `#` comments and the module docstring. An indented import is never the insertion point, and an indented import that touches the item is refused (`an import inside a block`).
+  - Refused, with nothing edited:
+    - the refusals before anything is read, as above (`an attributed use` is judged by the same `#[` start-of-line test);
+    - a glob from `old_module`, a relative import, a `__future__` import, an import inside a block, a backslash continuation, an import form not read, a moved name that shares its line inside a multi-line parenthesized import;
+    - any import binding the name the item is bound by with something else, plain `import x` and `import x as y` included (`a different item of the same name`);
+    - a move to or from `__future__`, as `ImportRefusal::UnsafeMove`.
+- `pub fn import_edits(language: &str, item, old_module, new_module, imports, file_lines) -> Result<Vec<ImportEdit>, ImportRefusal>`: dispatches `rust` and `python`. Any other language is refused with `ImportRefusal::UnsupportedLanguage`, displayed `not supported for <language> yet`.
+- `pub enum ImportEdit { InsertAfter { line, text }, Replace { line, text }, Delete { line } }`:
+  - lines are 1-based and refer to the original content; `InsertAfter` with line 0 goes before the first line; `text` carries no line ending;
+  - the writers return edits in ascending line order, a `Replace` or `Delete` on a line before an `InsertAfter` on it; the applier applies them bottom-up.
+- `pub struct ImportLine { line: usize, text: String, names: Vec<String>, from: String }`: C2's answer for one import: the 1-based first line, its text from `pub`, `use`, `from` or `import` to its end with its lines joined by `\n` and no indentation, trailing comment or attribute, the names it brings in, and the module it imports from.
+- `pub struct ModulePath(pub String)`: C1's answer, how other files name a file's items.
+- `pub enum ImportRefusal { UnsupportedLanguage { language }, UnsafeForm { line, form }, UnsafeMove { form } }`: implements `Display`. `UnsafeForm` shows `line N: <form> cannot be rewritten safely; nothing was changed`. `UnsafeMove` refuses the move itself, with no line: `<form> cannot be rewritten safely; nothing was changed`; today it is a move to or from `__future__`.
+
 Line convention: line numbers are 1-based and inclusive.
 
 Every item is pure: no I/O and no dependencies. Nothing calls Ting yet: the caller passes Ting's answers as data, and the wiring comes later.

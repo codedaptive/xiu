@@ -2,12 +2,14 @@
 //! The crate holds the removal of one symbol's lines from a file's content, with its target check, and delete's
 //! refusal decision and cascade driver, which take Ting's B2 and B3 answers as data. It also holds rename's pure
 //! rewrite: Ting's B1 places, as byte spans, applied to file contents; and the zone-walls check, the one place the
-//! CODETEAM_ZONE_WALLS format and its refusal text live.
+//! CODETEAM_ZONE_WALLS format and its refusal text live. And it holds each language's import writer (Rust, Python):
+//! the line edits that make a file import a moved item from its new module, taking Ting's C1 and C2 answers as data.
 
 mod check_walls;
 mod delete;
 mod file_places;
 mod file_rewrite;
+mod imports;
 mod line_of;
 mod matches_whole_name;
 mod order_places;
@@ -31,6 +33,9 @@ pub use delete::{
 };
 pub use file_places::FilePlaces;
 pub use file_rewrite::FileRewrite;
+pub use imports::{
+    ImportEdit, ImportLine, ImportRefusal, ModulePath, import_edits, python_import_edits, rust_import_edits,
+};
 pub use place::Place;
 pub use place_kind::PlaceKind;
 pub use plan_refusal::PlanRefusal;
@@ -51,7 +56,7 @@ mod matches_whole_name_tests;
 #[cfg(test)]
 mod order_places_tests;
 #[cfg(test)]
-mod remove_refusal_tests;
+mod remove_refusal_display_tests;
 #[cfg(test)]
 mod remove_symbol_lines_tests;
 #[cfg(test)]
