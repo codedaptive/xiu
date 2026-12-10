@@ -6,7 +6,7 @@ impl std::error::Error for FilesError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Disk { source, .. } => Some(source),
-            Self::Exists { .. } | Self::Missing { .. } => None,
+            Self::Exists { .. } | Self::Missing { .. } | Self::Stale { .. } | Self::Refused { .. } => None,
         }
     }
 }
