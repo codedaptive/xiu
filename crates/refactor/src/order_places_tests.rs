@@ -20,19 +20,38 @@ type Row = (&'static str, Vec<Place>, Result<Vec<Place>, Refusal>);
 fn order_places_rows() {
     let def = place(3, 6, Definition);
     let call = place(12, 15, Use);
-    let rows: [Row; 7] = [
+    let unverified_call = Place { verified: false, ..call };
+    let rows: [Row; 9] = [
         ("duplicates collapse", vec![def, call, def], Ok(vec![def, call])),
         ("unsorted input sorted", vec![call, def], Ok(vec![def, call])),
         ("touching accepted", vec![place(15, 17, Use), call], Ok(vec![call, place(15, 17, Use)])),
         (
             "overlap refused",
             vec![place(12, 15, Use), place(13, 17, Use)],
-            refused(place(13, 17, Use), 2, "the places at line 2 overlap"),
+            refused(
+                place(13, 17, Use),
+                2,
+                "the places at line 2 overlap: bytes 12..15 (use, verified) and bytes 13..17 (use, verified)",
+            ),
         ),
         (
             "same span, different kind refused",
             vec![call, place(12, 15, Definition)],
-            refused(place(12, 15, Definition), 2, "the places at line 2 overlap"),
+            refused(
+                place(12, 15, Definition),
+                2,
+                "the places at line 2 overlap: bytes 12..15 (use, verified) and bytes 12..15 (definition, verified)",
+            ),
+        ),
+        ("identical duplicates on one span collapse", vec![call, call], Ok(vec![call])),
+        (
+            "same span, different verified refused",
+            vec![call, unverified_call],
+            refused(
+                unverified_call,
+                2,
+                "the places at line 2 overlap: bytes 12..15 (use, verified) and bytes 12..15 (use, unverified)",
+            ),
         ),
         (
             "past the end refused",

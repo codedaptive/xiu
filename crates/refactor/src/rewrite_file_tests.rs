@@ -76,7 +76,7 @@ fn rewrite_file_rows() {
         ("test name without the whole word refused", "fn test_GetUser() {}\n", vec![verified(3, 15, TestName)],
             refused(verified(3, 15, TestName), 1, "the test name at line 1 does not contain `Get` as a whole word")),
         ("overlap refused", "Get();\n", vec![verified(0, 3, Use), verified(1, 3, Use)],
-            refused(verified(1, 3, Use), 1, "the places at line 1 overlap")),
+            refused(verified(1, 3, Use), 1, "the places at line 1 overlap: bytes 0..3 (use, verified) and bytes 1..3 (use, verified)")),
     ];
     for (case, src, places, expected) in rows {
         assert_eq!(rewrite_file(src.as_bytes(), "Get", "Fetch", &places), expected, "{case}");
