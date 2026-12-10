@@ -1,0 +1,72 @@
+use crate::import_line::ImportLine;
+use crate::imports_answer::ImportsAnswer;
+use crate::parse_answer::parse_answer;
+use crate::ting_error::TingError;
+
+const H: &str = "a4d24cfe58a49216a54e47fec5242b285009f766d16a9713478d4beacf411b81";
+
+fn line(line: u32, text: &str, names: &[&str], from: Option<&str>) -> ImportLine {
+    ImportLine {
+        line,
+        text: text.to_string(),
+        names: names.iter().map(|name| name.to_string()).collect(),
+        from: from.map(str::to_string),
+    }
+}
+
+fn answer(file: &str, hash: Option<&str>, stale: bool, imports: Vec<ImportLine>, not_indexed: Option<&str>) -> ImportsAnswer {
+    ImportsAnswer {
+        file: file.to_string(),
+        hash: hash.map(str::to_string),
+        stale,
+        imports,
+        not_indexed: not_indexed.map(str::to_string),
+    }
+}
+
+#[test]
+fn imports_answer_rows() {
+    // `None` expects `Unreadable`.
+    let rows: [(&str, String, Option<ImportsAnswer>); 6] = [
+        (
+            "rust, a path and an empty from",
+            format!(r#"{{"file":"src/lib.rs","hash":"{H}","stale":false,"imports":[{{"line":1,"text":"use std::collections::{{HashMap, hash_map::Entry as E}};","names":["HashMap","hash_map::Entry as E"],"from":"std::collections"}},{{"line":2,"text":"use regex;","names":["regex"],"from":""}}],"indexState":[]}}"#),
+            Some(answer("src/lib.rs", Some(H), false, vec![
+                line(1, "use std::collections::{HashMap, hash_map::Entry as E};", &["HashMap", "hash_map::Entry as E"], Some("std::collections")),
+                line(2, "use regex;", &["regex"], Some("")),
+            ], None)),
+        ),
+        (
+            "python, from null, relative and multi-line",
+            format!(r#"{{"file":"pkg/mod.py","hash":"{H}","stale":false,"imports":[{{"line":1,"text":"import os.path, sys as system","names":["os.path","sys as system"],"from":null}},{{"line":2,"text":"from . import x","names":["x"],"from":"."}},{{"line":3,"text":"from os import (\n    path,\n    sep,\n)","names":["path","sep"],"from":"os"}}]}}"#),
+            Some(answer("pkg/mod.py", Some(H), false, vec![
+                line(1, "import os.path, sys as system", &["os.path", "sys as system"], None),
+                line(2, "from . import x", &["x"], Some(".")),
+                line(3, "from os import (\n    path,\n    sep,\n)", &["path", "sep"], Some("os")),
+            ], None)),
+        ),
+        (
+            "not indexed",
+            format!(r#"{{"file":"Cargo.toml","hash":"{H}","stale":false,"not_indexed":"Tessera does not index this file: it is not in a language Tessera parses.","imports":[]}}"#),
+            Some(answer("Cargo.toml", Some(H), false, vec![], Some("Tessera does not index this file: it is not in a language Tessera parses."))),
+        ),
+        (
+            "not on disk, hash null",
+            r#"{"file":"nope.rs","hash":null,"stale":false,"imports":[]}"#.to_string(),
+            Some(answer("nope.rs", None, false, vec![], None)),
+        ),
+        (
+            "stale",
+            format!(r#"{{"file":"pkg/mod.py","hash":"{H}","stale":true,"imports":[{{"line":2,"text":"from . import x","names":["x"],"from":"."}}]}}"#),
+            Some(answer("pkg/mod.py", Some(H), true, vec![line(2, "from . import x", &["x"], Some("."))], None)),
+        ),
+        ("malformed", r#"{"file":"#.to_string(), None),
+    ];
+    for (name, text, expected) in rows {
+        match (parse_answer::<ImportsAnswer>(&text), expected) {
+            (Ok(answer), Some(expected)) => assert_eq!(answer, expected, "row {name}"),
+            (Err(TingError::Unreadable { .. }), None) => {}
+            (other, expected) => panic!("row {name}: got {other:?}, expected {expected:?}"),
+        }
+    }
+}
