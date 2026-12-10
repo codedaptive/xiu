@@ -9,6 +9,8 @@ pub enum ImportRefusal {
     UnsupportedLanguage { language: String },
     /// The import at 1-based line `line` has a form the writer cannot rewrite safely.
     UnsafeForm { line: usize, form: &'static str },
+    /// A refusal of the move itself, with no import line to name: `form` says what the writer cannot rewrite.
+    UnsafeMove { form: &'static str },
 }
 
 impl fmt::Display for ImportRefusal {
@@ -18,6 +20,7 @@ impl fmt::Display for ImportRefusal {
             Self::UnsafeForm { line, form } => {
                 write!(f, "line {line}: {form} cannot be rewritten safely; nothing was changed")
             }
+            Self::UnsafeMove { form } => write!(f, "{form} cannot be rewritten safely; nothing was changed"),
         }
     }
 }

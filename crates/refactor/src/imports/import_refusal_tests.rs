@@ -5,7 +5,7 @@ use crate::ImportRefusal;
 #[test]
 fn import_refusal_display_rows() {
     // Each row: the refusal, then either its exact text or the tokens its text must contain.
-    let rows: [(ImportRefusal, Option<&str>, &[&str]); 2] = [
+    let rows: [(ImportRefusal, Option<&str>, &[&str]); 3] = [
         (
             ImportRefusal::UnsupportedLanguage {
                 language: "go".to_string(),
@@ -20,6 +20,13 @@ fn import_refusal_display_rows() {
             },
             None,
             &["14", "a glob import"],
+        ),
+        (
+            ImportRefusal::UnsafeMove {
+                form: "a __future__ import",
+            },
+            Some("a __future__ import cannot be rewritten safely; nothing was changed"),
+            &[],
         ),
     ];
     for (refusal, exact, tokens) in rows {

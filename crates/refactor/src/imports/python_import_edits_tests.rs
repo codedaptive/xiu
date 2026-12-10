@@ -4,6 +4,7 @@ use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, python_import_edi
 
 const NEW: &str = "from pkg.new import receipt";
 const UNREAD: &str = "an import form the writer does not read";
+const SAME: &str = "a different item of the same name";
 
 // One row: name, the imports (line, text), the file's leading lines, the expected answer. The item is `receipt`,
 // moved from `pkg.old` to `pkg.new`.
@@ -104,21 +105,35 @@ fn python_import_edits_rows() {
             vec![],
             refused(2, "a different item of the same name"),
         ),
+        (
+            "another item of the new module bound to the name",
+            vec![(1, "from pkg.new import other as receipt")],
+            vec![],
+            refused(1, "a different item of the same name"),
+        ),
+        ("plain import of the name", vec![(1, "import os"), (2, "import receipt")], vec![], refused(2, SAME)),
+        ("plain import aliased to the name", vec![(3, "import x as receipt")], vec![], refused(3, SAME)),
+        ("dotted plain import aliased to the name", vec![(1, "import os, a.b as receipt")], vec![], refused(1, SAME)),
     ];
-    for (name, imports, leading, expected) in rows {
-        let imports: Vec<ImportLine> = imports
-            .into_iter()
-            .map(|(line, text)| ImportLine {
-                line,
-                text: text.to_string(),
-                names: Vec::new(),
-                from: String::new(),
-            })
-            .collect();
-        let old = ModulePath("pkg.old".to_string());
-        let new = ModulePath("pkg.new".to_string());
-        assert_eq!(python_import_edits("receipt", &old, &new, &imports, &leading), expected, "{name}");
-    }
+    let old = ModulePath("pkg.old".to_string());
+    let new = ModulePath("pkg.new".to_string());
+    let failures: Vec<String> = rows
+        .into_iter()
+        .filter_map(|(name, imports, leading, expected)| {
+            let imports: Vec<ImportLine> = imports
+                .into_iter()
+                .map(|(line, text)| ImportLine {
+                    line,
+                    text: text.to_string(),
+                    names: Vec::new(),
+                    from: String::new(),
+                })
+                .collect();
+            let answer = python_import_edits("receipt", &old, &new, &imports, &leading);
+            (answer != expected).then(|| format!("{name}: {answer:?} != {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
 }
 
 #[test]
@@ -126,7 +141,7 @@ fn python_import_edits_refuses_a_future_module_with_no_import() {
     let future = ModulePath("__future__".to_string());
     let new = ModulePath("pkg.new".to_string());
     let answer = python_import_edits("receipt", &future, &new, &[], &[]);
-    assert_eq!(answer, refused(0, "a __future__ import"));
+    assert_eq!(answer, Err(ImportRefusal::UnsafeMove { form: "a __future__ import" }));
 }
 
 fn ins(line: usize, text: &str) -> ImportEdit {

@@ -11,6 +11,8 @@ use super::rust_use::RustUse;
 /// `use <new_module>::<entry>;` with the old trailing comment, or deleted when its name is already bound, so no two
 /// uses bind one name (E0252). An entry in a group leaves the rest of the group, without braces when one name is
 /// left, and `use <new_module>::<entry>;` is inserted after line `insert_at` when its name is not yet bound.
+/// A sole entry is replaced where it stands rather than deleted with the new line added after the last import:
+/// the file then imports the item from the new module, with fewer edits.
 pub(crate) fn rust_old_use_edits(
     olds: &[(RustUse, ImportName)],
     new_module: &str,

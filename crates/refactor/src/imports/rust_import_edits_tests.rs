@@ -173,10 +173,39 @@ fn rust_import_edits_rows() {
             &[],
             refused(6, "a different item of the same name"),
         ),
+        (
+            "another item of the new module bound to the name",
+            vec![import(1, "use crate::new::other as receipt;", &["receipt"], "crate::new")],
+            &[],
+            refused(1, "a different item of the same name"),
+        ),
+        ("braced glob", vec![old(2, "use crate::old::{*};", &[])], &[], refused(2, "a glob import")),
+        (
+            "braced glob with another entry",
+            vec![old(2, "use crate::old::{ledger, *};", &["ledger"])],
+            &[],
+            refused(2, "a glob import"),
+        ),
+        (
+            "glob of the old module in its parent's braces",
+            vec![import(3, "use crate::{old::*};", &[], "crate")],
+            &[],
+            refused(3, "a glob import"),
+        ),
+        (
+            "glob of the old module beside another entry in its parent's braces",
+            vec![import(3, "use crate::{other::ledger, old::*};", &["ledger"], "crate")],
+            &[],
+            refused(3, "a glob import"),
+        ),
     ];
     let (old_module, new_module) = (ModulePath("crate::old".into()), ModulePath("crate::new".into()));
-    for (name, imports, leading, expected) in rows {
-        let answer = rust_import_edits("receipt", &old_module, &new_module, &imports, leading);
-        assert_eq!(answer, expected, "row {name:?}");
-    }
+    let failures: Vec<String> = rows
+        .into_iter()
+        .filter_map(|(name, imports, leading, expected)| {
+            let answer = rust_import_edits("receipt", &old_module, &new_module, &imports, leading);
+            (answer != expected).then(|| format!("row {name:?}: {answer:?} != {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
 }
