@@ -44,7 +44,8 @@ refused with the reason and changes nothing. It works the same on macOS, Linux a
 
 Xiu is gamma. It is being built now on [Code Chi Ting](https://github.com/codedaptive/ting)'s shipped symbol, parse
 and change answers. Its first release, with the commands that work, the one-line installer and Homebrew, is the
-team's next milestone; full beta comes before Christmas. This README says what works today and what comes next.
+team's next milestone; full beta comes before Christmas. Today the source builds and its tests pass (`make check`); nothing is installable yet, and the commands below are
+what the first release brings.
 
 There is no install command yet. The first release brings `ccxiu` with the one-line installer, Homebrew and a
 five-minute walkthrough, like the other Code Chi tools.
