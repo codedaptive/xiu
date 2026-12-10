@@ -66,7 +66,7 @@ Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agen
 [Ting](https://github.com/codedaptive/ting) reads the code, [Tao](https://github.com/codedaptive/tao) checks it
 against your rules, [Jin](https://github.com/codedaptive/jin) proves the tests ran,
 [Wuji](https://github.com/codedaptive/wuji) keeps git history clean, Xiu changes the code, and
-[Dan](https://code-chi.ai/dan) runs the team. Xiu works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: Code Chi keeps each run honest, and MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see its trends, is coming.
+[Dan](https://code-chi.ai/dan) runs the team. Xiu works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see its trends, is coming.
 
 ## Contribute
 
