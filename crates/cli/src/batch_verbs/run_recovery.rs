@@ -7,7 +7,7 @@ use std::path::Path;
 /// Recovery, run before every command that works in the repository `repo`: undoes every batch a killed run left
 /// pending, or under `--dry-run` checks what would be undone and writes nothing, and lists each batch. A record the
 /// files crate refuses (a file at neither side of it) stops the command with that answer, its reason naming the
-/// record relative to the repository; records before it in path order are already undone.
+/// record relative to the repository; on a real run, records before it in path order are already undone.
 // The error is the call's one answer, made at most once per call, so boxing it saves nothing.
 #[allow(clippy::result_large_err)]
 pub fn run_recovery(verb: Verb, repo: &Path, dry_run: bool) -> Result<Vec<Recovered>, Answer> {
