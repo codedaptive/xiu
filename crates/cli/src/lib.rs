@@ -6,6 +6,7 @@
 mod answer;
 mod args;
 mod exit;
+mod file_verbs;
 mod help;
 mod mcp;
 mod run;
@@ -14,6 +15,7 @@ mod savings;
 pub use answer::*;
 pub use args::*;
 pub use exit::*;
+pub use file_verbs::*;
 pub use help::*;
 pub use mcp::*;
 pub use run::*;
