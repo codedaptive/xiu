@@ -13,7 +13,7 @@ pub enum FilesError {
     Missing { path: PathBuf },
     /// A file's hash is not the one given (cli exit 4). `None` means the file is absent.
     Stale { path: PathBuf, expected: Option<String>, found: Option<String> },
-    /// The call is refused and nothing was changed (cli exit 1); `reason` names what blocked it.
+    /// The call is refused and nothing of it was changed (cli exit 1); `reason` names what blocked it.
     Refused { path: PathBuf, reason: String },
 }
 

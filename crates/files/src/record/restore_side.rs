@@ -9,7 +9,7 @@ pub(crate) fn restore_side(root: &Path, side: &Side) -> Result<(), FilesError> {
     let Some(bytes) = &side.old_bytes else {
         return delete_file(&path);
     };
-    // A move or delete may have left the old folder empty, and something else may have removed it since.
+    // Something else may have removed the file's folder since the batch, so make it again.
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|source| FilesError::Disk {
             path: path.clone(),
