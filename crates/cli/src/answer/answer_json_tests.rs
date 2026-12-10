@@ -1,0 +1,71 @@
+use super::{answer_json, Answer, FileChange, Outcome, Recovered};
+use crate::args::Verb;
+use serde_json::json;
+
+fn bare(verb: Verb, outcome: Outcome) -> Answer {
+    Answer {
+        verb,
+        outcome,
+        files: Vec::new(),
+        batch_id: None,
+        reason: None,
+        candidates: Vec::new(),
+        recovered: None,
+        next: "n".to_string(),
+        tokens_saved: 0,
+    }
+}
+
+#[test]
+fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
+    let full = Answer {
+        files: vec![
+            FileChange {
+                path: "a/x.rs".to_string(),
+                old_hash: Some("h0".to_string()),
+                new_hash: Some("h1".to_string()),
+                lines_changed: vec![12, 19],
+                eol: Some("lf".to_string()),
+            },
+            FileChange {
+                path: "b.rs".to_string(),
+                old_hash: None,
+                new_hash: None,
+                lines_changed: Vec::new(),
+                eol: None,
+            },
+        ],
+        batch_id: Some("b1".to_string()),
+        reason: Some("why".to_string()),
+        candidates: vec!["a.rs::f".to_string(), "b.rs::f".to_string()],
+        recovered: Some(Recovered { batch_id: "old".to_string() }),
+        tokens_saved: 42,
+        ..bare(Verb::EditFile, Outcome::Written)
+    };
+    let rows = [
+        (
+            bare(Verb::Rename, Outcome::Unavailable),
+            json!({"verb": "rename", "ok": false, "outcome": "unavailable", "files": [], "next": "n", "tokens_saved": 0}),
+        ),
+        (
+            bare(Verb::Delete, Outcome::Planned),
+            json!({"verb": "delete", "ok": true, "outcome": "planned", "files": [], "next": "n", "tokens_saved": 0}),
+        ),
+        (
+            full,
+            json!({
+                "verb": "edit-file", "ok": true, "outcome": "written",
+                "files": [
+                    {"path": "a/x.rs", "old_hash": "h0", "new_hash": "h1", "lines_changed": [12, 19], "eol": "lf"},
+                    {"path": "b.rs", "lines_changed": []}
+                ],
+                "batch_id": "b1", "reason": "why", "candidates": ["a.rs::f", "b.rs::f"],
+                "recovered": {"batch_id": "old", "action": "undone"},
+                "next": "n", "tokens_saved": 42
+            }),
+        ),
+    ];
+    for (answer, expected) in rows {
+        assert_eq!(answer_json(&answer), expected, "{answer:?}");
+    }
+}

@@ -1,0 +1,39 @@
+use super::{Answer, FileChange};
+use serde_json::{json, Map, Value};
+
+/// The answer as the JSON object `--json` and MCP print. Optional keys appear only when they hold something;
+/// `files` is always there.
+pub fn answer_json(answer: &Answer) -> Value {
+    let mut object = Map::new();
+    object.insert("verb".into(), json!(answer.verb.cli_name()));
+    object.insert("ok".into(), json!(answer.ok()));
+    object.insert("outcome".into(), json!(answer.outcome.name()));
+    object.insert("files".into(), answer.files.iter().map(file_json).collect());
+    insert_some(&mut object, "batch_id", &answer.batch_id);
+    insert_some(&mut object, "reason", &answer.reason);
+    if !answer.candidates.is_empty() {
+        object.insert("candidates".into(), json!(answer.candidates));
+    }
+    if let Some(recovered) = &answer.recovered {
+        object.insert("recovered".into(), json!({"batch_id": recovered.batch_id, "action": "undone"}));
+    }
+    object.insert("next".into(), json!(answer.next));
+    object.insert("tokens_saved".into(), json!(answer.tokens_saved));
+    Value::Object(object)
+}
+
+fn file_json(file: &FileChange) -> Value {
+    let mut object = Map::new();
+    object.insert("path".into(), json!(file.path));
+    insert_some(&mut object, "old_hash", &file.old_hash);
+    insert_some(&mut object, "new_hash", &file.new_hash);
+    object.insert("lines_changed".into(), json!(file.lines_changed));
+    insert_some(&mut object, "eol", &file.eol);
+    Value::Object(object)
+}
+
+fn insert_some(object: &mut Map<String, Value>, key: &str, value: &Option<String>) {
+    if let Some(value) = value {
+        object.insert(key.into(), json!(value));
+    }
+}
