@@ -1,1 +1,134 @@
 // tests for python_import_edits.rs
+
+use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, python_import_edits};
+
+const NEW: &str = "from pkg.new import receipt";
+const UNREAD: &str = "an import form the writer does not read";
+
+// One row: name, the imports (line, text), the file's leading lines, the expected answer. The item is `receipt`,
+// moved from `pkg.old` to `pkg.new`.
+type Row = (
+    &'static str,
+    Vec<(usize, &'static str)>,
+    Vec<&'static str>,
+    Result<Vec<ImportEdit>, ImportRefusal>,
+);
+
+#[test]
+fn python_import_edits_rows() {
+    let rows: Vec<Row> = vec![
+        ("add after the last import", vec![(1, "import os"), (2, "from x import y")], vec![], Ok(vec![ins(2, NEW)])),
+        (
+            "add after a shebang and a docstring",
+            vec![],
+            vec!["#!/usr/bin/env python3", "\"\"\"Receipts.", "", "More.\"\"\"", "", "x = 1"],
+            Ok(vec![ins(4, NEW)]),
+        ),
+        (
+            "sole old import replaced in place",
+            vec![(1, "import os"), (3, "from pkg.old import receipt  # noqa")],
+            vec![],
+            Ok(vec![rep(3, "from pkg.new import receipt  # noqa")]),
+        ),
+        (
+            "sole old import deleted when already imported",
+            vec![(1, "from pkg.new import receipt"), (2, "from pkg.old import receipt")],
+            vec![],
+            Ok(vec![del(2)]),
+        ),
+        ("already imported adds nothing", vec![(1, "from pkg.new import receipt")], vec![], Ok(vec![])),
+        (
+            "other names kept",
+            vec![(1, "from pkg.old import receipt, other\r")],
+            vec![],
+            Ok(vec![rep(1, "from pkg.old import other"), ins(1, NEW)]),
+        ),
+        (
+            "alias kept, one-line parentheses kept",
+            vec![(1, "from pkg.old import (other, receipt as r)  # moved")],
+            vec![],
+            Ok(vec![
+                rep(1, "from pkg.old import (other)  # moved"),
+                ins(1, "from pkg.new import receipt as r"),
+            ]),
+        ),
+        (
+            "multi-line: the name's line deleted",
+            vec![(2, "from pkg.old import (\n    other,\n    # a comment\n    receipt,  # here\n)")],
+            vec![],
+            Ok(vec![del(5), ins(6, NEW)]),
+        ),
+        (
+            "multi-line sole: first line replaced, rest deleted",
+            vec![(1, "import os"), (2, "from pkg.old import (\n    receipt,\n)")],
+            vec![],
+            Ok(vec![rep(2, NEW), del(3), del(4)]),
+        ),
+        ("plain import untouched", vec![(1, "import pkg.old")], vec![], Ok(vec![ins(1, NEW)])),
+        ("glob", vec![(1, "from pkg.old import *")], vec![], refused(1, "a glob import")),
+        ("relative", vec![(4, "from .old import receipt")], vec![], refused(4, "a relative import")),
+        ("future", vec![(1, "from __future__ import receipt")], vec![], refused(1, "a __future__ import")),
+        (
+            "indented",
+            vec![(5, "    from pkg.old import receipt")],
+            vec![],
+            refused(5, "an import inside a block"),
+        ),
+        (
+            "name sharing a parenthesized line",
+            vec![(1, "from pkg.old import (\n    other, receipt,\n)")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "backslash continuation",
+            vec![(3, "from pkg.old import other, \\\n    receipt")],
+            vec![],
+            refused(3, UNREAD),
+        ),
+        (
+            "same name from another module",
+            vec![(1, "from pkg.old import receipt"), (2, "from billing import receipt")],
+            vec![],
+            refused(2, "a different item of the same name"),
+        ),
+    ];
+    for (name, imports, leading, expected) in rows {
+        let imports: Vec<ImportLine> = imports
+            .into_iter()
+            .map(|(line, text)| ImportLine {
+                line,
+                text: text.to_string(),
+                names: Vec::new(),
+                from: String::new(),
+            })
+            .collect();
+        let old = ModulePath("pkg.old".to_string());
+        let new = ModulePath("pkg.new".to_string());
+        assert_eq!(python_import_edits("receipt", &old, &new, &imports, &leading), expected, "{name}");
+    }
+}
+
+#[test]
+fn python_import_edits_refuses_a_future_module_with_no_import() {
+    let future = ModulePath("__future__".to_string());
+    let new = ModulePath("pkg.new".to_string());
+    let answer = python_import_edits("receipt", &future, &new, &[], &[]);
+    assert_eq!(answer, refused(0, "a __future__ import"));
+}
+
+fn ins(line: usize, text: &str) -> ImportEdit {
+    ImportEdit::InsertAfter { line, text: text.to_string() }
+}
+
+fn rep(line: usize, text: &str) -> ImportEdit {
+    ImportEdit::Replace { line, text: text.to_string() }
+}
+
+fn del(line: usize) -> ImportEdit {
+    ImportEdit::Delete { line }
+}
+
+fn refused(line: usize, form: &'static str) -> Result<Vec<ImportEdit>, ImportRefusal> {
+    Err(ImportRefusal::UnsafeForm { line, form })
+}
