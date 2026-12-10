@@ -1,6 +1,6 @@
 //! The client for docs/spec/SPEC-ting-xiu.md, the only place Xiu talks to Ting (Code Chi Ting, the `ccting`
 //! program). It answers whether Ting is available and whether it answers a part of that spec, so the cli can
-//! refuse a command that needs Ting with exit 3, and it runs the typed calls of that spec's parts A and B.
+//! refuse a command that needs Ting with exit 3, and it runs the typed calls of that spec's parts A, B and C.
 
 mod answers;
 mod answers_with;
@@ -97,50 +97,4 @@ pub use syntax_error::SyntaxError;
 pub use ting_error::TingError;
 
 #[cfg(test)]
-mod answers_with_tests;
-#[cfg(test)]
-mod available_with_tests;
-#[cfg(test)]
-mod candidate_names_tests;
-#[cfg(test)]
-mod ccting_args_tests;
-#[cfg(test)]
-mod changed_answer_tests;
-#[cfg(test)]
-mod classify_exit_tests;
-#[cfg(test)]
-mod decide_tests;
-#[cfg(test)]
-mod find_on_path_tests;
-#[cfg(test)]
-mod listed_commands_tests;
-#[cfg(test)]
-mod lists_part_tests;
-#[cfg(test)]
-mod orphaned_by_answer_tests;
-#[cfg(test)]
-mod parse_answer_tests;
-#[cfg(test)]
-mod parse_lookup_tests;
-#[cfg(test)]
-mod parse_parse_check_tests;
-#[cfg(test)]
-mod parse_symbol_tests;
-#[cfg(test)]
-mod parse_symbols_in_tests;
-#[cfg(test)]
-mod part_commands_tests;
-#[cfg(test)]
-mod probe_args_tests;
-#[cfg(test)]
-mod reachable_answer_tests;
-#[cfg(test)]
-mod read_output_tests;
-#[cfg(test)]
-mod reason_kind_tests;
-#[cfg(test)]
-mod references_answer_tests;
-#[cfg(test)]
-mod ting_error_display_tests;
-#[cfg(test)]
-mod wait_error_tests;
+mod test_mods;

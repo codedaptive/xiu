@@ -1,0 +1,50 @@
+// Declares the crate's unit-test modules, each a sibling `<name>_tests.rs` of its source file.
+
+#[path = "answers_with_tests.rs"]
+mod answers_with_tests;
+#[path = "available_with_tests.rs"]
+mod available_with_tests;
+#[path = "candidate_names_tests.rs"]
+mod candidate_names_tests;
+#[path = "ccting_args_tests.rs"]
+mod ccting_args_tests;
+#[path = "changed_answer_tests.rs"]
+mod changed_answer_tests;
+#[path = "classify_exit_tests.rs"]
+mod classify_exit_tests;
+#[path = "decide_tests.rs"]
+mod decide_tests;
+#[path = "find_on_path_tests.rs"]
+mod find_on_path_tests;
+#[path = "listed_commands_tests.rs"]
+mod listed_commands_tests;
+#[path = "lists_part_tests.rs"]
+mod lists_part_tests;
+#[path = "orphaned_by_answer_tests.rs"]
+mod orphaned_by_answer_tests;
+#[path = "parse_answer_tests.rs"]
+mod parse_answer_tests;
+#[path = "parse_lookup_tests.rs"]
+mod parse_lookup_tests;
+#[path = "parse_parse_check_tests.rs"]
+mod parse_parse_check_tests;
+#[path = "parse_symbol_tests.rs"]
+mod parse_symbol_tests;
+#[path = "parse_symbols_in_tests.rs"]
+mod parse_symbols_in_tests;
+#[path = "part_commands_tests.rs"]
+mod part_commands_tests;
+#[path = "probe_args_tests.rs"]
+mod probe_args_tests;
+#[path = "reachable_answer_tests.rs"]
+mod reachable_answer_tests;
+#[path = "read_output_tests.rs"]
+mod read_output_tests;
+#[path = "reason_kind_tests.rs"]
+mod reason_kind_tests;
+#[path = "references_answer_tests.rs"]
+mod references_answer_tests;
+#[path = "ting_error_display_tests.rs"]
+mod ting_error_display_tests;
+#[path = "wait_error_tests.rs"]
+mod wait_error_tests;
