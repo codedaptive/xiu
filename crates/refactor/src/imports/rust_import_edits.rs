@@ -13,19 +13,19 @@ use super::sort_edits::sort_edits;
 use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
 /// The Rust import writer: the line edits that make a Rust file import `item` from `new_module` instead of
-/// `old_module`, or a refusal, and then nothing is edited. `imports` is Ting's C2 answer for the file and
-/// `file_lines` every line of the file, in order: each import's text is read from the file's own lines at its line,
-/// as import_text_at answers, so its indentation and trailing comment are the file's. An import touches the item when
-/// its C2 names or its code (its text before any `//` comment, as a whole word) name the item or a name an old entry
-/// binds it to, or it is a glob from `old_module` at any brace depth; every touching import must be a form
-/// parse_rust_use reads, and modules are compared by the path read from the text. Each import from `old_module`
-/// loses the item, as rust_old_use_edits answers: a use that is deleted takes its attribute lines with it; one
-/// rewritten in place keeps them. The name it bound the item to stays bound, through `new_module`, by exactly one
-/// use. New lines go after the last unindented import, or after the file's leading inner block when it has none.
-/// With no import from `old_module`, `use <new_module>::<item>;` is added unless a use of `new_module` already binds
-/// the item's name. A use of `new_module` binding the item with attribute lines above it, as attribute_lines_above
-/// reads them, is refused as "an attributed use of the new module": it binds the name only where its attributes
-/// hold. A touching import, from any module, that binds a name the item is bound by to another entry is refused.
+/// `old_module`, or a refusal, and then nothing is edited. `imports` is Ting's C2 answer for the file and `file_lines`
+/// every line of the file, in order: each import's text is read from the file's own lines at its line, as
+/// import_text_at answers, so its indentation and trailing comment are the file's. An import touches the item when its
+/// C2 names or its code (its text before any `//` comment, as a whole word) name the item or a name an old entry binds
+/// it to, or it is a glob from `old_module` at any brace depth; every touching import must be a form parse_rust_use
+/// reads, and modules are compared by the path read from the text. Each import from `old_module` loses the item, as
+/// rust_old_use_edits answers: a use that is deleted takes its attribute lines with it; one rewritten in place keeps
+/// them. The name it bound the item to stays bound, through `new_module`, by exactly one use. New lines go after the
+/// last unindented import, or after the file's leading inner block when it has none. With no import from `old_module`,
+/// `use <new_module>::<item>;` is added unless a use of `new_module` already binds the item's name. A use of
+/// `new_module` binding the item with attribute lines above it, as attribute_lines_above reads them (its refusal is the
+/// answer), is refused as "an attributed use of the new module": it binds the name only where they hold. A touching
+/// import, from any module, binding a name the item is bound by to another entry is refused.
 pub fn rust_import_edits(
     item: &str,
     old_module: &ModulePath,
@@ -63,13 +63,13 @@ fn old_entries(uses: &[(usize, RustUse)], item: &str, old: &str) -> Vec<(RustUse
         .collect()
 }
 
-// The names the uses of `new` bind the item to; refused at a use with attribute lines above it, directly or past
-// blank and comment lines: deleting the old use beside it would leave the item imported only where they hold.
+// The names the uses of `new` bind the item to; refused at a use with attribute lines directly above it (deleting the
+// old use beside it would leave the item imported only where they hold), or with attribute_lines_above's refusal.
 fn new_binds(uses: &[(usize, RustUse)], item: &str, new: &str, lines: &[&str]) -> Result<Vec<String>, ImportRefusal> {
     let mut binds = Vec::new();
     for (line, parsed) in uses.iter().filter(|(_, parsed)| parsed.module == new) {
         for name in parsed.names.iter().filter(|name| name.name == item) {
-            if !attribute_lines_above(*line, lines).is_ok_and(|above| above.is_empty()) {
+            if !attribute_lines_above(*line, lines)?.is_empty() {
                 return Err(ImportRefusal::UnsafeForm { line: *line, form: "an attributed use of the new module" });
             }
             binds.push(bound(name));

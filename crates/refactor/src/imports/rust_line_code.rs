@@ -2,11 +2,13 @@
 
 /// The code of `line` with its comments left out, trimmed, read in one scan from the left: a `//` outside a string
 /// ends the code; a `/* ... */` outside a string closed on the line is dropped and the scan goes on after it. A
-/// string is a `"..."` literal with `\` escapes, and a `'"'` char literal is skipped whole, so a `//`, `/*` or `]`
-/// inside either is code; a line that ends inside a string keeps the rest as code. Raw strings are not read: the
-/// attribute and use lines this judges carry none. A line that is only a comment, or blank, answers `Some("")`.
-/// `None` when the line cannot be judged alone: a `/*` outside a string not closed on the line opens a block comment
-/// over several lines, and a `*/` outside a comment closes one opened above (nested block comments land here too).
+/// string is a `"..."` literal with `\` escapes, and a `'"'` or escaped (`'\"'`) char literal is skipped whole, so a
+/// `//`, `/*` or `]` inside either is code; a line that ends inside a string keeps the rest as code. A raw string is
+/// scanned as a plain one: a `\` before its closing quote (`r"x\"`) is read as an escape, so the string runs on and
+/// a `//` comment after it can be kept as code. A `/*` inside a block comment is not counted: the first `*/` closes it,
+/// so `/* a /* b */` reads as complete. A line that is only a comment, or blank, answers `Some("")`. `None` when the
+/// line cannot be judged alone: a `/*` outside a string not closed on the line opens a block comment over several
+/// lines, and a `*/` outside a comment closes one opened above (`/* a /* b */ c */` lands here).
 pub(crate) fn rust_line_code(line: &str) -> Option<String> {
     let mut code = String::new();
     let mut rest = line;
@@ -23,7 +25,7 @@ pub(crate) fn rust_line_code(line: &str) -> Option<String> {
         }
         let len = match c {
             '"' => string_len(rest),
-            '\'' if rest.starts_with("'\"'") => 3,
+            '\'' => char_literal_len(rest),
             _ => c.len_utf8(),
         };
         code.push_str(&rest[..len]);
@@ -45,4 +47,15 @@ fn string_len(text: &str) -> usize {
         }
     }
     text.len()
+}
+
+// The byte length of the char literal `text` opens when it is `'"'` or an escape of one char (`'\"'`); 1 otherwise,
+// so any other `'` (a lifetime, another char literal) is read one char at a time.
+fn char_literal_len(text: &str) -> usize {
+    let mut chars = text.char_indices().skip(1);
+    match (chars.next(), chars.next(), chars.next()) {
+        (Some((_, '"')), Some((_, '\'')), _) => 3,
+        (Some((_, '\\')), Some(_), Some((at, '\''))) => at + 1,
+        _ => 1,
+    }
 }
