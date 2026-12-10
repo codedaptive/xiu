@@ -16,6 +16,10 @@ mod classify_exit_tests;
 mod decide_tests;
 #[path = "find_on_path_tests.rs"]
 mod find_on_path_tests;
+#[path = "imports_answer_tests.rs"]
+mod imports_answer_tests;
+#[path = "inline_verdict_try_from_tests.rs"]
+mod inline_verdict_try_from_tests;
 #[path = "listed_commands_tests.rs"]
 mod listed_commands_tests;
 #[path = "lists_part_tests.rs"]
@@ -24,8 +28,12 @@ mod lists_part_tests;
 mod orphaned_by_answer_tests;
 #[path = "parse_answer_tests.rs"]
 mod parse_answer_tests;
+#[path = "parse_inline_check_tests.rs"]
+mod parse_inline_check_tests;
 #[path = "parse_lookup_tests.rs"]
 mod parse_lookup_tests;
+#[path = "parse_module_path_tests.rs"]
+mod parse_module_path_tests;
 #[path = "parse_parse_check_tests.rs"]
 mod parse_parse_check_tests;
 #[path = "parse_symbol_tests.rs"]
@@ -44,6 +52,8 @@ mod read_output_tests;
 mod reason_kind_tests;
 #[path = "references_answer_tests.rs"]
 mod references_answer_tests;
+#[path = "refusal_reason_from_tests.rs"]
+mod refusal_reason_from_tests;
 #[path = "ting_error_display_tests.rs"]
 mod ting_error_display_tests;
 #[path = "wait_error_tests.rs"]
