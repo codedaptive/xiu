@@ -1,3 +1,73 @@
+<img src="docs/assets/xiu-hero.png" alt="Code Chi Xiu: rename, move and edit code across every file at once. One command, every reference updated." width="100%">
+
+<div align="center">
+
 # Code Chi Xiu
 
-Code Chi Xiu (`ccxiu`, launcher `codechi edit`) changes source code by name: it edits one function or type, renames, moves, inlines or deletes code across files, and writes several changes as one, without the agent reading whole files first. The specification is in `docs/spec/`; `docs/spec/CHARTER-xiu.md` wins where any file disagrees.
+### Change code by name. One command, every reference updated.
+
+[code-chi.ai/xiu](https://code-chi.ai/xiu) · [What it does](#what-it-does) · [Status](#status) · [Try what exists](#try-what-exists) · [Contribute](#contribute)
+
+**Gamma: in active development, moving fast. Full beta before Christmas.**
+
+</div>
+
+To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
+its context on every later turn. A rename across a codebase means a search, a dozen file reads and a dozen edits,
+any of which can miss a reference or clip a longer name.
+
+Code Chi Xiu (`ccxiu`) takes the symbol's name and the change, and touches nothing else. It edits one function or
+type, renames, moves, inlines or deletes code across files, and writes several changes as one, without the agent
+reading whole files first. Every write is guarded by the file's hash, lands whole or not at all, and must still
+parse.
+
+## What it does
+
+| Command | What it does |
+|---|---|
+| `ccxiu edit <symbol>` | Replaces one symbol's source, given its old and new text; keeps the file's line endings |
+| `ccxiu edit-file <path>` | Replaces an exact string in any file (source, config, docs) with no read first |
+| `ccxiu write <path>` | Creates or overwrites a whole file |
+| `ccxiu rename <symbol> <new>` | Renames a symbol and every reference to it across files; whole identifiers only |
+| `ccxiu move <symbol> <file>` | Moves a symbol to another file, rewriting references and imports |
+| `ccxiu inline <symbol>` | Replaces every call of a one-statement function with its body |
+| `ccxiu delete <symbol>` | Removes code nothing reaches, and with `--cascade` whatever that leaves unreached |
+| `ccxiu batch` | Applies several edits, moves and deletes as one change, with an undo record |
+
+Every command takes `--dry-run`, which writes nothing and returns exactly what would change.
+
+**What Xiu is built to guarantee:** a write carries the hash of the file as the caller last saw it and is refused if the file
+changed; every success returns the new hash, so the next edit needs no read. A change Xiu cannot make safely is
+refused with the reason and changes nothing. It works the same on macOS, Linux and Windows.
+
+## Status
+
+Xiu is gamma. It is being built now on [Code Chi Ting](https://github.com/codedaptive/ting)'s shipped symbol, parse
+and change answers. Its first release, with the commands that work, the one-line installer and Homebrew, is the
+team's next milestone; full beta comes before Christmas. This README says what works today and what comes next.
+
+There is no install command yet. The first release brings `ccxiu` with the one-line installer, Homebrew and a
+five-minute walkthrough, like the other Code Chi tools.
+
+## Try what exists
+
+```sh
+git clone https://github.com/codedaptive/xiu
+cd xiu
+make check
+```
+
+Xiu needs Code Chi Ting for the symbol commands; `edit-file` and `write` work without it.
+
+## Part of Code Chi, works with MOOT
+
+Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agents:
+[Ting](https://github.com/codedaptive/ting) reads the code, [Tao](https://github.com/codedaptive/tao) checks it
+against your rules, [Jin](https://github.com/codedaptive/jin) proves the tests ran,
+[Wuji](https://github.com/codedaptive/wuji) keeps git history clean, Xiu changes the code, and
+[Dan](https://code-chi.ai/dan) runs the team. Xiu works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: Code Chi keeps each run honest, and MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see its trends, is coming.
+
+## Contribute
+
+Xiu is moving fast and help is welcome. The specification is in `docs/spec/`, and `docs/spec/CHARTER-xiu.md` wins
+where any file disagrees. Build and test with `make check`, and open an issue or a pull request.
