@@ -1,7 +1,7 @@
 //! write_atomic: new and existing targets get the bytes; failures leave the target as it was and no temp.
 
-use super::write_atomic::write_atomic;
-use crate::scratch_dir_tests::ScratchDir;
+use crate::write_atomic;
+use super::scratch_dir_tests::ScratchDir;
 use crate::FilesError;
 use std::fs;
 

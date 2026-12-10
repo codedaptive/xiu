@@ -4,7 +4,7 @@ mod eol;
 mod error;
 mod hash;
 #[cfg(test)]
-mod scratch_dir_tests;
+mod integration;
 mod write;
 
 pub use eol::{detect_eol, to_eol, Eol};
