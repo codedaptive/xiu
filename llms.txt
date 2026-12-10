@@ -1,0 +1,75 @@
+# Xiu documentation map
+
+Code Chi Xiu (`ccxiu`, launcher `codechi edit`) changes source code by name: it edits one function or type, renames,
+moves, inlines or deletes code across files, and writes several changes as one, without the agent reading whole
+files first. It will ask Code Chi Ting where each symbol is; it never finds or indexes symbols itself. This file routes
+humans and AI agents to the maintained sources.
+
+## Status
+
+Gamma, moving fast; the full beta comes before Christmas. Today the library crates (files, edits, refactor, ting) work
+and have tests; the `ccxiu` binary builds but has no commands yet. No release is published: install.sh and install.ps1
+carry placeholder signing keys and refuse to install. The planned first release, v0.1.0-gamma1, is a GitHub
+pre-release with zips and tarballs and minisign-signed checksums, installed with install.sh (macOS, Linux) or
+install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
+
+## Start here
+
+- Product overview, why to try it, install: README.md
+- What Xiu is and what it does; it wins where any file disagrees: docs/spec/CHARTER-xiu.md
+- The steps to build it, and Done: docs/spec/MISSION-xiu.md
+- Specification index: docs/spec/README.md
+
+## Specifications
+
+- Commands, MCP tools, the answer and exit codes: docs/spec/SPEC-xiu-surface.md
+- The contract with Code Chi Ting: docs/spec/SPEC-ting-xiu.md
+- The command-line shape every Code Chi tool shares: docs/spec/CLI-SPEC-codechi.md
+- The acceptance list: docs/spec/ACCEPT-xiu.md
+
+A specification says what Xiu must do. It does not say the code already does it. For what is built, read the code.
+
+## The facts an agent needs
+
+This is the surface the specification defines. None of these commands is wired in the binary yet.
+
+- Binary: `ccxiu`, the `ccxiu` bin of the `cli` package (crates/cli). Use `ccxiu` in scripts, hooks and MCP
+  configuration.
+- MCP: `ccxiu serve --mcp` (stdio). Every command is also an MCP tool with the same name, prefixed `xiu_`.
+- Commands (MCP tool in brackets):
+  - `edit` (xiu_edit): replace one symbol's source, given its old and new text.
+  - `edit-file` (xiu_edit_file): replace an exact string in any file, with no read first.
+  - `write` (xiu_write): create or overwrite a whole file.
+  - `rename` (xiu_rename): rename a symbol and every reference to it, whole identifiers only.
+  - `move` (xiu_move): move a symbol to another file, rewriting references and imports.
+  - `inline` (xiu_inline): replace every call of a one-statement function with its body; `delete` removes it after.
+  - `delete` (xiu_delete): remove code nothing reaches; `cascade` off, preview or apply.
+  - `batch` (xiu_batch): apply symbol edits, string edits, file moves and file deletes as one change.
+  - `undo` (xiu_undo): undo a batch by its `batch_id`.
+- Shared flags: `--help`, `--describe`, `--version`, `--json`, `--quiet`, `--repo <path>`; every command takes
+  `--dry-run` (MCP: `dry_run: true`), which writes nothing and returns what would change.
+- A symbol is Ting's id (`<repo-relative path>::<qualified name>`) or a name Ting resolves to exactly one id.
+- A hash is the SHA-256, in lowercase hex, of the file's bytes. Pass the last `new_hash` as `base_hash` to edit
+  again without a read; a file that changed since is refused (exit 4).
+- Exit codes: 0 done (or planned under `--dry-run`), 1 refused, 2 the command could not be read, 3 Code Chi Ting
+  is not available, 4 stale, 5 the disk failed with nothing left half-written.
+- Without Ting, the symbol commands report "not available" (exit 3); `edit-file` and `write` still work.
+- Undo records live under `.xiu/batches/`, local and ignored by git.
+
+## Memory across runs
+
+MOOT (https://mootx01.ai) keeps what your agents learn from one session to the next.
+
+## Sibling tools
+
+Xiu (`ccxiu`) is one of the Code Chi tools, each with one job: Code Chi Ting (`ccting`, https://github.com/codedaptive/ting)
+indexes code and answers where each symbol is, Code Chi Tao (`cctao`, https://github.com/codedaptive/tao) checks code
+against a repository's rules, Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin) runs tests and keeps receipts,
+and Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji) writes version-control history. Xiu needs Ting and
+nothing from the others.
+
+## What not to infer
+
+- Do not read a command in the specification as built: check the code.
+- Do not expect Xiu to write git history, check rules or run tests: Wuji, Tao and Jin do.
+- Do not quote speed, size or token-saving figures. None is published.
