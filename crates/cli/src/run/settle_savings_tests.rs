@@ -1,6 +1,7 @@
 use super::settle_savings;
 use crate::answer::{Answer, FileChange, Outcome};
 use crate::args::Verb;
+use edits::LinesChanged;
 use std::path::Path;
 
 #[test]
@@ -13,7 +14,7 @@ fn settle_savings_counts_nothing_without_a_session() {
                 path: "lib.rs".to_string(),
                 old_hash: Some("h0".to_string()),
                 new_hash: Some("h1".to_string()),
-                lines_changed: vec![1],
+                lines_changed: LinesChanged(Some((1, 1))),
                 eol: None,
             }],
             batch_id: None,

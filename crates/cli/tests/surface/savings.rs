@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::fs;
 
 use cli::{Answer, FileChange, Outcome, Savings, Verb};
+use edits::LinesChanged;
 
 use super::support::{entries, field, Scratch};
 
@@ -35,7 +36,7 @@ fn count_savings(case: Case) {
         .map(|index| {
             let path = format!("file{index}.txt");
             fs::write(scratch.repo.join(&path), "x".repeat(40)).unwrap();
-            FileChange { path, old_hash: None, new_hash: None, lines_changed: vec![], eol: None }
+            FileChange { path, old_hash: None, new_hash: None, lines_changed: LinesChanged(None), eol: None }
         })
         .collect();
     let answer = Answer {

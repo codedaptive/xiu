@@ -6,11 +6,13 @@ fn ting_unavailable_answers_unavailable_naming_the_command() {
     let rows = [
         (
             Verb::Edit,
-            "Code Chi Ting is not available to ccxiu yet, so `edit` cannot find the symbol; nothing was written.",
+            "Code Chi Ting is not available, or does not answer what `edit` needs, so it cannot find the symbol; \
+             nothing was written.",
         ),
         (
             Verb::Delete,
-            "Code Chi Ting is not available to ccxiu yet, so `delete` cannot find the symbol; nothing was written.",
+            "Code Chi Ting is not available, or does not answer what `delete` needs, so it cannot find the symbol; \
+             nothing was written.",
         ),
     ];
     for (verb, reason) in rows {
@@ -22,7 +24,9 @@ fn ting_unavailable_answers_unavailable_naming_the_command() {
             reason: Some(reason.to_string()),
             candidates: Vec::new(),
             recovered: None,
-            next: "retry once ccxiu reaches Code Chi Ting; nothing was written".to_string(),
+            next: "install or update ccting so it answers what this command needs, then run it again; \
+                   nothing was written"
+                .to_string(),
             tokens_saved: 0,
         };
         assert_eq!(ting_unavailable(verb), expected, "{verb:?}");

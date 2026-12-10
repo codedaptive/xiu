@@ -2,7 +2,7 @@ use super::{Answer, FileChange};
 use serde_json::{json, Map, Value};
 
 /// The answer as the JSON object `--json` and MCP print. Optional keys appear only when they hold something;
-/// `files` is always there.
+/// `files` is always there, each file's `lines_changed` as `[first, last]` or `[]` and its `eol` as "lf" or "crlf".
 pub fn answer_json(answer: &Answer) -> Value {
     let mut object = Map::new();
     object.insert("verb".into(), json!(answer.verb.cli_name()));
@@ -28,7 +28,9 @@ fn file_json(file: &FileChange) -> Value {
     insert_some(&mut object, "old_hash", &file.old_hash);
     insert_some(&mut object, "new_hash", &file.new_hash);
     object.insert("lines_changed".into(), json!(file.lines_changed));
-    insert_some(&mut object, "eol", &file.eol);
+    if let Some(eol) = file.eol {
+        object.insert("eol".into(), json!(eol));
+    }
     Value::Object(object)
 }
 

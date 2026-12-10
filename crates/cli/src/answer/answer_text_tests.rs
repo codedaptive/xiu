@@ -1,5 +1,6 @@
 use super::{answer_text, Answer, FileChange, Outcome, Recovered};
 use crate::args::Verb;
+use edits::{Eol, LinesChanged};
 
 fn bare(verb: Verb, outcome: Outcome) -> Answer {
     Answer {
@@ -23,14 +24,14 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
                 path: "a/x.rs".to_string(),
                 old_hash: Some("h0".to_string()),
                 new_hash: Some("h1".to_string()),
-                lines_changed: vec![3],
-                eol: Some("lf".to_string()),
+                lines_changed: LinesChanged(Some((3, 3))),
+                eol: Some(Eol::Lf),
             },
             FileChange {
                 path: "b.rs".to_string(),
                 old_hash: Some("h2".to_string()),
                 new_hash: None,
-                lines_changed: Vec::new(),
+                lines_changed: LinesChanged(None),
                 eol: None,
             },
         ],

@@ -1,5 +1,6 @@
 use super::{answer_json, Answer, FileChange, Outcome, Recovered};
 use crate::args::Verb;
+use edits::{Eol, LinesChanged};
 use serde_json::json;
 
 fn bare(verb: Verb, outcome: Outcome) -> Answer {
@@ -24,15 +25,22 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
                 path: "a/x.rs".to_string(),
                 old_hash: Some("h0".to_string()),
                 new_hash: Some("h1".to_string()),
-                lines_changed: vec![12, 19],
-                eol: Some("lf".to_string()),
+                lines_changed: LinesChanged(Some((12, 19))),
+                eol: Some(Eol::Lf),
             },
             FileChange {
                 path: "b.rs".to_string(),
                 old_hash: None,
                 new_hash: None,
-                lines_changed: Vec::new(),
+                lines_changed: LinesChanged(None),
                 eol: None,
+            },
+            FileChange {
+                path: "c.txt".to_string(),
+                old_hash: None,
+                new_hash: Some("h2".to_string()),
+                lines_changed: LinesChanged(Some((1, 1))),
+                eol: Some(Eol::Crlf),
             },
         ],
         batch_id: Some("b1".to_string()),
@@ -57,7 +65,8 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
                 "verb": "edit-file", "ok": true, "outcome": "written",
                 "files": [
                     {"path": "a/x.rs", "old_hash": "h0", "new_hash": "h1", "lines_changed": [12, 19], "eol": "lf"},
-                    {"path": "b.rs", "lines_changed": []}
+                    {"path": "b.rs", "lines_changed": []},
+                    {"path": "c.txt", "new_hash": "h2", "lines_changed": [1, 1], "eol": "crlf"}
                 ],
                 "batch_id": "b1", "reason": "why", "candidates": ["a.rs::f", "b.rs::f"],
                 "recovered": {"batch_id": "old", "action": "undone"},

@@ -12,8 +12,23 @@ mod answer_ok_tests;
 mod answer_text;
 #[cfg(test)]
 mod answer_text_tests;
+mod eol_label;
+#[cfg(test)]
+mod eol_label_tests;
+mod file_answer;
+#[cfg(test)]
+mod file_answer_tests;
 mod file_change;
+mod file_change_from_entry;
+#[cfg(test)]
+mod file_change_from_entry_tests;
+mod next_step;
+#[cfg(test)]
+mod next_step_tests;
 mod outcome;
+mod outcome_from_edits;
+#[cfg(test)]
+mod outcome_from_edits_tests;
 mod outcome_name;
 #[cfg(test)]
 mod outcome_name_tests;
@@ -25,7 +40,10 @@ mod ting_unavailable_tests;
 pub use answer::Answer;
 pub use answer_json::answer_json;
 pub use answer_text::answer_text;
+pub use eol_label::eol_label;
+pub use file_answer::file_answer;
 pub use file_change::FileChange;
+pub use next_step::next_step;
 pub use outcome::Outcome;
 pub use recovered::Recovered;
 pub use ting_unavailable::ting_unavailable;
