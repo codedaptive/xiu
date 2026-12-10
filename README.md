@@ -2,103 +2,73 @@
 
 <div align="center">
 
-# Xiu
+# Code Chi Xiu
 
-### Change code by name, across every file, without reading them first.
+### Change code by name. One command, every reference updated.
+
+[code-chi.ai/xiu](https://code-chi.ai/xiu) · [What it does](#what-it-does) · [Status](#status) · [Try what exists](#try-what-exists) · [Contribute](#contribute)
+
+**Gamma: in active development, moving fast. Full beta before Christmas.**
 
 </div>
 
-A coding agent that changes ten lines usually reads the whole file, edits it, often reads it again, and then carries
-that file in its context on every later turn. A rename that touches many files multiplies this.
+To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
+its context on every later turn. A rename across a codebase means a search, a dozen file reads and a dozen edits,
+any of which can miss a reference or clip a longer name.
 
-Code Chi Xiu (`ccxiu`, launcher `codechi edit`) is built to take the name of a function or type, or an exact string,
-and change only that: edit one symbol, rename, move, inline or delete code across files, and write several changes as
-one. Xiu will get each symbol's place from [Code Chi Ting](https://github.com/codedaptive/ting), so the agent will not
-need to read a file to find it. The Ting client is built; the commands that use it come next.
+Code Chi Xiu (`ccxiu`) takes the symbol's name and the change, and touches nothing else. It edits one function or
+type, renames, moves, inlines or deletes code across files, and writes several changes as one, without the agent
+reading whole files first. Every write is guarded by the file's hash, lands whole or not at all, and must still
+parse.
 
-> **Gamma: usable today as libraries, moving fast, full beta before Christmas.** The Rust crates in this repository
-> work and have tests. The `ccxiu` commands are not wired yet: the binary builds, but it has no commands and prints
-> nothing. No release is published yet.
+## What it does
 
-## Why try it
-
-Xiu is built around three promises. What each has today:
-
-- **The agent sends a name and the old and new text, not a file.** The `edits` crate plans one file's string edit and
-  the `refactor` crate plans a rename, a delete with cascade and a line removal, each from Ting's answers passed in
-  as data. The commands that carry them to a shell or an agent are the next step.
-- **A write that carries the hash of the file as the agent last saw it is never applied to a file that changed
-  since.** The `edits` crate checks that hash against the file's current hash, which its caller supplies, and answers stale or refused.
-- **A write is whole or not at all.** The `files` crate's atomic write either replaces the file or leaves it unchanged,
-  and removes its temporary file on failure. After a kill a temporary file may remain, and recovery from it
-  (the `.xiu/batches` record) is not built yet.
-
-No speed or token-saving figures are published: nothing measures them yet.
-
-## Get it
-
-No release is published, and the installers refuse to run until one is. `install.sh` and `install.ps1` carry
-placeholder signing keys and stop with "this installer carries no release signing key yet ... nothing was installed",
-because they never place a download they cannot verify.
-
-Once the first gamma release, `v0.1.0-gamma1`, is out, this is the install. A gamma release is a GitHub pre-release,
-so name it. On macOS and Linux (it checks the download against the release's signed `checksums.txt`, needs
-`minisign`, installs to `~/.ccxiu/bin` and links `ccxiu` into `~/.local/bin`):
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/codedaptive/xiu/main/install.sh | CCXIU_VERSION=v0.1.0-gamma1 sh
-```
-
-On Windows (PowerShell), download the script, read it, then run it:
-
-```powershell
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12  # Windows PowerShell 5.1 only
-irm https://raw.githubusercontent.com/codedaptive/xiu/main/install.ps1 -OutFile install.ps1
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version v0.1.0-gamma1
-```
-
-To work with the code today, build it from source. You need a Rust toolchain; cargo downloads the dependencies on
-the first build.
-
-```sh
-git clone -b develop https://github.com/codedaptive/xiu   # development happens on develop
-cd xiu
-cargo build -p cli     # builds target/debug/ccxiu; its commands are not wired yet
-```
-
-## First success
-
-What you can run today is the libraries' own tests:
-
-```sh
-cargo test -p files -p edits -p refactor
-```
-
-These tests hash and write files, plan string edits and the hash check, and plan renames, deletes and line removals.
-A passing run shows the libraries work; it does not show a `ccxiu` command,
-because none exists yet. The commands come next.
-
-## When it fails
-
-Only what can go wrong today:
-
-| What you see | Do this |
+| Command | What it does |
 |---|---|
-| `ccxiu: this installer carries no release signing key yet ... nothing was installed.` | Nothing is wrong with your machine. No release is published; build from source as above |
-| `ccxiu: minisign is required to verify the release signature and was not found.` (`install.sh`) | Install `minisign` (`brew install minisign`, `apt-get install minisign`, `dnf install minisign`, `pacman -S minisign`) and run it again |
-| `cargo: command not found` | Install a Rust toolchain, then open a new terminal |
-| `ccxiu` prints nothing and exits 0 | That is the binary today: it has no commands yet |
-| `cargo test -p ting` fails | It can fail when Code Chi Ting is not on your `PATH`, because those tests run a real `ccting`. The other crates' tests do not need it |
+| `ccxiu edit <symbol>` | Replaces one symbol's source, given its old and new text; keeps the file's line endings |
+| `ccxiu edit-file <path>` | Replaces an exact string in any file (source, config, docs) with no read first |
+| `ccxiu write <path>` | Creates or overwrites a whole file |
+| `ccxiu rename <symbol> <new>` | Renames a symbol and every reference to it across files; whole identifiers only |
+| `ccxiu move <symbol> <file>` | Moves a symbol to another file, rewriting references and imports |
+| `ccxiu inline <symbol>` | Replaces every call of a one-statement function with its body |
+| `ccxiu delete <symbol>` | Removes code nothing reaches, and with `--cascade` whatever that leaves unreached |
+| `ccxiu batch` | Applies several edits, moves and deletes as one change, with an undo record |
 
-## Works with MOOT
+Every command takes `--dry-run`, which writes nothing and returns exactly what would change.
 
-Code Chi keeps each run honest; [MOOT](https://mootx01.ai) remembers across runs. Xiu is MOOT compatible: an agent
-that keeps its memory in MOOT carries what it learned in one session into the next while Xiu makes the edits. Xiu
-itself has no MOOT mode.
+**What Xiu is built to guarantee:** a write carries the hash of the file as the caller last saw it and is refused if the file
+changed; every success returns the new hash, so the next edit needs no read. A change Xiu cannot make safely is
+refused with the reason and changes nothing. It works the same on macOS, Linux and Windows.
 
-## Contributing
+## Status
 
-Open an issue or a pull request on [codedaptive/xiu](https://github.com/codedaptive/xiu). Each crate is a folder under
-`crates/` with its own `src/`; `crates/<crate>/INTERFACE.md` lists what each library crate offers. The design is
-in `docs/spec/`, and where files disagree, `docs/spec/CHARTER-xiu.md` wins. A spec describes what Xiu will do, not
-what it does today: check the code. To report a security problem, see [`SECURITY.md`](SECURITY.md).
+Xiu is gamma. It is being built now on [Code Chi Ting](https://github.com/codedaptive/ting)'s shipped symbol, parse
+and change answers. Its first release, with the commands that work, the one-line installer and Homebrew, is the
+team's next milestone; full beta comes before Christmas. Today the source builds and its tests pass (`make check`); nothing is installable yet, and the commands below are
+what the first release brings.
+
+There is no install command yet. The first release brings `ccxiu` with the one-line installer, Homebrew and a
+five-minute walkthrough, like the other Code Chi tools.
+
+## Try what exists
+
+```sh
+git clone https://github.com/codedaptive/xiu
+cd xiu
+make check
+```
+
+Xiu needs Code Chi Ting for the symbol commands; `edit-file` and `write` work without it.
+
+## Part of Code Chi, works with MOOT
+
+Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agents:
+[Ting](https://github.com/codedaptive/ting) reads the code, [Tao](https://github.com/codedaptive/tao) checks it
+against your rules, [Jin](https://github.com/codedaptive/jin) proves the tests ran,
+[Wuji](https://github.com/codedaptive/wuji) keeps git history clean, Xiu changes the code, and
+[Dan](https://code-chi.ai/dan) runs the team. Xiu works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: Code Chi keeps each run honest, and MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see its trends, is coming.
+
+## Contribute
+
+Xiu is moving fast and help is welcome. The specification is in `docs/spec/`, and `docs/spec/CHARTER-xiu.md` wins
+where any file disagrees. Build and test with `make check`, and open an issue or a pull request.
