@@ -226,6 +226,12 @@ fn rust_import_edits_rows() {
             Ok(vec![ImportEdit::Delete { line: 1 }, ImportEdit::Delete { line: 2 }]),
         ),
         (
+            "a deleted use's attribute with a trailing block comment deleted with it",
+            vec![old(2, "use crate::old::receipt;", &["receipt"]), import(3, new_line, &["receipt"], "crate::new")],
+            &["#[cfg(test)] /* note */", "use crate::old::receipt;", "use crate::new::receipt;"],
+            Ok(vec![ImportEdit::Delete { line: 1 }, ImportEdit::Delete { line: 2 }]),
+        ),
+        (
             "an attribute separated by a block comment from a deleted use",
             vec![old(3, "use crate::old::receipt;", &["receipt"]), import(4, new_line, &["receipt"], "crate::new")],
             &["#[cfg(test)]", "/* note */", "use crate::old::receipt;", "use crate::new::receipt;"],
@@ -235,7 +241,7 @@ fn rust_import_edits_rows() {
             "an attribute on the use's own line",
             vec![old(1, "use crate::old::receipt;", &["receipt"])],
             &["#[cfg(test)] use crate::old::receipt;"],
-            refused(1, unmatched),
+            refused(1, "an attributed use"),
         ),
         (
             "the item named only in a trailing comment",

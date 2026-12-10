@@ -1,61 +1,49 @@
 // The outer attribute lines directly above a Rust use.
 
 use super::ImportRefusal;
+use super::rust_line_code::rust_line_code;
 
 /// The 1-based numbers, in ascending order, of the run of outer attribute lines directly above line `line` of
-/// `file_lines` (every line of the file, in order; a trailing '\r' is ignored): lines whose trimmed text starts with
-/// `#[` and ends with `]`, a trailing `//` comment after that `]` aside. The run stops at the first other line. A line
-/// in the run's place that ends with `]` but is not a whole outer attribute is the tail of an attribute over several
-/// lines, whose start is not read: refused as "an attribute over several lines" at `line`. Rust attaches an outer
-/// attribute to the next item across blank and comment lines, so when the first line above the run, past blank, `//`
-/// and whole-line `/* ... */` lines, is an outer attribute (or the tail of one), it belongs to the use too but is not
-/// directly above it: refused as "an attribute separated from its use" at `line`. An inner attribute (`#![...]`)
-/// belongs to the enclosing module, not to the use.
+/// `file_lines` (every line of the file, in order). Each line is judged by its code, as rust_line_code answers: its
+/// comments left out, so a comment after an attribute's `]`, or a comment ending in `]`, changes nothing. An outer
+/// attribute line is one whose code starts with `#[` and ends with `]`; the run stops at the first other line. A line
+/// in the run's place whose code ends with `]` but does not start with `#[` (or `#![`) is the tail of an attribute
+/// over several lines, whose start is not read: refused as "an attribute over several lines" at `line`. Past the
+/// run, lines whose code is empty (blank and comment lines) are a gap Rust attaches an outer attribute across, so
+/// the first line past the gap decides: an outer attribute, or the tail of one, belongs to the use too but is not
+/// directly above it, refused as "an attribute separated from its use"; a line rust_line_code cannot judge alone
+/// (it opens or closes a block comment over several lines, which may hide an attribute) is refused as "a block
+/// comment over several lines above a use". An inner attribute (`#![...]`) belongs to the enclosing module, not to
+/// the use, and ends the walk like any other code.
 pub(crate) fn attribute_lines_above(line: usize, file_lines: &[&str]) -> Result<Vec<usize>, ImportRefusal> {
     let refuse = |form| Err(ImportRefusal::UnsafeForm { line, form });
-    let mut lines = (1..line.min(file_lines.len() + 1)).rev().map(|at| (at, file_lines[at - 1].trim()));
+    let mut codes = (1..line.min(file_lines.len() + 1)).rev().map(|at| (at, rust_line_code(file_lines[at - 1])));
     let mut above = Vec::new();
-    let mut gap_start = None;
-    for (at, text) in lines.by_ref() {
-        match outer_attribute(text) {
-            Some(true) => above.push(at),
-            Some(false) => return refuse("an attribute over several lines"),
-            None => {
-                gap_start = Some(text);
+    let mut past_run = None;
+    for (at, code) in codes.by_ref() {
+        match code {
+            Some(code) if code.starts_with("#[") && code.ends_with(']') => above.push(at),
+            Some(code) if attribute_tail(&code) => return refuse("an attribute over several lines"),
+            code => {
+                past_run = Some(code);
                 break;
             }
         }
     }
-    let past_gap = (gap_start.into_iter().chain(lines.map(|(_, text)| text))).find(|text| !comment_or_blank(text));
-    if past_gap.is_some_and(|text| outer_attribute(text).is_some()) {
-        return refuse("an attribute separated from its use");
+    let past_gap = past_run.into_iter().chain(codes.map(|(_, code)| code)).find(|code| code.as_deref() != Some(""));
+    match past_gap {
+        Some(None) => refuse("a block comment over several lines above a use"),
+        Some(Some(code)) if code.starts_with("#[") || attribute_tail(&code) => {
+            refuse("an attribute separated from its use")
+        }
+        _ => {
+            above.reverse();
+            Ok(above)
+        }
     }
-    above.reverse();
-    Ok(above)
 }
 
-// A blank line, a `//` line, or a line that is entirely one `/* ... */` comment.
-fn comment_or_blank(text: &str) -> bool {
-    let block = text.strip_prefix("/*").and_then(|rest| rest.find("*/")).map(|at| at + 4 == text.len());
-    only_comment(text) || block == Some(true)
-}
-
-// Whether `rest` is only whitespace, or whitespace then a `//` comment.
-fn only_comment(rest: &str) -> bool {
-    let rest = rest.trim_start();
-    rest.is_empty() || rest.starts_with("//")
-}
-
-// Some(true) for a whole outer attribute line, Some(false) for a line ending an attribute begun above it, None for
-// any other line. Each is judged by its code: the text up to its last `]` when only whitespace and a `//` comment
-// follow it. The last `]`, not the first `//`, since a `//` can sit inside an attribute's string (`"http://x"`).
-fn outer_attribute(text: &str) -> Option<bool> {
-    let code = text.rfind(']').filter(|&at| only_comment(&text[at + 1..])).map_or(text, |at| &text[..=at]);
-    if code.starts_with("#[") && code.ends_with(']') {
-        Some(true)
-    } else if code.ends_with(']') && !code.starts_with("#![") && !code.starts_with("//") {
-        Some(false)
-    } else {
-        None
-    }
+// Whether `code`, not itself a whole outer attribute, ends an attribute begun on a line above it.
+fn attribute_tail(code: &str) -> bool {
+    code.ends_with(']') && !code.starts_with("#[") && !code.starts_with("#![")
 }

@@ -4,7 +4,7 @@ use super::rust_insert_after::rust_insert_after;
 
 #[test]
 fn rust_insert_after_rows() {
-    let rows: [(&str, &[&str], usize); 9] = [
+    let rows: [(&str, &[&str], usize); 10] = [
         ("empty", &[], 0),
         ("inner doc then fn", &["//! Docs.", "fn main() {}"], 1),
         (
@@ -26,6 +26,7 @@ fn rust_insert_after_rows() {
         ("plain comments only", &["// license", "", "struct S;"], 0),
         ("attribute the lines end inside", &["//! doc", "#![cfg_attr(", "  x,"], 1),
         ("inner attribute with a trailing comment", &["#![deny(x)] // c", "fn main() {}"], 1),
+        ("inner attribute with a trailing block comment", &["//! Docs.", "#![deny(x)] /* c */", "fn main() {}"], 2),
     ];
     for (name, lines, expected) in rows {
         assert_eq!(rust_insert_after(lines), expected, "row {name:?}");

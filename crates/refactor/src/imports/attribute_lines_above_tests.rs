@@ -11,9 +11,17 @@ const USE: &str = "use a::b;";
 #[test]
 fn attribute_lines_above_rows() {
     let separated = |line| Err(ImportRefusal::UnsafeForm { line, form: "an attribute separated from its use" });
-    let rows: [Row; 10] = [
+    let rows: [Row; 13] = [
         ("none", 2, &["use a::c;", USE], Ok(vec![])),
         ("an attribute with a trailing comment", 2, &["#[cfg(test)] // note", USE], Ok(vec![1])),
+        ("an attribute with a trailing block comment", 2, &["#[cfg(test)] /* note */", USE], Ok(vec![1])),
+        ("code whose comment ends in ']'", 2, &["use a::c; // see [docs]", USE], Ok(vec![])),
+        (
+            "an attribute above a block comment over several lines",
+            4,
+            &["#[cfg(test)]", "/* a", "   b */", USE],
+            Err(ImportRefusal::UnsafeForm { line: 4, form: "a block comment over several lines above a use" }),
+        ),
         ("first line", 1, &[USE], Ok(vec![])),
         ("a run of two, ascending", 4, &["", "#[cfg(test)]\r", "  #[allow(unused)]", USE], Ok(vec![2, 3])),
         ("an attribute above a blank line", 3, &["#[cfg(test)]", "", USE], separated(3)),
@@ -28,7 +36,11 @@ fn attribute_lines_above_rows() {
             Err(ImportRefusal::UnsafeForm { line: 3, form: "an attribute over several lines" }),
         ),
     ];
-    for (name, line, file, expected) in rows {
-        assert_eq!(attribute_lines_above(line, file), expected, "{name}");
-    }
+    let failures: Vec<String> = (rows.into_iter())
+        .filter_map(|(name, line, file, expected)| {
+            let answer = attribute_lines_above(line, file);
+            (answer != expected).then(|| format!("row {name:?}: {answer:?} != {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
 }

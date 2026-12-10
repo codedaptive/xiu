@@ -9,7 +9,7 @@ type Row = (&'static str, usize, &'static str, &'static [&'static str], Result<&
 #[test]
 fn import_text_at_rows() {
     let unmatched = |line| Err(ImportRefusal::UnsafeForm { line, form: "an import that does not match the file" });
-    let rows: [Row; 6] = [
+    let rows: [Row; 7] = [
         (
             "indentation and comment from the file",
             2,
@@ -25,6 +25,13 @@ fn import_text_at_rows() {
             Ok("use a::{\n    b,\n};"),
         ),
         ("another import at the line", 1, "use a::b;", &["use a::c;"], unmatched(1)),
+        (
+            "an attribute on the use's own line",
+            1,
+            "use a::b;",
+            &["#[cfg(test)] use a::b;"],
+            Err(ImportRefusal::UnsafeForm { line: 1, form: "an attributed use" }),
+        ),
         ("past the file's end", 2, "use a::{\n    b,\n};", &["", "use a::{", "    b,"], unmatched(2)),
         ("line 0", 0, "use a::b;", &["use a::b;"], unmatched(0)),
         ("Ting's text trimmed", 1, "  from m import x", &["from m import x  # noqa"], Ok("from m import x  # noqa")),
