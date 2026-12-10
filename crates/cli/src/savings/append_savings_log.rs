@@ -8,9 +8,9 @@ const BOUND: u64 = 16 * 1024 * 1024;
 /// Appends one line to the savings log in one write, making its folder; every failure is silent.
 ///
 /// A log at or past the bound is first renamed to `savings.jsonl.1`, replacing the older file; the rename moves a
-/// name, never writing through a link. Nothing is written through a link at the log's path: a link found there
-/// beforehand stops the write, and the open itself refuses a link where this OS's no-follow flag is confirmed
-/// (`no_follow` below). On Windows any reparse point counts as a link.
+/// name, never writing through a link. A link found at the log's path beforehand stops the write. The open itself
+/// refuses a link only where this OS's no-follow flag is confirmed (`no_follow` below); on any other unix only the
+/// check before the open guards the log. On Windows any reparse point counts as a link.
 pub(crate) fn append_savings_log(log: &Path, line: &str) {
     let existing = fs::symlink_metadata(log).ok();
     if existing.as_ref().is_some_and(is_link) {
