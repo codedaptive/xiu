@@ -77,6 +77,24 @@ fn rust_import_edits_rows() {
             Ok(vec![ImportEdit::Delete { line: 2 }]),
         ),
         (
+            "aliased old import replaced in place when the plain name is already imported",
+            vec![
+                old(1, "use crate::old::receipt as r;", &["receipt"]),
+                import(2, new_line, &["receipt"], "crate::new"),
+            ],
+            &[],
+            Ok(vec![replace(1, "use crate::new::receipt as r;")]),
+        ),
+        (
+            "second of two identical sole old imports deleted",
+            vec![
+                old(1, "use crate::old::receipt;", &["receipt"]),
+                old(2, "use crate::old::receipt;", &["receipt"]),
+            ],
+            &[],
+            Ok(vec![replace(1, new_line), ImportEdit::Delete { line: 2 }]),
+        ),
+        (
             "group of two left as one without braces",
             vec![old(1, "use crate::old::{receipt, ledger as l};", &["receipt", "ledger"])],
             &[],
