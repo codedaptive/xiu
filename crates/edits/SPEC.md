@@ -3,7 +3,7 @@
 The edits crate is the lane for `edit-file`, `write` and `edit`: one file's change, with the old text found and
 checked. The commands themselves are in `docs/spec/SPEC-xiu-surface.md`, section Commands.
 
-The crate depends on `files` and `ting`. It hashes through `files`, reads a file with `read_current`, writes through
+The crate depends on `files` and `ting`. It hashes and reads a file through `files` (`files::read_current`), writes through
 the atomic writes of `files` in `apply`, and talks to Ting only through `TingClient`. `plan_string_edit` and
 `plan_symbol_edit` are pure: they do no I/O.
 
@@ -14,7 +14,8 @@ the atomic writes of `files` in `apply`, and talks to Ting only through `TingCli
 - An `old_string` that is not found is refused.
 - An `old_string` found more than once is refused unless `replace_all` is set. The refusal gives the count.
 - With `replace_all`, every hit is replaced. Hits do not overlap.
-- The text arrives in one line-ending form. Matching across line endings is the caller's job
+- `plan_string_edit` takes the text in one line-ending form and does no line-ending work. `plan_edit_file` puts
+  `old_string` and `new_string` in the file's own line ending (`files::detect_eol`, `files::to_eol`) before it matches
   (`docs/spec/SPEC-xiu-surface.md`, section Writing, Line endings).
 
 Every refusal has one plain sentence as its reason. The caller prints it as the answer's `reason`, with exit 1
@@ -26,8 +27,8 @@ Every refusal has one plain sentence as its reason. The caller prints it as the 
 span is unchanged.
 
 - `text` is the file's on-disk text. The byte offsets and the 1-based `start_line` are Ting's over it, unconverted: a
-  CRLF counts as two bytes. `old_source` and `new_source` come in the file's own line endings; the crate does no
-  line-ending work.
+  CRLF counts as two bytes. `plan_symbol_edit` takes `old_source` and `new_source` in the file's own line endings and
+  does no line-ending work; `plan_edit_symbol` puts them in the file's own line ending first.
 - The span must lie inside the text, fall on character boundaries and start on `start_line`, and its text must equal
   `old_source`. Otherwise the plan is refused with a `SymbolRefusal`: `SpanOutsideText`, `SpanMismatch` or
   `OldSourceNotFound`.
@@ -70,21 +71,47 @@ argument error.
 `EditFileRequest`, `EditSymbolRequest` and `WriteRequest` each carry `dry_run`, a bool that is false when left out. `replace_all` on
 `edit-file` is false when left out. `base_hash` is none when left out.
 
-## The answer
+## Answer field types
 
-- The JSON answer has the fields of `docs/spec/SPEC-xiu-surface.md`, section Answer, in that order.
-- Every key is always in the JSON. An unset `batch_id`, `reason` or `candidates` is null.
+- The JSON answer and its field order are the cli's. This crate supplies `FileEntry`, `Outcome`, `Eol` and `LinesChanged`; every key of a file entry is always in the JSON, and `None` is null.
 - In a file entry, `old_hash` is null when the file did not exist before the call. `new_hash` is an `Option` too, and
-  the type does not force it. `plan_edit_file` and `plan_write` fill it, because the spec puts it in every written
-  file's entry.
-- The crate does not enforce that `reason` is filled on a refusal. The caller does that.
+  the type does not force it. `plan_edit_file`, `plan_write` and `plan_edit_symbol` fill it, because the spec puts it
+  in every written file's entry.
 - `Outcome::Unavailable` is in the enum because the spec has one enum for every verb. `edit-file` and `write` never
   produce it.
 
+## Planning an `edit`
+
+`plan_edit_symbol(repo, request, ting)` returns a `PlannedWrite` and writes nothing, or an `EditSymbolRefusal`.
+
+- **Ting's answer (A1).** It asks `TingClient::symbol` for `request.symbol`. A found symbol goes on. Any other answer
+  is an `EditSymbolRefusal::Answer`:
+
+  | Ting's answer | Outcome | Reason |
+  |---|---|---|
+  | a name that matches more than one symbol (duplicate ids included) | refused | says how many symbols the name matches; `candidates` lists them in Ting's order, none picked |
+  | not found | refused | Ting's message |
+  | the index is behind the file | stale | says the file on disk has the hash Ting reports |
+  | an answer from another folder's index (`TingError::OutsideRepo`) | refused | the error |
+  | any other Ting error | unavailable | the error |
+
+- **A candidate** is `Candidate { id, file, start_line }`: the symbol's id, its file and the line it starts on, so two
+  candidates with the same id can be told apart. `candidates` is empty in every other refusal. The crate does not
+  render a candidate; the cli does.
+- **The file** is read with `files::read_current` from the symbol's file under `repo`. A read failure is
+  `EditSymbolRefusal::Disk`.
+- **The hash checks, in order.** First the caller's `base_hash` against the file's hash (the table in The hash guard;
+  `absent` never reaches it). Then, if the file is missing, stale. Then Ting's hash for the symbol against the file's
+  hash: a difference is stale. A file that is not UTF-8 text is refused.
+- **The splice.** `old_source` and `new_source` are put in the file's own line ending and `plan_symbol_edit` runs on
+  Ting's span: a text that differs from `old_source` is refused, a span that no longer fits the file is stale.
+- **The parse check (A3)** runs on the new bytes as for `edit-file`. Ting's line and column are passed through in the
+  reason: the line is 1-based and the column is counted from 0 in UTF-16 units. A check that was not run puts its note
+  in the plan.
+
 ## Reading, planning and applying
 
-- `read_current` returns the file's bytes, or none when it does not exist; any other read failure is a disk error.
-- `plan_edit_file` and `plan_write` take the bytes `read_current` returned and write nothing. The hash guard comes
+- `plan_edit_file` and `plan_write` take the bytes `files::read_current` returned and write nothing. The hash guard comes
   first. Then the text is put in the file's own line ending, and the parse check (A3, `docs/spec/SPEC-ting-xiu.md`,
   section Part A) runs on the new bytes. Dry runs get it too, because it sits in the plan.
 - `plan_edit_file` refuses a missing file and a file that is not UTF-8 text. `plan_write` over a file that is not UTF-8
@@ -104,4 +131,3 @@ argument error.
 
 - `Eol` is a label for the answer. It is a stand-in here and moves to the files crate.
 - The batch record is not in this crate.
-- Finding the symbol, the candidates and the parse check come from Ting in part 2; `edit` plans the span splice here.

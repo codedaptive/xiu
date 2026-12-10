@@ -20,11 +20,11 @@ fn note(reason: &str) -> Result<Option<String>, FileRefusal> {
 fn parse_gate_refuses_what_would_not_parse_and_notes_a_check_not_run() {
     let rows = [
         ("parses", true, Ok(ParseCheckAnswer::Parses), Ok(None)),
-        ("first error, column 1-based", true,
+        ("first error, column as ting gives it", true,
          Ok(ParseCheckAnswer::Errors(vec![error(7, 2, "bad syntax"), error(9, 0, "later")])),
-         refused("src/a.rs would not parse: line 7, column 3: bad syntax")),
+         refused("src/a.rs would not parse: line 7, column 2 (column counted from 0 in UTF-16 units): bad syntax")),
         ("error at the first column", true, Ok(ParseCheckAnswer::Errors(vec![error(1, 0, "unexpected token")])),
-         refused("src/a.rs would not parse: line 1, column 1: unexpected token")),
+         refused("src/a.rs would not parse: line 1, column 0 (column counted from 0 in UTF-16 units): unexpected token")),
         ("errors, none listed", true, Ok(ParseCheckAnswer::Errors(Vec::new())), refused("src/a.rs would not parse")),
         ("unsupported", true, Ok(ParseCheckAnswer::Unsupported { reason: "unknown language".to_string() }),
          note("the parse check was not run: unknown language")),

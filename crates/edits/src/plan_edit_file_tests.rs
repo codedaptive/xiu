@@ -12,6 +12,8 @@ const A_B_LF: &str = "911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5
 const Z_LF: &str = "c865f6c5ab8d1b0bcd383a5e1e3879d22681c96bf462c269b7581d523fbe70ab"; // "z\n"
 const X_X: &str = "3defe166069d53b9aa50308df38c9f4f23939a09d3d8e26a1527290cb36ae6b3"; // "x x\n"
 const Y_Y: &str = "efa839e601c72caba3823f1de6914369ec9960023489887e4e6528b3f44c7128"; // "y y\n"
+const HELLO_ACUTE: &str = "b95becd154aa095f76c4ca47a5aeb8350d6dfcb838404edfc9dae06628de938d"; // "h\xc3\xa9llo\n"
+const HELLO_ACUTE_BIG: &str = "4aecfe3444b64fbbdc3c1934169921bf6b253d18214fea2c035ef86cdeac0518"; // "h\xc3\xa9LLO\n"
 
 fn request(old: &str, new: &str, replace_all: bool, base_hash: Option<&str>) -> EditFileRequest {
     EditFileRequest {
@@ -80,6 +82,9 @@ fn plan_edit_file_guards_then_matches_in_the_files_own_line_ending() {
          planned(b"z\n", A_B_LF, 4, Z_LF, (1, 1), Eol::Lf)),
         ("replace_all", FakeTing::parses(), Some(b"x x\n"), request("x", "y", true, None),
          planned(b"y y\n", X_X, 4, Y_Y, (1, 1), Eol::Lf)),
+        // 7 bytes, 6 characters: old_chars counts characters.
+        ("multi-byte utf-8 edit", FakeTing::parses(), Some(b"h\xc3\xa9llo\n"), request("llo", "LLO", false, None),
+         planned(b"h\xc3\xa9LLO\n", HELLO_ACUTE, 6, HELLO_ACUTE_BIG, (1, 1), Eol::Lf)),
         ("stale hash", FakeTing::parses(), Some(b"a\nb\nc\n"), request("b", "B", false, Some("0000")),
          refusal(Outcome::Stale, &format!("The file's hash is {A_B_C_LF}, not the base_hash 0000 that was given."))),
         ("base_hash on a missing file", FakeTing::parses(), None, request("b", "B", false, Some("0000")),
@@ -96,7 +101,7 @@ fn plan_edit_file_guards_then_matches_in_the_files_own_line_ending() {
          refusal(Outcome::Refused, "old_string is empty, so there is no text to find.")),
         ("would not parse", FakeTing::checking(true, Ok(ParseCheckAnswer::Errors(vec![syntax]))),
          Some(b"a\nb\nc\n"), request("b", "B", false, None),
-         refusal(Outcome::Refused, "a.txt would not parse: line 2, column 1: unexpected B")),
+         refusal(Outcome::Refused, "a.txt would not parse: line 2, column 0 (column counted from 0 in UTF-16 units): unexpected B")),
         ("parse check not run", FakeTing::checking(false, Ok(ParseCheckAnswer::Parses)),
          Some(b"a\nb\nc\n"), request("b", "B", false, None),
          noted(b"a\nB\nc\n", A_B_C_LF, 6, A_BIG_B_C_LF, (2, 2), Eol::Lf,

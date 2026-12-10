@@ -3,7 +3,7 @@
 The public API of the edits crate: what `src/lib.rs` re-exports at the crate root. The rules behind it are in
 `crates/edits/SPEC.md`.
 
-## Answer types
+## Answer field types
 
 ```rust
 pub enum Outcome { Written, Planned, Refused, Stale, Unavailable }
@@ -13,7 +13,7 @@ Serializes in lowercase. `Unavailable` is never produced by `edit-file` or `writ
 ```rust
 pub enum Eol { Lf, Crlf }
 ```
-A label for the answer. Serializes in lowercase.
+The line ending a `FileEntry` reports. Serializes in lowercase.
 
 ```rust
 pub struct LinesChanged(pub Option<(usize, usize)>);
@@ -35,24 +35,9 @@ pub struct FileEntry {
     pub eol: Eol,
 }
 ```
-One entry of the answer's `files`. Every key is always in the JSON; `None` is null. The type does not force
-`new_hash` to be set; `plan_edit_file` and `plan_write` set it in the entry they plan.
-
-```rust
-pub struct Answer {
-    pub verb: String,
-    pub ok: bool,
-    pub outcome: Outcome,
-    pub files: Vec<FileEntry>,
-    pub batch_id: Option<String>,
-    pub reason: Option<String>,
-    pub candidates: Option<Vec<String>>,
-    pub next: String,
-    pub tokens_saved: u64,
-}
-```
-The answer, in the field order of `docs/spec/SPEC-xiu-surface.md`, section Answer. Every key is always in the JSON;
-`None` is null.
+One file's entry in the answer's `files` (the answer itself is cli's). Every key is always in the JSON; `None` is null.
+The type does not force `new_hash` to be set; `plan_edit_file`, `plan_write` and `plan_edit_symbol` set it in the entry
+they plan.
 
 ## Requests
 
@@ -115,12 +100,6 @@ The hash guard.
 ## Reading, planning and applying a file change
 
 ```rust
-pub fn read_current(path: &Path) -> Result<Option<Vec<u8>>, files::FilesError>
-```
-The file's bytes as they are now, or `None` when it does not exist. Any other read failure is a `FilesError::Disk`
-(exit 5).
-
-```rust
 pub fn plan_edit_file(
     repo: &Path,
     path: &str,
@@ -137,7 +116,7 @@ pub fn plan_write(
     ting: &dyn TingClient,
 ) -> Result<PlannedWrite, FileRefusal>
 ```
-Both work out the change on the bytes `read_current` returned (`current`) and write nothing. `path` is the
+Both work out the change on the bytes `files::read_current` returned (`current`) and write nothing. `path` is the
 repo-relative path as the answer names it. They check the hash guard first, put the text in the file's own line ending,
 then run Ting's parse check (A3 in `docs/spec/SPEC-ting-xiu.md`, section Part A). Content that would not parse is
 refused. When the check was not run, its note goes in `PlannedWrite.note`. The rules are in `crates/edits/SPEC.md`,
@@ -152,7 +131,7 @@ pub struct PlannedWrite {
     pub note: Option<String>,
 }
 ```
-A change worked out and not yet written: the answer's entry for the file, the whole new bytes, whether the write must
+A change worked out and not yet written: the `FileEntry` for the file, the whole new bytes, whether the write must
 create the file (`write` with base_hash `absent`), and the parse check's note when the check was not run. `old_chars`
 is the file's character count before the change (UTF-8, each invalid sequence counted as one character), 0 when it did
 not exist. It is the tokens-saved baseline.
@@ -163,8 +142,7 @@ pub struct FileRefusal {
     pub reason: String,
 }
 ```
-Why a plan wrote nothing: `outcome` is `Refused` (exit 1) or `Stale` (exit 4), and `reason` is the one-sentence reason
-for the answer.
+Why a plan wrote nothing: `outcome` is `Refused` (exit 1) or `Stale` (exit 4), and `reason` is the one-sentence reason.
 
 ```rust
 pub fn apply(
@@ -190,15 +168,17 @@ there is neither). `ting_told` is whether Ting took the change.
 ```rust
 pub trait TingClient {
     fn answers(&self, part: Part) -> bool;
+    fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError>; // default: Err(TingError::NotAvailable)
     fn parse_check(&self, repo: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError>;
     fn changed(&self, repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError>;
 }
 
 pub struct LiveTing;
 ```
-What the planners and `apply` ask of Ting: whether it answers a part, the parse check, and the notice that files
-changed. `LiveTing` is the implementation over `ting::answers`, `ting::parse_check` and `ting::changed`, which run the
-installed `ccting`. Tests give their own implementation.
+What the planners and `apply` ask of Ting: whether it answers a part, the place and source of one symbol (A1), the
+parse check, and the notice that files changed. `symbol` has a default body that answers `Err(TingError::NotAvailable)`,
+so `edit` through a client that does not override it answers unavailable. `LiveTing` is the implementation over
+`ting::answers`, `ting::symbol`, `ting::parse_check` and `ting::changed`, which run the installed `ccting`. Tests give their own implementation.
 
 ## String edit
 
@@ -257,3 +237,31 @@ offsets and the 1-based `start_line` are Ting's over it, unconverted (CRLF is tw
 are in the file's own line endings. Refused when the span is outside the text (`SpanOutsideText`), is not on character
 boundaries or does not start on `start_line` (`SpanMismatch`), or its text differs from `old_source`
 (`OldSourceNotFound`). It does no I/O.
+
+```rust
+pub fn plan_edit_symbol(
+    repo: &Path,
+    request: &EditSymbolRequest,
+    ting: &dyn TingClient,
+) -> Result<PlannedWrite, EditSymbolRefusal>
+```
+Resolves the symbol through Ting (A1), reads its file, checks `base_hash` and then Ting's hash against the file, and
+plans the splice in the file's own line endings, parse-checked. It writes nothing; `apply` writes. The rules are in
+`crates/edits/SPEC.md`, section Planning an `edit`.
+
+```rust
+pub enum EditSymbolRefusal {
+    Answer { outcome: Outcome, reason: String, candidates: Vec<Candidate> },
+    Disk(files::FilesError),
+}
+
+pub struct Candidate {
+    pub id: String,
+    pub file: String,
+    pub start_line: u32,
+}
+```
+Why `plan_edit_symbol` wrote nothing. `Answer`: `outcome` is `Refused` (exit 1), `Stale` (exit 4) or `Unavailable`
+(exit 3), `reason` is the one-sentence reason, and `candidates` lists the symbols a name matched when it matched more
+than one (else it is empty). `Disk`: the file could not be read (exit 5). A `Candidate` is one matched symbol with where
+it starts; it has no `Display`, and the cli renders it.

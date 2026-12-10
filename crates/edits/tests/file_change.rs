@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use edits::{apply, plan_edit_file, plan_write, read_current, Applied, BaseHash, EditFileRequest, TingClient, WriteRequest};
+use edits::{apply, plan_edit_file, plan_write, Applied, BaseHash, EditFileRequest, TingClient, WriteRequest};
 use files::FilesError;
 use ting::{ChangedAnswer, ParseCheckAnswer, Part, RefusedPath, TingError};
 
@@ -60,37 +60,6 @@ fn accepted() -> Result<ChangedAnswer, TingError> {
     Ok(ChangedAnswer { accepted: vec!["a.txt".into()], refused: vec![] })
 }
 
-#[derive(Clone, Copy)]
-enum ReadCase { Missing, File, Directory }
-
-fn check_read_current(case: ReadCase) {
-    let dir = ScratchDir::new();
-    let path = dir.0.join("a.txt");
-    match case {
-        ReadCase::Missing => assert!(matches!(read_current(&path), Ok(None))),
-        ReadCase::File => {
-            fs::write(&path, b"a\r\nb\r\n").unwrap();
-            assert_eq!(read_current(&path).unwrap(), Some(b"a\r\nb\r\n".to_vec()));
-        }
-        ReadCase::Directory => {
-            fs::create_dir(&path).unwrap();
-            assert!(matches!(read_current(&path), Err(FilesError::Disk { action: "read", .. })));
-        }
-    }
-}
-
-macro_rules! read_cases {
-    ($($name:ident: $case:ident),+ $(,)?) => {
-        $(#[test] fn $name() { check_read_current(ReadCase::$case); })+
-    };
-}
-
-read_cases! {
-    read_current_missing: Missing,
-    read_current_file: File,
-    read_current_directory: Directory,
-}
-
 #[test]
 fn edit_file_crlf_round_trip() {
     let dir = ScratchDir::new();
@@ -101,7 +70,7 @@ fn edit_file_crlf_round_trip() {
         path: "a.txt".into(), old_string: "b".into(), new_string: "B".into(),
         replace_all: false, base_hash: None, dry_run: false,
     };
-    let current = read_current(&target).unwrap();
+    let current = files::read_current(&target).unwrap();
     let plan = plan_edit_file(&dir.0, "a.txt", &request, current.as_deref(), &ting).unwrap();
     let result = apply(&dir.0, &target, &plan, &ting).unwrap();
     assert_eq!(fs::read(&target).unwrap(), b"a\r\nB\r\n");
@@ -128,7 +97,7 @@ fn check_write(case: WriteCase) {
         path: "a.txt".into(), content: "new content\n".into(),
         base_hash: Some(BaseHash::Absent), dry_run: false,
     };
-    let current = read_current(&target).unwrap();
+    let current = files::read_current(&target).unwrap();
     let plan = plan_write(&dir.0, "a.txt", &request, current.as_deref(), &ting).unwrap();
     assert!(plan.create);
     if matches!(case, WriteCase::NoPartA) {

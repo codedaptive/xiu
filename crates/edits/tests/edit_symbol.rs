@@ -1,0 +1,121 @@
+use std::cell::RefCell;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use edits::{apply, plan_edit_symbol, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
+use ting::{ChangedAnswer, FoundSymbol, ParseCheckAnswer, Part, SymbolAnswer, SymbolPlace, TingError};
+
+static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
+const DISK: &[u8] = b"fn a() {\r\n    1\r\n}\r\n";
+
+struct ScratchDir(PathBuf);
+
+impl ScratchDir {
+    fn new() -> Self {
+        let path = std::env::temp_dir().join(format!(
+            "xiu-edits-edit-symbol-{}-{}",
+            std::process::id(),
+            NEXT_DIR.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for ScratchDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+struct FakeTing {
+    answer: SymbolAnswer,
+    calls: RefCell<Vec<Vec<String>>>,
+}
+
+impl TingClient for FakeTing {
+    fn answers(&self, part: Part) -> bool {
+        part == Part::A
+    }
+
+    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
+        Ok(self.answer.clone())
+    }
+
+    fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+        Ok(ParseCheckAnswer::Parses)
+    }
+
+    fn changed(&self, _repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError> {
+        let paths: Vec<String> = paths.iter().map(|path| (*path).to_owned()).collect();
+        self.calls.borrow_mut().push(paths.clone());
+        Ok(ChangedAnswer { accepted: paths, refused: vec![] })
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Case { RoundTrip, Stale, Directory }
+
+fn check_edit_symbol(case: Case) {
+    let dir = ScratchDir::new();
+    fs::create_dir(dir.0.join("src")).unwrap();
+    let target = dir.0.join("src/a.rs");
+    if matches!(case, Case::Directory) {
+        fs::create_dir(&target).unwrap();
+    } else {
+        fs::write(&target, DISK).unwrap();
+    }
+    let disk_hash = files::hash_bytes(DISK);
+    let ting_hash = if matches!(case, Case::Stale) { files::hash_bytes(b"old") } else { disk_hash.clone() };
+    let ting = FakeTing {
+        answer: SymbolAnswer::Found(FoundSymbol {
+            place: SymbolPlace {
+                id: "src/a.rs::a".into(), name: "a".into(), kind: "function".into(),
+                file: "src/a.rs".into(), start_line: 1, end_line: 3,
+                start_byte: 0, end_byte: 18, hash: ting_hash.clone(),
+            },
+            source: "fn a() {\r\n    1\r\n}".into(),
+        }),
+        calls: RefCell::new(vec![]),
+    };
+    let request = EditSymbolRequest {
+        symbol: "src/a.rs::a".into(), old_source: "fn a() {\n    1\n}".into(),
+        new_source: "fn a() {\n    2\n}".into(), base_hash: None, dry_run: false,
+    };
+    let result = plan_edit_symbol(&dir.0, &request, &ting);
+    match case {
+        Case::RoundTrip => {
+            let plan = result.unwrap();
+            assert_eq!(plan.entry.path, "src/a.rs");
+            assert_eq!(apply(&dir.0, &target, &plan, &ting).unwrap(), Applied { note: None, ting_told: true });
+            assert_eq!(fs::read(&target).unwrap(), b"fn a() {\r\n    2\r\n}\r\n");
+            assert_eq!(*ting.calls.borrow(), vec![vec!["src/a.rs".to_owned()]]);
+        }
+        Case::Stale => {
+            match result {
+                Err(EditSymbolRefusal::Answer { outcome, reason, candidates }) => {
+                    assert_eq!(outcome, Outcome::Stale);
+                    assert_eq!(reason, format!("Code Chi Ting read src/a.rs at hash {ting_hash}, but its hash on disk is {disk_hash}."));
+                    assert!(candidates.is_empty());
+                }
+                other => panic!("expected stale answer, got {other:?}"),
+            }
+            assert_eq!(fs::read(&target).unwrap(), DISK);
+            assert!(ting.calls.borrow().is_empty());
+        }
+        Case::Directory => assert!(matches!(result, Err(EditSymbolRefusal::Disk(_)))),
+    }
+}
+
+macro_rules! edit_symbol_cases {
+    ($($name:ident: $case:ident),+ $(,)?) => {
+        $(#[test] fn $name() { check_edit_symbol(Case::$case); })+
+    };
+}
+
+edit_symbol_cases! {
+    edit_symbol_crlf_round_trip: RoundTrip,
+    edit_symbol_ting_hash_behind_disk: Stale,
+    edit_symbol_unreadable_file: Directory,
+}

@@ -1,6 +1,7 @@
 # edits' checks. edits-unit is the unit group as scripts/test_one.sh runs it: the library's tests, minus any
-# `integration::` module. edits-zone runs tests/file_change: plan and apply on a real temporary folder, with Ting's
-# answers supplied by a fake.
+# `integration::` module. edits-zone runs tests/file_change and tests/edit_symbol: plan and apply (edit-file, write
+# and edit) on a real temporary folder, with Ting's answers supplied by a fake. Each target is named with its own
+# --test, so the zone check does not rerun the library's unit tests as `--tests` would.
 # covers = "package": this crate, the crates it depends on by path, and the files at the top of the repository.
 
 [[check]]
@@ -11,6 +12,6 @@ level  = "unit"
 
 [[check]]
 id     = "edits-zone"
-run    = "cargo test --manifest-path Cargo.toml --test file_change"
+run    = "cargo test --manifest-path Cargo.toml --test file_change --test edit_symbol"
 covers = "package"
 level  = "zone"
