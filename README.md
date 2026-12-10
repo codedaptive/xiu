@@ -64,7 +64,7 @@ Xiu needs Code Chi Ting for the symbol commands; `edit-file` and `write` work wi
 
 ## Part of Code Chi, works with MOOT
 
-Xiu is one of the Code Chi tools for teams of coding agents:
+Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agents:
 
 | Tool | What it does |
 |---|---|
@@ -73,11 +73,9 @@ Xiu is one of the Code Chi tools for teams of coding agents:
 | [Code Chi Jin](https://github.com/codedaptive/jin) | Proves the code via tests and receipts |
 | [Code Chi Wuji](https://github.com/codedaptive/wuji) | Keeps agents apart and lands their work in plain git |
 | **Code Chi Xiu** | Changes code by name |
-| [Code Chi Dan](https://code-chi.ai/dan) | Runs a standing team of agents |
+| [Code Chi Dan](https://github.com/codedaptive/dan) | Runs a standing team of agents |
 | [ccvcslib](https://github.com/codedaptive/ccvcslib) | The git library |
-| [MOOT](https://mootx01.ai) | The memory layer for coding agents |
-
-The whole suite: [code-chi.ai](https://code-chi.ai).
+| [MOOT](https://github.com/codedaptive/mootx01-ce) | The memory layer for coding agents |
 
 Xiu needs Ting for the symbol commands and nothing from the others. MOOT keeps what your agents learn from one
 session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see

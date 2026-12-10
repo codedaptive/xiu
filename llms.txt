@@ -58,7 +58,7 @@ This is the surface the specification defines. `edit-file`, `write` and `serve -
 
 ## Memory across runs
 
-MOOT (https://mootx01.ai) keeps what your agents learn from one session to the next.
+MOOT (https://github.com/codedaptive/mootx01-ce) keeps what your agents learn from one session to the next.
 
 ## Sibling tools
 
@@ -68,9 +68,9 @@ Xiu (`ccxiu`) is one of the Code Chi tools (https://code-chi.ai), each with one 
 - Code Chi Jin (https://github.com/codedaptive/jin): proves the code via tests and receipts.
 - Code Chi Wuji (https://github.com/codedaptive/wuji): keeps agents apart and lands their work in plain git.
 - Code Chi Xiu: changes code by name.
-- Code Chi Dan (https://code-chi.ai/dan): runs a standing team of agents.
+- Code Chi Dan (https://github.com/codedaptive/dan): runs a standing team of agents.
 - ccvcslib (https://github.com/codedaptive/ccvcslib): the git library.
-- MOOT (https://mootx01.ai): the memory layer for coding agents.
+- MOOT (https://github.com/codedaptive/mootx01-ce): the memory layer for coding agents.
 Xiu needs Ting and nothing from the others.
 
 ## What not to infer
