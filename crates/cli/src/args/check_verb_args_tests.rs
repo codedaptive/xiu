@@ -37,7 +37,7 @@ fn check_verb_args_takes_out_dry_run_and_checks_each_argument() {
         (Verb::Inline, json!({"symbol": "f", "delete": "true"}), Err("`delete` must be true or false")),
         (Verb::Delete, json!({"symbol": "f", "cascade": "all"}), Err("`cascade` must be one of off, preview, apply")),
         (Verb::Batch, json!({"items": "[]"}), Err("`items` must be an array of items")),
-        (Verb::Batch, json!({"items": [{"op": "move_file", "path": "a"}]}), Err("item 0: `move_file` needs `destination`")),
+        (Verb::Batch, json!({"items": [{"op": "move_file"}]}), Err("item 0: `move_file` needs `path`")),
     ];
     for (verb, args, expected) in rows {
         let got = check_verb_args(verb, map(args.clone()));

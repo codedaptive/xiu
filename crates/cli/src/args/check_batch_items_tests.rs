@@ -24,7 +24,11 @@ fn check_batch_items_takes_well_formed_items_and_names_the_first_problem() {
         (json!([{"op": "rename", "symbol": "f"}]), Some("item 0: `op` must be one of edit, edit_file, move_file, delete_file")),
         (json!([{"op": "edit", "symbol": "f", "old_source": "a"}]), Some("item 0: `edit` needs `new_source`")),
         (json!([{"op": "edit_file", "path": "a.rs", "new_string": "y"}]), Some("item 0: `edit_file` needs `old_string`")),
-        (json!([{"op": "move_file", "path": "a.rs"}]), Some("item 0: `move_file` needs `destination`")),
+        // move_file and delete_file need only `path`; `destination` is optional.
+        (json!([{"op": "move_file", "path": "a.rs"}]), None),
+        (json!([{"op": "delete_file", "path": "a.rs", "destination": "b.rs"}]), None),
+        (json!([{"op": "move_file", "destination": "b.rs"}]), Some("item 0: `move_file` needs `path`")),
+        (json!([{"op": "move_file", "path": "a.rs", "destination": 2}]), Some("item 0: `destination` must be a string")),
         (json!([{"op": "delete_file"}]), Some("item 0: `delete_file` needs `path`")),
         (json!([{"op": "delete_file", "path": 7}]), Some("item 0: `path` must be a string")),
         (json!([{"op": "move_file", "path": "a", "destination": "b", "expected_hash": 1}]), Some("item 0: `expected_hash` must be a string")),

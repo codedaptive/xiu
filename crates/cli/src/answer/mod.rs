@@ -1,6 +1,6 @@
 //! The answer every command gives: its outcome, the files it changed and the next step.
 
-// The file is named after its one type, as every file here is; the type shares the module's name.
+// The file is named after its one public symbol, the type that shares the module's name.
 #[allow(clippy::module_inception)]
 mod answer;
 mod answer_json;

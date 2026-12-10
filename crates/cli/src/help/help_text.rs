@@ -23,6 +23,13 @@ environment:
   CODECHI_FORMAT    text or json
   CODECHI_NO_COLOR  1 turns colour off
 
+tokens saved:
+  When CODETEAM_SESSION is set and a call wrote files, the text answer carries an estimate of the tokens saved
+  against reading those files whole, at characters / 4; it is an upper bound.
+  savings_line = false in ~/.config/ccxiu/config.toml turns the line off; tokens_saved stays in the JSON answer.
+  Each counted call appends one line to ~/.local/state/ccxiu/savings.jsonl.
+  state = false in the same config file stops the recording and the counting.
+
 exit codes:
   0 done, or planned under --dry-run
   1 refused: unsafe, ambiguous, would not parse, outside the walls, or the old text was not found
