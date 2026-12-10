@@ -12,8 +12,10 @@ mod parse_rust_use;
 mod python_from;
 mod python_import_edits;
 mod python_insert_after;
+mod python_old_import_edits;
 mod rust_import_edits;
 mod rust_insert_after;
+mod rust_old_use_edits;
 mod rust_use;
 
 pub use import_edit::ImportEdit;
@@ -37,6 +39,10 @@ mod python_import_edits_tests;
 #[cfg(test)]
 mod python_insert_after_tests;
 #[cfg(test)]
+mod python_old_import_edits_tests;
+#[cfg(test)]
 mod rust_import_edits_tests;
 #[cfg(test)]
 mod rust_insert_after_tests;
+#[cfg(test)]
+mod rust_old_use_edits_tests;
