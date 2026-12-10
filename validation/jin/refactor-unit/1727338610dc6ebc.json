@@ -35,10 +35,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "b218b3137b0057500dcf40211344222864dcc05ae7d9a5ec0991c32f1432c11d",
-    "before": "b218b3137b0057500dcf40211344222864dcc05ae7d9a5ec0991c32f1432c11d",
+    "after": "40119cb819462d4ac0ae3871ff8fbc6f105d68926ebfbc1c308f9a279d44b90c",
+    "before": "40119cb819462d4ac0ae3871ff8fbc6f105d68926ebfbc1c308f9a279d44b90c",
     "clean": true,
-    "commit": "ce6f3b36d57999d253deee9d4c5e016fd525ffbb",
+    "commit": "7354986371f86346c77e6b780afc7bbd649b9fe9",
     "cover": "declared",
     "files": {
       "crates/refactor/Cargo.toml": "0c2c4f4970eff391cf9199a6cf03f8ef0b18bd51fccd0e2e591aa4af94d0f1c1",
@@ -61,8 +61,8 @@
       "crates/refactor/src/delete/reachability.rs": "e1bb97fd36ade6415915db4989816042679c62753cc9cc14a0b7a0dfb2738582",
       "crates/refactor/src/file_places.rs": "172faabe17eb6a23ce5bd315127177dcc96484c2045d1e053c566a0b2fdda05f",
       "crates/refactor/src/file_rewrite.rs": "72229ab7a6dc6e0e2dc9b5eb113d76618c08f3bd99e4b2fa7534c3b0c095c67c",
-      "crates/refactor/src/imports/attribute_lines_above.rs": "a1858251c33ed775f7e4c0198f6e0fb81e424c631bba2ea7296ddda11ba78f14",
-      "crates/refactor/src/imports/attribute_lines_above_tests.rs": "79217a3208b45d73e9f53c8827498686eaf792ad1401fc86c0dbcd44a3fa727e",
+      "crates/refactor/src/imports/attribute_lines_above.rs": "0513714b9cd43c8a95394d61ceb66e4ede98f8f49e4e4544f1d4c49a439d2cfb",
+      "crates/refactor/src/imports/attribute_lines_above_tests.rs": "fbaacdaee0b1625a63ddbdf36edf73a35b7f7f60194441be8f63c5f7ac6147a7",
       "crates/refactor/src/imports/code_part.rs": "b3355bbd6c5e271f71d8995a907d71101fb2ba045cfd89318d2000afb9dc7e20",
       "crates/refactor/src/imports/code_part_tests.rs": "616960ce68a19738b5ff5eb23d1f8d58ce1f9aba490fede18f3d5616bd0731b3",
       "crates/refactor/src/imports/has_word.rs": "bf6252d6fdb16ea82f17a2495a46f087182be04a6394984edf12557bcd6f8295",
@@ -74,9 +74,9 @@
       "crates/refactor/src/imports/import_name.rs": "e4a8792f29aeef397256137df8630f67e1582a003957b196a18b246380c6dd3c",
       "crates/refactor/src/imports/import_refusal.rs": "290594252da8ba19b63eb5d604536320e8652997dd47e1f83274c7a627e975ef",
       "crates/refactor/src/imports/import_refusal_tests.rs": "de52eb44fa38a20148defca1d26ad9da8daff2ce7f7ffc3ca77a6534cb28dc80",
-      "crates/refactor/src/imports/import_text_at.rs": "6e90a92f54299a23aa64c5bd6a6f078e6be741e14c665a01de88dc5cb2cb3321",
-      "crates/refactor/src/imports/import_text_at_tests.rs": "d3bbbedc132e6c5fc90b928f60b2d44767685ab6eaa3cd963006c6bb300b9da3",
-      "crates/refactor/src/imports/mod.rs": "172c53999314f3680294c0c4436cb15311d3c5a470c263fc59745d60d515328b",
+      "crates/refactor/src/imports/import_text_at.rs": "05edb1706f156ae756ce4406cb60644d1027dea514a0839b938d8a781a5cf03a",
+      "crates/refactor/src/imports/import_text_at_tests.rs": "f6423fbf59a41589fff89c080b13573d23ee9db260f20975eaaee24fa116ffb5",
+      "crates/refactor/src/imports/mod.rs": "e9a006928202c1a6c3e49913274b4e8f6ed9919d16fa5979946dd3354efb0e40",
       "crates/refactor/src/imports/module_path.rs": "151b603db00ebb371357a98d37e29032222250f1bb0edeac41f42690eb571c4a",
       "crates/refactor/src/imports/parse_python_from.rs": "80b727f68f06afb6433d771274a46fed69f6d1e69259102be016dde136930c56",
       "crates/refactor/src/imports/parse_python_from_tests.rs": "23688e8be0c2176b200ad3d6b319af4323931615f6bbd3f28e51608e136d677a",
@@ -92,9 +92,11 @@
       "crates/refactor/src/imports/python_refuse_clash.rs": "bb1d615205a133192d18ee84ce004185ce4a59f861f753d549530d3a137d564d",
       "crates/refactor/src/imports/python_refuse_clash_tests.rs": "afcaa804f05d12a8ad9343402b590b3f943eae086afdab5cda3aa2cc29b09372",
       "crates/refactor/src/imports/rust_import_edits.rs": "daa8fb5364d9de2f67d65f5869b05cef0e4fbd315d760115d5d8a9845b37164b",
-      "crates/refactor/src/imports/rust_import_edits_tests.rs": "2ac772de14ca1fbe9873d4db264b95a65532666c0b076764cfe596e21047c6d4",
-      "crates/refactor/src/imports/rust_insert_after.rs": "db96b0edc3ad21efcaf873fed9592122adc95c04844efaa22c3c64f502f9cae9",
-      "crates/refactor/src/imports/rust_insert_after_tests.rs": "70203dd2b4243d7eecf629ea2468ab77da37b248784b8c7a59ab7d62a5579fd5",
+      "crates/refactor/src/imports/rust_import_edits_tests.rs": "5de759cd447f415e1e132b5fd664c2851372eac5c30b6f66d286b831a313033a",
+      "crates/refactor/src/imports/rust_insert_after.rs": "440a139f20199a801b541647f877a6198ab0a0cbc55c7b3582962cd9b3d576a2",
+      "crates/refactor/src/imports/rust_insert_after_tests.rs": "cd869620df99f5fa95e3e126339e4b059f62bbca4053561ecea51a1f08d5b36d",
+      "crates/refactor/src/imports/rust_line_code.rs": "e2024b0e01694a6931427381d4cf42676f08bb334d2d67e987b9f72325349e65",
+      "crates/refactor/src/imports/rust_line_code_tests.rs": "825b2148a8249ffa2253378327cc1153f79d5c2516098c605b6becaa5345c196",
       "crates/refactor/src/imports/rust_old_use_edits.rs": "febe77dbb93adb9b8635197fe903eea15259457dbbe494f822d7b320f926ea35",
       "crates/refactor/src/imports/rust_old_use_edits_tests.rs": "a18ef31aecef92b26e68256aab0fc66c8d51b167291aca4fa89cf4c6884c4dad",
       "crates/refactor/src/imports/rust_use.rs": "f16d6a44a537d8eb559301c4c94f2e156ac4b8e85aafb8cd4e4407fafed342c2",
@@ -135,10 +137,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "e5b688f4a03b2a01",
+  "id": "1727338610dc6ebc",
   "log": {
-    "chars": 2240,
-    "hash": "4f8bb34ff79e09392c7b063c020a07459b13f38c54c0019904ace8727867a7e3"
+    "chars": 2303,
+    "hash": "6229fc07f0f50c09fb8db61e853ee3fbcb6e8e83de0e0a50de0b283671891b30"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -148,7 +150,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "70bf1d8d541174a4575ff35449556fc9baddc71275e818c714cfb2623d377043",
+  "signature": "973761d1638a80974ee64fb80c360e85287713d8de586846508467d914a35fe0",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -158,10 +160,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.24,
+    "cpu_seconds": 0.34,
     "load": null,
-    "started_ms": 1796921620128,
-    "wall_seconds": 4.285148458
+    "started_ms": 1796922427756,
+    "wall_seconds": 3.59402025
   },
   "tools": {}
 }
