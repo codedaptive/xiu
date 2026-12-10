@@ -36,7 +36,7 @@ fn parse_python_from_rows() {
             line: 7,
             text: text.to_string(),
             names: Vec::new(),
-            from: String::new(),
+            from: text.strip_prefix("from ").and_then(|s| s.split_whitespace().next()).map(str::to_string),
         };
         assert_eq!(parse_python_from(&import), expected, "{name}");
     }

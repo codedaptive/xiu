@@ -24,7 +24,12 @@ fn python_refuse_clash_rows() {
     ];
     for (name, imports, bound, expected) in rows {
         let imports: Vec<ImportLine> = (imports.into_iter())
-            .map(|(line, text)| ImportLine { line, text: text.to_string(), names: vec![], from: String::new() })
+            .map(|(line, text)| ImportLine {
+                line,
+                text: text.to_string(),
+                names: vec![],
+                from: text.strip_prefix("from ").and_then(|s| s.split_whitespace().next()).map(str::to_string),
+            })
             .collect();
         let (plains, others): (Vec<&ImportLine>, Vec<&ImportLine>) =
             imports.iter().partition(|import| import.text.starts_with("import "));

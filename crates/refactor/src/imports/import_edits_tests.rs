@@ -49,7 +49,7 @@ fn import_edits_rows() {
             line: 3,
             text: text.to_string(),
             names: vec![item.to_string()],
-            from: from.to_string(),
+            from: Some(from.to_string()),
         }];
         let answer = import_edits(
             language,

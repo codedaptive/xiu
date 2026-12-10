@@ -14,21 +14,21 @@ use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 const FUTURE: &str = "__future__";
 
 /// The Python import writer: the line edits that leave the file importing `item` from `new_module` and no longer
-/// from `old_module`; or a refusal, and then nothing is edited. `imports` is Ting's C2 answer for the file and
-/// `file_lines` every line of the file, in order: each import's text is read from the file's own lines at its line,
-/// as import_text_at answers, so its indentation and trailing comment are the file's. Each import from `old_module`
-/// keeps its own binding, its alias else the item's name: when that name is already bound, by an unindented
-/// `from <new_module>` import of the item or an earlier import from `old_module`, it loses the item; else it is
-/// replaced in place by `from <new_module> import <item>` with its alias, or, when the item shares it with other
-/// names, loses the item and that line is added after the last unindented import. With no import from
-/// `old_module`, the line is added unless the item's name is already bound. Plain `import m` lines are never
-/// edited, but count as imports when a line is placed. An import touches the item when its C2 names or its code
-/// (its text before any `#` comment, as a whole word) name the item or a name an old import binds it to, or it is a
-/// glob from `old_module`. Refused: an import whose line in the file does not match C2; an import touching the
-/// item in a form it cannot rewrite safely (one it cannot read, a glob from `old_module`, a relative or
-/// `__future__` import, one inside a block, a backslash continuation or a moved name sharing a line of a multi-line
-/// import); any import, plain ones included, binding a name the item is bound by with an entry that is not the
-/// item itself; and, as UnsafeMove, a move from or to `__future__`.
+/// from `old_module`; or a refusal, and then nothing is edited. `imports` is Ting's C2 answer for the file, never a
+/// stale one (the caller answers that as stale), and `file_lines` every line of the file, in order: each import's text
+/// is read from the file's own lines at its line, as import_text_at answers, so its indentation and trailing comment
+/// are the file's. Each import from `old_module` keeps its own binding, its alias else the item's name: when that name
+/// is already bound, by an unindented `from <new_module>` import of the item or an earlier import from `old_module`, it
+/// loses the item; else it is replaced in place by `from <new_module> import <item>` with its alias, or, when the item
+/// shares it with other names, loses the item and that line is added after the last unindented import. With no import
+/// from `old_module`, the line is added unless the item's name is already bound. Plain `import m` lines are never
+/// edited, but count as imports when a line is placed. An import touches the item when its C2 names or its code (its
+/// text before any `#` comment, as a whole word) name the item or a name an old import binds it to, or it is a glob
+/// from `old_module`. Refused: an import whose line in the file does not match C2; an import touching the item in a
+/// form it cannot rewrite safely (one it cannot read, a glob from `old_module`, a relative or `__future__` import, one
+/// inside a block, a backslash continuation or a moved name sharing a line of a multi-line import); any import, plain
+/// ones included, binding a name the item is bound by with an entry that is not the item itself; and, as UnsafeMove, a
+/// move from or to `__future__`.
 pub fn python_import_edits(
     item: &str,
     old_module: &ModulePath,
