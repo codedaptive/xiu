@@ -58,7 +58,7 @@ fn count_savings(case: Case) {
         batch_id: None,
         reason: None,
         candidates: vec![],
-        recovered: None,
+        recovered: Vec::new(),
         next: String::new(),
         tokens_saved: 0,
     };
@@ -330,7 +330,10 @@ fn stats(case: StatsCase) {
     };
     assert_eq!(field(field(text, "total"), "calls"), calls);
     assert_eq!(field(field(text, "total"), "tokens_saved"), saved);
-    assert!(field(text, "estimate").starts_with('"'));
+    assert_eq!(
+        field(text, "estimate"),
+        "\"characters / 4 of each changed file the agent did not have to read (at most 8 files a call, each once per named session), less the answer's own size\""
+    );
 }
 
 macro_rules! stats_rows {
