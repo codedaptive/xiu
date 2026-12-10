@@ -13,10 +13,8 @@ test-group:
 	  CARGO="$(CARGO)" sh "$(CURDIR)/scripts/test_one.sh" "$${d%/}" "$(GROUP)" || rc=1; \
 	done; exit $$rc
 
-# Until the first crate lands the workspace has no member, and cargo refuses a workspace with none.
 check:
-	@if ls crates/*/Cargo.toml >/dev/null 2>&1; then $(CARGO) check --workspace --all-targets; \
-	  else echo "check: no crate yet, nothing to check"; fi
+	$(CARGO) check --workspace --all-targets
 
 # Checks test_one.sh's path handling (scripts/test_one_tests.sh); calls no cargo and runs no test.
 script-test:

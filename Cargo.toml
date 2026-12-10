@@ -1,5 +1,5 @@
 # Code Chi Xiu workspace: one crate per lane (files, edits, refactor, ting, cli), the binary ccxiu in cli
-# (docs/spec/CHARTER-xiu.md). Empty until the lanes add their crates.
+# (docs/spec/CHARTER-xiu.md). Every folder under crates/ is a member and must hold its Cargo.toml.
 [workspace]
 members = ["crates/*"]
 resolver = "2"
@@ -8,3 +8,10 @@ resolver = "2"
 version = "0.1.0"
 edition = "2021"
 publish = false
+
+# Shared third-party versions; a crate takes one with `<name> = { workspace = true }`. A new entry is the
+# designer's call (product rules: a new dependency is a design question).
+[workspace.dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+sha2 = "0.10.9"
