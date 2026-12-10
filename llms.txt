@@ -2,7 +2,7 @@
 
 Code Chi Xiu (`ccxiu`, launcher `codechi edit`) changes source code by name: it edits one function or type, renames,
 moves, inlines or deletes code across files, and writes several changes as one, without the agent reading whole
-files first. It asks Code Chi Ting where each symbol is; it never finds or indexes symbols itself. This file routes
+files first. It will ask Code Chi Ting where each symbol is; it never finds or indexes symbols itself. This file routes
 humans and AI agents to the maintained sources.
 
 ## Status

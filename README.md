@@ -13,8 +13,8 @@ that file in its context on every later turn. A rename that touches many files m
 
 Code Chi Xiu (`ccxiu`, launcher `codechi edit`) is built to take the name of a function or type, or an exact string,
 and change only that: edit one symbol, rename, move, inline or delete code across files, and write several changes as
-one. Xiu gets each symbol's place from [Code Chi Ting](https://github.com/codedaptive/ting), so the agent never reads a
-file to find it. The Ting client is built; the commands that use it come next.
+one. Xiu will get each symbol's place from [Code Chi Ting](https://github.com/codedaptive/ting), so the agent will not
+need to read a file to find it. The Ting client is built; the commands that use it come next.
 
 > **Gamma: usable today as libraries, moving fast, full beta before Christmas.** The Rust crates in this repository
 > work and have tests. The `ccxiu` commands are not wired yet: the binary builds, but it has no commands and prints
@@ -27,8 +27,8 @@ Xiu is built around three promises. What each has today:
 - **The agent sends a name and the old and new text, not a file.** The `edits` crate plans one file's string edit and
   the `refactor` crate plans a rename, a delete with cascade and a line removal, each from Ting's answers passed in
   as data. The commands that carry them to a shell or an agent are the next step.
-- **A change it has not seen is never overwritten.** A write can carry the hash of the file as the agent last saw it;
-  the `edits` crate checks that hash against the file's current hash, which its caller supplies, and answers stale or refused.
+- **A write that carries the hash of the file as the agent last saw it is never applied to a file that changed
+  since.** The `edits` crate checks that hash against the file's current hash, which its caller supplies, and answers stale or refused.
 - **A write is whole or not at all.** The `files` crate's atomic write either replaces the file or leaves it unchanged,
   and removes its temporary file on failure. After a kill a temporary file may remain, and recovery from it
   (the `.xiu/batches` record) is not built yet.
