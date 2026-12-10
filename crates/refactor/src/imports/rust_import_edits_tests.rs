@@ -174,10 +174,50 @@ fn rust_import_edits_rows() {
             refused(1, "a re-export or attributed use"),
         ),
         (
-            "nested braces",
+            "a path in a group",
             vec![import(1, "use crate::{old::receipt, x};", &["receipt", "x"], "crate")],
             &[],
             refused(1, unreadable),
+        ),
+        (
+            "a moved name in nested braces",
+            vec![import(1, "use crate::{old::{receipt}, x};", &["receipt", "x"], "crate")],
+            &[],
+            refused(1, "a use with nested braces"),
+        ),
+        (
+            "a glob of the old module in nested braces",
+            vec![import(3, "use crate::{old::{*}};", &[], "crate")],
+            &[],
+            refused(3, "a glob import"),
+        ),
+        (
+            "an attribute separated by a comment from a deleted use",
+            vec![
+                old(3, "use crate::old::receipt;", &["receipt"]),
+                import(4, "use crate::x::y;", &["y"], "crate::x"),
+                import(5, new_line, &["receipt"], "crate::new"),
+            ],
+            &[
+                "#[cfg(test)]",
+                "// kept for the fixture",
+                "use crate::old::receipt;",
+                "use crate::x::y;",
+                "use crate::new::receipt;",
+            ],
+            refused(3, "an attribute separated from its use"),
+        ),
+        (
+            "an attributed use of the new module",
+            vec![import(2, new_line, &["receipt"], "crate::new"), old(3, "use crate::old::receipt;", &["receipt"])],
+            &["#[cfg(test)]", "use crate::new::receipt;", "use crate::old::receipt;"],
+            refused(2, "an attributed use of the new module"),
+        ),
+        (
+            "the item named only in a trailing comment",
+            vec![import(1, "use std::io::{self, Write};", &["io", "Write"], "std::io")],
+            &["use std::io::{self, Write}; // receipt printing"],
+            Ok(vec![insert(1, new_line)]),
         ),
         (
             "same name from another module",

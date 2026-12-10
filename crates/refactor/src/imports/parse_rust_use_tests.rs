@@ -50,6 +50,7 @@ fn parse_rust_use_rows() {
         ("path in a group", "use a::{b::c, d};", refused(unreadable)),
         ("glob", "use a::*;", refused("a glob import")),
         ("glob in a group", "use a::{b::*, c};", refused("a glob import")),
+        ("glob in nested braces", "use a::{b::{*}};", refused("a glob import")),
         ("self in group", "use a::{self, x};", refused("a group with self")),
         ("relative", "use self::a::x;", refused("a relative use")),
         ("attribute", "#[cfg(test)] use a::x;", refused("a re-export or attributed use")),

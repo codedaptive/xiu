@@ -1,7 +1,7 @@
 // One line edit an import writer answers.
 
 /// One line edit an import writer answers. Every line number refers to the file's original content, 1-based.
-/// `text` carries no line ending: the applier writes the file's own. Applying the edits is the applier's job,
+/// `text` carries no line ending: the caller that applies the edits writes the file's own, and applies them
 /// bottom-up, so earlier edits never shift later ones. A writer answers its edits in ascending line order; on one
 /// line, a `Replace` or `Delete` comes before an `InsertAfter`.
 #[derive(Debug, Clone, PartialEq, Eq)]
