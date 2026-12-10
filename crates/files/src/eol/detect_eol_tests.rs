@@ -7,7 +7,7 @@ fn detect_eol_first_break() {
     let cases = [
         ("crlf first", "a\r\nb\n", Eol::Crlf),
         ("lf first", "a\nb\r\n", Eol::Lf),
-        ("lone cr before lf", "a\rb\n", Eol::Lf),
+        ("lone cr is no break", "a\rb\n", Eol::Lf),
         ("no break", "a\rb", Eol::Lf),
         ("empty", "", Eol::Lf),
     ];

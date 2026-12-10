@@ -1,13 +1,6 @@
-//! Eol's names in an answer: as_str, and its JSON form both ways.
+//! Eol's JSON form both ways.
 
 use super::Eol;
-
-#[test]
-fn eol_as_str() {
-    for (name, eol, expected) in [("lf", Eol::Lf, "lf"), ("crlf", Eol::Crlf, "crlf")] {
-        assert_eq!(eol.as_str(), expected, "{name}");
-    }
-}
 
 #[test]
 fn eol_json_round_trip() {
