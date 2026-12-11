@@ -2,9 +2,9 @@ use edits::TingClient;
 use std::path::Path;
 use ting::Part;
 
-/// Tells Ting once that `paths` (relative to `repo`) changed, after a batch or an undo wrote them (A4). `None`:
-/// Ting took the change, or there was nothing to tell. `Some(note)`: Ting was not told, and the one sentence says
-/// why, in the words the edits crate uses for a one-file write. The write stands either way.
+/// Tells Ting once that `paths` (relative to `repo`) changed, after a batch, an undo or a recovery wrote
+/// them (A4). `None`: Ting took the change, or there was nothing to tell. `Some(note)`: Ting was not told, and the
+/// one sentence says why, in the words the edits crate uses for a one-file write. The write stands either way.
 pub fn notify_changed(ting: &dyn TingClient, repo: &Path, paths: &[String]) -> Option<String> {
     if paths.is_empty() {
         return None;
