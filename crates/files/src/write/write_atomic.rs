@@ -1,5 +1,5 @@
 //! write_atomic: replace or create a file whole or not at all, by renaming a synced temp file over it.
-//! A symlink target is itself replaced by a regular file; batch recovery removes a temp a kill leaves beside a batch's file.
+//! A symlink at `path` is itself replaced by a regular file; batch recovery removes a temp a kill leaves beside a batch's file.
 
 use super::write_temp::write_temp;
 use crate::FilesError;
