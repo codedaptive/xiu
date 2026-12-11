@@ -2,6 +2,7 @@
 //! moved item from its new module; and what a move needs to create a target file that does not exist.
 
 mod attribute_lines_above;
+mod bound_name;
 mod code_part;
 mod has_word;
 mod import_edit;
@@ -13,6 +14,7 @@ mod import_refusal;
 mod import_refusal_display;
 mod mod_line_place;
 mod mod_visibility;
+mod module_crates;
 mod module_path;
 mod parse_python_from;
 mod parse_rust_use;
@@ -28,6 +30,8 @@ mod rust_import_edits;
 mod rust_insert_after;
 mod rust_line_code;
 mod rust_old_use_edits;
+mod rust_read_touching;
+mod rust_refuse_clash;
 mod rust_target_file;
 mod rust_use;
 mod sort_edits;
@@ -40,6 +44,7 @@ pub use import_edit::ImportEdit;
 pub use import_edits::import_edits;
 pub use import_line::ImportLine;
 pub use import_refusal::ImportRefusal;
+pub use module_crates::ModuleCrates;
 pub use module_path::ModulePath;
 pub use plan_target_file::plan_target_file;
 pub use python_import_edits::python_import_edits;
@@ -51,6 +56,8 @@ pub use target_refusal::TargetRefusal;
 
 #[cfg(test)]
 mod attribute_lines_above_tests;
+#[cfg(test)]
+mod bound_name_tests;
 #[cfg(test)]
 mod code_part_tests;
 #[cfg(test)]
@@ -89,6 +96,10 @@ mod rust_insert_after_tests;
 mod rust_line_code_tests;
 #[cfg(test)]
 mod rust_old_use_edits_tests;
+#[cfg(test)]
+mod rust_read_touching_tests;
+#[cfg(test)]
+mod rust_refuse_clash_tests;
 #[cfg(test)]
 mod rust_target_file_tests;
 #[cfg(test)]

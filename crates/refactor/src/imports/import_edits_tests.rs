@@ -1,6 +1,6 @@
 // tests for import_edits.rs
 
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, import_edits};
+use crate::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, import_edits};
 
 // One row: language, item, old module, new module, the one import at line 3 (text, from), expected answer.
 type Row = (
@@ -56,11 +56,40 @@ fn import_edits_rows() {
             item,
             &ModulePath(old.to_string()),
             &ModulePath(new.to_string()),
+            &ModuleCrates::default(),
             &imports,
             &["", "", text],
         );
         assert_eq!(answer, expected, "language {language:?}");
     }
+}
+
+#[test]
+fn import_edits_passes_crates_to_rust() {
+    let imports = [ImportLine {
+        line: 1,
+        text: "use my_lib::old::receipt;".to_string(),
+        names: vec!["receipt".to_string()],
+        from: Some("my_lib::old".to_string()),
+    }];
+    let crates = ModuleCrates {
+        old_module: Some("my_lib".to_string()),
+        new_module: Some("my_lib".to_string()),
+        file: Some("my_app".to_string()),
+    };
+    let answer = import_edits(
+        "rust",
+        "receipt",
+        &ModulePath("crate::old".to_string()),
+        &ModulePath("crate::new".to_string()),
+        &crates,
+        &imports,
+        &["use my_lib::old::receipt;"],
+    );
+    assert_eq!(answer, Ok(vec![ImportEdit::Replace {
+        line: 1,
+        text: "use my_lib::new::receipt;".to_string(),
+    }]));
 }
 
 fn unsupported(language: &'static str) -> Row {

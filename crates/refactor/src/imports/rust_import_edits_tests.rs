@@ -1,6 +1,6 @@
 // tests for rust_import_edits.rs
 
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, rust_import_edits};
+use crate::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, rust_import_edits};
 
 // One row: its name, C2's imports, the file's lines (none: each import's text at its line), the expected answer.
 type Row = (
@@ -359,7 +359,125 @@ fn rust_import_edits_rows() {
         .filter_map(|(name, imports, lines, expected)| {
             let file = file_of(&imports, lines);
             let file: Vec<&str> = file.iter().map(String::as_str).collect();
-            let answer = rust_import_edits("receipt", &old_module, &new_module, &imports, &file);
+            let answer =
+                rust_import_edits("receipt", &old_module, &new_module, &ModuleCrates::default(), &imports, &file);
+            (answer != expected).then(|| format!("row {name:?}: {answer:?} != {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+#[test]
+fn rust_import_edits_across_crates() {
+    let rows = vec![
+        (
+            "plain import",
+            vec![import(1, "use my_lib::old::receipt;", &["receipt"], "my_lib::old")],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![replace(1, "use my_lib::new::receipt;")]),
+        ),
+        (
+            "aliased import",
+            vec![import(1, "use my_lib::old::receipt as r;", &["receipt"], "my_lib::old")],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![replace(1, "use my_lib::new::receipt as r;")]),
+        ),
+        (
+            "group import",
+            vec![import(1, "use my_lib::old::{receipt, ledger};", &["receipt", "ledger"], "my_lib::old")],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![replace(1, "use my_lib::old::ledger;"), insert(1, "use my_lib::new::receipt;")]),
+        ),
+        (
+            "glob import",
+            vec![import(2, "use my_lib::old::*;", &[], "my_lib::old")],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            refused(2, "a glob import"),
+        ),
+        (
+            "no old import",
+            vec![import(1, "use std::fmt;", &["fmt"], "std")],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![insert(1, "use my_lib::new::receipt;")]),
+        ),
+        (
+            "already imported from new module",
+            vec![
+                import(1, "use my_lib::new::receipt;", &["receipt"], "my_lib::new"),
+                import(2, "use my_lib::old::receipt;", &["receipt"], "my_lib::old"),
+            ],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![ImportEdit::Delete { line: 2 }]),
+        ),
+        (
+            "file outside library module tree",
+            vec![import(1, "use my_lib::old::receipt;", &["receipt"], "my_lib::old")],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), None),
+            Ok(vec![replace(1, "use my_lib::new::receipt;")]),
+        ),
+        (
+            "file in new module crate",
+            vec![import(1, "use old_lib::old::receipt;", &["receipt"], "old_lib::old")],
+            ("crate::old", "crate::new", Some("old_lib"), Some("new_lib"), Some("new_lib")),
+            Ok(vec![replace(1, "use crate::new::receipt;")]),
+        ),
+        (
+            "same crate",
+            vec![import(1, "use crate::old::receipt;", &["receipt"], "crate::old")],
+            ("crate::old", "crate::new", Some("my_lib"), Some("my_lib"), Some("my_lib")),
+            Ok(vec![replace(1, "use crate::new::receipt;")]),
+        ),
+        (
+            "new module is crate root",
+            vec![import(1, "use my_lib::old::receipt;", &["receipt"], "my_lib::old")],
+            ("crate::old", "crate", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![replace(1, "use my_lib::receipt;")]),
+        ),
+        (
+            "unknown module crates",
+            vec![import(1, "use crate::old::receipt;", &["receipt"], "crate::old")],
+            ("crate::old", "crate::new", None, None, Some("my_app")),
+            Ok(vec![replace(1, "use crate::new::receipt;")]),
+        ),
+        (
+            "new module is an external path",
+            vec![import(1, "use my_lib::old::receipt;", &["receipt"], "my_lib::old")],
+            ("crate::old", "std::fmt", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![replace(1, "use std::fmt::receipt;")]),
+        ),
+        (
+            "crate prefix is not a crate segment",
+            vec![import(1, "use my_lib::old::receipt;", &["receipt"], "my_lib::old")],
+            ("crate::old", "crate_x::a", Some("my_lib"), Some("my_lib"), Some("my_app")),
+            Ok(vec![replace(1, "use crate_x::a::receipt;")]),
+        ),
+        // C1 never gives a hyphen (Ting's server spec :336 answers the crate as code writes it); this row pins only
+        // that the writer converts nothing. The added use is written from C1's crate, with no hyphenated use to parse.
+        (
+            "crate written exactly as given, no conversion",
+            vec![import(1, "use std::fmt;", &["fmt"], "std")],
+            ("crate::old", "crate::new", Some("my-lib"), Some("my-lib"), Some("my-app")),
+            Ok(vec![insert(1, "use my-lib::new::receipt;")]),
+        ),
+    ];
+    let failures: Vec<String> = rows
+        .into_iter()
+        .filter_map(|(name, imports, (old_path, new_path, old, new, file), expected)| {
+            let crates = ModuleCrates {
+                old_module: old.map(str::to_string),
+                new_module: new.map(str::to_string),
+                file: file.map(str::to_string),
+            };
+            let lines = file_of(&imports, &[]);
+            let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+            let answer = rust_import_edits(
+                "receipt",
+                &ModulePath(old_path.to_string()),
+                &ModulePath(new_path.to_string()),
+                &crates,
+                &imports,
+                &lines,
+            );
             (answer != expected).then(|| format!("row {name:?}: {answer:?} != {expected:?}"))
         })
         .collect();
