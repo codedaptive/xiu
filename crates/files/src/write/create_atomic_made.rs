@@ -19,7 +19,7 @@ pub(crate) fn create_atomic_made(
     write_with_parents(root, walls, path, &missing, |target| {
         create_atomic(target, bytes).map_err(|err| match err {
             FilesError::Disk { action, source, .. } => FilesError::Disk { path: path.to_path_buf(), action, source },
-            FilesError::Exists { .. } => FilesError::Exists { path: path.to_path_buf() },
+            FilesError::Exists { .. } => FilesError::exists(path),
             other => other,
         })
     })
