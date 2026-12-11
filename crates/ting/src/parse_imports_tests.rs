@@ -29,7 +29,7 @@ fn found(file: &str, hash: Option<&str>, imports: Vec<ImportLine>, not_indexed: 
 #[test]
 fn parse_imports_rows() {
     // `None` expects `Unreadable`.
-    let rows: [(&str, String, Option<ImportsAnswer>); 8] = [
+    let rows: [(&str, String, Option<ImportsAnswer>); 10] = [
         (
             "rust, a path and an empty from",
             format!(r#"{{"file":"src/lib.rs","hash":"{H}","stale":false,"imports":[{{"line":1,"text":"use std::collections::{{HashMap, hash_map::Entry as E}};","names":["HashMap","hash_map::Entry as E"],"from":"std::collections"}},{{"line":2,"text":"use regex;","names":["regex"],"from":""}}],"indexState":[]}}"#),
@@ -77,6 +77,24 @@ fn parse_imports_rows() {
             "unsupported language",
             r#"{"unsupported":"not supported for go yet","indexState":[]}"#.to_string(),
             Some(ImportsAnswer::Unsupported { reason: "not supported for go yet".to_string() }),
+        ),
+        (
+            "not found, no hash key (Ting's shape)",
+            r#"{"file":"../out.rs","imports":[],"not_found":"No file \"../out.rs\" in /tmp/repo."}"#.to_string(),
+            Some(ImportsAnswer::NotFound {
+                file: "../out.rs".to_string(),
+                hash: None,
+                message: "No file \"../out.rs\" in /tmp/repo.".to_string(),
+            }),
+        ),
+        (
+            "not found, with a hash",
+            format!(r#"{{"file":"dir","hash":"{H}","stale":true,"imports":[],"not_found":"No file \"dir\" in /tmp/repo."}}"#),
+            Some(ImportsAnswer::NotFound {
+                file: "dir".to_string(),
+                hash: Some(H.to_string()),
+                message: "No file \"dir\" in /tmp/repo.".to_string(),
+            }),
         ),
         ("malformed", r#"{"file":"#.to_string(), None),
     ];

@@ -59,10 +59,11 @@ Part C, the typed calls (C1 to C3). `Lookup<T>` is part B's.
   - `NotFound`: Ting gives the file no module path. `hash` is `None` when the file is not on disk.
   - `Unsupported`: a language other than Rust or Python.
 - `pub fn imports(repo: &Path, file: &str) -> Result<ImportsAnswer, TingError>` (C2).
-  - `ImportsAnswer`: `Found(FileImports)`, `Stale { file, hash }`, `Unsupported { reason }`.
+  - `ImportsAnswer`: `Found(FileImports)`, `Stale { file, hash }`, `NotFound { file, hash, message }`, `Unsupported { reason }`.
   - `FileImports`: `file`, `hash: Option<String>`, `imports: Vec<ImportLine>`, `not_indexed: Option<String>` and `files: Option<Vec<FileHash>>` (`None` until Ting sends it). It has no `stale` field.
   - `ImportLine`: `line` (1-based), `text`, `names: Vec<String>` and `from: Option<String>`.
   - `Stale`: Ting's index of the file is behind the disk, past its time bound. Only `file` and `hash` come back. A caller refuses it with exit 3.
+  - `NotFound { file, hash, message }`: Ting gives no imports for the file (outside the repo, or no readable regular file); `hash` is `None` when Ting sends none; a caller refuses the whole call, exit 1, with Ting's message as the reason.
 - `pub fn inline_check(repo: &Path, id_or_name: &str) -> Result<InlineCheckLookup, TingError>` (C3). Ids are opaque.
   - `InlineCheckLookup`: `Checked(Lookup<InlineCheckAnswer>)`, `Stale { hash }`, `Unsupported { id: Option<String>, reason }`.
   - `Stale`: as for `imports`; only the disk `hash` comes back, and a caller refuses it with exit 3.
