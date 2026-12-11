@@ -1,5 +1,4 @@
-use super::{normalise_repo_path, plain_path};
-use super::slashed_path::slashed_path;
+use super::{normalise_repo_path, plain_path, slashed_path};
 use std::path::{Path, PathBuf};
 
 /// A file verb's path resolved in the repository `repo`: the normalised relative path with forward slashes, and the

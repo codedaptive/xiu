@@ -103,10 +103,11 @@ rows! {
     parent_path => Parent, absolute_path => Absolute, no_ting => NoTing,
 }
 
-/// `parts` joined onto the repository's canonical path as an answer shows it: without Windows' verbatim prefix.
+/// `parts` joined onto the canonical repository path, without Windows' verbatim prefix, including UNC shares.
 fn shown_path(repo: &std::path::Path, parts: &[&str]) -> String {
     let target = parts.iter().fold(fs::canonicalize(repo).unwrap(), |path, part| path.join(part));
     let target = target.display().to_string();
+    if let Some(share) = target.strip_prefix(r"\\?\UNC\") { return format!(r"\\{share}"); }
     target.strip_prefix(r"\\?\").unwrap_or(&target).to_string()
 }
 
@@ -217,6 +218,32 @@ folder_rows! {
     folders_file_parent => (FileParent, 1, "refused", "is under a file, not a folder"),
     folders_outside_walls => (OutsideWalls, 1, "refused", "outside the zone walls"),
     folders_edit_missing => (EditMissing, 1, "refused", "missing/a.txt does not exist"),
+}
+
+#[cfg(unix)]
+fn link_inside_walls_written(args: &[&str]) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    fs::write(s.repo.join("inside/target.txt"), "old\n").unwrap();
+    std::os::unix::fs::symlink("target.txt", s.repo.join("inside/link.txt")).unwrap();
+    let output = s.command().env("CODETEAM_ZONE_WALLS", "inside").arg("--json")
+        .arg("--repo").arg(&s.repo).args(args).output().unwrap();
+    check(&output, 0, Some("written"), true);
+    assert_eq!(fs::read(s.repo.join("inside/target.txt")).unwrap(), b"new\n");
+    assert!(fs::symlink_metadata(s.repo.join("inside/link.txt")).unwrap().file_type().is_symlink());
+    assert_eq!(fs::read_link(s.repo.join("inside/link.txt")).unwrap(), std::path::Path::new("target.txt"));
+}
+
+#[cfg(unix)]
+macro_rules! link_inside_rows {
+    ($($name:ident => [$($arg:expr),*]),* $(,)?) => {
+        $(#[test] fn $name() { link_inside_walls_written(&[$($arg),*]); })*
+    };
+}
+#[cfg(unix)]
+link_inside_rows! {
+    link_inside_walls_written_write => ["write", "inside/link.txt", "--content", "new\n"],
+    link_inside_walls_written_edit => ["edit-file", "inside/link.txt", "--old-string", "old", "--new-string", "new"],
 }
 
 #[cfg(unix)]

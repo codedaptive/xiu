@@ -3,9 +3,13 @@ batch::batch_delete_two_under_file
 batch::batch_delete_two_under_file_dry_run
 batch::batch_delete_under_file
 batch::batch_delete_under_file_dry_run
-batch::batch_destination_above_walls
-batch::batch_destination_above_walls_dry_run
 batch::batch_destination_absolute
+batch::batch_destination_folders_stale
+batch::batch_destination_folders_stale_dry_run
+batch::batch_destination_folders_ting
+batch::batch_destination_folders_ting_dry_run
+batch::batch_destination_outside_walls
+batch::batch_destination_outside_walls_dry_run
 batch::batch_destination_parent
 batch::batch_destination_symlink
 batch::batch_destination_under_file
@@ -66,6 +70,8 @@ batch::recovery_usage_edit_file
 batch::refuses_paths_before_the_record
 commit_planned::commit_planned_answers_dry_runs_writes_and_failed_writes
 kept_records::kept_link_delete_own_location_written
+kept_records::kept_link_move_destination_own_location_written
+kept_records::kept_link_move_source_own_location_written
 kept_records::kept_overlap_refused_dangling
 kept_records::kept_overlap_refused_equal
 kept_records::kept_overlap_refused_inside_side
@@ -148,6 +154,8 @@ surface_file_verbs::folders_write
 surface_file_verbs::folders_write_dry_run
 surface_file_verbs::hash_chain
 surface_file_verbs::lf_on_crlf
+surface_file_verbs::link_inside_walls_written_edit
+surface_file_verbs::link_inside_walls_written_write
 surface_file_verbs::link_out_of_walls_dry_run_answers_as_real
 surface_file_verbs::missing_file
 surface_file_verbs::no_ting

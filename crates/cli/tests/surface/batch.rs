@@ -87,10 +87,10 @@ refused_rows! {
     #[cfg(unix)] batch_destination_symlink => "destination_symlink",
 }
 
-/// A source or destination under a regular file, and a destination whose new folder would sit above the zone walls,
-/// are refused (exit 1) on a real run and a dry run alike, with nothing written and no batch record
-/// (SPEC-xiu-surface, Folders). The depth-two rows pin only the exit code, outcome and files: their reason text is
-/// owned by the files crate's parent check.
+/// A source or destination under a regular file, and a destination outside the zone walls, are refused (exit 1) on a
+/// real run and a dry run alike, with nothing written and no batch record (SPEC-xiu-surface, Paths, links and
+/// folders). The depth-two rows pin only the exit code, outcome and files: their reason text is owned by the files
+/// crate's parent check.
 fn refused_target(row: &str, dry_run: bool) {
     let s = Scratch::new();
     fs::write(s.repo.join("plain"), "plain\n").unwrap();
@@ -117,7 +117,7 @@ fn refused_target(row: &str, dry_run: bool) {
             None,
         ),
         "move_two_under_file" => (json!({"op":"move_file", "path":"plain/sub/x.rs", "destination":"moved.rs"}), None),
-        "destination_above_walls" => (
+        "destination_outside_walls" => (
             json!({"op":"move_file", "path":"inside/in.txt", "destination":"newdir/x.txt"}),
             Some("outside the zone walls"),
         ),
@@ -125,7 +125,7 @@ fn refused_target(row: &str, dry_run: bool) {
     };
     let items = json!([item]).to_string();
     let mut command = s.command();
-    if row == "destination_above_walls" { command.env("CODETEAM_ZONE_WALLS", "inside"); }
+    if row == "destination_outside_walls" { command.env("CODETEAM_ZONE_WALLS", "inside"); }
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let output = command.arg("--json").arg("--repo").arg(&s.repo).args(&args).output().unwrap();
@@ -169,8 +169,8 @@ refused_target_rows! {
     batch_edit_two_under_file_dry_run => ("edit_two_under_file", true),
     batch_move_two_under_file => ("move_two_under_file", false),
     batch_move_two_under_file_dry_run => ("move_two_under_file", true),
-    batch_destination_above_walls => ("destination_above_walls", false),
-    batch_destination_above_walls_dry_run => ("destination_above_walls", true),
+    batch_destination_outside_walls => ("destination_outside_walls", false),
+    batch_destination_outside_walls_dry_run => ("destination_outside_walls", true),
 }
 
 fn batch_pass_one(row: &str, dry_run: bool) {
@@ -273,6 +273,56 @@ batch_pass_one_rows! {
     #[cfg(unix)] batch_pass_one_ting_dry_run => ("ting", true),
     #[cfg(unix)] batch_pass_one_nothing_read => ("nothing_read", false),
     #[cfg(unix)] batch_pass_one_nothing_read_dry_run => ("nothing_read", true),
+}
+
+fn batch_destination_folders(row: &str, dry_run: bool) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    for (path, text) in [("inside/a.txt", "old\n"), ("inside/b.txt", "bee\n")] {
+        fs::write(s.repo.join(path), text).unwrap();
+    }
+    let first = match row {
+        "stale" => json!({"op":"delete_file", "path":"inside/missing.txt", "expected_hash":"a".repeat(64)}),
+        #[cfg(unix)]
+        "ting" => json!({"op":"edit_file", "path":"inside/a.txt", "old_string":"old", "new_string":"new"}),
+        _ => unreachable!(),
+    };
+    let items = json!([first, {"op":"move_file", "path":"inside/b.txt", "destination":"deep/inner/x.txt"}]).to_string();
+    let mut command = s.command();
+    command.env("CODETEAM_ZONE_WALLS", "deep/inner:inside");
+    #[cfg(unix)]
+    if row == "ting" { s.fake_ting(&mut command, r#"{"parses":true}"#); }
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let output = command.arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
+    let text = answer(&output, 1, "refused", row);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert!(reason.starts_with("item 1: "), "{row}: {reason}");
+    assert!(reason.contains("outside the zone walls: deep"), "{row}: {reason}");
+    #[cfg(unix)]
+    if row == "ting" { assert!(!s.repo.parent().unwrap().join("ting-calls").exists(), "{row}"); }
+    for (path, text) in [("inside/a.txt", "old\n"), ("inside/b.txt", "bee\n")] {
+        assert_eq!(fs::read(s.repo.join(path)).unwrap(), text.as_bytes(), "{row}: {path}");
+    }
+    for path in ["deep", "inside/missing.txt"] {
+        assert!(!s.repo.join(path).exists(), "{row}: {path}");
+    }
+    let records = s.repo.join(".xiu/batches");
+    if records.exists() {
+        assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{row}");
+    }
+}
+
+macro_rules! batch_destination_folders_rows {
+    ($($(#[$attr:meta])* $name:ident => ($row:literal, $dry_run:literal)),* $(,)?) => {
+        $($(#[$attr])* #[test] fn $name() { batch_destination_folders($row, $dry_run); })*
+    };
+}
+batch_destination_folders_rows! {
+    batch_destination_folders_stale => ("stale", false),
+    batch_destination_folders_stale_dry_run => ("stale", true),
+    #[cfg(unix)] batch_destination_folders_ting => ("ting", false),
+    #[cfg(unix)] batch_destination_folders_ting_dry_run => ("ting", true),
 }
 
 #[cfg(unix)]
