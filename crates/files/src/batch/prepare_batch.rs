@@ -78,7 +78,7 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
     let paths = changes.iter().flat_map(|change| std::iter::once(&change.path).chain(&change.destination));
     for path in paths {
         if !seen.insert(path) {
-            return Err(FilesError::Refused { path: path.clone(), reason: "named twice in the batch".to_string() });
+            return Err(FilesError::refused(path, "named twice in the batch"));
         }
     }
     Ok(())

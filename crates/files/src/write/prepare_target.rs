@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 /// Resolves `path` (relative to `root`, or absolute) with resolve_target, following a final symlink for Write only,
 /// and answers the resolved target with its missing parent folders, absolute and shallowest first. Reads only.
 ///
-/// After resolve_target's own answers: Refused "is under a file, not a folder" when a parent is a file or a symlink;
+/// After resolve_target's own answers: Refused "is under a file, not a folder" when a parent is a file;
 /// for Write and Create, Refused when a folder they would make lies outside the walls; for Write and Delete, Refused
 /// "is a folder" when a folder is at the target; for Create, Exists when anything is there, a folder or any symlink
 /// included; for Delete, Missing when nothing is there, missing parents included. A parent or target that cannot

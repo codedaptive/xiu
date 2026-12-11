@@ -11,6 +11,6 @@ pub(crate) fn record_path(root: &Path, batch_id: &str) -> Result<PathBuf, FilesE
     if well_formed {
         Ok(path)
     } else {
-        Err(FilesError::Refused { path, reason: "no batch record".to_string() })
+        Err(FilesError::refused(&path, "no batch record"))
     }
 }
