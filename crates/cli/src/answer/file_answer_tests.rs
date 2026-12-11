@@ -1,6 +1,7 @@
 use super::{file_answer, next_step, Answer, FileChange, Outcome};
 use crate::args::Verb;
-use edits::{Eol, LinesChanged};
+use edits::LinesChanged;
+use files::Eol;
 
 #[test]
 fn file_answer_fills_the_answer_with_the_outcomes_next_step() {

@@ -19,7 +19,7 @@ fn files_error_answer_maps_each_error_to_its_outcome() {
             Outcome::Failed,
             "could not write .xiu/batches/b1.json: disk full",
         ),
-        (FilesError::Exists { path: PathBuf::from("new.txt") }, Outcome::Refused, "new.txt already exists"),
+        (FilesError::exists(PathBuf::from("new.txt")), Outcome::Refused, "new.txt already exists"),
         (FilesError::Missing { path: record() }, Outcome::Refused, ".xiu/batches/b1.json does not exist"),
         (
             FilesError::Refused {

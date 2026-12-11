@@ -1,6 +1,7 @@
 use super::{answer_text, Answer, FileChange, Outcome, Recovered};
 use crate::args::Verb;
-use edits::{Eol, LinesChanged};
+use edits::LinesChanged;
+use files::Eol;
 
 fn bare(verb: Verb, outcome: Outcome) -> Answer {
     Answer {

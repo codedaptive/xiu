@@ -1,6 +1,7 @@
 use super::{answer_json, Answer, FileChange, Outcome, Recovered};
 use crate::args::Verb;
-use edits::{Eol, LinesChanged};
+use edits::LinesChanged;
+use files::Eol;
 use serde_json::json;
 
 fn bare(verb: Verb, outcome: Outcome) -> Answer {
