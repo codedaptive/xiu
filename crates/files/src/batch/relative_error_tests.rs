@@ -1,4 +1,6 @@
-//! relative_error: paths under the root lose the root prefix, the root becomes ".", other paths and fields are kept.
+//! relative_error: paths under the root lose the root prefix and take "/" separators, the root becomes ".", other
+//! relative paths take "/" unless they climb or name no file; absolute paths outside the root and the other fields
+//! are kept.
 
 use super::relative_error;
 use crate::FilesError;
@@ -45,6 +47,20 @@ fn relative_error_cases() {
         ),
         ("record", refused("/r/.xiu/batches/i.json"), ("Refused", ".xiu/batches/i.json", "blocked")),
         ("already relative", refused("a.txt"), ("Refused", "a.txt", "blocked")),
+        (
+            "built from components under root",
+            FilesError::Missing { path: ["/r", "sub", "n.txt"].iter().collect() },
+            ("Missing", "sub/n.txt", ""),
+        ),
+        (
+            "relative built from components",
+            FilesError::Missing { path: ["sub", "n.txt"].iter().collect() },
+            ("Missing", "sub/n.txt", ""),
+        ),
+        ("relative with a current folder", refused("a/./b"), ("Refused", "a/b", "blocked")),
+        ("relative that climbs", refused("../x"), ("Refused", "../x", "blocked")),
+        ("names no file, empty", refused(""), ("Refused", "", "blocked")),
+        ("names no file, dot", refused("."), ("Refused", ".", "blocked")),
         ("outside root", refused("/etc/x"), ("Refused", "/etc/x", "blocked")),
         ("prefix by string only", refused("/rr/x"), ("Refused", "/rr/x", "blocked")),
     ];

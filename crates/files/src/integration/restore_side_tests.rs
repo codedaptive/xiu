@@ -23,7 +23,7 @@ fn restore_side_cases() {
         fs::write(dir.path().join("a.txt"), b"new\n").unwrap();
         let side = Side { path: PathBuf::from(path), old_hash: None, new_hash: None, old_bytes: old_bytes.map(<[u8]>::to_vec) };
         let target = dir.path().join(path);
-        let outcome = match restore_side(dir.path(), &side) {
+        let outcome = match restore_side(dir.path(), None, &side) {
             Ok(()) => Ok(fs::read(&target).ok()),
             Err(FilesError::Missing { path: at }) if at == target => Err("missing".to_string()),
             Err(FilesError::Disk { path: at, action, .. }) if at == target => Err(format!("disk {action}")),

@@ -24,7 +24,7 @@ fn done_record_cases() {
             fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
             fs::write(dir.path().join(format!(".xiu/batches/{ID}.json")), text).unwrap();
         }
-        let found = done_record(dir.path(), id).map(|record| (record.batch_id, record.state)).map_err(|error| match error {
+        let found = done_record(dir.path(), None, id).map(|record| (record.batch_id, record.state)).map_err(|error| match error {
             FilesError::Refused { reason, .. } => reason,
             other => format!("{other:?}"),
         });

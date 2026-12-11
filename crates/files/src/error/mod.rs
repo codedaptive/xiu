@@ -1,4 +1,5 @@
-//! The crate's one error type, with its message and its underlying io error.
+//! The crate's one error type, with its message and its underlying io error, and the "/" form its answers name
+//! paths in.
 
 mod files_error;
 mod files_error_source;
@@ -6,5 +7,9 @@ mod files_error_source;
 mod files_error_source_tests;
 #[cfg(test)]
 mod files_error_tests;
+mod slash_path;
+#[cfg(test)]
+mod slash_path_tests;
 
 pub use files_error::FilesError;
+pub(crate) use slash_path::slash_path;

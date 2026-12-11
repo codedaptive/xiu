@@ -5,6 +5,7 @@ use crate::FilesError;
 use std::path::Path;
 
 /// An error names its path relative to `root`.
+/// Deprecated: use plan_batch_within; removed once edits, cli and refactor have moved.
 pub fn plan_batch(root: &Path, canonical: &[u8], items: &[BatchItem]) -> Result<BatchOutcome, FilesError> {
-    prepare_batch(root, canonical, items).map(|(_, outcome)| outcome).map_err(|error| relative_error(root, error))
+    prepare_batch(root, None, canonical, items).map(|(_, outcome)| outcome).map_err(|error| relative_error(root, error))
 }
