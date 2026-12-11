@@ -121,10 +121,12 @@ argument error.
 - `PlannedWrite.old_chars` is the file's character count before the change (UTF-8, each invalid sequence counted as one
   character), 0 when it did not exist. It is the tokens-saved baseline.
 - `apply_within(repo, walls, target, plan, ting)` writes the plan whole: with `files::create_atomic_within` when the
-  plan creates the file, so a file that appeared since the plan (a live link included) is not replaced and the write
-  fails with `Exists`; else with `files::write_atomic_within`, which writes through a symlink so the link stays a link.
-  A target, or a link's target, outside the repository root or the zone walls, or a dangling link, is `Refused` with
-  nothing written. A failed write is returned and Ting is not told.
+  plan creates the file, so anything that appeared since the plan (a file, a folder or a link, dangling included) is not
+  replaced and the write fails with `Exists`, unless the link itself lies outside the root or walls (`Refused`); else with
+  `files::write_atomic_within`, which writes through a symlink so the link stays a link. These are files' rules: a write
+  whose target, or link's target, is outside the repository root or the zone walls, or onto a dangling link, is `Refused`
+  with nothing written, as is a folder at the path; a missing parent folder inside the walls is created, one above the
+  walls is `Refused`. A failed write is returned and Ting is not told.
 - After a good write `apply_within` tells Ting that the file changed (A4, `docs/spec/SPEC-ting-xiu.md`, section Part A). A
   failure to tell Ting never fails the write: the write stands, the outcome is written, `ting_told` is false, and the
   note says why. The caller can then catch Ting up.

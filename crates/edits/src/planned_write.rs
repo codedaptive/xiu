@@ -2,7 +2,7 @@ use crate::FileEntry;
 
 /// A one-file change worked out and not yet written: the answer's entry for the file, the whole new bytes, the old
 /// character count, whether the write must create the file (`write` with base_hash `absent`, written with
-/// `files::create_atomic_within` so a file that appeared meanwhile is not replaced), and the parse check's note when
+/// `files::create_atomic_within` so nothing that appeared meanwhile is replaced), and the parse check's note when
 /// the check was not run.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlannedWrite {

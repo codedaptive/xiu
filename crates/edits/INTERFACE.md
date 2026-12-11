@@ -154,9 +154,12 @@ pub fn apply_within(
 ) -> Result<Applied, files::FilesError>
 ```
 Writes the plan whole inside `repo` and, when `walls` (the caller's CODETEAM_ZONE_WALLS value) is given, inside the zone
-walls, then tells Ting (A4). A symlink at `target` is written through, so the link stays a link. A target or a link's
-target outside the root or the walls, or a dangling link, is `Refused` with nothing written and Ting not told; `Exists`
-when `create` found a file. Any other failed write comes back as the `FilesError` and Ting is not told. A failure to
+walls, then tells Ting (A4). A symlink at `target` is written through, so the link stays a link. These are files' rules:
+a write whose target or link's target is outside the root or the walls, or onto a dangling link, is `Refused` with
+nothing written and Ting not told, as is a folder at the path; a missing parent folder inside the walls is created, one
+above the walls is `Refused`. `Exists` when `create` found anything at the path (a file, a folder or any link, dangling
+included), unless the link itself lies outside the root or the walls (`Refused`). Any other failed write comes back
+as the `FilesError` and Ting is not told. A failure to
 tell Ting never fails the write: the write stands, the outcome is written, `ting_told` is false and `note` says why.
 
 ```rust
