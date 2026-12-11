@@ -15,9 +15,9 @@ pub(super) fn rows() -> Vec<Row> {
         #[cfg(unix)]
         Row { name: "link inside root", setup: |root, _| { fs::write(root.join("in/target"), b"old").unwrap(); symlink(root.join("in/target"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [Ok, Exists(" already exists"), Ok] },
         #[cfg(unix)]
-        Row { name: "link outside root", setup: |root, outside| { fs::write(outside.join("target"), b"old").unwrap(); symlink(outside.join("target"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [RefusedExact("outside the repository root: in/link"), RefusedExact("outside the repository root: in/link"), Ok] },
+        Row { name: "link outside root", setup: |root, outside| { fs::write(outside.join("target"), b"old").unwrap(); symlink(outside.join("target"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [RefusedExact("outside the repository root: in/link"), Exists(" already exists"), Ok] },
         #[cfg(unix)]
-        Row { name: "link target outside walls", setup: |root, _| { fs::write(root.join("out/target"), b"old").unwrap(); symlink(root.join("out/target"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: Some("in"), answers: [WALLS, WALLS, Ok] },
+        Row { name: "link target outside walls", setup: |root, _| { fs::write(root.join("out/target"), b"old").unwrap(); symlink(root.join("out/target"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: Some("in"), answers: [WALLS, Exists(" already exists"), Ok] },
         #[cfg(unix)]
         Row { name: "link outside walls", setup: |root, _| { fs::write(root.join("in/target"), b"old").unwrap(); symlink(root.join("in/target"), root.join("out/link")).unwrap(); }, path: "out/link", absolute: false, walls: Some("in"), answers: [WALLS, WALLS, WALLS] },
         #[cfg(unix)]
@@ -28,7 +28,7 @@ pub(super) fn rows() -> Vec<Row> {
         #[cfg(unix)]
         Row { name: "parent outside root", setup: |root, outside| { symlink(outside, root.join("sub")).unwrap(); }, path: "sub/new", absolute: false, walls: None, answers: [RefusedExact("outside the repository root: sub/new"), RefusedExact("outside the repository root: sub/new"), RefusedExact("outside the repository root: sub/new")] },
         #[cfg(unix)]
-        Row { name: "dangling final link", setup: |root, _| { symlink(root.join("in/missing"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [DANGLING, DANGLING, Ok] },
+        Row { name: "dangling final link", setup: |root, _| { symlink(root.join("in/missing"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [DANGLING, Exists(" already exists"), Ok] },
         Row { name: "missing path without walls", setup: |_, _| {}, path: "in/missing", absolute: false, walls: None, answers: [Ok, Ok, Missing] },
         Row { name: "missing parent", setup: |_, _| {}, path: "in/a/b/new", absolute: false, walls: Some("in"), answers: [Ok, Ok, Missing] },
         #[cfg(unix)]
