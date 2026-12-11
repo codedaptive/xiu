@@ -14,5 +14,6 @@ pub fn file_answer(verb: Verb, outcome: Outcome, files: Vec<FileChange>, reason:
         recovered: Vec::new(),
         next: next_step(outcome).to_string(),
         tokens_saved: 0,
+        repeated: false,
     }
 }

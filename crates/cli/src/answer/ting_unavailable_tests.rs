@@ -26,6 +26,7 @@ fn ting_unavailable_answers_unavailable_naming_the_command() {
             recovered: Vec::new(),
             next: next_step(Outcome::Unavailable).to_string(),
             tokens_saved: 0,
+            repeated: false,
         };
         assert_eq!(ting_unavailable(verb), expected, "{verb:?}");
     }

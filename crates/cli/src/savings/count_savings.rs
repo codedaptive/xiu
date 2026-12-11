@@ -14,7 +14,7 @@ use crate::answer::{Answer, Outcome};
 ///
 /// Every call is counted and logged, one line each; returns the numbers and whether the line is switched on
 /// (`line_switched_on`). Only a written answer credits files: an answer that wrote nothing (a dry run, a refusal, a
-/// stale or unavailable answer, a failure) logs no files and a baseline of 0, so it saves 0. The session is a plain
+/// repeated batch, a stale or unavailable answer, a failure) logs no files and a baseline of 0, so it saves 0. The session is a plain
 /// `CODETEAM_SESSION`, else empty. Within a named session each changed file is credited once, keyed by its absolute
 /// path, as found in the lines of `savings.jsonl.1` and `savings.jsonl`; with an empty session the log is not read
 /// and every changed file is credited (at most 8 a call). A call whose changed files were all credited before is
@@ -35,7 +35,7 @@ pub fn count_savings(
     let session_value = env("CODETEAM_SESSION");
     let plain = plain_session(session_value.as_deref());
     let session = plain.unwrap_or_default();
-    let candidates: Vec<String> = if answer.outcome == Outcome::Written {
+    let candidates: Vec<String> = if answer.outcome == Outcome::Written && !answer.repeated {
         answer.files.iter().map(|file| repo.join(&file.path).to_string_lossy().into_owned()).collect()
     } else {
         Vec::new()

@@ -43,6 +43,7 @@ fn file_answer_fills_the_answer_with_the_outcomes_next_step() {
             recovered: Vec::new(),
             next: next_step(outcome).to_string(),
             tokens_saved: 0,
+            repeated: false,
         };
         assert_eq!(file_answer(verb, outcome, files, reason), expected, "{verb:?} {outcome:?}");
     }

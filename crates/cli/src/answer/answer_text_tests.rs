@@ -13,6 +13,7 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         recovered: Vec::new(),
         next: "do this".to_string(),
         tokens_saved: 0,
+        repeated: false,
     }
 }
 

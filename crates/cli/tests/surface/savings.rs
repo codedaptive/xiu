@@ -22,6 +22,7 @@ enum Case {
     EnvOffConfigOn,
     Planned,
     Refused,
+    Repeated,
     BadConfig,
     Rotation,
     BelowRotation,
@@ -66,6 +67,7 @@ fn count_savings(case: Case) {
         recovered: Vec::new(),
         next: String::new(),
         tokens_saved: 0,
+        repeated: matches!(case, Case::Repeated),
     };
     let mut vars = HashMap::from([
         ("HOME", home.to_string_lossy().into_owned()),
@@ -130,7 +132,7 @@ fn count_savings(case: Case) {
     }
     let expected = if matches!(case, Case::TenFiles) {
         Savings { baseline_tokens: 80, output_tokens: 2, saved: 78 }
-    } else if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused) {
+    } else if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated) {
         Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }
     } else {
         Savings { baseline_tokens: 10, output_tokens: 2, saved: 8 }
@@ -172,11 +174,11 @@ fn count_savings(case: Case) {
     assert_eq!(lines.len(), 1);
     let sessionless = matches!(case, Case::NoSession | Case::InvalidSession | Case::SessionlessRepeat | Case::ConfigOn | Case::EnvOn | Case::EnvOffConfigOn);
     assert_eq!(field(lines[0], "session"), if sessionless { "\"\"" } else { "\"session-one\"" });
-    if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused) {
+    if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated) {
         assert_eq!(field(lines[0], "baseline_tokens"), "0");
     }
     let paths = entries(field(lines[0], "files"), '[', ']');
-    let credited = match case { Case::TenFiles => 8, Case::OlderKey | Case::Planned | Case::Refused => 0, _ => 1 };
+    let credited = match case { Case::TenFiles => 8, Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated => 0, _ => 1 };
     let expected_paths: Vec<_> = answer.files.iter().take(credited)
         .map(|file| format!("{:?}", scratch.repo.join(&file.path).to_string_lossy())).collect();
     assert_eq!(paths, expected_paths);
@@ -229,6 +231,7 @@ savings_rows! {
     env_off_beats_config_on => EnvOffConfigOn,
     planned => Planned,
     refused => Refused,
+    repeated_batch => Repeated,
     bad_config => BadConfig,
     rotation => Rotation,
     below_rotation => BelowRotation,

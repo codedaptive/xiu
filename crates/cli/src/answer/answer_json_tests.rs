@@ -14,6 +14,7 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         recovered: Vec::new(),
         next: "n".to_string(),
         tokens_saved: 0,
+        repeated: false,
     }
 }
 
@@ -54,6 +55,7 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
             Recovered { batch_id: "older".to_string(), planned: true },
         ],
         tokens_saved: 42,
+        repeated: false,
         ..bare(Verb::EditFile, Outcome::Written)
     };
     let rows = [
