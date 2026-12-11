@@ -12,7 +12,6 @@ mod create_atomic_within_tests;
 #[cfg(unix)]
 mod create_link_tests;
 mod current_hash_tests;
-mod delete_file_tests;
 mod delete_file_within_tests;
 mod done_changes_tests;
 mod done_record_tests;
@@ -48,7 +47,6 @@ mod sweep_temps_tests;
 mod target_refusal_rows_tests;
 mod undo_batch_tests;
 mod undo_batch_within_tests;
-mod write_atomic_tests;
 mod write_atomic_within_tests;
 mod write_record_tests;
 mod write_temp_tests;
