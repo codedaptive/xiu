@@ -1,7 +1,8 @@
 use super::Answer;
 
 /// The answer as plain text, one item per line, with the tokens-saved line (when given) just before the closing
-/// `next:` line.
+/// `next:` line. Each record kept whole under the walls gets a line `kept: batch <id> outside the walls: <paths>`,
+/// its outside paths separated by spaces, after the recovered lines.
 pub fn answer_text(answer: &Answer, savings_line: Option<&str>) -> String {
     let mut lines = vec![format!("{}: {}", answer.verb.cli_name(), answer.outcome.name())];
     for file in &answer.files {
@@ -17,6 +18,9 @@ pub fn answer_text(answer: &Answer, savings_line: Option<&str>) -> String {
         let action = if recovered.planned { "would be undone" } else { "undone" };
         format!("recovered: batch {} {action}", recovered.batch_id)
     }));
+    lines.extend(
+        answer.kept.iter().map(|kept| format!("kept: batch {} outside the walls: {}", kept.batch_id, kept.paths.join(" "))),
+    );
     lines.extend(savings_line.map(str::to_string));
     lines.push(format!("next: {}", answer.next));
     lines.join("\n") + "\n"

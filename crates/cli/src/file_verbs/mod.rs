@@ -1,6 +1,7 @@
 //! The file verbs, `edit-file` and `write`: checking the path, reading the request, and calling the edits crate to
 //! plan and apply the one whole write.
 
+mod check_verb_target;
 mod commit_planned;
 mod normalise_repo_path;
 #[cfg(test)]
@@ -13,6 +14,7 @@ mod resolve_repo_path;
 mod run_edit_file;
 mod run_write;
 
+pub use check_verb_target::check_verb_target;
 pub use commit_planned::commit_planned;
 pub use normalise_repo_path::normalise_repo_path;
 pub use request_json::request_json;

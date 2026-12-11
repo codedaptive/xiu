@@ -1,4 +1,4 @@
-use super::{FileChange, Outcome, Recovered};
+use super::{FileChange, Kept, Outcome, Recovered};
 use crate::args::Verb;
 
 /// One command's answer, printed as text or JSON.
@@ -20,6 +20,8 @@ pub struct Answer {
     /// Every batch a killed run left half-done, undone before this call ran (or, under `--dry-run`, that would be
     /// undone); empty when there was none.
     pub recovered: Vec<Recovered>,
+    /// Every pending batch left whole under the walls (empty when none).
+    pub kept: Vec<Kept>,
     /// The next step for the caller, printed last.
     pub next: String,
     /// The tokens this answer saved against reading the changed files.

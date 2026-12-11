@@ -23,6 +23,7 @@ fn answer(outcome: Outcome) -> Answer {
         reason: None,
         candidates: Vec::new(),
         recovered: Vec::new(),
+        kept: Vec::new(),
         next: "n".to_string(),
         tokens_saved: 7,
         repeated: false,

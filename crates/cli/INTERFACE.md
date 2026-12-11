@@ -40,7 +40,7 @@ required argument exit 2.
 `move_file {path, destination?, expected_hash?}` or `delete_file {path, expected_hash?}`.
 
 Environment: `CODECHI_REPO` (the repository when `--repo` is not given; the default is the current folder),
-`CODECHI_FORMAT` (`text` or `json`; any other value exits 2) and `CODECHI_NO_COLOR=1`. `CODETEAM_ZONE_WALLS`: the zone walls, passed to the files crate for `batch`, `undo`, recovery, `edit-file` and `write`; unset or empty means no walls (the repository root still fences). `edit-file` and `write` refuse a path whose name lies outside the walls before they read the file, on a dry run too: exit 1, `refused`, `files` empty, reason `<target>: outside the zone walls: <path>`. A link inside the walls that leads out is refused at the write only. A flag beats its variable. The
+`CODECHI_FORMAT` (`text` or `json`; any other value exits 2) and `CODECHI_NO_COLOR=1`. `CODETEAM_ZONE_WALLS`: the zone walls, passed to the files crate for `batch`, `undo`, recovery, `edit-file` and `write`; unset or empty means no walls (the repository root still fences). `edit-file` and `write` refuse a target outside the walls before they read the file, on a dry run too: exit 1, `refused`, `files` empty, reason `<target>: outside the zone walls: <path>`. A link inside the walls that leads out of them is refused on a dry run too, with the same reason as the real run. `write` and `edit-file` check the resolved target, a final link followed, with `files::check_target` before the file is read. A flag beats its variable. The
 repository must be a folder, or the command exits 2.
 
 ## The answer
@@ -57,6 +57,7 @@ One answer per command. As JSON:
 | `reason` | why nothing was written; or, on a written or planned answer, a check that was not run, or Ting not told of the change, and why; the "Ting was not told" note can appear on any outcome after a recovery |
 | `candidates` | names the caller may have meant; only when there are some |
 | `recovered` | a list with one `{batch_id, action}` per batch a killed run left half-done; `action` is "undone", or "would be undone" under `--dry-run`; the key is there only when the list is not empty. A recovery that stops (a record it refuses, or a disk failure) answers the command instead; that answer carries `recovered` for the batches undone before the stop and exits with the stop's code. A call that fails a usage check (exit 2) recovers nothing and changes nothing |
+| `kept` | a list with one `{batch_id, paths}` per pending record that walled recovery left whole because it names paths outside the walls; `paths` are relative to the repository, with `/`; the key is there only when the list is not empty, and then `next` ends with `recover it from a session without walls` |
 | `next` | the next step |
 | `tokens_saved` | the tokens this answer saved; 0 for a call that wrote nothing |
 
@@ -64,7 +65,7 @@ One answer per command. As JSON:
 holds something.
 
 As text, one item per line: `<verb>: <outcome>`, then `file <path> <hash>` for each file (no hash when `new_hash` is
-absent), `batch_id: <id>`, `reason: <why>`, `candidate: <name>` for each, one `recovered: batch <id> undone` line per recovered batch (`would be undone` under `--dry-run`), the
+absent), `batch_id: <id>`, `reason: <why>`, `candidate: <name>` for each, one `recovered: batch <id> undone` line per recovered batch (`would be undone` under `--dry-run`), one `kept: batch <id> outside the walls: <path> <path>` line per kept record (after the `recovered` lines), the
 tokens-saved line, and last `next: <step>`.
 
 ## Exit codes
@@ -98,7 +99,7 @@ The edits crate sends the new content to Ting's parse check before any write, dr
 
 After a recovery that put files back, Ting is told once of the restored paths (not under `--dry-run`). If it is not told, `reason` says why, and the catch-up `run ccting changed <paths> …` is `next` on a written answer (restored paths, then the paths written) or follows the command's own `next` on any other answer. This holds on a recovery's stop answer too: Ting is told of the files put back before the stop.
 
-A write is atomic and stays inside the repository and the zone walls: `create` when `base_hash` is `absent`, replace otherwise. A link at the target is written through, so it stays a link. A path the files crate refuses (outside the repository or outside the zone walls (by name, on a dry run too, before the file is read)) is `refused` (exit 1); a disk failure is `failed` (exit 5).
+A write is atomic and stays inside the repository and the zone walls: `create` when `base_hash` is `absent`, replace otherwise; `write` with `base_hash absent` is checked as a create: anything at the path, any link included, is Exists (exit 1). A link at the target is written through, so it stays a link. A path the files crate refuses (outside the repository or outside the zone walls (by its resolved target, on a dry run too, before the file is read)) is `refused` (exit 1); a disk failure is `failed` (exit 5).
 
 ## Commands not yet run
 
@@ -108,10 +109,10 @@ exits 3 when `ting::answers` is false for its part, and exits 2 "not in this bui
 ## batch and undo
 
 `batch` and `undo` run on the files crate's batch writer. Before each command that works in the repository, every
-batch a killed run left half-done is undone (`recovered`), inside the zone walls when `CODETEAM_ZONE_WALLS` is set. A record recovery cannot undo stops the command with refused (exit 1), or failed (exit 5) on a disk failure, listing the batches undone before it.
+batch a killed run left half-done is undone (`recovered`), inside the zone walls when `CODETEAM_ZONE_WALLS` is set. A record recovery cannot undo stops the command with refused (exit 1), or failed (exit 5) on a disk failure, listing the batches undone before it. With walls set, a record that names paths outside them is kept, not undone, and does not stop the command (`kept`). A call whose own paths overlap a kept record's paths is refused (exit 1); overlap is equal paths, or one a folder holding the other, compared after resolving; the reason names the call's path, the batch and the kept paths, and `next` is `recover it from a session without walls`. Every other call goes on. An undo's paths are the files its own record names, read without writing before recovery runs: `undo` of a pending id is refused as pending, and of a record that names a path outside the walls is refused.
 
 Every item's paths are checked before the batch record is read: a path that leads out is refused (exit 1) with
-`item <n>: `, even when a record of the batch exists. A `delete_file` item is checked at its own location only: a link there is removed as itself, and its target is not checked. A batch that touches a path outside the zone walls is refused (exit 1) by the files crate, with nothing written and no record. A repeat of a finished batch changes nothing and lists the files its record names; it saves nothing: it is logged with `"files":[]` and `"baseline_tokens":0`, and it uses up no session credit. A batch `edit` item exits 2 "not in this build yet" when Ting
+`item <n>: `, even when a record of the batch exists. A `delete_file` item is checked at its own location only: a link there is removed as itself, and its target is not checked. A `move_file` or `delete_file` of a symlink uses `files::link_hash` of the link's own target text as its default old hash; the link is moved or deleted as itself and never read through, and its `old_chars` is 0. A `move_file` of a dangling link or one that leads outside is still refused by the path check (exit 1). A `move_file` makes its destination's missing parent folders inside the root and the walls; a parent that is a file is refused (exit 1). A batch that touches a path outside the zone walls is refused (exit 1) by the files crate, with nothing written and no record. A repeat of a finished batch changes nothing and lists the files its record names; it saves nothing: it is logged with `"files":[]` and `"baseline_tokens":0`, and it uses up no session credit. A batch `edit` item exits 2 "not in this build yet" when Ting
 answers part A, and 3 when it does not.
 
 ## serve --mcp

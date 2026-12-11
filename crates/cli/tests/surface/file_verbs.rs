@@ -148,6 +148,32 @@ wall_rows! {
     walls_edit_inside_dry_run => ("edit-file", "inside/in.txt", true, 0, "planned"),
 }
 
+#[cfg(unix)]
+#[test]
+fn link_out_of_walls_dry_run_answers_as_real() {
+    for (verb, dry_run) in [("write", false), ("write", true), ("edit-file", false), ("edit-file", true)] {
+        let s = Scratch::new();
+        fs::create_dir(s.repo.join("inside")).unwrap();
+        fs::write(s.repo.join("a.txt"), "old\n").unwrap();
+        std::os::unix::fs::symlink(s.repo.join("a.txt"), s.repo.join("inside/link.txt")).unwrap();
+        let mut args = if verb == "write" {
+            vec![verb, "inside/link.txt", "--content", "new\n"]
+        } else {
+            vec![verb, "inside/link.txt", "--old-string", "old", "--new-string", "new"]
+        };
+        if dry_run { args.push("--dry-run"); }
+        let output = s.command().env("CODETEAM_ZONE_WALLS", "inside").arg("--json")
+            .arg("--repo").arg(&s.repo).args(args).output().unwrap();
+        check(&output, 1, Some("refused"), true);
+        let stdout = std::str::from_utf8(&output.stdout).unwrap();
+        assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}");
+        let link = fs::canonicalize(&s.repo).unwrap().join("inside/link.txt");
+        assert_eq!(field(stdout, "reason"), format!("\"{}: outside the zone walls: a.txt\"", link.display()), "{verb} {dry_run}");
+        assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
+        assert!(fs::symlink_metadata(s.repo.join("inside/link.txt")).unwrap().file_type().is_symlink());
+    }
+}
+
 #[test]
 fn hash_chain() {
     let s = Scratch::new();

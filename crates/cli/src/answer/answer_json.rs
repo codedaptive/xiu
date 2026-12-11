@@ -1,10 +1,11 @@
-use super::{Answer, FileChange, Recovered};
+use super::{Answer, FileChange, Kept, Recovered};
 use serde_json::{json, Map, Value};
 
 /// The answer as the JSON object `--json` and MCP print. Optional keys appear only when they hold something;
 /// `files` is always there, each file's `lines_changed` as `[first, last]` or `[]` and its `eol` as "lf" or "crlf".
 /// `recovered`, when set, is a list of `{batch_id, action}`, the action "undone", or "would be undone" under
-/// `--dry-run`.
+/// `--dry-run`. `kept`, when set, is a list of `{batch_id, paths}`: each pending record left whole under the walls,
+/// with its paths outside them.
 pub fn answer_json(answer: &Answer) -> Value {
     let mut object = Map::new();
     object.insert("verb".into(), json!(answer.verb.cli_name()));
@@ -19,6 +20,9 @@ pub fn answer_json(answer: &Answer) -> Value {
     if !answer.recovered.is_empty() {
         object.insert("recovered".into(), answer.recovered.iter().map(recovered_json).collect());
     }
+    if !answer.kept.is_empty() {
+        object.insert("kept".into(), answer.kept.iter().map(kept_json).collect());
+    }
     object.insert("next".into(), json!(answer.next));
     object.insert("tokens_saved".into(), json!(answer.tokens_saved));
     Value::Object(object)
@@ -27,6 +31,10 @@ pub fn answer_json(answer: &Answer) -> Value {
 fn recovered_json(recovered: &Recovered) -> Value {
     let action = if recovered.planned { "would be undone" } else { "undone" };
     json!({"batch_id": recovered.batch_id, "action": action})
+}
+
+fn kept_json(kept: &Kept) -> Value {
+    json!({"batch_id": kept.batch_id, "paths": kept.paths})
 }
 
 fn file_json(file: &FileChange) -> Value {

@@ -24,6 +24,7 @@ fn ting_unavailable_answers_unavailable_naming_the_command() {
             reason: Some(reason.to_string()),
             candidates: Vec::new(),
             recovered: Vec::new(),
+            kept: Vec::new(),
             next: next_step(Outcome::Unavailable).to_string(),
             tokens_saved: 0,
             repeated: false,
