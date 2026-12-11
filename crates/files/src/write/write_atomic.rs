@@ -6,7 +6,7 @@ use crate::FilesError;
 use std::fs;
 use std::path::Path;
 
-/// The bare write behind write_atomic_made and the batch's record, apply and restore steps; it keeps the target's mode.
+/// The bare write behind write_atomic_made; it keeps the target's mode.
 /// It does no root, walls or symlink checks, so callers check the path first.
 pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
     let temp = write_temp(path, bytes)?;
