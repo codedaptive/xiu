@@ -62,7 +62,11 @@ fn refused_path(row: &str) {
     };
     let items = json!([{ "op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new" }, bad]).to_string();
     let output = invoke(&s, &["batch", "--items", &items]);
-    answer(&output, 1, "refused", row);
+    let text = answer(&output, 1, "refused", row);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert!(reason.starts_with("item 1: "), "{row}: {reason}");
+    let cause = if row.ends_with("absolute") { "absolute path" } else { "leads out of the repository" };
+    assert!(reason.contains(cause), "{row}: {reason}");
     for (path, expected) in [("a.txt", "old\n"), ("b.txt", "bee\n"), ("c.txt", "see\n")] {
         assert_eq!(fs::read(s.repo.join(path)).unwrap(), expected.as_bytes(), "{row}: {path}");
     }
@@ -217,4 +221,93 @@ recovery_rows! {
     batch_recovery_writes => "write",
     batch_recovery_dry_run => "dry_run",
     batch_recovery_conflict => "conflict",
+}
+
+fn recovery_usage(row: &str) {
+    let s = Scratch::new();
+    let id = "1".repeat(64);
+    pending(&s, &id, "one.txt", "new\n");
+    let record = s.repo.join(format!(".xiu/batches/{id}.json"));
+    let before = fs::read(&record).unwrap();
+    fs::write(s.repo.join("target.txt"), "old\n").unwrap();
+    let items = json!([{"op":"move_file", "path":"one.txt"}]).to_string();
+    let args = match row {
+        "batch" => vec!["batch", "--items", &items],
+        _ => vec!["edit-file", "target.txt", "--old-string", "old", "--new-string", "new", "--base-hash", "absent"],
+    };
+    let output = invoke(&s, &args);
+    assert_eq!(output.status.code(), Some(2), "{row}: {output:?}");
+    assert!(output.stdout.is_empty(), "{row}: {output:?}");
+    assert_eq!(fs::read(&record).ok().as_deref(), Some(before.as_slice()), "{row}: record changed");
+    assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"new\n", "{row}");
+    let text = answer(&invoke(&s, &["edit-file", "target.txt", "--old-string", "old", "--new-string", "new"]), 0, "written", row);
+    let recovered = entries(field(&text, "recovered"), '[', ']');
+    assert_eq!(recovered.len(), 1, "{row}: {text}");
+    assert_eq!(field(recovered[0], "batch_id"), format!("\"{id}\""));
+    assert_eq!(field(recovered[0], "action"), "\"undone\"");
+    assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"old\n");
+}
+
+macro_rules! usage_rows {
+    ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { recovery_usage($row); })* };
+}
+usage_rows! {
+    recovery_usage_batch => "batch",
+    recovery_usage_edit_file => "edit-file",
+}
+
+#[test]
+fn refuses_paths_before_the_record() {
+    let s = Scratch::new();
+    fs::write(s.repo.join("a.txt"), "old\n").unwrap();
+    let items = json!([
+        {"op":"delete_file", "path":"a.txt"},
+        {"op":"delete_file", "path":"../outside.txt"}
+    ]).to_string();
+    let id = sha256::sha256_hex(items.as_bytes());
+    let record = s.repo.join(format!(".xiu/batches/{id}.json"));
+    fs::create_dir_all(record.parent().unwrap()).unwrap();
+    let bytes = json!({"batch_id":id, "state":"done", "files":[]}).to_string();
+    fs::write(&record, &bytes).unwrap();
+    let text = answer(&invoke(&s, &["batch", "--items", &items]), 1, "refused", "existing record");
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert!(reason.starts_with("item 1: ") && reason.contains("leads out of the repository"), "{text}");
+    assert_eq!(fs::read(&record).unwrap(), bytes.as_bytes());
+}
+
+#[cfg(unix)]
+fn recovery_tells_ting(with_ting: bool) {
+    let s = Scratch::new();
+    pending(&s, &"1".repeat(64), "one.txt", "new\n");
+    pending(&s, &"2".repeat(64), "two.txt", "new\n");
+    fs::write(s.repo.join("target.txt"), "old\n").unwrap();
+    let mut command = s.command();
+    if with_ting { s.fake_ting(&mut command, r#"{"parses":true}"#); }
+    let output = command.arg("--json").arg("--repo").arg(&s.repo)
+        .args(["edit-file", "target.txt", "--old-string", "old", "--new-string", "new"]).output().unwrap();
+    let text = answer(&output, 0, "written", "recovery notification");
+    if with_ting {
+        let log = fs::read_to_string(s.repo.parent().unwrap().join("ting-changed")).unwrap_or_default();
+        let lines: Vec<_> = log.lines().filter(|line| {
+            let args: Vec<_> = line.split_whitespace().collect();
+            args.contains(&"one.txt") && args.contains(&"two.txt")
+        }).collect();
+        assert_eq!(lines.len(), 1, "changed calls: {log:?}");
+    } else {
+        assert!(field(&text, "reason").contains("Code Chi Ting was not told of the change"), "{text}");
+        let next = field(&text, "next");
+        for token in ["ccting changed", "one.txt", "two.txt", "target.txt"] {
+            assert!(next.contains(token), "missing {token}: {text}");
+        }
+    }
+}
+
+#[cfg(unix)]
+macro_rules! ting_recovery_rows {
+    ($($name:ident => $with_ting:literal),* $(,)?) => { $(#[test] fn $name() { recovery_tells_ting($with_ting); })* };
+}
+#[cfg(unix)]
+ting_recovery_rows! {
+    recovery_tells_ting_available => true,
+    recovery_tells_ting_unavailable => false,
 }
