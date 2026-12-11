@@ -272,6 +272,11 @@ pub enum FilesError {
 `Exists { path, folder: true }` for a folder at a Create or batch Move destination (a symlink to a folder is not one).
 Display is "PATH already exists" when `folder` is false and "PATH already exists as a folder" when it is true.
 
+`FilesError::is_outside_root(&self) -> bool` is true for a `Refused` whose reason starts with
+`outside the repository root: ` (the reason the `_within` forms, `check_target` and `resolve_path` give for a path
+outside the root, followed by the path relative to the root when it is absolute under it, with "/" separators), and
+false for every other error, including every other `Refused`.
+
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
 the path in the reason (its Display names the path). `Stale` is a file whose hash is not the one given (exit 4); `None`
 means absent. `Refused` is a call refused (exit 1). This includes a path outside the root or the walls, a dangling

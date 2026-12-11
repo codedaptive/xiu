@@ -1,5 +1,6 @@
 //! resolve_target: where a write to a repository path really lands, checked against the root and the zone walls.
 
+use super::outside_root::outside_root;
 use crate::error::slash_path;
 use crate::{check_walls, FilesError};
 use std::fs;
@@ -95,11 +96,4 @@ fn check_inside(
         (None, Some(_)) => Err(FilesError::refused(path, format!("outside the zone walls: {}", slash_path(relative)))),
         (None, None) => Ok(()),
     }
-}
-
-/// The reason names `path` relative to `root` when it is an absolute path under it, else as the caller gave it; either
-/// way with "/" separators unless it climbs or is absolute.
-fn outside_root(root: &Path, path: &Path) -> FilesError {
-    let shown = if path.is_absolute() { path.strip_prefix(root).unwrap_or(path) } else { path };
-    FilesError::refused(path, format!("outside the repository root: {}", slash_path(shown)))
 }

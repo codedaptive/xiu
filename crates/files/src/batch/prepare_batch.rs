@@ -8,12 +8,12 @@ use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
 use crate::write::link_unsupported::link_unsupported;
 use crate::write::check_parents::check_parents;
+use crate::write::found_at::found_at;
 use crate::write::read_location::read_location;
 use crate::write::resolve_target::resolve_target;
 use crate::hash::link_hash;
 use crate::{hash_bytes, read_current, FilesError, TargetOp};
 use std::collections::HashSet;
-use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 /// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
@@ -109,7 +109,8 @@ fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Re
         return Err(FilesError::Missing { path: change.path.clone() });
     }
     if let Some(destination) = &change.destination {
-        if let Some(folder) = exists(&root.join(destination))? {
+        let that_location = root.join(destination);
+        if let Some(folder) = found_at(&that_location).map_err(|source| disk_read(&that_location, source))? {
             return Err(FilesError::Exists { path: destination.clone(), folder });
         }
     }
@@ -134,15 +135,6 @@ fn read_old(path: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBu
     }
     let text = std::fs::read_link(path).map_err(|source| disk_read(path, source))?;
     Ok((None, Some(text)))
-}
-
-/// None if nothing is there, else whether it is a folder (a link to one is not); a dangling link is something.
-fn exists(path: &Path) -> Result<Option<bool>, FilesError> {
-    match std::fs::symlink_metadata(path) {
-        Ok(metadata) => Ok(Some(metadata.is_dir())),
-        Err(source) if source.kind() == ErrorKind::NotFound => Ok(None),
-        Err(source) => Err(disk_read(path, source)),
-    }
 }
 
 fn disk_read(path: &Path, source: std::io::Error) -> FilesError {

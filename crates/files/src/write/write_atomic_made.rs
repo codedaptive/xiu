@@ -16,7 +16,7 @@ pub(crate) fn write_atomic_made(
     bytes: &[u8],
 ) -> Result<Vec<PathBuf>, FilesError> {
     let (_, missing) = prepare_target(root, walls, path, TargetOp::Write)?;
-    write_with_parents(root, walls, path, &missing, |target| {
+    write_with_parents(root, walls, path, &missing, true, |target| {
         write_atomic(target, bytes).map_err(|err| match err {
             FilesError::Disk { action, source, .. } => FilesError::Disk { path: path.to_path_buf(), action, source },
             other => other,

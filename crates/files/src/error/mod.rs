@@ -8,6 +8,9 @@ mod files_error_exists_folder;
 mod files_error_exists_folder_tests;
 #[cfg(test)]
 mod files_error_exists_tests;
+mod files_error_is_outside_root;
+#[cfg(test)]
+mod files_error_is_outside_root_tests;
 mod files_error_refused;
 #[cfg(test)]
 mod files_error_refused_tests;
@@ -21,4 +24,5 @@ mod slash_path;
 mod slash_path_tests;
 
 pub use files_error::FilesError;
+pub(crate) use files_error_is_outside_root::OUTSIDE_ROOT;
 pub(crate) use slash_path::slash_path;

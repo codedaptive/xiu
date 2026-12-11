@@ -9,25 +9,27 @@ use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
 /// Creates each folder in `missing` (absolute, shallowest first) one level at a time, resolves `path` (relative to
-/// `root`, or absolute) against the root and walls again with a final symlink followed, and calls `write` with the
-/// resolved target. Answers the folders it made (absolute, shallowest first), so a caller undoing the write later can
-/// remove them too.
+/// `root`, or absolute) against the root and walls again, following a final symlink only when `follow`, and calls
+/// `write` with the resolved target. Answers the folders it made (absolute, shallowest first), so a caller undoing the
+/// write later can remove them too.
 ///
 /// A folder in `missing` that exists by then is used when it is a folder and Refused "is under a file, not a folder"
 /// when it is a file or a symlink. When any step fails, the folders this call made are removed, deepest first, and
 /// the first error is returned; folders it found are left. The re-check runs after the folders exist and before
-/// `write` opens anything, so a folder swapped for a link between the two is not seen: closing that window would
-/// need a new dependency, and it is accepted.
+/// `write` opens anything. A folder swapped for a link after the re-check is not seen. One swapped before it is
+/// followed, and the re-check refuses it only when it leads outside the root or walls. Closing the window would need
+/// a new dependency, and that is accepted.
 pub(crate) fn write_with_parents(
     root: &Path,
     walls: Option<&str>,
     path: &Path,
     missing: &[PathBuf],
+    follow: bool,
     write: impl FnOnce(&Path) -> Result<(), FilesError>,
 ) -> Result<Vec<PathBuf>, FilesError> {
     let mut made = Vec::new();
     let result = make_parents(path, missing, &mut made)
-        .and_then(|()| resolve_target(root, walls, path, true))
+        .and_then(|()| resolve_target(root, walls, path, follow))
         .and_then(|target| write(&target));
     if let Err(error) = result {
         for folder in made.iter().rev() {

@@ -2,11 +2,11 @@
 //! that form answers before it writes.
 
 use super::check_parents::check_parents;
+use super::found_at::found_at;
 use super::resolve_target::resolve_target;
 use super::target_op::TargetOp;
 use crate::FilesError;
-use std::fs;
-use std::io::{self, ErrorKind};
+use std::io;
 use std::path::{Path, PathBuf};
 
 /// Resolves `path` (relative to `root`, or absolute) with resolve_target, following a final symlink for Write only,
@@ -28,15 +28,11 @@ pub(crate) fn prepare_target(
     // Only Write goes through a final link; Create looks at what is at the path itself, so any link there is Exists.
     let target = resolve_target(root, walls, path, op == TargetOp::Write)?;
     let missing = check_parents(root, walls, path, &target, op)?;
-    match (op, fs::symlink_metadata(&target)) {
-        (TargetOp::Create, Ok(metadata)) if metadata.is_dir() => Err(FilesError::exists_folder(path)),
-        (TargetOp::Create, Ok(_)) => Err(FilesError::exists(path)),
-        (_, Ok(metadata)) if metadata.is_dir() => Err(FilesError::refused(path, "is a folder")),
-        (TargetOp::Delete, Err(source)) if source.kind() == ErrorKind::NotFound => {
-            Err(FilesError::Missing { path: path.to_path_buf() })
-        }
+    match (op, found_at(&target)) {
+        (TargetOp::Create, Ok(Some(folder))) => Err(FilesError::Exists { path: path.to_path_buf(), folder }),
+        (_, Ok(Some(true))) => Err(FilesError::refused(path, "is a folder")),
+        (TargetOp::Delete, Ok(None)) => Err(FilesError::Missing { path: path.to_path_buf() }),
         (_, Ok(_)) => Ok((target, missing)),
-        (_, Err(source)) if source.kind() == ErrorKind::NotFound => Ok((target, missing)),
         (_, Err(source)) => Err(disk(path, source)),
     }
 }

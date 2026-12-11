@@ -25,7 +25,7 @@ fn write_with_parents_outcomes() {
         }
         let path = Path::new("in/a/b/new");
         let mut called = false;
-        let result = write_with_parents(&root, Some("in"), path, &[a.clone(), b.clone()], |target| {
+        let result = write_with_parents(&root, Some("in"), path, &[a.clone(), b.clone()], true, |target| {
             called = true;
             assert_eq!(target, root.join("in/a/b/new"), "{name}: resolved target");
             if succeeds {
@@ -55,5 +55,25 @@ fn write_with_parents_outcomes() {
             }
         }
         assert!(root.join("in").is_dir(), "{name}: in removed");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn write_with_parents_follows_a_final_link_only_when_asked() {
+    use std::os::unix::fs::symlink;
+
+    for (follow, expected) in [(true, "in/real"), (false, "in/link")] {
+        let dir = ScratchDir::new();
+        fs::create_dir(dir.path().join("in")).unwrap();
+        let root = fs::canonicalize(dir.path()).unwrap();
+        fs::create_dir(root.join("in/real")).unwrap();
+        symlink("real", root.join("in/link")).unwrap();
+        let mut target = None;
+        write_with_parents(&root, Some("in"), Path::new("in/link"), &[], follow, |path| {
+            target = Some(path.to_path_buf());
+            Ok(())
+        }).unwrap();
+        assert_eq!(target, Some(root.join(expected)), "follow={follow}");
     }
 }

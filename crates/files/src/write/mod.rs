@@ -13,7 +13,11 @@ pub(crate) mod create_link_within;
 pub(crate) mod create_parent;
 mod delete_file;
 mod delete_file_within;
+pub(crate) mod found_at;
 pub(crate) mod link_unsupported;
+pub(crate) mod outside_root;
+#[cfg(test)]
+mod outside_root_tests;
 pub(crate) mod prepare_target;
 pub(crate) mod read_location;
 mod resolve_path;
