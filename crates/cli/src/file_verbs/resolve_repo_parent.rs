@@ -1,5 +1,4 @@
-use super::slashed_path::slashed_path;
-use super::{normalise_repo_path, plain_path};
+use super::{normalise_repo_path, plain_path, slashed_path};
 use files::FilesError;
 use std::path::{Path, PathBuf};
 
