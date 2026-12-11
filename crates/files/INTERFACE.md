@@ -29,6 +29,7 @@ pub fn write_atomic_within(root: &Path, walls: Option<&str>, path: &Path, bytes:
 pub fn create_atomic_within(root: &Path, walls: Option<&str>, path: &Path, bytes: &[u8]) -> Result<(), FilesError>
 pub fn delete_file_within(root: &Path, walls: Option<&str>, path: &Path) -> Result<(), FilesError>
 pub fn check_target(root: &Path, walls: Option<&str>, path: &Path, op: TargetOp) -> Result<(), FilesError>
+pub fn resolve_path(root: &Path, walls: Option<&str>, path: &Path, follow: bool) -> Result<PathBuf, FilesError>
 pub enum TargetOp { Write, Create, Delete }
 pub fn check_walls<S: AsRef<str>>(walls: Option<&str>, paths: &[S]) -> Result<(), FilesError>
 
@@ -74,6 +75,14 @@ path, `Missing` for a Delete of nothing, and `Ok` where the form would write, a 
 included. It answers `Disk` only for a root that cannot be canonicalised, or a link or metadata that cannot be read; a
 disk failure during the write itself is the one answer it cannot predict.
 
+`resolve_path(root, walls, path, follow)` gives where a `_within` form would act for `path`, and writes, creates and
+removes nothing. Without `follow`, a symlink at the path answers its own location, as `delete_file_within` and
+`check_target`'s `Delete` see it; with `follow` it answers the link's target, which must pass the same checks, and a
+missing target is `Refused` as dangling. It gives the same `Refused` as the `_within` forms and `check_target` for a
+path outside the root or walls, or under a dangling symlink, and `Disk` on `root` when it cannot be canonicalised (with
+`follow`, a link that cannot be resolved for another reason is `Disk` on `path`). It checks nothing about what is at
+the resolved location: a folder or a file among the parents is not refused here; `check_target` does that.
+
 `check_walls(walls, paths)`: `None` or an empty `walls` means no walls. The first path inside no wall is `Refused`,
 reason `outside the zone walls: <path>`. `/` is a separator everywhere, `\` only on Windows.
 
@@ -90,6 +99,8 @@ pub struct Recovered { pub batch_id: String, pub action: RecoveryAction, pub fil
 pub enum RecoveryAction { Undone }
 pub struct Kept { pub batch_id: String, pub paths: Vec<PathBuf> }
 pub struct RecoveryReport { pub recovered: Vec<Recovered>, pub kept: Vec<Kept>, pub stopped: Option<FilesError> }
+impl Kept { pub fn new(batch_id: impl Into<String>, paths: Vec<PathBuf>) -> Self }
+impl RecoveryReport { pub fn new(recovered: Vec<Recovered>, kept: Vec<Kept>, stopped: Option<FilesError>) -> Self }
 pub fn plan_batch_within(
     root: &Path, walls: Option<&str>, canonical: &[u8], items: &[BatchItem],
 ) -> Result<BatchOutcome, FilesError>
@@ -170,6 +181,8 @@ In the `_within` forms with walls, a record is kept whole and listed in `kept` o
 destination outside the walls and every one of its paths resolves inside the root. Nothing of a kept record is
 restored, swept or deleted, and its record file stays. `RecoveryReport.kept` lists kept records in the order of their
 record file names (`BATCHID.json`, sorted); within a record, its outside paths in the order its files list them.
+`Kept::new(batch_id, paths)` and `RecoveryReport::new(recovered, kept, stopped)` build the two values field for field,
+so a caller outside the crate can make them, for instance in a test.
 Recovery goes on to the next record. A record with a path outside the root, or an unreadable record, is `Refused`,
 not kept.
 `kept` is empty without walls and in the unfenced forms. Off Unix, a link record that is not kept is planned before any

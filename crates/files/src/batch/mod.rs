@@ -11,6 +11,7 @@ mod done_changes;
 mod done_record;
 mod finished_record;
 mod kept;
+mod kept_new;
 mod outside_walls;
 mod pending_records;
 mod plan_batch;
@@ -29,6 +30,7 @@ mod recover_within;
 mod recovered;
 mod recovery_action;
 mod recovery_report;
+mod recovery_report_new;
 mod relative_error;
 mod remove_made_folders;
 mod restore_done;
@@ -39,11 +41,15 @@ mod undo_batch_within;
 mod undo_pending;
 mod write_record;
 #[cfg(test)]
+mod kept_new_tests;
+#[cfg(test)]
 mod outside_walls_tests;
 #[cfg(test)]
 mod recovered_tests;
 #[cfg(test)]
 mod recovery_action_tests;
+#[cfg(test)]
+mod recovery_report_new_tests;
 #[cfg(test)]
 mod relative_error_tests;
 #[cfg(test)]

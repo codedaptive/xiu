@@ -22,16 +22,13 @@ pub(crate) fn undo_pending(root: &Path, fence: Option<Fence<'_>>, dry_run: bool)
     let records = match pending_records(root, fence) {
         Ok(records) => records,
         Err(error) => {
-            return RecoveryReport { recovered: Vec::new(), kept: Vec::new(), stopped: Some(relative_error(root, error)) }
+            return RecoveryReport::new(Vec::new(), Vec::new(), Some(relative_error(root, error)))
         }
     };
     let decided: Vec<(&PathBuf, &BatchRecord, Option<Kept>)> =
         records.iter().map(|(path, record)| (path, record, kept(root, fence, record))).collect();
-    let mut report = RecoveryReport {
-        recovered: Vec::new(),
-        kept: decided.iter().filter_map(|(_, _, kept)| kept.clone()).collect(),
-        stopped: None,
-    };
+    let mut report =
+        RecoveryReport::new(Vec::new(), decided.iter().filter_map(|(_, _, kept)| kept.clone()).collect(), None);
     let undone: Vec<(&PathBuf, &BatchRecord)> =
         decided.iter().filter(|(_, _, kept)| kept.is_none()).map(|(path, record, _)| (*path, *record)).collect();
     if let Err(error) = check_links(root, fence, &undone) {
@@ -61,7 +58,7 @@ fn kept(root: &Path, fence: Option<Fence<'_>>, record: &BatchRecord) -> Option<K
     sides
         .iter()
         .all(|side| resolve_target(root, None, &side.path, !side.link_hashed).is_ok())
-        .then(|| Kept { batch_id: record.batch_id.clone(), paths: outside })
+        .then(|| Kept::new(record.batch_id.clone(), outside))
 }
 
 /// Off Unix a link cannot be made again, so every record recovery would undo that holds a link is first planned (a
