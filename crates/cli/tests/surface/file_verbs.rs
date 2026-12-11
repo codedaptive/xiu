@@ -76,6 +76,7 @@ fn file_case(case: Case) {
             assert!(String::from_utf8_lossy(&output.stderr).contains("absent"), "{:?}", output);
         }
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
+        if matches!(case, Case::AbsentExisting) { assert_reason(stdout, json, "a.txt already exists"); }
         if matches!(case, Case::Missing) { assert!(stdout.contains("a.txt"), "{stdout}"); }
         if matches!(case, Case::NoTing) { assert!(stdout.contains("not run"), "{stdout}"); }
         if !matches!(case, Case::Missing) { assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), expected); }
@@ -101,14 +102,6 @@ rows! {
     old_not_found => NotFound, old_ambiguous => Twice, old_empty => Empty,
     replace_all => ReplaceAll, missing_file => Missing, edit_absent_hash => AbsentEdit,
     parent_path => Parent, absolute_path => Absolute, no_ting => NoTing,
-}
-
-/// `parts` joined onto the canonical repository path, without Windows' verbatim prefix, including UNC shares.
-fn shown_path(repo: &std::path::Path, parts: &[&str]) -> String {
-    let target = parts.iter().fold(fs::canonicalize(repo).unwrap(), |path, part| path.join(part));
-    let target = target.display().to_string();
-    if let Some(share) = target.strip_prefix(r"\\?\UNC\") { return format!(r"\\{share}"); }
-    target.strip_prefix(r"\\?\").unwrap_or(&target).to_string()
 }
 
 /// The answer's reason is exactly `expected`: the parsed JSON field, or a whole `reason: ` line of the text answer,
@@ -142,8 +135,7 @@ fn file_verbs_respect_zone_walls(verb: &str, path: &str, dry_run: bool, code: i3
         check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if code == 1 {
-            let expected = format!("{}: outside the zone walls: a.txt", shown_path(&s.repo, &["a.txt"]));
-            assert_reason(stdout, json, &expected);
+            assert_reason(stdout, json, "a.txt: outside the zone walls: a.txt");
             if json { assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}"); }
         }
         assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
@@ -190,8 +182,7 @@ fn file_verbs_missing_parents(case: FolderCase, code: i32, outcome: &str, reason
         check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if matches!(case, FolderCase::OutsideWalls) {
-            let shown = shown_path(&s.repo, &["missing", "a.txt"]);
-            assert_reason(stdout, json, &format!("{shown}: {reason}: missing/a.txt"));
+            assert_reason(stdout, json, "missing/a.txt: outside the zone walls: missing/a.txt");
         } else if !reason.is_empty() {
             assert!(stdout.contains(reason), "{stdout}");
             if json { assert!(field(stdout, "reason").contains(reason), "{stdout}"); }
@@ -265,8 +256,7 @@ fn link_out_of_walls_dry_run_answers_as_real() {
         check(&output, 1, Some("refused"), true);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}");
-        let link = fs::canonicalize(&s.repo).unwrap().join("inside/link.txt");
-        assert_eq!(field(stdout, "reason"), format!("\"{}: outside the zone walls: a.txt\"", link.display()), "{verb} {dry_run}");
+        assert_reason(stdout, true, "inside/link.txt: outside the zone walls: a.txt");
         assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
         assert!(fs::symlink_metadata(s.repo.join("inside/link.txt")).unwrap().file_type().is_symlink());
     }
@@ -292,9 +282,7 @@ enum ResolverCase { Dangling, NestedDangling, LeadsOut, RootFirstLeadsOut }
 
 #[cfg(unix)]
 fn resolver_swap_file(verb: &str, case: ResolverCase, dry_run: bool) {
-    // The leads-out reasons are pinned in JSON and text; the dangling reasons in JSON only.
-    let modes: &[bool] = if matches!(case, ResolverCase::LeadsOut | ResolverCase::RootFirstLeadsOut) { &[true, false] } else { &[true] };
-    for &json in modes { resolver_swap_file_in(verb, case, dry_run, json); }
+    for json in [true, false] { resolver_swap_file_in(verb, case, dry_run, json); }
 }
 
 #[cfg(unix)]
@@ -313,10 +301,8 @@ fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bo
     symlink(s.repo.join("d"), s.repo.join("a")).unwrap();
     let (path, link) = match case {
         ResolverCase::Dangling => ("gone/x.txt", Some("gone")),
-        // `a` is a link to `d`; the dangling link is named as the caller spelled it, relative to the root.
         ResolverCase::NestedDangling => ("a/gone/x.txt", Some("a/gone")),
         ResolverCase::LeadsOut => ("link/a.txt", None),
-        // Walked from the root, `out` leaves the repository before its dangling `gone` is reached.
         ResolverCase::RootFirstLeadsOut => ("out/gone/x.txt", None),
     };
     let mut args = if verb == "write" {
@@ -331,7 +317,7 @@ fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bo
     let output = command.arg("--repo").arg(&repo).args(args).output().unwrap();
     check(&output, 1, Some("refused"), json);
     let reason = if let Some(link) = link {
-        format!("{}: is under a dangling symlink: {link}", repo.join(path).display())
+        format!("{path}: is under a dangling symlink: {link}")
     } else {
         format!("`{path}` leads out of the repository.")
     };

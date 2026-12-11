@@ -1,8 +1,8 @@
-//! The file verbs, `edit-file` and `write`: checking the path, reading the request, and calling the edits crate to
-//! plan and apply the one whole write.
-
 mod check_verb_target;
 mod commit_planned;
+mod named_as;
+#[cfg(test)]
+mod named_as_tests;
 mod normalise_repo_path;
 #[cfg(test)]
 mod normalise_repo_path_tests;
@@ -23,6 +23,7 @@ mod slashed_path_tests;
 
 pub use check_verb_target::check_verb_target;
 pub use commit_planned::commit_planned;
+pub use named_as::named_as;
 pub use normalise_repo_path::normalise_repo_path;
 pub use plain_path::plain_path;
 pub use request_json::request_json;
