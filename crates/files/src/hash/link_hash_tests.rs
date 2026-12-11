@@ -4,8 +4,8 @@ use std::path::Path;
 #[test]
 fn link_hash_cases() {
     for (text, expected) in [
-        ("abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
-        ("", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
+        ("abc", "4266fd0c3e8e47f181d1f8e1abe04070a114d810b9b428bd5748da7838f9b062"),
+        ("", "c2cfa8e0d5b5aa206c035ba63332e9a1243b25282e156e07aa01ba0a58099dc3"),
     ] {
         assert_eq!(link_hash(Path::new(text)), expected, "{text:?}");
     }

@@ -1,7 +1,8 @@
 #![cfg(unix)]
 
 use super::scratch_dir_tests::ScratchDir;
-use crate::{apply_batch_within, hash_bytes, recover_within, undo_batch_within, BatchItem, Recovered, RecoveryAction};
+use crate::hash::link_hash;
+use crate::{apply_batch_within, recover_within, undo_batch_within, BatchItem, Recovered, RecoveryAction};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -17,7 +18,7 @@ fn link_batch_within_cases() {
         let source = root.join("link");
         let dest = root.join("dest");
         symlink(&target, &source).unwrap();
-        let hash = Some(hash_bytes(target.as_os_str().as_encoded_bytes()));
+        let hash = Some(link_hash(&target));
         let item = if name.starts_with("move") {
             BatchItem::Move { path: "link".into(), destination: "dest".into(), old_hash: hash }
         } else {
@@ -55,7 +56,7 @@ fn recover_within_deleted_link() {
     fs::create_dir_all(record.parent().unwrap()).unwrap();
     let json = serde_json::json!({"batch_id":"p", "state":"pending", "files":[{
         "op":"delete", "path":"link", "destination":null, "old_content":null,
-        "old_hash":hash_bytes(target.as_os_str().as_encoded_bytes()), "new_hash":null, "link":target
+        "old_hash":link_hash(&target), "new_hash":null, "link":target
     }]});
     fs::write(&record, serde_json::to_vec(&json).unwrap()).unwrap();
     let report = recover_within(root, None);

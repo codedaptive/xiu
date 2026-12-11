@@ -53,11 +53,13 @@ fn item_change(item: &BatchItem) -> FileChange {
     FileChange { op, path: path.clone(), destination, old_hash: old_hash.clone(), new_hash }
 }
 
-/// A written path and a Move's destination are followed through a symlink to the file they would reach; a Move's
-/// source and a Delete's path are removed themselves, so only their own location is checked.
+/// A written path is followed through a symlink to the file it would reach; a Move's source and a Delete's path are
+/// removed themselves, so only their own location is checked. A Move destination is checked at its own location,
+/// never followed: nothing is written through it, since record_file answers Exists for any path already there (a
+/// symlink included) and a moved link is made at that location.
 fn resolve_change(root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
     resolve_target(root, walls, &change.path, change.op == RecordOp::Write)?;
-    change.destination.iter().try_for_each(|destination| resolve_target(root, walls, destination, true).map(drop))
+    change.destination.iter().try_for_each(|destination| resolve_target(root, walls, destination, false).map(drop))
 }
 
 fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
@@ -73,10 +75,10 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
 
 /// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash;
 /// a Write reads them at read_location followed through a symlink, a Delete or Move at the path's own location.
-/// A Delete or Move of a symlink reads the link's own target text instead and hashes that; the target is never read,
-/// so a dangling link counts as present. Off Unix such an item is Refused: its batch could not make the link again
-/// to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with nothing at its
-/// path.
+/// A Delete or Move of a symlink reads the link's own target text instead and gives it to link_hash; the target is
+/// never read, so a dangling link counts as present. Off Unix such an item is Refused: its batch could not make the
+/// link again to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with
+/// nothing at its path.
 fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Result<RecordFile, FilesError> {
     let location = read_location(root, fence, &change.path, change.op == RecordOp::Write)?;
     let (old_bytes, link) = read_old(&location, change.op)?;

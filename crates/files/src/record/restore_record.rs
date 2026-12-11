@@ -10,10 +10,11 @@ use std::path::Path;
 /// Every side is checked before any is touched, so a Stale or Refused leaves the disk as it was. With a fence every
 /// side is first resolved against the root and walls: a side with old bytes is written through a symlink, so its
 /// target is checked; the others are deleted or made a link as they stand, so only their own location is. Then every
-/// side is observed through side_hash with the fence: under a fence a file side whose link leads outside the root or
-/// walls, or dangles, is Refused before anything is touched; deleting a side still removes the link itself. A link
-/// side is hashed from its own target text and never followed, and a regular file in its place matches neither of
-/// its hashes, so it is Stale. A side that puts back a link is reported as a Write.
+/// side is observed through side_hash with the fence: under a fence a file side due to be deleted is observed through
+/// its link, so a link inside the root and walls is removed when its bytes match, and an outside or dangling one is
+/// Refused before anything is touched. A link side is hashed from its own target text and never followed, and a
+/// regular file in its place matches neither of its hashes, so it is Stale. A side that puts back a link is reported
+/// as a Write.
 pub(crate) fn restore_record(
     root: &Path,
     fence: Option<Fence<'_>>,
