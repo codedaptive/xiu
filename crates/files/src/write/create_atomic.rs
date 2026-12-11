@@ -5,7 +5,7 @@ use crate::FilesError;
 use std::fs;
 use std::path::Path;
 
-/// Deprecated: use create_atomic_within; removed once edits, cli and refactor have moved.
-pub fn create_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
+/// The no-clobber create behind create_atomic_made and the batch's record and apply steps, with no checks of its own.
+pub(crate) fn create_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
     create_atomic_with(path, bytes, |temp| fs::remove_file(temp))
 }

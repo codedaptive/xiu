@@ -6,8 +6,9 @@ use crate::FilesError;
 use std::fs;
 use std::path::Path;
 
-/// Deprecated: use write_atomic_within; removed once edits, cli and refactor have moved.
-pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
+/// The bare write behind write_atomic_made and the batch's record, apply and restore steps; it keeps the target's mode.
+/// It does no root, walls or symlink checks, so callers check the path first.
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
     let temp = write_temp(path, bytes)?;
     // The rename replaces the target's inode, so its mode would be lost (an executable script would stop being one).
     if let Ok(metadata) = fs::metadata(path) {
