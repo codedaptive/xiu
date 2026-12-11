@@ -12,6 +12,10 @@ mod done_record;
 mod finished_record;
 mod kept;
 mod kept_new;
+mod kept_op;
+mod kept_side;
+mod kept_sides;
+mod kept_with_sides;
 mod outside_walls;
 mod pending_records;
 mod plan_batch;
@@ -43,6 +47,10 @@ mod write_record;
 #[cfg(test)]
 mod kept_new_tests;
 #[cfg(test)]
+mod kept_sides_tests;
+#[cfg(test)]
+mod kept_with_sides_tests;
+#[cfg(test)]
 mod outside_walls_tests;
 #[cfg(test)]
 mod recovered_tests;
@@ -61,6 +69,8 @@ pub use batch_item::BatchItem;
 pub use batch_outcome::BatchOutcome;
 pub use done_changes::done_changes;
 pub use kept::Kept;
+pub use kept_op::KeptOp;
+pub use kept_side::KeptSide;
 pub use plan_batch::plan_batch;
 pub use plan_batch_within::plan_batch_within;
 pub use plan_recovery::plan_recovery;
@@ -81,6 +91,7 @@ pub(crate) use apply_item::apply_item;
 pub(crate) use batches_folder::batches_folder;
 pub(crate) use done_record::done_record;
 pub(crate) use finished_record::finished_record;
+pub(crate) use kept_sides::kept_sides;
 pub(crate) use outside_walls::outside_walls;
 pub(crate) use pending_records::pending_records;
 pub(crate) use prepare_batch::prepare_batch;

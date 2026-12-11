@@ -10,6 +10,6 @@ fn kept_new() {
         ("string", Kept::new(String::from("ab12"), vec![PathBuf::from("out/a.txt")])),
     ];
     for (name, kept) in cases {
-        assert_eq!(kept, Kept { batch_id: "ab12".to_string(), paths: vec![PathBuf::from("out/a.txt")] }, "{name}");
+        assert_eq!(kept, Kept { batch_id: "ab12".to_string(), paths: vec![PathBuf::from("out/a.txt")], sides: vec![] }, "{name}");
     }
 }
