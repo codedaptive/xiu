@@ -8,16 +8,6 @@ use crate::write::resolve_target::resolve_target;
 use crate::{FilesError, TargetOp};
 use std::path::Path;
 
-/// Every side is checked before any is touched, so a Stale or Refused leaves the disk as it was. Every side is first
-/// resolved against the root and walls: a side with old bytes is written through a symlink, so its
-/// target is checked; the others are deleted or made a link as they stand, so only their own location is. Each
-/// resolved side's parents are checked next, as the form that restores it checks them: a parent that is a file is
-/// Refused, and for a side with old bytes or a link a folder it would make above the walls is Refused. Then every
-/// side is observed through side_hash with the fence: a file side due to be deleted is observed through
-/// its link, so a link inside the root and walls is removed when its bytes match, and an outside or dangling one is
-/// Refused before anything is touched. A link side is hashed from its own target text and never followed, and a
-/// regular file in its place matches neither of its hashes, so it is Stale. A side that puts back a link is reported
-/// as a Write.
 pub(crate) fn restore_record(
     root: &Path,
     fence: Fence<'_>,
@@ -34,8 +24,7 @@ pub(crate) fn restore_record(
         let target = resolve_target(root, fence.walls, &side.path, op == TargetOp::Write)?;
         check_parents(root, fence.walls, &side.path, &target, op)?;
     }
-    let steps = undo_steps(sides, |side| side_hash(root, Some(fence), side))?;
-    // Refused before any step is written, so off Unix an undo that would need a link leaves the disk as it was.
+    let steps = undo_steps(sides, |side| side_hash(root, fence, side))?;
     if let Some(side) = steps.iter().find(|side| cfg!(not(unix)) && side.link.is_some()) {
         return Err(link_unsupported(&side.path));
     }

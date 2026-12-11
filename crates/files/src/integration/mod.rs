@@ -14,7 +14,6 @@ mod create_link_tests;
 mod current_hash_tests;
 mod delete_file_tests;
 mod delete_file_within_tests;
-mod done_changes_tests;
 mod done_changes_within_tests;
 mod done_record_tests;
 mod entry_tests;

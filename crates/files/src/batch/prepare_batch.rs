@@ -16,11 +16,6 @@ use crate::{hash_bytes, read_current, FilesError, TargetOp};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-/// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
-/// checked before the disk is read, so a refused path reads nothing. Every path is also resolved against the root
-/// and walls, and its parents checked as apply's forms check them, before any record or file is read, so a path
-/// under a file or a folder above the walls is Refused here as apply would refuse it. The repeat
-/// check reads each recorded side only after resolving it against the root and walls; the first refusal wins.
 pub(crate) fn prepare_batch(
     root: &Path,
     fence: Fence<'_>,
@@ -33,7 +28,7 @@ pub(crate) fn prepare_batch(
     }
     changes.iter().try_for_each(|change| resolve_change(root, fence.walls, change))?;
     let batch_id = hash_bytes(canonical);
-    if let Some(record) = finished_record(root, Some(fence), &batch_id)? {
+    if let Some(record) = finished_record(root, fence, &batch_id)? {
         return Ok((record, BatchOutcome { batch_id, files: changes, already_done: true }));
     }
     refuse_named_twice(&changes)?;
@@ -82,16 +77,8 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
     Ok(())
 }
 
-/// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash;
-/// a Write reads them at read_location followed through a symlink, a Delete or Move at the path's own location.
-/// lstat decides what is there: a Delete or Move of a symlink reads the link's own target text instead and gives it
-/// to link_hash; the target is never read, so a dangling link counts as present. A regular file is hashed by its
-/// bytes, so one whose bytes match old_hash, "link:" and a text included, is that file; no match is Stale.
-/// Off Unix a symlink item is Refused: its batch could not make the
-/// link again to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with
-/// nothing at its path.
 fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
-    let location = read_location(root, Some(fence), &change.path, change.op == RecordOp::Write)?;
+    let location = read_location(root, fence, &change.path, change.op == RecordOp::Write)?;
     let (old_bytes, link) = read_old(&location, change.op)?;
     if cfg!(not(unix)) && link.is_some() {
         return Err(link_unsupported(&change.path));

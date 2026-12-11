@@ -2,20 +2,11 @@
 
 use super::{batches_folder, read_held_record};
 use crate::record::{BatchRecord, BatchState};
-use crate::walls::Fence;
 use crate::FilesError;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-/// Records are listed in the folder batches_folder resolves (a refusal there is returned as is) and each is read
-/// through read_held_record, so a record file that is a symlink is Refused, never followed, and the
-/// whole recovery stops. Each is returned, and named in any error, at its as-written path
-/// `root/.xiu/batches/<name>`, so callers can name it relative to `root`. No folder gives an empty list; a record
-/// that does not parse is Refused.
-pub(crate) fn pending_records(
-    root: &Path,
-    fence: Fence<'_>,
-) -> Result<Vec<(PathBuf, BatchRecord)>, FilesError> {
+pub(crate) fn pending_records(root: &Path) -> Result<Vec<(PathBuf, BatchRecord)>, FilesError> {
     let folder = batches_folder(root)?;
     let written = root.join(".xiu").join("batches");
     let disk = |source| FilesError::Disk { path: written.clone(), action: "read", source };
@@ -30,8 +21,7 @@ pub(crate) fn pending_records(
     let mut pending = Vec::new();
     for name in names {
         let path = written.join(&name);
-        let record = read_held_record(root, Some(fence), &path)?;
-        // None: the record went between listing and reading, so there is nothing left to recover.
+        let record = read_held_record(root, &path)?;
         if let Some(record) = record.filter(|record| record.state == BatchState::Pending) {
             pending.push((path, record));
         }
