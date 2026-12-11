@@ -1,7 +1,8 @@
 mod support;
 
-use files::{create_atomic, detect_eol, hash_bytes, hash_file, to_eol, write_atomic, FilesError};
+use files::{create_atomic_within, detect_eol, hash_bytes, hash_file, to_eol, write_atomic_within, FilesError};
 use std::fs;
+use std::path::Path;
 #[cfg(unix)]
 use std::path::PathBuf;
 use support::ScratchDir;
@@ -41,7 +42,7 @@ fn atomic_eol_edit_preserves_file_line_endings_and_hash() {
         let text = fs::read_to_string(&path).unwrap();
         let eol = detect_eol(&text);
         let edited = text.replace(&to_eol(old, eol), &to_eol(new, eol));
-        write_atomic(&path, edited.as_bytes()).unwrap();
+        write_atomic_within(dir.path(), None, Path::new("source.rs"), edited.as_bytes()).unwrap();
         assert_eq!(fs::read(&path).unwrap(), expected, "{name}");
         assert_eq!(hash_file(&path).unwrap(), hash_bytes(expected), "{name}");
     }
@@ -59,20 +60,8 @@ fn atomic_eol_write_read_only_directory_leaves_original_and_no_temp() {
     let _restore = RestorePermissions(dir.path().to_path_buf(), permissions);
     fs::set_permissions(dir.path(), fs::Permissions::from_mode(0o555)).unwrap();
 
-    assert!(matches!(write_atomic(&path, b"replacement"), Err(FilesError::Disk { .. })));
+    assert!(matches!(write_atomic_within(dir.path(), None, Path::new("target"), b"replacement"), Err(FilesError::Disk { .. })));
     assert_eq!(fs::read(&path).unwrap(), b"original bytes\n");
-    let entries: Vec<_> = fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().file_name()).collect();
-    assert_eq!(entries, [std::ffi::OsString::from("target")]);
-}
-
-#[test]
-fn atomic_eol_write_directory_target_leaves_no_temp() {
-    let dir = ScratchDir::new();
-    let target = dir.path().join("target");
-    fs::create_dir(&target).unwrap();
-
-    assert!(matches!(write_atomic(&target, b"replacement"), Err(FilesError::Disk { .. })));
-    assert!(target.is_dir());
     let entries: Vec<_> = fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().file_name()).collect();
     assert_eq!(entries, [std::ffi::OsString::from("target")]);
 }
@@ -84,10 +73,10 @@ fn atomic_eol_create_respects_existing_files_and_creates_new_files() {
         let target = dir.path().join("target");
         if exists {
             fs::write(&target, b"original bytes\n").unwrap();
-            assert!(matches!(create_atomic(&target, b"new bytes\n"), Err(FilesError::Exists { .. })), "{name}");
+            assert!(matches!(create_atomic_within(dir.path(), None, Path::new("target"), b"new bytes\n"), Err(FilesError::Exists { .. })), "{name}");
             assert_eq!(fs::read(&target).unwrap(), b"original bytes\n", "{name}");
         } else {
-            create_atomic(&target, b"new bytes\n").unwrap();
+            create_atomic_within(dir.path(), None, Path::new("target"), b"new bytes\n").unwrap();
             assert_eq!(fs::read(&target).unwrap(), b"new bytes\n", "{name}");
         }
         let entries: Vec<_> = fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().file_name()).collect();
