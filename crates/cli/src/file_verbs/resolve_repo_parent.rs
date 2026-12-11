@@ -13,8 +13,6 @@ use std::path::{Path, PathBuf};
 /// when `resolve_path` refuses it for another reason (a dangling folder link), passing its reason through.
 pub fn resolve_repo_parent(repo: &Path, path: &str) -> Result<(String, PathBuf), String> {
     let relative = normalise_repo_path(path)?;
-    // normalise_repo_path keeps at least one plain component, so the last one is the file name.
-    let name = relative.file_name().ok_or_else(|| format!("`{path}` does not end in a file name."))?;
     let folder = relative.parent().unwrap_or(Path::new(""));
     let repo = std::fs::canonicalize(repo)
         .map_err(|error| format!("The repository {} cannot be read: {error}.", repo.display()))?;
@@ -31,5 +29,8 @@ pub fn resolve_repo_parent(repo: &Path, path: &str) -> Result<(String, PathBuf),
     if !parent.starts_with(&repo) {
         return Err(format!("`{path}` leads out of the repository."));
     }
-    Ok((slashed_path(&relative), plain_path(parent.join(name), cfg!(windows))))
+    // normalise_repo_path keeps at least one plain component, so the last one is the file name and is always there.
+    let mut location = parent;
+    location.extend(relative.file_name());
+    Ok((slashed_path(&relative), plain_path(location, cfg!(windows))))
 }

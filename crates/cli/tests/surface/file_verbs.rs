@@ -292,6 +292,14 @@ enum ResolverCase { Dangling, NestedDangling, LeadsOut }
 
 #[cfg(unix)]
 fn resolver_swap_file(verb: &str, case: ResolverCase, dry_run: bool) {
+    // The leads-out reason is pinned in both modes; the dangling reasons in JSON only, until files' resolve_target
+    // text settles.
+    let modes: &[bool] = if matches!(case, ResolverCase::LeadsOut) { &[true, false] } else { &[true] };
+    for &json in modes { resolver_swap_file_in(verb, case, dry_run, json); }
+}
+
+#[cfg(unix)]
+fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bool) {
     use std::os::unix::fs::symlink;
     let s = Scratch::new();
     let outside = s.repo.parent().unwrap().join("outside-dir");
@@ -314,14 +322,16 @@ fn resolver_swap_file(verb: &str, case: ResolverCase, dry_run: bool) {
     };
     if dry_run { args.push("--dry-run"); }
     let repo = fs::canonicalize(&s.repo).unwrap();
-    let output = s.command().arg("--json").arg("--repo").arg(&repo).args(args).output().unwrap();
-    check(&output, 1, Some("refused"), true);
+    let mut command = s.command();
+    if json { command.arg("--json"); }
+    let output = command.arg("--repo").arg(&repo).args(args).output().unwrap();
+    check(&output, 1, Some("refused"), json);
     let reason = if let Some(link) = link {
         format!("{}: is under a dangling symlink: {link}", repo.join(path).display())
     } else {
         "`link/a.txt` leads out of the repository.".to_string()
     };
-    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), true, &reason);
+    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json, &reason);
     assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
     assert!(!s.repo.join("missing").exists());
 }
@@ -394,6 +404,7 @@ fn symlink_file_outside() {
         symlink(&outside, s.repo.join("a.txt")).unwrap();
         let output = invoke(&s, json, &["edit-file", "a.txt", "--old-string", "old", "--new-string", "new"]);
         check(&output, 1, Some("refused"), json);
+        assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json, "`a.txt` leads out of the repository.");
         assert_eq!(fs::read(&outside).unwrap(), b"old\n");
         assert!(fs::symlink_metadata(s.repo.join("a.txt")).unwrap().file_type().is_symlink());
         assert_eq!(fs::read_link(s.repo.join("a.txt")).unwrap(), outside);
