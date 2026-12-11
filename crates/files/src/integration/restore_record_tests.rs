@@ -72,7 +72,7 @@ fn restore_record_cases() {
                 fs::write(dir.path().join(path), text).unwrap();
             }
         }
-        let outcome = restore_record(dir.path(), &record, dry_run).map_err(|error| match error {
+        let outcome = restore_record(dir.path(), None, &record, dry_run).map_err(|error| match error {
             FilesError::Stale { path, expected, found } => (path, expected, found),
             other => panic!("{name}: {other:?}"),
         });

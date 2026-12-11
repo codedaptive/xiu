@@ -28,7 +28,7 @@ fn pending_records_cases() {
                 fs::write(folder.join(file), text).unwrap();
             }
         }
-        let found = pending_records(dir.path()).map_err(|error| match error {
+        let found = pending_records(dir.path(), None).map_err(|error| match error {
             FilesError::Refused { path, reason } => {
                 format!("refused {}: {reason}", path.strip_prefix(&folder).unwrap().display())
             }
