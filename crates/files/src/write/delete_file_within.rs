@@ -9,7 +9,8 @@ use std::path::Path;
 /// link's own location is checked.
 ///
 /// `walls` is the CODETEAM_ZONE_WALLS value from the caller. Refused, with nothing removed, when the location lies
-/// outside the canonical root or the walls. Every error names `path`.
+/// outside the canonical root or the walls, or under a dangling symlink in its parent folders. Every error names
+/// `path`, except a Disk error on a `root` that cannot be canonicalised.
 pub fn delete_file_within(root: &Path, walls: Option<&str>, path: &Path) -> Result<(), FilesError> {
     let location = resolve_target(root, walls, path, false)?;
     delete_file(&location).map_err(|err| match err {

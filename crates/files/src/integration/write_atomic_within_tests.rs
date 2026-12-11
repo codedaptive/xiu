@@ -15,6 +15,10 @@ fn write_atomic_within_outcomes() {
         ("link outside root", "in/link", None, "refused"),
         #[cfg(unix)]
         ("link target outside walls", "in/link", Some("in"), "walls"),
+        #[cfg(unix)]
+        ("folder link out of walls", "in/dir/new", Some("in"), "walls"),
+        #[cfg(unix)]
+        ("dangling folder link", "in/gone/new", None, "refused"),
         ("path outside walls", "out/new", Some("in"), "walls"),
         #[cfg(unix)]
         ("parent outside root", "sub/new", None, "refused"),
@@ -49,6 +53,10 @@ fn write_atomic_within_outcomes() {
             }
             #[cfg(unix)]
             "parent outside root" => symlink(outside.path(), root.path().join("sub")).unwrap(),
+            #[cfg(unix)]
+            "folder link out of walls" => symlink(root.path().join("out"), root.path().join("in/dir")).unwrap(),
+            #[cfg(unix)]
+            "dangling folder link" => symlink(root.path().join("in/nowhere"), root.path().join("in/gone")).unwrap(),
             _ => {}
         }
 
@@ -61,6 +69,11 @@ fn write_atomic_within_outcomes() {
                     if expected == "walls" {
                         assert!(reason.starts_with("outside the zone walls: "), "{name}: {reason}");
                     }
+                    match name {
+                        "link outside root" => assert_eq!(reason, "outside the repository root: in/link"),
+                        "parent outside root" => assert_eq!(reason, "outside the repository root: sub/new"),
+                        _ => {}
+                    }
                 }
                 other => panic!("{name}: expected Refused, got {other:?}"),
             },
@@ -71,6 +84,10 @@ fn write_atomic_within_outcomes() {
             "path outside walls" => assert!(!on_disk.exists(), "{name}"),
             #[cfg(unix)]
             "parent outside root" => assert!(!outside.path().join("new").exists(), "{name}"),
+            #[cfg(unix)]
+            "folder link out of walls" => assert!(!root.path().join("out/new").exists(), "{name}"),
+            #[cfg(unix)]
+            "dangling folder link" => assert!(!root.path().join("in/nowhere").exists(), "{name}"),
             #[cfg(unix)]
             _ => {
                 let target = target.unwrap();
