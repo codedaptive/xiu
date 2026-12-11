@@ -34,6 +34,8 @@ pub(super) fn rows() -> Vec<Row> {
         #[cfg(unix)]
         Row { name: "dangling final link", setup: |root, _| { symlink(root.join("in/missing"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [RefusedExact("is a dangling symlink"), Exists(" already exists"), Ok] },
         #[cfg(unix)]
+        Row { name: "final link loop", setup: |root, _| { symlink(root.join("in/link2"), root.join("in/link")).unwrap(); symlink(root.join("in/link"), root.join("in/link2")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [RefusedExact("is a dangling symlink"), Exists(" already exists"), Ok] },
+        #[cfg(unix)]
         Row { name: "dangling final link leads out", setup: |root, outside| { symlink(outside.join("missing"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [LeadsOut("outside the repository root: in/link"), Exists(" already exists"), Ok] },
         Row { name: "missing path without walls", setup: |_, _| {}, path: "in/missing", absolute: false, walls: None, answers: [Ok, Ok, Missing] },
         Row { name: "missing parent", setup: |_, _| {}, path: "in/a/b/new", absolute: false, walls: Some("in"), answers: [Ok, Ok, Missing] },
@@ -46,6 +48,7 @@ pub(super) fn rows() -> Vec<Row> {
         #[cfg(unix)]
         Row { name: "link to a folder", setup: |root, _| { fs::create_dir(root.join("in/real")).unwrap(); symlink(root.join("in/real"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: Some("in"), answers: [RefusedExact("is a folder"), Exists(" already exists"), Ok] },
         Row { name: "parent is a file", setup: |root, _| { fs::write(root.join("in/plain"), b"old").unwrap(); }, path: "in/plain/new", absolute: false, walls: Some("in"), answers: [RefusedExact("is under a file, not a folder"); 3] },
+        Row { name: "climb through a file", setup: |root, _| { fs::write(root.join("in/plain"), b"old").unwrap(); }, path: "in/plain/../new", absolute: false, walls: Some("in"), answers: [RefusedExact("climbs out of its folder with \"..\""); 3] },
         Row { name: "missing parent under a file", setup: |root, _| { fs::write(root.join("in/plain"), b"old").unwrap(); }, path: "in/plain/a/new", absolute: false, walls: Some("in"), answers: [RefusedExact("is under a file, not a folder"); 3] },
     ]
 }

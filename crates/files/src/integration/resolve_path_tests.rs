@@ -66,16 +66,22 @@ fn resolve_path_climbs_out_of_root() {
     let root = scratch.path().join("root");
     fs::create_dir_all(root.join("in")).unwrap();
     symlink(root.join("in/nowhere"), scratch.path().join("gone")).unwrap();
-    let path = Path::new("../gone/x");
-    for (name, error) in [
-        ("resolve_path", resolve_path(&root, None, path, false).unwrap_err()),
-        ("check_target", check_target(&root, None, path, TargetOp::Write).unwrap_err()),
-    ] {
-        assert!(error.is_outside_root(), "{name}: not outside root: {error:?}");
-        let FilesError::Refused { path: actual, reason } = error else {
-            panic!("{name}: did not refuse the path");
-        };
-        assert_eq!(actual, path, "{name}: refusal path");
-        assert_eq!(reason, "outside the repository root: ../gone/x", "{name}: refusal reason");
+    let outside = scratch.path().join("gone/x");
+    let rows = [
+        ("climbs out early", Path::new("../nope/../gone/x").to_path_buf(), "outside the repository root: ../nope/../gone/x".to_string()),
+        ("absolute path under neither root spelling, dangling link outside", outside.clone(), format!("outside the repository root: {}", outside.display())),
+    ];
+    for (row, path, expected) in rows {
+        for (name, error) in [
+            ("resolve_path", resolve_path(&root, None, &path, false).unwrap_err()),
+            ("check_target", check_target(&root, None, &path, TargetOp::Write).unwrap_err()),
+        ] {
+            assert!(error.is_outside_root(), "{row}: {name}: not outside root: {error:?}");
+            let FilesError::Refused { path: actual, reason } = error else {
+                panic!("{row}: {name}: did not refuse the path");
+            };
+            assert_eq!(actual, path, "{row}: {name}: refusal path");
+            assert_eq!(reason, expected, "{row}: {name}: refusal reason");
+        }
     }
 }
