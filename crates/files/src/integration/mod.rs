@@ -4,6 +4,7 @@
 mod apply_batch_tests;
 mod apply_batch_within_tests;
 mod apply_item_tests;
+mod check_target_tests;
 mod create_atomic_tests;
 mod create_atomic_within_tests;
 mod current_hash_tests;
@@ -30,6 +31,7 @@ mod restore_record_within_tests;
 mod restore_side_tests;
 mod scratch_dir_tests;
 mod sweep_temps_tests;
+mod target_refusal_rows_tests;
 mod undo_batch_tests;
 mod undo_batch_within_tests;
 mod write_atomic_tests;
