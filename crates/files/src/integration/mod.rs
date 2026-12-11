@@ -33,6 +33,7 @@ mod recover_record_tests;
 mod recover_report_tests;
 mod recover_tests;
 mod recover_within_tests;
+mod resolve_path_tests;
 mod restore_record_tests;
 mod restore_record_within_tests;
 mod restore_side_tests;

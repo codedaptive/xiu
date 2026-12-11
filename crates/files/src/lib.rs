@@ -23,6 +23,6 @@ pub use read::read_current;
 pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 pub use walls::check_walls;
 pub use write::{
-    check_target, create_atomic, create_atomic_within, delete_file, delete_file_within, write_atomic,
+    check_target, create_atomic, create_atomic_within, delete_file, delete_file_within, resolve_path, write_atomic,
     write_atomic_within, TargetOp,
 };
