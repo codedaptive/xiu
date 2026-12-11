@@ -103,17 +103,18 @@ rows! {
     parent_path => Parent, absolute_path => Absolute, no_ting => NoTing,
 }
 
-fn file_verbs_respect_zone_walls(verb: &str, path: &str, code: i32, outcome: &str) {
+fn file_verbs_respect_zone_walls(verb: &str, path: &str, dry_run: bool, code: i32, outcome: &str) {
     for json in [true, false] {
         let s = Scratch::new();
         fs::create_dir(s.repo.join("inside")).unwrap();
         fs::write(s.repo.join("inside/in.txt"), "old\n").unwrap();
         fs::write(s.repo.join("a.txt"), "old\n").unwrap();
-        let args = if verb == "write" {
+        let mut args = if verb == "write" {
             vec![verb, path, "--content", "new\n"]
         } else {
             vec![verb, path, "--old-string", "old", "--new-string", "new"]
         };
+        if dry_run { args.push("--dry-run"); }
         let mut command = s.command();
         command.env("CODETEAM_ZONE_WALLS", "inside");
         if json { command.arg("--json"); }
@@ -121,25 +122,30 @@ fn file_verbs_respect_zone_walls(verb: &str, path: &str, code: i32, outcome: &st
         check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if code == 1 {
-            assert!(stdout.contains("outside the zone walls"), "{stdout}");
+            let target = fs::canonicalize(&s.repo).unwrap().join("a.txt");
+            assert!(stdout.contains(&format!("{}: outside the zone walls: a.txt", target.display())), "{stdout}");
             if json { assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}"); }
         }
         assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
         assert_eq!(fs::read_to_string(s.repo.join("inside/in.txt")).unwrap(),
-            if code == 0 { "new\n" } else { "old\n" });
+            if code == 0 && !dry_run { "new\n" } else { "old\n" });
     }
 }
 
 macro_rules! wall_rows {
-    ($($name:ident => ($verb:literal, $path:literal, $code:literal, $outcome:literal)),* $(,)?) => {
-        $(#[test] fn $name() { file_verbs_respect_zone_walls($verb, $path, $code, $outcome); })*
+    ($($name:ident => ($verb:literal, $path:literal, $dry_run:literal, $code:literal, $outcome:literal)),* $(,)?) => {
+        $(#[test] fn $name() { file_verbs_respect_zone_walls($verb, $path, $dry_run, $code, $outcome); })*
     };
 }
 wall_rows! {
-    walls_write_outside => ("write", "a.txt", 1, "refused"),
-    walls_edit_outside => ("edit-file", "a.txt", 1, "refused"),
-    walls_write_inside => ("write", "inside/in.txt", 0, "written"),
-    walls_edit_inside => ("edit-file", "inside/in.txt", 0, "written"),
+    walls_write_outside => ("write", "a.txt", false, 1, "refused"),
+    walls_edit_outside => ("edit-file", "a.txt", false, 1, "refused"),
+    walls_write_inside => ("write", "inside/in.txt", false, 0, "written"),
+    walls_edit_inside => ("edit-file", "inside/in.txt", false, 0, "written"),
+    walls_write_outside_dry_run => ("write", "a.txt", true, 1, "refused"),
+    walls_edit_outside_dry_run => ("edit-file", "a.txt", true, 1, "refused"),
+    walls_write_inside_dry_run => ("write", "inside/in.txt", true, 0, "planned"),
+    walls_edit_inside_dry_run => ("edit-file", "inside/in.txt", true, 0, "planned"),
 }
 
 #[test]
