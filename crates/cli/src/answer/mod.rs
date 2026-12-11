@@ -30,6 +30,9 @@ mod outcome_name;
 #[cfg(test)]
 mod outcome_name_tests;
 mod recovered;
+mod ting_catch_up;
+#[cfg(test)]
+mod ting_catch_up_tests;
 mod ting_unavailable;
 #[cfg(test)]
 mod ting_unavailable_tests;
@@ -43,4 +46,5 @@ pub use file_change_from_entry::file_change_from_entry;
 pub use next_step::next_step;
 pub use outcome::Outcome;
 pub use recovered::Recovered;
+pub use ting_catch_up::ting_catch_up;
 pub use ting_unavailable::ting_unavailable;
