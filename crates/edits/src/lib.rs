@@ -4,7 +4,6 @@
 //! write is applied atomically through the files crate, then Ting is told of the change (A4).
 
 mod applied;
-mod apply;
 mod apply_within;
 mod base_hash;
 mod candidate;
@@ -13,8 +12,6 @@ mod check_base_hash;
 mod edit_file_request;
 mod edit_symbol_refusal;
 mod edit_symbol_request;
-mod eol;
-mod eol_label;
 mod file_entry;
 mod file_refusal;
 mod guard_decision;
@@ -43,7 +40,6 @@ mod ting_client;
 mod write_request;
 
 pub use applied::Applied;
-pub use apply::apply;
 pub use apply_within::apply_within;
 pub use base_hash::BaseHash;
 pub use candidate::Candidate;
@@ -51,7 +47,7 @@ pub use check_base_hash::check_base_hash;
 pub use edit_file_request::EditFileRequest;
 pub use edit_symbol_refusal::EditSymbolRefusal;
 pub use edit_symbol_request::EditSymbolRequest;
-pub use eol::Eol;
+pub use files::Eol;
 pub use file_entry::FileEntry;
 pub use file_refusal::FileRefusal;
 pub use guard_decision::GuardDecision;
@@ -82,10 +78,6 @@ mod check_base_hash_tests;
 mod edit_file_request_tests;
 #[cfg(test)]
 mod edit_symbol_request_tests;
-#[cfg(test)]
-mod eol_label_tests;
-#[cfg(test)]
-mod eol_tests;
 #[cfg(test)]
 mod fake_ting;
 #[cfg(test)]

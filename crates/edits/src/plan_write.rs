@@ -1,5 +1,4 @@
 use crate::char_count::char_count;
-use crate::eol_label::eol_label;
 use crate::parse_gate::parse_gate;
 use crate::pass_guard::pass_guard;
 use crate::{check_base_hash, line_span, BaseHash, FileEntry, FileRefusal, PlannedWrite, TingClient, WriteRequest};
@@ -32,7 +31,7 @@ pub fn plan_write(
         old_hash: current_hash,
         new_hash: Some(files::hash_bytes(content.as_bytes())),
         lines_changed: line_span(&content, 0, content.len()),
-        eol: eol_label(files::detect_eol(&content)),
+        eol: files::detect_eol(&content),
     };
     Ok(PlannedWrite {
         entry,

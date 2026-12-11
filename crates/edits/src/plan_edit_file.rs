@@ -1,5 +1,4 @@
 use crate::char_count::char_count;
-use crate::eol_label::eol_label;
 use crate::parse_gate::parse_gate;
 use crate::pass_guard::pass_guard;
 use crate::{check_base_hash, plan_string_edit, BaseHash, EditFileRequest, FileEntry, FileRefusal, Outcome};
@@ -44,7 +43,7 @@ pub fn plan_edit_file(
             old_hash: Some(old_hash),
             new_hash: Some(files::hash_bytes(&new_bytes)),
             lines_changed: plan.lines_changed,
-            eol: eol_label(eol),
+            eol,
         },
         bytes: new_bytes,
         old_chars: char_count(current),

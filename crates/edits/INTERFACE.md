@@ -11,9 +11,9 @@ pub enum Outcome { Written, Planned, Refused, Stale, Unavailable }
 Serializes in lowercase. `Unavailable` is never produced by `edit-file` or `write`.
 
 ```rust
-pub enum Eol { Lf, Crlf }
+pub use files::Eol; // enum Eol { Lf, Crlf }
 ```
-The line ending a `FileEntry` reports. Serializes in lowercase.
+The files crate's `Eol`, re-exported by edits: the line ending a `FileEntry` reports. Serializes in lowercase.
 
 ```rust
 pub struct LinesChanged(pub Option<(usize, usize)>);
@@ -32,7 +32,7 @@ pub struct FileEntry {
     pub old_hash: Option<String>,
     pub new_hash: Option<String>,
     pub lines_changed: LinesChanged,
-    pub eol: Eol,
+    pub eol: Eol, // files' Eol, re-exported by edits
 }
 ```
 One file's entry in the answer's `files` (the answer itself is cli's). Every key is always in the JSON; `None` is null.
@@ -145,18 +145,6 @@ pub struct FileRefusal {
 Why a plan wrote nothing: `outcome` is `Refused` (exit 1) or `Stale` (exit 4), and `reason` is the one-sentence reason.
 
 ```rust
-pub fn apply(
-    repo: &Path,
-    target: &Path,
-    plan: &PlannedWrite,
-    ting: &dyn TingClient,
-) -> Result<Applied, files::FilesError>
-```
-`apply_within` with no walls: the write is held to the repository root, and a symlink at `target` is written through to
-its target (a create plan answers `Exists` for a live link). A target or a link's target outside the root, or a dangling
-link, is `Refused`; nothing is written and Ting is not told.
-
-```rust
 pub fn apply_within(
     repo: &Path,
     walls: Option<&str>,
@@ -177,7 +165,7 @@ pub struct Applied {
     pub ting_told: bool,
 }
 ```
-What `apply_within` (and so `apply`) did after a good write. `note` joins the plan's parse-check note and the note on telling Ting (`None` when
+What `apply_within` did after a good write. `note` joins the plan's parse-check note and the note on telling Ting (`None` when
 there is neither). `ting_told` is whether Ting took the change.
 
 ```rust
@@ -269,7 +257,7 @@ pub fn plan_edit_symbol(
 ) -> Result<PlannedWrite, EditSymbolRefusal>
 ```
 Resolves the symbol through Ting (A1), reads its file, checks `base_hash` and then Ting's hash against the file, and
-plans the splice in the file's own line endings, parse-checked. It writes nothing; `apply` writes. The rules are in
+plans the splice in the file's own line endings, parse-checked. It writes nothing; `apply_within` writes. The rules are in
 `crates/edits/SPEC.md`, section Planning an `edit`.
 
 ```rust

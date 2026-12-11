@@ -124,8 +124,7 @@ argument error.
   plan creates the file, so a file that appeared since the plan (a live link included) is not replaced and the write
   fails with `Exists`; else with `files::write_atomic_within`, which writes through a symlink so the link stays a link.
   A target, or a link's target, outside the repository root or the zone walls, or a dangling link, is `Refused` with
-  nothing written. A failed write is returned and Ting is not told. `apply` is `apply_within` with `walls` `None`: the
-  root still holds.
+  nothing written. A failed write is returned and Ting is not told.
 - After a good write `apply_within` tells Ting that the file changed (A4, `docs/spec/SPEC-ting-xiu.md`, section Part A). A
   failure to tell Ting never fails the write: the write stands, the outcome is written, `ting_told` is false, and the
   note says why. The caller can then catch Ting up.
@@ -133,5 +132,5 @@ argument error.
 
 ## Not here yet
 
-- `Eol` is a label for the answer. It is a stand-in here and moves to the files crate.
+- `Eol` is the files crate's `Eol`, re-exported from edits' `lib.rs`.
 - The batch record is not in this crate.

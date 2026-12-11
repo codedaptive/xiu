@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use edits::{apply, plan_edit_file, plan_write, Applied, BaseHash, EditFileRequest, TingClient, WriteRequest};
+use edits::{apply_within, plan_edit_file, plan_write, Applied, BaseHash, EditFileRequest, TingClient, WriteRequest};
 use files::FilesError;
 use ting::{ChangedAnswer, ParseCheckAnswer, Part, RefusedPath, SymbolAnswer, TingError};
 
@@ -76,7 +76,7 @@ fn edit_file_crlf_round_trip() {
     };
     let current = files::read_current(&target).unwrap();
     let plan = plan_edit_file(&dir.0, "a.txt", &request, current.as_deref(), &ting).unwrap();
-    let result = apply(&dir.0, &target, &plan, &ting).unwrap();
+    let result = apply_within(&dir.0, None, &target, &plan, &ting).unwrap();
     assert_eq!(fs::read(&target).unwrap(), b"a\r\nB\r\n");
     assert_eq!(result, Applied { note: None, ting_told: true });
     assert_eq!(*ting.calls.borrow(), vec![vec!["a.txt".to_owned()]]);
@@ -109,12 +109,12 @@ fn check_write(case: WriteCase) {
     }
     if matches!(case, WriteCase::Appeared) {
         fs::write(&target, b"appeared").unwrap();
-        assert!(matches!(apply(&dir.0, &target, &plan, &ting), Err(FilesError::Exists { .. })));
+        assert!(matches!(apply_within(&dir.0, None, &target, &plan, &ting), Err(FilesError::Exists { .. })));
         assert_eq!(fs::read(&target).unwrap(), b"appeared");
         assert!(ting.calls.borrow().is_empty());
         return;
     }
-    let result = apply(&dir.0, &target, &plan, &ting).unwrap();
+    let result = apply_within(&dir.0, None, &target, &plan, &ting).unwrap();
     assert_eq!(fs::read(&target).unwrap(), b"new content\n");
     let (note, told, calls) = match case {
         WriteCase::Create => (None, true, vec![vec!["a.txt".to_owned()]]),
@@ -153,7 +153,7 @@ fn apply_within_refuses_outside_walls() {
     };
     let plan = plan_write(&dir.0, "outside.txt", &request, None, &ting).unwrap();
     assert!(matches!(
-        edits::apply_within(&dir.0, Some("crates/edits"), &target, &plan, &ting),
+        apply_within(&dir.0, Some("crates/edits"), &target, &plan, &ting),
         Err(FilesError::Refused { path, reason })
             if path == target && reason == "outside the zone walls: outside.txt"
     ));
@@ -177,7 +177,7 @@ fn apply_refuses_link_outside_root() {
     };
     let plan = plan_write(&dir.0, "link.txt", &request, Some(b"original bytes"), &ting).unwrap();
     assert!(matches!(
-        apply(&dir.0, &target, &plan, &ting),
+        apply_within(&dir.0, None, &target, &plan, &ting),
         Err(FilesError::Refused { path, reason })
             if path == target && reason == "outside the repository root: link.txt"
     ));

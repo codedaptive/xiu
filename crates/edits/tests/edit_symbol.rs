@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use edits::{apply, plan_edit_symbol, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
+use edits::{apply_within, plan_edit_symbol, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
 use ting::{ChangedAnswer, FoundSymbol, ParseCheckAnswer, Part, SymbolAnswer, SymbolPlace, TingError};
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
@@ -88,7 +88,7 @@ fn check_edit_symbol(case: Case) {
         Case::RoundTrip => {
             let plan = result.unwrap();
             assert_eq!(plan.entry.path, "src/a.rs");
-            assert_eq!(apply(&dir.0, &target, &plan, &ting).unwrap(), Applied { note: None, ting_told: true });
+            assert_eq!(apply_within(&dir.0, None, &target, &plan, &ting).unwrap(), Applied { note: None, ting_told: true });
             assert_eq!(fs::read(&target).unwrap(), b"fn a() {\r\n    2\r\n}\r\n");
             assert_eq!(*ting.calls.borrow(), vec![vec!["src/a.rs".to_owned()]]);
         }
