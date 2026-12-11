@@ -5,5 +5,5 @@ use std::path::Path;
 
 /// Stops at the first record it cannot recover; the records undone before it stay undone and are listed.
 pub fn recover_report(root: &Path) -> RecoveryReport {
-    undo_pending(root, false)
+    undo_pending(root, None, false)
 }

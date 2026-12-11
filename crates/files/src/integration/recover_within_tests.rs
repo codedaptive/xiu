@@ -20,8 +20,9 @@ fn recover_within_restores_link_and_sweeps_target_temp() {
     symlink(&target, &link).unwrap();
     fs::write(&temp, b"temp").unwrap();
 
-    let recovered = recover_within(root, None).unwrap();
-    assert_eq!(recovered, vec![Recovered {
+    let report = recover_within(root, None);
+    assert!(report.stopped.is_none(), "stopped: {:?}", report.stopped);
+    assert_eq!(report.recovered, vec![Recovered {
         batch_id: "p".into(), action: RecoveryAction::Undone, files: vec![PathBuf::from("link.txt")],
     }]);
     assert_eq!(fs::read(&target).unwrap(), b"old\n");
