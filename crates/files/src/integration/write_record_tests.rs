@@ -19,7 +19,7 @@ fn write_record_cases() {
             fs::create_dir(dir.path().join(".xiu")).unwrap();
             fs::write(dir.path().join(".xiu/.gitignore"), text).unwrap();
         }
-        write_record(dir.path(), None, &record).unwrap();
+        write_record(dir.path(), &record).unwrap();
         let saved = fs::read(dir.path().join(format!(".xiu/batches/{id}.json"))).unwrap();
         let json: serde_json::Value = serde_json::from_slice(&saved).unwrap();
         assert_eq!(json, serde_json::json!({"batch_id": id, "state": "done", "files": []}), "{name}");

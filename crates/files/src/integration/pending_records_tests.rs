@@ -1,6 +1,7 @@
 //! pending_records: only pending `*.json` records, in path order; a missing folder gives none; a bad record is refused.
 
 use crate::batch::pending_records;
+use crate::walls::Fence;
 use super::scratch_dir_tests::ScratchDir;
 use crate::FilesError;
 use std::fs;
@@ -28,7 +29,7 @@ fn pending_records_cases() {
                 fs::write(folder.join(file), text).unwrap();
             }
         }
-        let found = pending_records(dir.path(), None).map_err(|error| match error {
+        let found = pending_records(dir.path(), Fence { walls: None }).map_err(|error| match error {
             FilesError::Refused { path, reason } => {
                 format!("refused {}: {reason}", path.strip_prefix(&folder).unwrap().display())
             }

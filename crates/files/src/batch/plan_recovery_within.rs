@@ -7,5 +7,5 @@ use std::path::Path;
 
 /// `walls` is the CODETEAM_ZONE_WALLS value from the caller. The stop names its path relative to `root`.
 pub fn plan_recovery_within(root: &Path, walls: Option<&str>) -> RecoveryReport {
-    undo_pending(root, Some(Fence { walls }), true)
+    undo_pending(root, Fence { walls }, true)
 }

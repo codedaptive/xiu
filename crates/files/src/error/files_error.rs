@@ -15,7 +15,7 @@ pub enum FilesError {
     /// A file's hash is not the one given (cli exit 4). `None` means the file is absent.
     Stale { path: PathBuf, expected: Option<String>, found: Option<String> },
     /// The call is refused (cli exit 1); `reason` names what blocked it. A refused batch, undo or record is left
-    /// unchanged; records `recover` undid before the refusal stay undone.
+    /// unchanged; records `recover_within` undid before the refusal stay undone.
     Refused { path: PathBuf, reason: String },
 }
 

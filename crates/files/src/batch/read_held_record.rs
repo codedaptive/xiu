@@ -6,8 +6,8 @@ use crate::walls::Fence;
 use crate::FilesError;
 use std::path::Path;
 
-/// `written` is the record's as-written path, `root/.xiu/batches/<name>.json`. Without a fence (the deprecated
-/// unfenced forms) it is read as given. With a fence the record is read from the folder batches_folder resolves and
+/// `written` is the record's as-written path, `root/.xiu/batches/<name>.json`. Without a fence (done_changes) it is
+/// read as given. With a fence the record is read from the folder batches_folder resolves and
 /// held to the root (a refusal there is returned as is); a record file that is itself a symlink is Refused, never
 /// followed. Every error from the read names `written`. None when there is no record.
 pub(crate) fn read_held_record(
@@ -22,7 +22,7 @@ pub(crate) fn read_held_record(
     let Some(name) = written.file_name() else {
         return Err(refused("names no batch record"));
     };
-    let held = batches_folder(root, fence)?.join(name);
+    let held = batches_folder(root)?.join(name);
     // A missing file, or one symlink_metadata cannot read, is left to read_record to answer.
     if std::fs::symlink_metadata(&held).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
         return Err(refused("is a symlink; a batch record is never followed"));

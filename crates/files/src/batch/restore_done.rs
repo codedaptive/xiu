@@ -1,5 +1,5 @@
-//! restore_done: the body undo_batch, plan_undo and their `_within` forms share; put back what a finished batch
-//! changed, or with dry_run say what that would do.
+//! restore_done: the body undo_batch_within and plan_undo_within share; put back what a finished batch changed, or
+//! with dry_run say what that would do.
 
 use super::{done_record, BatchOutcome};
 use crate::record::restore_record;
@@ -11,7 +11,7 @@ use std::path::Path;
 /// left to put back answers `already_done`.
 pub(crate) fn restore_done(
     root: &Path,
-    fence: Option<Fence<'_>>,
+    fence: Fence<'_>,
     batch_id: &str,
     dry_run: bool,
 ) -> Result<BatchOutcome, FilesError> {

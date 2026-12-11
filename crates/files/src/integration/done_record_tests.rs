@@ -2,6 +2,7 @@
 
 use crate::batch::done_record;
 use crate::record::BatchState;
+use crate::walls::Fence;
 use super::scratch_dir_tests::ScratchDir;
 use crate::FilesError;
 use std::fs;
@@ -24,7 +25,7 @@ fn done_record_cases() {
             fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
             fs::write(dir.path().join(format!(".xiu/batches/{ID}.json")), text).unwrap();
         }
-        let found = done_record(dir.path(), None, id).map(|record| (record.batch_id, record.state)).map_err(|error| match error {
+        let found = done_record(dir.path(), Fence { walls: None }, id).map(|record| (record.batch_id, record.state)).map_err(|error| match error {
             FilesError::Refused { reason, .. } => reason,
             other => format!("{other:?}"),
         });

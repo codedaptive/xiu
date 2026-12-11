@@ -1,6 +1,6 @@
-//! prepare_batch: refuse a path check_batch_path refuses, or with a fence one outside the root or walls, under a
-//! file, or needing a folder above the walls, then recognise a repeat, or check every item against the disk and build
-//! the batch's pending record.
+//! prepare_batch: refuse a path check_batch_path refuses, or one outside the root or walls, under a file, or needing
+//! a folder above the walls, then recognise a repeat, or check every item against the disk and build the batch's
+//! pending record.
 
 use super::{finished_record, BatchItem, BatchOutcome};
 use crate::record::{check_batch_path, to_hex};
@@ -17,13 +17,13 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 /// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
-/// checked before the disk is read, so a refused path reads nothing. With a fence every path is also resolved
-/// against the root and walls, and its parents checked as apply's forms check them, before any record or file is
-/// read, so a path under a file or a folder above the walls is Refused here as apply would refuse it. The repeat
+/// checked before the disk is read, so a refused path reads nothing. Every path is also resolved against the root
+/// and walls, and its parents checked as apply's forms check them, before any record or file is read, so a path
+/// under a file or a folder above the walls is Refused here as apply would refuse it. The repeat
 /// check reads each recorded side only after resolving it against the root and walls; the first refusal wins.
 pub(crate) fn prepare_batch(
     root: &Path,
-    fence: Option<Fence<'_>>,
+    fence: Fence<'_>,
     canonical: &[u8],
     items: &[BatchItem],
 ) -> Result<(BatchRecord, BatchOutcome), FilesError> {
@@ -31,11 +31,9 @@ pub(crate) fn prepare_batch(
     for change in &changes {
         std::iter::once(&change.path).chain(&change.destination).try_for_each(|path| check_batch_path(path))?;
     }
-    if let Some(Fence { walls }) = fence {
-        changes.iter().try_for_each(|change| resolve_change(root, walls, change))?;
-    }
+    changes.iter().try_for_each(|change| resolve_change(root, fence.walls, change))?;
     let batch_id = hash_bytes(canonical);
-    if let Some(record) = finished_record(root, fence, &batch_id)? {
+    if let Some(record) = finished_record(root, Some(fence), &batch_id)? {
         return Ok((record, BatchOutcome { batch_id, files: changes, already_done: true }));
     }
     refuse_named_twice(&changes)?;
@@ -92,8 +90,8 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
 /// Off Unix a symlink item is Refused: its batch could not make the
 /// link again to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with
 /// nothing at its path.
-fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Result<RecordFile, FilesError> {
-    let location = read_location(root, fence, &change.path, change.op == RecordOp::Write)?;
+fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
+    let location = read_location(root, Some(fence), &change.path, change.op == RecordOp::Write)?;
     let (old_bytes, link) = read_old(&location, change.op)?;
     if cfg!(not(unix)) && link.is_some() {
         return Err(link_unsupported(&change.path));

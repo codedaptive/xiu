@@ -13,7 +13,7 @@ pub fn plan_batch_within(
     canonical: &[u8],
     items: &[BatchItem],
 ) -> Result<BatchOutcome, FilesError> {
-    prepare_batch(root, Some(Fence { walls }), canonical, items)
+    prepare_batch(root, Fence { walls }, canonical, items)
         .map(|(_, outcome)| outcome)
         .map_err(|error| relative_error(root, error))
 }
