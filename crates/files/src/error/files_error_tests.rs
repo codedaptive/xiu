@@ -16,7 +16,12 @@ fn files_error_display() {
             },
             "could not rename onto /w/a.rs: boom",
         ),
-        ("exists", FilesError::Exists { path: PathBuf::from("/w/a.rs") }, "/w/a.rs already exists"),
+        ("exists", FilesError::Exists { path: PathBuf::from("/w/a.rs"), folder: false }, "/w/a.rs already exists"),
+        (
+            "exists folder",
+            FilesError::Exists { path: PathBuf::from("/w/a"), folder: true },
+            "/w/a already exists as a folder",
+        ),
         ("missing", FilesError::Missing { path: PathBuf::from("/w/a.rs") }, "/w/a.rs does not exist"),
         (
             "stale, both hashes",

@@ -97,9 +97,14 @@ pub enum BatchItem {
 pub struct BatchOutcome { pub batch_id: String, pub files: Vec<FileChange>, pub already_done: bool }
 pub struct Recovered { pub batch_id: String, pub action: RecoveryAction, pub files: Vec<PathBuf> }
 pub enum RecoveryAction { Undone }
-pub struct Kept { pub batch_id: String, pub paths: Vec<PathBuf> }
+pub struct Kept { pub batch_id: String, pub paths: Vec<PathBuf>, pub sides: Vec<KeptSide> }
+pub struct KeptSide { pub path: PathBuf, pub link: bool, pub op: KeptOp }
+pub enum KeptOp { Delete, MoveSource, MoveDestination, Write }
 pub struct RecoveryReport { pub recovered: Vec<Recovered>, pub kept: Vec<Kept>, pub stopped: Option<FilesError> }
-impl Kept { pub fn new(batch_id: impl Into<String>, paths: Vec<PathBuf>) -> Self }
+impl Kept {
+    pub fn new(batch_id: impl Into<String>, paths: Vec<PathBuf>) -> Self
+    pub fn with_sides(batch_id: impl Into<String>, paths: Vec<PathBuf>, sides: Vec<KeptSide>) -> Self
+}
 impl RecoveryReport { pub fn new(recovered: Vec<Recovered>, kept: Vec<Kept>, stopped: Option<FilesError>) -> Self }
 pub fn plan_batch_within(
     root: &Path, walls: Option<&str>, canonical: &[u8], items: &[BatchItem],
@@ -181,8 +186,13 @@ In the `_within` forms with walls, a record is kept whole and listed in `kept` o
 destination outside the walls and every one of its paths resolves inside the root. Nothing of a kept record is
 restored, swept or deleted, and its record file stays. `RecoveryReport.kept` lists kept records in the order of their
 record file names (`BATCHID.json`, sorted); within a record, its outside paths in the order its files list them.
-`Kept::new(batch_id, paths)` and `RecoveryReport::new(recovered, kept, stopped)` build the two values field for field,
-so a caller outside the crate can make them, for instance in a test.
+`Kept.sides` lists every side of the kept record, the sides inside the walls included, in the order the record's files
+list them: one `KeptSide` per write and delete, and two per move (`MoveSource`, then `MoveDestination`). Each side has
+its root-relative `path`, `link` (true when the record file names a link; a move's destination inherits it) and `op`.
+`KeptOp` serialises in snake_case: `delete`, `move_source`, `move_destination`, `write`. `Kept::with_sides(batch_id,
+paths, sides)`, which recovery uses, and `RecoveryReport::new(recovered, kept, stopped)` build the values field for
+field, so a caller outside the crate can make them, for instance in a test. `Kept::new(batch_id, paths)` builds a
+`Kept` for a test, with empty `sides`.
 Recovery goes on to the next record. A record with a path outside the root, or an unreadable record, is `Refused`,
 not kept.
 `kept` is empty without walls and in the unfenced forms. Off Unix, a link record that is not kept is planned before any
@@ -252,13 +262,15 @@ exactly.
 ```rust
 pub enum FilesError {
     Disk { path: PathBuf, action: &'static str, source: std::io::Error },
-    Exists { path: PathBuf },
+    Exists { path: PathBuf, folder: bool },
     Missing { path: PathBuf },
     Stale { path: PathBuf, expected: Option<String>, found: Option<String> },
     Refused { path: PathBuf, reason: String },
 }
 ```
-`FilesError::exists(path)` builds `Exists { path }`; the variant and its message are unchanged.
+`FilesError::exists(path)` builds `Exists { path, folder: false }`; `FilesError::exists_folder(path)` builds
+`Exists { path, folder: true }` for a folder at a Create or batch Move destination (a symlink to a folder is not one).
+Display is "PATH already exists" when `folder` is false and "PATH already exists as a folder" when it is true.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
 the path in the reason (its Display names the path). `Stale` is a file whose hash is not the one given (exit 4); `None`

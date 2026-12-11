@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 fn project(error: &FilesError) -> (&'static str, String, String) {
     match error {
         FilesError::Disk { path, action, source } => ("Disk", show(path), format!("{action}; {source}")),
-        FilesError::Exists { path } => ("Exists", show(path), String::new()),
+        FilesError::Exists { path, folder } => ("Exists", show(path), if *folder { "folder" } else { "" }.to_string()),
         FilesError::Missing { path } => ("Missing", show(path), String::new()),
         FilesError::Stale { path, expected, found } => ("Stale", show(path), format!("{expected:?} {found:?}")),
         FilesError::Refused { path, reason } => ("Refused", show(path), reason.clone()),
@@ -34,7 +34,8 @@ fn relative_error_cases() {
     let cases = [
         ("disk under root", disk("/r/a/b.txt"), ("Disk", "a/b.txt", "write; disk full")),
         ("root itself", disk("/r"), ("Disk", ".", "write; disk full")),
-        ("exists", FilesError::Exists { path: PathBuf::from("/r/x") }, ("Exists", "x", "")),
+        ("exists", FilesError::Exists { path: PathBuf::from("/r/x"), folder: false }, ("Exists", "x", "")),
+        ("exists folder", FilesError::Exists { path: PathBuf::from("/r/x"), folder: true }, ("Exists", "x", "folder")),
         ("missing", FilesError::Missing { path: PathBuf::from("/r/x") }, ("Missing", "x", "")),
         (
             "stale",

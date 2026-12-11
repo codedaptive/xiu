@@ -19,6 +19,7 @@ pub(crate) mod read_location;
 mod resolve_path;
 pub(crate) mod resolve_target;
 mod target_op;
+pub(crate) mod under_a_file;
 mod write_atomic;
 pub(crate) mod write_atomic_made;
 mod write_atomic_within;

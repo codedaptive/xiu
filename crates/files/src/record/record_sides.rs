@@ -52,5 +52,5 @@ fn old_bytes(file: &RecordFile) -> Result<Option<Vec<u8>>, FilesError> {
 }
 
 fn unreadable(file: &RecordFile) -> FilesError {
-    FilesError::Refused { path: file.path.clone(), reason: "unreadable batch record".to_string() }
+    FilesError::refused(&file.path, "unreadable batch record")
 }

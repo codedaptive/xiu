@@ -17,7 +17,7 @@ pub(crate) fn relative_error(root: &Path, error: FilesError) -> FilesError {
     };
     match error {
         FilesError::Disk { path, action, source } => FilesError::Disk { path: relative(path), action, source },
-        FilesError::Exists { path } => FilesError::exists(relative(path)),
+        FilesError::Exists { path, folder } => FilesError::Exists { path: relative(path), folder },
         FilesError::Missing { path } => FilesError::Missing { path: relative(path) },
         FilesError::Stale { path, expected, found } => FilesError::Stale { path: relative(path), expected, found },
         FilesError::Refused { path, reason } => FilesError::Refused { path: relative(path), reason },

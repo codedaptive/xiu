@@ -2,7 +2,7 @@
 //! Under walls a record is kept whole only when it names a path outside the walls and every path it names resolves
 //! inside the root; a record with a path outside the root, or an unreadable one, is Refused.
 
-use super::{outside_walls, pending_records, recover_record, relative_error, Kept, RecoveryReport};
+use super::{kept_sides, outside_walls, pending_records, recover_record, relative_error, Kept, RecoveryReport};
 use crate::record::{record_sides, BatchRecord};
 use crate::walls::Fence;
 use crate::write::resolve_target::resolve_target;
@@ -58,7 +58,7 @@ fn kept(root: &Path, fence: Option<Fence<'_>>, record: &BatchRecord) -> Option<K
     sides
         .iter()
         .all(|side| resolve_target(root, None, &side.path, !side.link_hashed).is_ok())
-        .then(|| Kept::new(record.batch_id.clone(), outside))
+        .then(|| Kept::with_sides(record.batch_id.clone(), outside, kept_sides(record)))
 }
 
 /// Off Unix a link cannot be made again, so every record recovery would undo that holds a link is first planned (a

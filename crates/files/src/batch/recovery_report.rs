@@ -8,8 +8,8 @@ use crate::FilesError;
 pub struct RecoveryReport {
     /// The pending records undone (or, in a plan, that would be) before the stop, in record order.
     pub recovered: Vec<Recovered>,
-    /// The pending records left whole because they name a path outside the walls given, each with its outside paths,
-    /// in record order; always empty without walls.
+    /// The pending records left whole because they name a path outside the walls given, each with its outside paths
+    /// and every side, in record order; always empty without walls.
     pub kept: Vec<Kept>,
     /// What stopped recovery: a Refused (exit 1) or a Disk error (exit 5), its path relative to the root; None when
     /// every pending record was recovered or kept.

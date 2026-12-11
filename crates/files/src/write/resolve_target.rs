@@ -33,7 +33,7 @@ pub(crate) fn resolve_target(
         return Ok(location);
     }
     let target = fs::canonicalize(&location).map_err(|source| match source.kind() {
-        ErrorKind::NotFound | ErrorKind::NotADirectory => refused(path, "is a dangling symlink".to_string()),
+        ErrorKind::NotFound | ErrorKind::NotADirectory => FilesError::refused(path, "is a dangling symlink"),
         _ => FilesError::Disk { path: path.to_path_buf(), action: "resolve", source },
     })?;
     check_inside(&canonical_root, root, walls, path, &target)?;
@@ -45,7 +45,7 @@ pub(crate) fn resolve_target(
 fn locate(root: &Path, path: &Path) -> Result<PathBuf, FilesError> {
     let full = root.join(path);
     let (Some(parent), Some(name)) = (full.parent(), full.file_name()) else {
-        return Err(refused(path, "has no file name".to_string()));
+        return Err(FilesError::refused(path, "has no file name"));
     };
     // The root exists (it was canonicalised first) and is an ancestor of any path under it, and an absolute path's
     // ancestors end at the filesystem root; if none canonicalises, the path is refused as outside the root.
@@ -57,7 +57,7 @@ fn locate(root: &Path, path: &Path) -> Result<PathBuf, FilesError> {
         }
         if fs::symlink_metadata(ancestor).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
             let shown = ancestor.strip_prefix(root).unwrap_or(ancestor);
-            return Err(refused(path, format!("is under a dangling symlink: {}", slash_path(shown))));
+            return Err(FilesError::refused(path, format!("is under a dangling symlink: {}", slash_path(shown))));
         }
     }
     let Some((mut location, ancestor)) = found else {
@@ -68,7 +68,7 @@ fn locate(root: &Path, path: &Path) -> Result<PathBuf, FilesError> {
         match component {
             Component::Normal(part) => location.push(part),
             Component::CurDir => {}
-            _ => return Err(refused(path, "climbs out of its folder with \"..\"".to_string())),
+            _ => return Err(FilesError::refused(path, "climbs out of its folder with \"..\"")),
         }
     }
     location.push(name);
@@ -88,11 +88,11 @@ fn check_inside(
     };
     match (relative.to_str(), walls) {
         (Some(_), _) => check_walls(walls, &[slash_path(relative)]).map_err(|err| match err {
-            FilesError::Refused { reason, .. } => refused(path, reason),
+            FilesError::Refused { reason, .. } => FilesError::refused(path, reason),
             other => other,
         }),
         // The walls matcher reads UTF-8 only, so a name it cannot read is refused rather than let through.
-        (None, Some(_)) => Err(refused(path, format!("outside the zone walls: {}", slash_path(relative)))),
+        (None, Some(_)) => Err(FilesError::refused(path, format!("outside the zone walls: {}", slash_path(relative)))),
         (None, None) => Ok(()),
     }
 }
@@ -101,9 +101,5 @@ fn check_inside(
 /// way with "/" separators unless it climbs or is absolute.
 fn outside_root(root: &Path, path: &Path) -> FilesError {
     let shown = if path.is_absolute() { path.strip_prefix(root).unwrap_or(path) } else { path };
-    refused(path, format!("outside the repository root: {}", slash_path(shown)))
-}
-
-fn refused(path: &Path, reason: String) -> FilesError {
-    FilesError::Refused { path: path.to_path_buf(), reason }
+    FilesError::refused(path, format!("outside the repository root: {}", slash_path(shown)))
 }

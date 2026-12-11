@@ -1,5 +1,6 @@
 //! prepare_batch: the pending record and changes for a write, move, delete and create; a repeat recognised, an
-//! undone batch prepared again; a path named twice, a missing path and a taken destination refused.
+//! undone batch prepared again; a path named twice, a missing path and a destination taken by a file or a folder
+//! refused.
 
 use crate::batch::{prepare_batch, BatchItem, BatchOutcome};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
@@ -78,12 +79,14 @@ fn prepare_batch_cases() {
         ("named twice", None, "old\n", vec![write("a.txt", some(OLD)), move_item("a.txt")], Err("refused a.txt: named twice in the batch")),
         ("delete absent", None, "old\n", vec![BatchItem::Delete { path: "x.txt".into(), old_hash: None }], Err("missing x.txt")),
         ("move onto a file", None, "old\n", vec![move_item("a.txt")], Err("exists a.txt")),
+        ("move onto a folder", None, "old\n", vec![move_item("f")], Err("exists folder f")),
     ];
     for (name, saved, a_text, items, expected) in cases {
         let dir = ScratchDir::new();
         for (path, text) in [("a.txt", a_text), ("m.txt", "old\n"), ("d.txt", "old\n")] {
             fs::write(dir.path().join(path), text).unwrap();
         }
+        fs::create_dir(dir.path().join("f")).unwrap();
         if let Some(saved) = saved {
             fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
             fs::write(dir.path().join(format!(".xiu/batches/{ID}.json")), serde_json::to_vec(saved).unwrap()).unwrap();
@@ -91,7 +94,7 @@ fn prepare_batch_cases() {
         let prepared = prepare_batch(dir.path(), None, b"batch", &items).map_err(|error| match error {
             FilesError::Refused { path, reason } => format!("refused {}: {reason}", path.display()),
             FilesError::Missing { path } => format!("missing {}", path.display()),
-            FilesError::Exists { path } => format!("exists {}", path.display()),
+            FilesError::Exists { path, folder } => format!("exists {}{}", if folder { "folder " } else { "" }, path.display()),
             other => format!("{other:?}"),
         });
         assert_eq!(prepared, expected.map_err(str::to_string), "{name}");

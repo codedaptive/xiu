@@ -18,7 +18,7 @@ pub(crate) fn read_held_record(
     if fence.is_none() {
         return read_record(written);
     }
-    let refused = |reason: &str| FilesError::Refused { path: written.to_path_buf(), reason: reason.to_string() };
+    let refused = |reason: &str| FilesError::refused(written, reason);
     let Some(name) = written.file_name() else {
         return Err(refused("names no batch record"));
     };
@@ -28,7 +28,7 @@ pub(crate) fn read_held_record(
         return Err(refused("is a symlink; a batch record is never followed"));
     }
     read_record(&held).map_err(|error| match error {
-        FilesError::Refused { reason, .. } => FilesError::Refused { path: written.to_path_buf(), reason },
+        FilesError::Refused { reason, .. } => FilesError::refused(written, reason),
         FilesError::Disk { action, source, .. } => FilesError::Disk { path: written.to_path_buf(), action, source },
         other => other,
     })
