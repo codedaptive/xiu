@@ -78,6 +78,18 @@ fn python_import_edits_rows() {
             Ok(vec![rep(2, NEW), del(3), del(4)]),
         ),
         ("plain import untouched", vec![(1, "import pkg.old")], vec![], Ok(vec![ins(1, NEW)])),
+        (
+            "dotted plain import beside old import",
+            vec![(1, "import a.b"), (2, "from pkg.old import receipt")],
+            vec![],
+            Ok(vec![rep(2, "from pkg.new import receipt")]),
+        ),
+        (
+            "multiple plain imports beside old import",
+            vec![(1, "import a, b"), (2, "from pkg.old import receipt")],
+            vec![],
+            Ok(vec![rep(2, "from pkg.new import receipt")]),
+        ),
         ("glob", vec![(1, "from pkg.old import *")], vec![], refused(1, "a glob import")),
         ("relative", vec![(4, "from .old import receipt")], vec![], refused(4, "a relative import")),
         ("future", vec![(1, "from __future__ import receipt")], vec![], refused(1, "a __future__ import")),
@@ -125,6 +137,12 @@ fn python_import_edits_rows() {
             refused(1, "a different item of the same name"),
         ),
         ("plain import of the name", vec![(1, "import os"), (2, "import receipt")], vec![], refused(2, SAME)),
+        (
+            "plain import of the name beside old import",
+            vec![(1, "from pkg.old import receipt"), (2, "import receipt")],
+            vec![],
+            refused(2, "a different item of the same name"),
+        ),
         ("plain import aliased to the name", vec![(3, "import x as receipt")], vec![], refused(3, SAME)),
         ("dotted plain import aliased to the name", vec![(1, "import os, a.b as receipt")], vec![], refused(1, SAME)),
         (
@@ -156,8 +174,13 @@ fn python_import_edits_rows() {
                 .map(|(line, text)| ImportLine {
                     line,
                     text: text.to_string(),
-                    names: Vec::new(),
-                    from: String::new(),
+                    names: match text {
+                        "import a.b" => vec!["a.b".to_string()],
+                        "import a, b" => vec!["a".to_string(), "b".to_string()],
+                        "import receipt" | "from pkg.old import receipt" => vec!["receipt".to_string()],
+                        _ => Vec::new(),
+                    },
+                    from: text.strip_prefix("from ").and_then(|s| s.split_whitespace().next()).map(str::to_string),
                 })
                 .collect();
             let file = file_of(&imports, &lines);

@@ -12,6 +12,7 @@ pub struct ImportLine {
     pub text: String,
     /// The names the import brings in.
     pub names: Vec<String>,
-    /// The module the import imports from.
-    pub from: String,
+    /// `None` for an import with no `from` clause (a Python plain import: `import a.b`, `import a, b`); the module
+    /// path as Ting gives it otherwise.
+    pub from: Option<String>,
 }

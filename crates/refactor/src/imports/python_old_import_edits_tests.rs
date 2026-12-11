@@ -42,7 +42,7 @@ fn python_old_import_edits_rows() {
         ),
     ];
     for (name, line, text, have_new, expected) in rows {
-        let import = ImportLine { line, text: text.to_string(), names: Vec::new(), from: String::new() };
+        let import = ImportLine { line, text: text.to_string(), names: Vec::new(), from: Some("pkg.old".to_string()) };
         let from = parse_python_from(&import).expect(name);
         let pos = from.names.iter().position(|n| n.name == "receipt").expect(name);
         assert_eq!(python_old_import_edits(line, &from, pos, have_new, NEW), Ok(expected), "{name}");

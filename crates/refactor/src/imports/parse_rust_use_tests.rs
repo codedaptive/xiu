@@ -61,7 +61,7 @@ fn parse_rust_use_rows() {
                 line: 4,
                 text: text.to_string(),
                 names: Vec::new(),
-                from: String::new(),
+                from: None,
             };
             let answer = parse_rust_use(&import);
             (answer != expected).then(|| format!("row {row:?}: {answer:?} != {expected:?}"))

@@ -15,7 +15,7 @@ fn import(line: usize, text: &str, names: &[&str], from: &str) -> ImportLine {
         line,
         text: text.to_string(),
         names: names.iter().map(|name| name.to_string()).collect(),
-        from: from.to_string(),
+        from: Some(from.to_string()),
     }
 }
 

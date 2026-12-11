@@ -44,7 +44,7 @@ fn rust_old_use_edits_rows() {
         ),
     ];
     for (name, text, mut bound, bound_after, expected) in rows {
-        let import = ImportLine { line: 3, text: text.to_string(), names: vec![], from: String::new() };
+        let import = ImportLine { line: 3, text: text.to_string(), names: vec![], from: Some("crate::old".to_string()) };
         let parsed = parse_rust_use(&import).expect("a readable use");
         let entry = parsed.names.iter().find(|entry| entry.name == "receipt").cloned().expect("receipt named");
         let file = ["", "", text];

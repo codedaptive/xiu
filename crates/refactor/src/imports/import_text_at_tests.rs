@@ -37,7 +37,7 @@ fn import_text_at_rows() {
         ("Ting's text trimmed", 1, "  from m import x", &["from m import x  # noqa"], Ok("from m import x  # noqa")),
     ];
     for (name, line, text, file, expected) in rows {
-        let (names, from) = (vec!["b".to_string()], "a".to_string());
+        let (names, from) = (vec!["b".to_string()], Some("a".to_string()));
         let import = ImportLine { line, text: text.to_string(), names, from };
         let expected = expected.map(|text| ImportLine { text: text.to_string(), ..import.clone() });
         assert_eq!(import_text_at(&import, file), expected, "{name}");
