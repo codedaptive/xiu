@@ -1,24 +1,31 @@
-//! prepare_batch: refuse a path check_batch_path refuses, then recognise a repeat, or check every item against the
-//! disk and build the batch's pending record.
+//! prepare_batch: refuse a path check_batch_path refuses, or with a fence one outside the root or walls, then
+//! recognise a repeat, or check every item against the disk and build the batch's pending record.
 
 use super::{BatchItem, BatchOutcome};
 use crate::record::{check_batch_path, current_hash, read_record, record_path, record_sides, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
+use crate::walls::Fence;
+use crate::write::resolve_target::resolve_target;
 use crate::{hash_bytes, read_current, FilesError};
 use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 /// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
-/// checked before the disk is read, so a refused path reads nothing.
+/// checked before the disk is read, so a refused path reads nothing. With a fence every path is also resolved
+/// against the root and walls before any record or file is read; the first refusal wins.
 pub(crate) fn prepare_batch(
     root: &Path,
+    fence: Option<Fence<'_>>,
     canonical: &[u8],
     items: &[BatchItem],
 ) -> Result<(BatchRecord, BatchOutcome), FilesError> {
     let changes: Vec<FileChange> = items.iter().map(item_change).collect();
     for change in &changes {
         std::iter::once(&change.path).chain(&change.destination).try_for_each(|path| check_batch_path(path))?;
+    }
+    if let Some(Fence { walls }) = fence {
+        changes.iter().try_for_each(|change| resolve_change(root, walls, change))?;
     }
     let batch_id = hash_bytes(canonical);
     if let Some(record) = finished_record(root, &batch_id)? {
@@ -40,6 +47,13 @@ fn item_change(item: &BatchItem) -> FileChange {
         BatchItem::Delete { path, old_hash } => (RecordOp::Delete, path, None, old_hash, None),
     };
     FileChange { op, path: path.clone(), destination, old_hash: old_hash.clone(), new_hash }
+}
+
+/// A written path and a Move's destination are followed through a symlink to the file they would reach; a Move's
+/// source and a Delete's path are removed themselves, so only their own location is checked.
+fn resolve_change(root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
+    resolve_target(root, walls, &change.path, change.op == RecordOp::Write)?;
+    change.destination.iter().try_for_each(|destination| resolve_target(root, walls, destination, true).map(drop))
 }
 
 /// The batch's record when it is done and every path it changed still holds what the batch left there.

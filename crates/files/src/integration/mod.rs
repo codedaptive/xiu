@@ -2,6 +2,7 @@
 //! integration group, not the unit group.
 
 mod apply_batch_tests;
+mod apply_batch_within_tests;
 mod apply_item_tests;
 mod create_atomic_tests;
 mod create_atomic_within_tests;
@@ -19,6 +20,7 @@ mod read_current_tests;
 mod read_record_tests;
 mod recover_record_tests;
 mod recover_tests;
+mod recover_within_tests;
 mod restore_record_tests;
 mod restore_side_tests;
 mod scratch_dir_tests;

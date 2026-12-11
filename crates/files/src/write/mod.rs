@@ -6,7 +6,7 @@ pub(crate) mod create_atomic_with;
 mod create_atomic_within;
 mod delete_file;
 mod delete_file_within;
-mod resolve_target;
+pub(crate) mod resolve_target;
 mod write_atomic;
 mod write_atomic_within;
 pub(crate) mod write_temp;

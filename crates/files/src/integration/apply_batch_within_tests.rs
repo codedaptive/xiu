@@ -1,0 +1,104 @@
+use super::scratch_dir_tests::ScratchDir;
+use crate::{apply_batch_within, BatchItem, FilesError};
+use std::fs;
+#[cfg(unix)]
+use std::os::unix::fs::symlink;
+use std::path::PathBuf;
+
+const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee"; // "old\n"
+
+#[test]
+fn apply_batch_within_cases() {
+    let cases = [
+        "two writes across walls",
+        #[cfg(unix)]
+        "write through link inside root",
+        #[cfg(unix)]
+        "write through link outside root",
+        "move destination outside walls",
+    ];
+    let mut failed = Vec::new();
+    for name in cases {
+        if std::panic::catch_unwind(|| {
+            let dir = ScratchDir::new();
+            let root = dir.path();
+            fs::create_dir(root.join("in")).unwrap();
+            fs::create_dir(root.join("out")).unwrap();
+            #[cfg(unix)]
+            let outside = ScratchDir::new();
+            let (walls, items) = match name {
+                "two writes across walls" => (Some("in"), vec![
+                    BatchItem::Write { path: "in/x".into(), old_hash: None, bytes: b"new\n".to_vec() },
+                    BatchItem::Write { path: "out/x".into(), old_hash: None, bytes: b"new\n".to_vec() },
+                ]),
+                #[cfg(unix)]
+                "write through link inside root" | "write through link outside root" => {
+                    let target = if name == "write through link inside root" {
+                        root.join("in/target")
+                    } else {
+                        outside.path().join("target")
+                    };
+                    fs::write(&target, b"old\n").unwrap();
+                    symlink(&target, root.join("in/link")).unwrap();
+                    (None, vec![BatchItem::Write {
+                        path: "in/link".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec(),
+                    }])
+                }
+                "move destination outside walls" => {
+                    fs::write(root.join("in/source"), b"old\n").unwrap();
+                    (Some("in"), vec![BatchItem::Move {
+                        path: "in/source".into(), destination: "out/x".into(), old_hash: Some(OLD.into()),
+                    }])
+                }
+                _ => unreachable!(),
+            };
+            let outcome = apply_batch_within(root, walls, b"batch", &items);
+            match name {
+                "two writes across walls" | "move destination outside walls" => match outcome {
+                    Err(FilesError::Refused { path, reason }) => {
+                        assert_eq!(path, PathBuf::from("out/x"), "{name}");
+                        assert!(reason.starts_with("outside the zone walls: "), "{name}: {reason}");
+                    }
+                    other => panic!("{name}: expected Refused, got {other:?}"),
+                },
+                #[cfg(unix)]
+                "write through link outside root" => match outcome {
+                    Err(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from("in/link"), "{name}"),
+                    other => panic!("{name}: expected Refused, got {other:?}"),
+                },
+                #[cfg(unix)]
+                "write through link inside root" => assert!(outcome.is_ok(), "{name}: {outcome:?}"),
+                _ => unreachable!(),
+            }
+            match name {
+                "two writes across walls" => {
+                    assert!(!root.join("in/x").exists(), "{name}");
+                    assert!(!root.join("out/x").exists(), "{name}");
+                    let batches = root.join(".xiu/batches");
+                    assert!(!batches.exists() || fs::read_dir(batches).unwrap().next().is_none(), "{name}");
+                }
+                "move destination outside walls" => {
+                    assert_eq!(fs::read(root.join("in/source")).unwrap(), b"old\n", "{name}");
+                    assert!(!root.join("out/x").exists(), "{name}");
+                }
+                #[cfg(unix)]
+                "write through link inside root" | "write through link outside root" => {
+                    let link = root.join("in/link");
+                    let target = if name == "write through link inside root" {
+                        root.join("in/target")
+                    } else {
+                        outside.path().join("target")
+                    };
+                    assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "{name}");
+                    assert_eq!(fs::read_link(link).unwrap(), target, "{name}");
+                    let expected: &[u8] = if name == "write through link inside root" { b"new\n" } else { b"old\n" };
+                    assert_eq!(fs::read(target).unwrap(), expected, "{name}");
+                }
+                _ => unreachable!(),
+            }
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}

@@ -1,17 +1,11 @@
 //! plan_undo: what undo_batch would put back, checked against the disk, with nothing written.
 
-use super::{done_record, relative_error, BatchOutcome};
-use crate::record::restore_record;
+use super::{relative_error, restore_done, BatchOutcome};
 use crate::FilesError;
 use std::path::Path;
 
 /// An error names its path relative to `root`.
+/// Deprecated: use plan_undo_within; removed once edits, cli and refactor have moved.
 pub fn plan_undo(root: &Path, batch_id: &str) -> Result<BatchOutcome, FilesError> {
-    restore_done(root, batch_id).map_err(|error| relative_error(root, error))
-}
-
-fn restore_done(root: &Path, batch_id: &str) -> Result<BatchOutcome, FilesError> {
-    let record = done_record(root, batch_id)?;
-    let files = restore_record(root, &record, true)?;
-    Ok(BatchOutcome { batch_id: record.batch_id, already_done: files.is_empty(), files })
+    restore_done(root, None, batch_id, true).map_err(|error| relative_error(root, error))
 }
