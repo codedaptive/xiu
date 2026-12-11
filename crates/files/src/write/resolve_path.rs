@@ -9,10 +9,11 @@ use std::path::{Path, PathBuf};
 ///
 /// `walls` is the CODETEAM_ZONE_WALLS value from the caller. Without `follow` a symlink at the path answers its own
 /// location, as `delete_file_within` and `check_target`'s Delete see it; with `follow` it answers the link's target,
-/// which must pass the same checks, and a missing target is refused as dangling. It gives these refusals: Refused
-/// outside the root (a parent link leading out of it answers so first) or the walls, "has no file name", a ".." after a
-/// missing parent, and "is under a dangling symlink: ..." for a dangling parent link whose text stays inside the root
-/// (text leading outside answers outside the root); and Disk on `root` when it cannot be canonicalised (with `follow`,
+/// which must pass the same checks, and a missing target is refused as "is a dangling symlink" (outside the root when
+/// its text leads out of it). It gives these refusals: Refused outside the root (a parent link leading out of it, or a
+/// ".." at the root, answers so first) or the walls, "has no file name", a ".." after a missing parent, and "is under
+/// a dangling symlink: ..." for a dangling parent link whose text stays inside the root (text leading outside answers
+/// outside the root); and Disk on `root` when it cannot be canonicalised (with `follow`,
 /// Disk on `path` for a link that cannot be resolved for another reason). It checks nothing about what is at the
 /// resolved location, so it does not refuse a parent that is a file, a folder at the path, or a missing parent above
 /// the walls; `check_target` does that.
