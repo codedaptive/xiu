@@ -17,6 +17,7 @@ mod delete_file;
 mod delete_file_within;
 pub(crate) mod found_at;
 pub(crate) mod link_unsupported;
+pub(crate) mod locate;
 pub(crate) mod missing_folders;
 pub(crate) mod outside_root;
 #[cfg(test)]

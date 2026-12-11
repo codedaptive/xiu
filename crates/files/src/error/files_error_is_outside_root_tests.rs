@@ -7,7 +7,7 @@ use std::path::Path;
 #[test]
 fn files_error_is_outside_root() {
     let cases = [
-        ("outside root", outside_root(Path::new("/r"), Path::new("a/b")), true),
+        ("outside root", outside_root(Path::new("/r"), Path::new("/r"), Path::new("a/b")), true),
         ("other refused", FilesError::refused(Path::new("a"), "outside the zone walls: a"), false),
         ("no colon", FilesError::refused(Path::new("a"), "outside the repository root"), false),
         ("exists", FilesError::Exists { path: "a".into(), folder: false }, false),
