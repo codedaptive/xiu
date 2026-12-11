@@ -7,6 +7,7 @@ mod apply_batch_within_tests;
 mod apply_item_tests;
 mod assert_answer_tests;
 mod check_target_tests;
+mod check_new_folders_tests;
 mod create_atomic_tests;
 mod create_atomic_within_tests;
 #[cfg(unix)]
