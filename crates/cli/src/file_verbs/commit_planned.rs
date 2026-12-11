@@ -4,11 +4,11 @@ use crate::batch_verbs::files_error_answer;
 use edits::{PlannedWrite, TingClient};
 use std::path::Path;
 
-/// Answers a planned change: on a dry run `planned` with the plan's note (the walls are not checked here: the
-/// callers refuse a path whose name lies outside them; a link that leads out is refused by `apply_within` on a
-/// real run only), else written to `target` whole by `edits::apply_within`, inside `repo` and the zone walls `walls`
-/// (`None` sets none), which then tells Ting of the change,
-/// with the note it gives. When Ting was not told, the next step says how to catch it up. A files-crate error
+/// Answers a planned change: on a dry run `planned` with the plan's note (the target is not checked here: the
+/// callers check the resolved target with `files::check_target` before the read, on dry and real runs alike, so a
+/// write through a link leading out of the walls is refused and a create onto any link is Exists), else written to
+/// `target` whole by `edits::apply_within`, inside `repo` and the zone walls `walls` (`None` sets none), which then
+/// tells Ting of the change, with the note it gives. When Ting was not told, the next step says how to catch it up. A files-crate error
 /// answers through `files_error_answer`: an existing path, or a target outside the repository or the
 /// walls, is refused (exit 1), a hash mismatch stale (exit 4), a disk failure failed (exit 5).
 pub fn commit_planned(
