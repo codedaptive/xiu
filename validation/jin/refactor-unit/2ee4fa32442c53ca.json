@@ -1,5 +1,5 @@
 {
-  "build": "60a8dc5c3d35adca5cf5a1802d8c56348be690f0",
+  "build": "28a79434b5cbfe3303ad7f932cd6a928ea5a3a58",
   "check": {
     "definition": {
       "also": [],
@@ -35,14 +35,14 @@
     "level": "unit"
   },
   "code": {
-    "after": "db2f9aedd3742ac69a5f1e24a525232ba06eb09884ef85da3dd8910b70038103",
-    "before": "db2f9aedd3742ac69a5f1e24a525232ba06eb09884ef85da3dd8910b70038103",
-    "clean": true,
-    "commit": "d6615555637c0d4b0fcf6ee25be43c5bed4a1301",
+    "after": "023896feba032bc646379fb97841c35b9df461b77f78007c6e2240fefacd0aae",
+    "before": "023896feba032bc646379fb97841c35b9df461b77f78007c6e2240fefacd0aae",
+    "clean": false,
+    "commit": "3ead3f4436a6a8dedee4fc238146fea0efe9f806",
     "cover": "declared",
     "files": {
       "crates/refactor/Cargo.toml": "0c2c4f4970eff391cf9199a6cf03f8ef0b18bd51fccd0e2e591aa4af94d0f1c1",
-      "crates/refactor/INTERFACE.md": "7159f2830d4ba43950802395c71613f5f01c4b9297ce69232ee2f79ec6e509ba",
+      "crates/refactor/INTERFACE.md": "024efcf78b7b9bbf3ec15be3fac4a701436d7cdbefcbf1fc91dc660b5b92d2c2",
       "crates/refactor/src/delete/caller.rs": "fbd944a17650af9c33214d67ad3caef62848c40b94207f4f31174790c5a89922",
       "crates/refactor/src/delete/caller_kind.rs": "28ad64c7d04e48da81d847b25b609d4dd278c3f3f61b91b50ad280d9ebfefed5",
       "crates/refactor/src/delete/cascade_chain.rs": "c082950a264a358e857b8cb54a675737840ccc549536d48434115bf84704a650",
@@ -158,10 +158,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "a1881ddb5ed59ebf",
+  "id": "2ee4fa32442c53ca",
   "log": {
-    "chars": 2866,
-    "hash": "18fcfe11e959addf54e1d6231c4b1e9c35d9edf4c86ce789d9068f68d98ac0d2"
+    "chars": 2859,
+    "hash": "b28ec0455cf0ea46ec40afc13a0258958a165a654c4987b8d513fb70e95896bb"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -171,7 +171,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "008496298ec8b199792444fc72d3fdbd7549148ce6d4e8dd8ba594e65bf4a19b",
+  "signature": "6569aa82300225d92dc6647b500df5ad02ba1d788ac5099ed000675de2ff697c",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -181,10 +181,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 1.24,
+    "cpu_seconds": 1.3900000000000001,
     "load": null,
-    "started_ms": 1796953782677,
-    "wall_seconds": 6.594600792
+    "started_ms": 1796960089231,
+    "wall_seconds": 6.785396416
   },
   "tools": {}
 }
