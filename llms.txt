@@ -71,7 +71,6 @@ Xiu (`ccxiu`) is one of the Code Chi tools (https://code-chi.ai):
 - Code Chi Xiu: edits code across files, checked before it writes.
 - Code Chi Dan (https://github.com/codedaptive/dan): runs a standing team of agents (program codeteam2; ccdan is coming).
 - ccvcslib (https://github.com/codedaptive/ccvcslib): the git library.
-- MOOT (https://github.com/codedaptive/mootx01-ce): the memory layer for coding agents.
 Xiu needs Ting; Dan needs Wuji.
 
 ## What not to infer

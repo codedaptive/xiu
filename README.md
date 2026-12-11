@@ -30,7 +30,7 @@ cd xiu
 cargo build -p cli --bins        # the binary is target/debug/ccxiu
 ```
 
-One real task: bump a version string without reading the file. This is the output of the build at commit `63d9603`
+One real task: bump a version string without reading the file. This is the output of the build at commit `63d9603`,
 in a fresh git repository indexed with `ccting init` (Code Chi Ting 0.1.0):
 
 ```text
@@ -105,9 +105,9 @@ and refuses an ambiguous name or an incomplete answer.
 
 ## Status
 
-At commit `63d9603`, all 10 acceptance checks for the first release pass: edit chains, stale hashes, line
-endings, dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code, and the tokens-saved
-records. The specification is in `docs/spec/`.
+At commit `63d9603`, all 10 acceptance checks for the first release pass: edit chains, stale hashes, line endings,
+dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code, and the tokens-saved records. The
+specification is in `docs/spec/`.
 
 ## Part of Code Chi
 
@@ -122,9 +122,10 @@ Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agen
 | **Code Chi Xiu** | `ccxiu` | Edits code across files, checked before it writes |
 | [Code Chi Dan](https://github.com/codedaptive/dan) | `codeteam2` (`ccdan` is coming) | Runs a standing team of agents |
 | [ccvcslib](https://github.com/codedaptive/ccvcslib) | a library | The git library |
-| [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
 
-Xiu needs Ting; Dan needs Wuji. Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
+Xiu needs Ting; Dan needs Wuji.
+
+Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
 
 ## Contribute
 
