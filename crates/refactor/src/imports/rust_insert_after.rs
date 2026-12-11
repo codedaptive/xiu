@@ -6,12 +6,12 @@ use super::rust_line_code::rust_line_code;
 /// inner docs or a `#![...]` attribute breaks the build. `file_lines` are every line of the file, in order; only
 /// their start is read. Scans from line 1 over constructs: a blank line, a `//` comment, a block comment (over
 /// several lines too, nested `/* */` pairs inside it) and an inner attribute (over several lines too, closed on the
-/// line whose code, as rust_line_code answers, ends with `]`, or, when a block comment still open at that line's end
-/// hides its code, whose code before that comment does). What follows a comment's `*/` on its line is read as the
-/// start of a line, so constructs chain (`/* c */ #![deny(x)]`); any other code ends the scan, after the line's
-/// constructs before it are counted. Answers the 1-based number of the last line of the last construct with a
-/// `//!`, `/*!` or `#![` part; 0 when there is none, so the new line goes first. A construct the lines end inside
-/// is not counted, since where it ends is not known.
+/// line whose code, as rust_line_code answers, ends with `]`, or, only when it answers None because a block comment
+/// still open at that line's end hides the code, whose code before that comment does). What follows a comment's `*/`
+/// on its line is read as the start of a line, so constructs chain (`/* c */ #![deny(x)]`); any other code ends the
+/// scan, after the line's constructs before it are counted. Answers the 1-based number of the last line of the last
+/// construct with a `//!`, `/*!` or `#![` part; 0 when there is none, so the new line goes first. A construct the
+/// lines end inside is not counted, since where it ends is not known.
 pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
     let mut last = 0;
     let mut at = 0;
@@ -81,9 +81,9 @@ fn attribute_end<'a>(lines: &[&'a str], at: usize, first: &'a str) -> Option<(us
             Some(_) => continue,
             None => {}
         }
-        // A block comment after the `]` still open at the line's end makes rust_line_code answer none: judge the
-        // code before the comment, then follow it. The first `/*` from the left whose code before it ends with `]`
-        // opens it, since a `/*` inside a string before the `]` is not a comment.
+        // Only when rust_line_code answers None, as a block comment after the `]` still open at the line's end makes
+        // it: judge the code before the comment, then follow it. The first `/*` from the left whose code before it
+        // ends with `]` opens it, since a `/*` inside a string before the `]` is not a comment.
         let mut opens = line.match_indices("/*").map(|(open, _)| open);
         if let Some(open) = opens.find(|&open| ends_attribute(&line[..open])) {
             return construct_end(lines, end, &line[open..]).map(|(end, _, stop)| (end, true, stop));
