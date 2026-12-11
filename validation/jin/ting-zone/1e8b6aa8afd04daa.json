@@ -1,5 +1,5 @@
 {
-  "build": "60a8dc5c3d35adca5cf5a1802d8c56348be690f0",
+  "build": "28a79434b5cbfe3303ad7f932cd6a928ea5a3a58",
   "check": {
     "definition": {
       "also": [],
@@ -44,20 +44,21 @@
     "level": "zone"
   },
   "code": {
-    "after": "98026c22fa923b109727dcf9e5e754f582598d7ed774e683d9d00e1da7f399b3",
-    "before": "98026c22fa923b109727dcf9e5e754f582598d7ed774e683d9d00e1da7f399b3",
+    "after": "0048049db69437a4da945d659ef93959510b0321892c79dd586af8d2c72f14d0",
+    "before": "0048049db69437a4da945d659ef93959510b0321892c79dd586af8d2c72f14d0",
     "clean": true,
-    "commit": "6e02637186cdce155385f0deaa69fb1151de0b52",
+    "commit": "9c5015d551fca2e27bcb307b86293ede8c501c2e",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "233f53371268277dd9d5a90742ace9bd0834d1ed4c11f2593c703b8a60a23e75",
-      "Cargo.lock": "7ab31aeafb6b3bebc0eb9c9cf1d80550d8a1dcab4ce6172265591278c429174e",
-      "Cargo.toml": "e377dbe936979ec4519bf26ff0adfa32b5d9602af3e0227797da329d534e8616",
+      "Cargo.lock": "2300a76d73bc471255b2fec67fc5de5195ccccd0288360e54710e4f2d0b3084f",
+      "Cargo.toml": "d642c230795c168d810644e923409dbc8865fc3fc3c6a1c0e35a3d85abbda545",
+      "LICENSE": "1e5095872f51c28911017b5d5eee0f599eb8b0dcf848868422531da48e366230",
       "Makefile": "63e40a1c3b7520b70540cf202d71fbb875681c192a358e63320d064be174c53a",
       "crates/ting/AGENTS.md": "3e4bd6477783fd9bde4498b384cc8c08f1e6ae2f645c6a90ac3a215d177081e5",
       "crates/ting/Cargo.toml": "f4b7c30ba4dba3b1281bb5145b19319eb297bedc51391ee33208962f2feb0c5c",
-      "crates/ting/INTERFACE.md": "27d6d0027fbd3ffbf19c9db3cb520e49628809963a7d9e47f958d30d01bf2080",
+      "crates/ting/INTERFACE.md": "297ae7c361e82b39f2e45a8ed6200a7c36f6fae566a0a07313ecdedbf220e59c",
       "crates/ting/src/answers.rs": "947e88f3716d2c3efd7cd33381062c7bca5b4b9bd601a6a198df65147e9c7447",
       "crates/ting/src/answers_with.rs": "be7fd1af73b56ed056b04368ab3e4fcf0da54909e4cc02b9e7ce4cb394d0975f",
       "crates/ting/src/answers_with_tests.rs": "ecfcad0f6c3273801a8fa279c9acf2f00b3b5d8602b3b76491d40c853117d236",
@@ -90,8 +91,8 @@
       "crates/ting/src/find_on_path_tests.rs": "14381dc7f06eb9051bd323891b8b9a80a9adaa9b15d4f853727e2922b23b7891",
       "crates/ting/src/found_symbol.rs": "de38b64d7da2143e6698996543e33d91af2b2b78b7fcce8a72a1ae96ff841826",
       "crates/ting/src/import_line.rs": "c0105c9b94cc802bd812b993b4919f97d59cdb502d42ac114f86bc1acd9723be",
-      "crates/ting/src/imports.rs": "2bef6d519adb37a956e35e4681c2cc8ba3f72f7e6239ffe9a9a954ef9bb01562",
-      "crates/ting/src/imports_answer.rs": "a7701228ab5b05ad574b51c38404a124d04d2eb2e5ff0905e704a02575f11c60",
+      "crates/ting/src/imports.rs": "9f549912d3643e4e4efecafbfe6f8f94c217479fb294d803a7ce2526e3edc24d",
+      "crates/ting/src/imports_answer.rs": "fab3943ed8e236b56befa6a4c1608f8495eb1ede28078d7ccfea5b77536eeed4",
       "crates/ting/src/inline_check.rs": "f161fde40d9f118148a26b115acb5adfb3c3a3cb47fef8617c3791afa5b0bae9",
       "crates/ting/src/inline_check_answer.rs": "c58ec5ca020834b26c7fc7105db934def96b4f60220da05c92efbb1f715b4e61",
       "crates/ting/src/inline_check_lookup.rs": "fa53b3c3a028a4f196313002aa93f1ded0583748e4a472bf4d00c9b9102ab377",
@@ -117,8 +118,8 @@
       "crates/ting/src/parse_answer_tests.rs": "6a5a02eca4ad05ac96a22e505710752dfefe5bd897854392dea847a32f94c6d5",
       "crates/ting/src/parse_check.rs": "927048d15fe39ed69042227d703fb8c4df9378a38b1bc3af1f415204cc494737",
       "crates/ting/src/parse_check_answer.rs": "b54ecab8ff364ee64db04308fb82dc9ba1dc126858e556133d1c312c4e85ee5e",
-      "crates/ting/src/parse_imports.rs": "e23ae21046d5eeba6270f384531b158ee936981c9c4a8b4e8befb366a344ddf9",
-      "crates/ting/src/parse_imports_tests.rs": "296e6585942a08a54d94e16ddc1eecae431c9cdb3bad5360a7755e028d7a8c07",
+      "crates/ting/src/parse_imports.rs": "80b45dc78b3a8a7d27bf05e8bf1eec7b1218ae0dd65a10f81f18efc512f070ec",
+      "crates/ting/src/parse_imports_tests.rs": "f6d99f97275eb8c4ff43973e51db39355e8e60d19d043bcf42eb48b54124d40b",
       "crates/ting/src/parse_inline_check.rs": "3eb03e04184453629df55c31e68c12bf6433bf0e2dbbd04494df063d0790b8ed",
       "crates/ting/src/parse_inline_check_tests.rs": "be3eaea532adce4ccf775634c3afea52f2a63a6e023e40eedb0a25593f5ead57",
       "crates/ting/src/parse_lookup.rs": "fec477af18d065d1706ad46b77e19327dd362bf7fbed979f0bb11897fe82bdc6",
@@ -179,9 +180,9 @@
       "crates/ting/tests/part_c.rs": "c1f25e3311f40acf38ca307b3c8fc35c64ec4e420add3bb42ea9d2603295aa4c",
       "crates/ting/tests/support/mod.rs": "cc7c3f109dd04c386e1be2a085910556cdeec2e18e8b311ea480d910edce6261",
       "crates/ting/tests/support/remove_repo.rs": "cc794217b65519a8a71fab9d2d044838e938f3b4be36753fa15a64493f4c06ad",
-      "install.ps1": "df78c0ab241f3b60f6ef8ccc312231259b1e08586a98eaf4a49dc0e30fac0d1a",
-      "install.sh": "f5b4638a0aefd7ede9453ea072158fbbd62c35fdfa39e45cf8fb111b6af1bc09",
-      "llms.txt": "7d69c19d4b9df99168c6b94c7eada8c566af2efe8faaf3e6c324299cc3ac1fcb",
+      "install.ps1": "56ad9156e3b61d3acf5f3a0f1891bbd530c97cbcf75250d6f9cc9ce554931370",
+      "install.sh": "427fcf39ecaff7cd075129c0b9510d9883ccd2a388d5f71808abff944badb5a3",
+      "llms.txt": "123fc02974b3e0793d16e0e75e8750b06563c121fcbe4de0e3d175049f4ecae4",
       "tao.toml": "caffec4bd094fa154958f6d59a05971f3494d016b4f1c423492d2be66c4a5dc0"
     },
     "paths": [],
@@ -192,10 +193,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "94b436c31bc30f6f",
+  "id": "1e8b6aa8afd04daa",
   "log": {
-    "chars": 1465,
-    "hash": "5a7e09a843885857ec2ed4e1b5d09cd273a85feeaa827c505fc43d99e7fb603b"
+    "chars": 1466,
+    "hash": "681c5c967a8898ae3ce431ca06269f03c9c4a030005cf2455d728a0cab1e91d0"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -205,7 +206,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "ae23187eab29dc65dba6907766d2b18bfab27d0669f106069d7f9ff2b89f383f",
+  "signature": "3f7e113704aa681795bbff8a11be9ab2b4c1d0f4fbfb04cf442f094e18019cd7",
   "tests": {
     "earlier_list": "bda8d1e7df015528",
     "failed": 0,
@@ -216,11 +217,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 6.73,
-    "cpu_seconds": 1.25,
+    "build_seconds": 11.33,
+    "cpu_seconds": 1.45,
     "load": null,
-    "started_ms": 1796920908480,
-    "wall_seconds": 33.190387167
+    "started_ms": 1796970568506,
+    "wall_seconds": 32.472516708
   },
   "tools": {
     "cargo": "1.100.1",
