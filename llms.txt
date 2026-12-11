@@ -7,9 +7,10 @@ humans and AI agents to the maintained sources.
 
 ## Status
 
-Gamma, moving fast; the full beta comes before Christmas. Today the library crates (files, edits, refactor, ting) work
-and have tests; the `ccxiu` binary builds, and `edit-file`, `write` and `serve --mcp` run; `edit`, `rename`, `move`, `inline`, `delete`, `batch` and `undo` are not wired yet. No release is published yet, so install.sh
-and install.ps1 find nothing to install. The planned first release, v0.1.0-gamma1, is a GitHub
+Gamma. First release 12 December 2026; beta by 24 December 2026. Today the `ccxiu` binary builds, and `edit-file`,
+`write`, `batch`, `undo`, `stats` and `serve --mcp` run; `edit`, `rename`, `move`, `inline` and `delete` are not
+wired yet. No release is published yet, so install.sh and install.ps1 find nothing to install. The planned first
+release, v0.1.0-gamma1, is a GitHub
 pre-release with zips and tarballs and minisign-signed checksums, installed with install.sh (macOS, Linux) or
 install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
 
@@ -31,7 +32,7 @@ A specification says what Xiu must do. It does not say the code already does it.
 
 ## The facts an agent needs
 
-This is the surface the specification defines. `edit-file`, `write` and `serve --mcp` are wired in the binary; `edit`, `rename`, `move`, `inline`, `delete`, `batch` and `undo` are not yet.
+This is the surface the specification defines. `edit-file`, `write`, `batch`, `undo`, `stats` and `serve --mcp` are wired in the binary; `edit`, `rename`, `move`, `inline` and `delete` are not yet.
 
 - Binary: `ccxiu`, the `ccxiu` bin of the `cli` package (crates/cli). Use `ccxiu` in scripts, hooks and MCP
   configuration.
@@ -40,7 +41,7 @@ This is the surface the specification defines. `edit-file`, `write` and `serve -
   - `edit` (xiu_edit): replace one symbol's source, given its old and new text.
   - `edit-file` (xiu_edit_file): replace an exact string in any file, with no read first.
   - `write` (xiu_write): create or overwrite a whole file.
-  - `rename` (xiu_rename): rename a symbol and every reference to it, whole identifiers only.
+  - `rename` (xiu_rename): rename a symbol and every reference Ting verifies, whole identifiers only; name-only places are listed, not changed; an ambiguous name or an incomplete answer is refused.
   - `move` (xiu_move): move a symbol to another file, rewriting references and imports.
   - `inline` (xiu_inline): replace every call of a one-statement function with its body; `delete` removes it after.
   - `delete` (xiu_delete): remove code nothing reaches; `cascade` off, preview or apply.
