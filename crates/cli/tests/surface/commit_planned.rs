@@ -2,7 +2,7 @@ use cli::{commit_planned, Outcome, Verb};
 use edits::{Eol, FileEntry, LinesChanged, PlannedWrite, TingClient};
 use std::fs;
 use std::path::Path;
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, TingError};
+use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
 
 /// A Ting that answers part A and gives `changed` its one answer.
 struct FakeTing {
@@ -20,6 +20,10 @@ impl TingClient for FakeTing {
 
     fn changed(&self, _repo: &Path, _paths: &[&str]) -> Result<ChangedAnswer, TingError> {
         self.changed.clone()
+    }
+
+    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
+        Err(TingError::NotAvailable)
     }
 }
 

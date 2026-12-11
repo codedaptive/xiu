@@ -3,7 +3,7 @@ use crate::answer::{Answer, Outcome};
 use crate::args::{UsageError, Verb, VerbCall};
 use edits::TingClient;
 use std::path::Path;
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, TingError};
+use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
 
 /// A Ting that answers every part, or none.
 struct FakeTing {
@@ -20,6 +20,10 @@ impl TingClient for FakeTing {
     }
 
     fn changed(&self, _repo: &Path, _paths: &[&str]) -> Result<ChangedAnswer, TingError> {
+        Err(TingError::NotAvailable)
+    }
+
+    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
         Err(TingError::NotAvailable)
     }
 }
