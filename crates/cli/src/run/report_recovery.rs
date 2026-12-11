@@ -5,8 +5,9 @@ use std::path::Path;
 
 /// Reports the recovery that ran before the command on `answer`: lists each batch in `recovered` (planned under
 /// `dry_run`). After a real recovery that put files back, Ting is told once of every restored path (relative, with
-/// forward slashes, in record order, each once). When it is not, the reason carries why and the next step names
-/// the restored paths, then the paths the command wrote, for catching Ting up. Under `dry_run` Ting is not told.
+/// forward slashes, in record order, each once). When it is not, the reason carries why, and the step for catching
+/// Ting up names the restored paths: on a written answer it is the next step and also names the paths the command
+/// wrote; on any other answer it follows the command's own next step. Under `dry_run` Ting is not told.
 pub fn report_recovery(
     answer: &mut Answer,
     records: &[files::Recovered],
@@ -31,13 +32,19 @@ pub fn report_recovery(
         Some(reason) => format!("{reason}; {note}"),
         None => note,
     });
-    if answer.outcome == Outcome::Written {
-        for file in &answer.files {
-            push_once(&mut paths, file.path.clone());
-        }
+    // Only a written answer's next step is about Ting; any other outcome keeps its own step, so it goes first.
+    if answer.outcome != Outcome::Written {
+        answer.next = format!("{}; {}", answer.next, catch_up(&paths));
+        return;
     }
-    answer.next =
-        format!("run ccting changed {} once Code Chi Ting answers, or let its watcher catch up", paths.join(" "));
+    for file in &answer.files {
+        push_once(&mut paths, file.path.clone());
+    }
+    answer.next = catch_up(&paths);
+}
+
+fn catch_up(paths: &[String]) -> String {
+    format!("run ccting changed {} once Code Chi Ting answers, or let its watcher catch up", paths.join(" "))
 }
 
 fn push_once(paths: &mut Vec<String>, path: String) {

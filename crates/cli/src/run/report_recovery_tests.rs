@@ -111,7 +111,8 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
             (
                 vec![(ones.clone(), false), (twos.clone(), false)],
                 Some("Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
-                "run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its watcher catch up",
+                "the command's next; run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its \
+                 watcher catch up",
                 Vec::new(),
             ),
         ),
