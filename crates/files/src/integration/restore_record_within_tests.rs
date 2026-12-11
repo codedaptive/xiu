@@ -3,7 +3,7 @@
 use super::scratch_dir_tests::ScratchDir;
 use crate::record::{restore_record, BatchRecord, BatchState, RecordFile, RecordOp};
 use crate::walls::Fence;
-use crate::write::prepare_target::UNDER_A_FILE;
+use crate::write::under_a_file::UNDER_A_FILE;
 use crate::{undo_batch_within, FilesError};
 use std::fs;
 use std::os::unix::fs::symlink;
@@ -13,8 +13,8 @@ use std::path::PathBuf;
 fn restore_record_preflights_every_side() {
     let mut failed = Vec::new();
     for (name, second, walls, parent_file, expected_reason) in [
-        ("folder above walls", "in/x/y/b", "in/first:in/x/y", false, None),
-        ("parent is a file", "in/f/b", "in", true, Some(UNDER_A_FILE)),
+        ("folder above walls", "in/x/y/b", "in/first:in/x/y", false, "outside the zone walls: in/x"),
+        ("parent is a file", "in/f/b", "in", true, UNDER_A_FILE),
     ] {
         if std::panic::catch_unwind(|| {
         let dir = ScratchDir::new();
@@ -43,11 +43,7 @@ fn restore_record_preflights_every_side() {
         match outcome {
             Err(FilesError::Refused { path, reason }) => {
                 assert_eq!(path, PathBuf::from(second), "{name}");
-                if let Some(expected) = expected_reason {
-                    assert_eq!(reason, expected, "{name}");
-                } else {
-                    assert!(reason.starts_with("outside the zone walls: "), "{name}: {reason}");
-                }
+                assert_eq!(reason, expected_reason, "{name}");
             }
             other => panic!("{name}: expected Refused, got {other:?}"),
         }

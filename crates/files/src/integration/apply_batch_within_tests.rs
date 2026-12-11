@@ -1,5 +1,5 @@
 use super::scratch_dir_tests::ScratchDir;
-use crate::write::prepare_target::UNDER_A_FILE;
+use crate::write::under_a_file::UNDER_A_FILE;
 use crate::{apply_batch_within, plan_batch_within, BatchItem, FilesError};
 use std::fs;
 #[cfg(unix)]
@@ -24,13 +24,13 @@ fn apply_batch_within_cases() {
         #[cfg(unix)]
         ("write through link outside root", None),
         ("move destination outside walls", None),
-        ("write folder above walls", Some(("in/x/y/b", None))),
-        ("move destination folder above walls", Some(("in/x/y/b", None))),
+        ("write folder above walls", Some(("in/x/y/b", "outside the zone walls: in/x"))),
+        ("move destination folder above walls", Some(("in/x/y/b", "outside the zone walls: in/x"))),
         #[cfg(unix)]
-        ("link move destination folder above walls", Some(("in/x/y/b", None))),
-        ("write under file", Some(("in/f/x", Some(UNDER_A_FILE)))),
-        ("delete under file", Some(("in/f/x", Some(UNDER_A_FILE)))),
-        ("move under file", Some(("in/f/x", Some(UNDER_A_FILE)))),
+        ("link move destination folder above walls", Some(("in/x/y/b", "outside the zone walls: in/x"))),
+        ("write under file", Some(("in/f/x", UNDER_A_FILE))),
+        ("delete under file", Some(("in/f/x", UNDER_A_FILE))),
+        ("move under file", Some(("in/f/x", UNDER_A_FILE))),
     ];
     let mut failed = Vec::new();
     for (name, plan_first) in cases {
@@ -143,14 +143,13 @@ fn apply_batch_within_cases() {
                 assert_eq!(plan_path, PathBuf::from(expected_path), "{name}");
                 assert_eq!(apply_path, &plan_path, "{name}");
                 assert_eq!(apply_reason, &plan_reason, "{name}");
-                if let Some(reason) = expected_reason {
-                    assert_eq!(plan_reason, reason, "{name}");
+                assert_eq!(plan_reason, expected_reason, "{name}");
+                if expected_reason == UNDER_A_FILE {
                     assert_eq!(fs::read(root.join("in/f")).unwrap(), b"parent\n", "{name}");
                     if name == "move under file" {
                         assert_eq!(fs::read(root.join("in/source")).unwrap(), b"old\n", "{name}");
                     }
                 } else {
-                    assert!(plan_reason.starts_with("outside the zone walls: "), "{name}: {plan_reason}");
                     assert!(!root.join("in/x").exists(), "{name}");
                     if name == "move destination folder above walls" {
                         assert_eq!(fs::read(root.join("src/a")).unwrap(), b"old\n", "{name}");
@@ -169,14 +168,7 @@ fn apply_batch_within_cases() {
                 "two writes across walls" | "move destination outside walls" => match outcome {
                     Err(FilesError::Refused { path, reason }) => {
                         assert_eq!(path, PathBuf::from("out/x"), "{name}");
-                        assert!(reason.starts_with("outside the zone walls: "), "{name}: {reason}");
-                    }
-                    other => panic!("{name}: expected Refused, got {other:?}"),
-                },
-                "move destination folder above walls" | "link move destination folder above walls" => match outcome {
-                    Err(FilesError::Refused { path, reason }) => {
-                        assert_eq!(path, PathBuf::from("in/x/y/b"), "{name}");
-                        assert!(reason.starts_with("outside the zone walls: "), "{name}: {reason}");
+                        assert_eq!(reason, "outside the zone walls: out/x", "{name}");
                     }
                     other => panic!("{name}: expected Refused, got {other:?}"),
                 },
@@ -204,22 +196,6 @@ fn apply_batch_within_cases() {
                 "move destination outside walls" => {
                     assert_eq!(fs::read(root.join("in/source")).unwrap(), b"old\n", "{name}");
                     assert!(!root.join("out/x").exists(), "{name}");
-                }
-                "move destination folder above walls" | "link move destination folder above walls" => {
-                    if name == "move destination folder above walls" {
-                        assert_eq!(fs::read(root.join("src/a")).unwrap(), b"old\n", "{name}");
-                    }
-                    #[cfg(unix)]
-                    if name == "link move destination folder above walls" {
-                        let link = root.join("src/lnk");
-                        assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "{name}");
-                        assert_eq!(fs::read_link(link).unwrap(), outside.path().join("target"), "{name}");
-                        assert_eq!(fs::read(outside.path().join("target")).unwrap(), b"secret\n", "{name}");
-                    }
-                    assert!(fs::symlink_metadata(root.join("in/x")).is_err(), "{name}");
-                    let batches = root.join(".xiu/batches");
-                    assert!(!batches.exists() || fs::read_dir(batches).unwrap()
-                        .all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{name}");
                 }
                 ".xiu outside walls" => {
                     assert_eq!(fs::read(root.join("in/x")).unwrap(), b"new\n", "{name}");
