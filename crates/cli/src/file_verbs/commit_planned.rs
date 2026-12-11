@@ -4,7 +4,8 @@ use crate::batch_verbs::files_error_answer;
 use edits::{PlannedWrite, TingClient};
 use std::path::Path;
 
-/// Answers a planned change: on a dry run `planned` with the plan's note, else written to `target` whole by
+/// Answers a planned change: on a dry run `planned` with the plan's note (the walls are not checked here: the
+/// callers refuse a target outside them first), else written to `target` whole by
 /// `edits::apply_within`, inside `repo` and the zone walls `walls` (`None` sets none), which then tells Ting of the
 /// change, with the note it gives. When Ting was not told, the next step says how to catch it up. A files-crate error
 /// answers through `files_error_answer`: an existing or missing path, or a target outside the repository or the
