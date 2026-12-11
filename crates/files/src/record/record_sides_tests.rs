@@ -1,5 +1,5 @@
 //! record_sides: one side per write, create and delete, two per move; bad hex, a move with no destination,
-//! a `..` path and an absolute destination refused.
+//! a `..` path, an absolute destination, and a write or delete naming a destination refused.
 
 use super::{record_sides, BatchRecord, BatchState, RecordFile, RecordOp, Side};
 use crate::FilesError;
@@ -60,6 +60,12 @@ fn record_sides_cases() {
             "write naming an absolute destination",
             vec![file(RecordOp::Write, "w.txt", Some("/abs/dir/x"), None, [None, Some("n")])],
             Err("/abs/dir/x"),
+        ),
+        ("write naming a destination", vec![file(RecordOp::Write, "w.txt", Some("sub/x"), None, [None, Some("n")])], Err("w.txt")),
+        (
+            "delete naming a destination",
+            vec![file(RecordOp::Delete, "d.txt", Some("sub/x"), Some("00ff"), [Some("o"), None])],
+            Err("d.txt"),
         ),
     ];
     for (name, files, expected) in cases {
