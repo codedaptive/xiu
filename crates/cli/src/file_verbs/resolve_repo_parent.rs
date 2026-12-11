@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 /// with Windows' verbatim prefix removed). What is at that location, a link included, is not looked at. A folder that
 /// does not exist is placed by `files::resolve_path` walking from the repository root; when it lies inside, the
 /// location is the repository's canonical path joined with the relative path, and the caller checks that path before
-/// reading it. Refused with a one-sentence reason when `normalise_repo_path` refuses the path, when the repository
+/// reading it. Refused when `normalise_repo_path` refuses the path, when the repository
 /// cannot be read, or when the folder leads out of the repository ("leads out of the repository"): an existing folder
 /// whose canonical path is outside, or a folder link on the walk whose text leads out, dangling beyond it or not. A
 /// looping, denied or dangling folder link answers files' own refusal ("<path>: <reason>"), passed through; any other
