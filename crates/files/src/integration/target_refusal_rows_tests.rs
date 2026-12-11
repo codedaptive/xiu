@@ -4,7 +4,6 @@ use std::fs;
 use std::os::unix::fs::symlink;
 
 const WALLS: Answer = Answer::RefusedPrefix("outside the zone walls: ");
-const FOLDER: Answer = Answer::RefusedPrefix("is under a dangling symlink");
 const DANGLING: Answer = Answer::RefusedPrefix("is a dangling symlink");
 
 pub(super) fn rows() -> Vec<Row> {
@@ -23,7 +22,11 @@ pub(super) fn rows() -> Vec<Row> {
         #[cfg(unix)]
         Row { name: "folder link out of walls", setup: |root, _| { symlink(root.join("out"), root.join("in/dir")).unwrap(); }, path: "in/dir/new", absolute: false, walls: Some("in"), answers: [WALLS, WALLS, WALLS] },
         #[cfg(unix)]
-        Row { name: "dangling folder link", setup: |root, _| { symlink(root.join("in/nowhere"), root.join("in/gone")).unwrap(); }, path: "in/gone/new", absolute: false, walls: None, answers: [FOLDER, FOLDER, FOLDER] },
+        Row { name: "dangling folder link", setup: |root, _| { symlink(root.join("in/nowhere"), root.join("in/gone")).unwrap(); }, path: "in/gone/new", absolute: false, walls: None, answers: [RefusedExact("is under a dangling symlink: in/gone"); 3] },
+        #[cfg(unix)]
+        Row { name: "outward link then dangling beyond", setup: |root, outside| { symlink(outside, root.join("in/away")).unwrap(); symlink(outside.join("nowhere"), outside.join("gone")).unwrap(); }, path: "in/away/gone/x.txt", absolute: false, walls: None, answers: [RefusedExact("outside the repository root: in/away/gone/x.txt"); 3] },
+        #[cfg(unix)]
+        Row { name: "dangling link text leads out", setup: |root, outside| { symlink(outside.join("nowhere"), root.join("in/gone")).unwrap(); }, path: "in/gone/new", absolute: false, walls: None, answers: [RefusedExact("outside the repository root: in/gone/new"); 3] },
         Row { name: "path outside walls", setup: |_, _| {}, path: "out/new", absolute: false, walls: Some("in"), answers: [WALLS, WALLS, WALLS] },
         #[cfg(unix)]
         Row { name: "parent outside root", setup: |root, outside| { symlink(outside, root.join("sub")).unwrap(); }, path: "sub/new", absolute: false, walls: None, answers: [RefusedExact("outside the repository root: sub/new"), RefusedExact("outside the repository root: sub/new"), RefusedExact("outside the repository root: sub/new")] },
