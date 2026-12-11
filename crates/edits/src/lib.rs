@@ -66,6 +66,7 @@ pub use plan_write::plan_write;
 pub use planned_write::PlannedWrite;
 pub use string_edit_plan::StringEditPlan;
 pub use symbol_refusal::SymbolRefusal;
+pub use tell_ting::tell_ting;
 pub use ting_client::TingClient;
 pub use write_request::WriteRequest;
 
@@ -86,7 +87,13 @@ mod eol_tests;
 #[cfg(test)]
 mod fake_ting;
 #[cfg(test)]
+mod fake_ting_checking;
+#[cfg(test)]
 mod fake_ting_client;
+#[cfg(test)]
+mod fake_ting_parses;
+#[cfg(test)]
+mod fake_ting_with_symbol;
 #[cfg(test)]
 mod file_entry_tests;
 #[cfg(test)]

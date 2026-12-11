@@ -126,6 +126,7 @@ argument error.
 - After a good write `apply` tells Ting that the file changed (A4, `docs/spec/SPEC-ting-xiu.md`, section Part A). A
   failure to tell Ting never fails the write: the write stands, the outcome is written, `ting_told` is false, and the
   note says why. The caller can then catch Ting up.
+- `tell_ting` words the A4 note for one or many paths in one call; an empty list asks Ting nothing and returns no note.
 
 ## Not here yet
 

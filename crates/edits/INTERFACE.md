@@ -166,6 +166,14 @@ What `apply` did after a good write. `note` joins the plan's parse-check note an
 there is neither). `ting_told` is whether Ting took the change.
 
 ```rust
+pub fn tell_ting(ting: &dyn TingClient, repo: &Path, paths: &[&str]) -> Option<String>
+```
+Tells Ting that `paths` (relative to `repo`) changed, in one A4 call. `None`: Ting took every change, or `paths` is
+empty (then Ting is not asked). `Some(note)`: Ting was not told, and the note says why: part A not answered, Ting's
+error, or each refused path as "Ting refused <path>: <reason>" joined by "; ". `apply` calls it with its one path.
+A failure to tell Ting never fails a write.
+
+```rust
 pub trait TingClient {
     fn answers(&self, part: Part) -> bool;
     fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError>; // default: Err(TingError::NotAvailable)

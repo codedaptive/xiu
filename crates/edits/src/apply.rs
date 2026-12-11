@@ -14,7 +14,7 @@ pub fn apply(repo: &Path, target: &Path, plan: &PlannedWrite, ting: &dyn TingCli
     } else {
         files::write_atomic(target, &plan.bytes)?;
     }
-    let a4 = tell_ting(ting, repo, &plan.entry.path);
+    let a4 = tell_ting(ting, repo, &[plan.entry.path.as_str()]);
     let ting_told = a4.is_none();
     let note = match (plan.note.clone(), a4) {
         (Some(parse), Some(told)) => Some(format!("{parse}; {told}")),

@@ -18,6 +18,8 @@ are the files crate's; this crate calls them.
 Every product file in `src/` holds one public symbol. A file that holds logic has a sibling `<name>_tests.rs`, except
 `apply` and `plan_edit_symbol` (covered by `tests/file_change` and `tests/edit_symbol`), `pass_guard` (covered by the
 planners' tests) and the `TingClient` impl of `LiveTing`; files that only declare a type or a trait have none.
+Test-only support files (`fake_ting*.rs`, each declared `#[cfg(test)]` in `lib.rs`) are not product files and have no
+sibling `_tests.rs`.
 
 The crate's rules are in `crates/edits/SPEC.md`. Its public API is in `crates/edits/INTERFACE.md`.
 

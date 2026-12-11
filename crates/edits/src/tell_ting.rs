@@ -2,14 +2,18 @@ use crate::TingClient;
 use std::path::Path;
 use ting::Part;
 
-/// Tells Ting that `path` (relative to `repo`) changed, after its write (A4). `None`: Ting took the change.
-/// `Some(note)`: it was not told, and the note says why. An A4 failure never undoes or fails the write; it is only
-/// this note: this function words it, and apply keeps the write whatever it says.
-pub(crate) fn tell_ting(ting: &dyn TingClient, repo: &Path, path: &str) -> Option<String> {
+/// Tells Ting that `paths` (relative to `repo`) changed, after their writes, in one A4 call. `None`: Ting took every
+/// change, or `paths` is empty (then Ting is not asked at all). `Some(note)`: it was not told, and the note says why,
+/// naming each refused path. An A4 failure never undoes or fails a write; it is only this note: this function words
+/// it, and the caller keeps the writes whatever it says.
+pub fn tell_ting(ting: &dyn TingClient, repo: &Path, paths: &[&str]) -> Option<String> {
+    if paths.is_empty() {
+        return None;
+    }
     if !ting.answers(Part::A) {
         return Some(not_told("Code Chi Ting does not answer part A"));
     }
-    match ting.changed(repo, &[path]) {
+    match ting.changed(repo, paths) {
         Err(error) => Some(not_told(&error.to_string())),
         Ok(answer) if answer.refused.is_empty() => None,
         Ok(answer) => {
