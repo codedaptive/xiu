@@ -1,7 +1,7 @@
 use super::{BatchItemRequest, CheckedItem, CheckedKind};
 use crate::answer::{file_answer, files_error_answer, ting_unavailable, Answer, Outcome};
 use crate::args::Verb;
-use crate::file_verbs::{normalise_repo_path, resolve_repo_parent, resolve_repo_path, slashed_path};
+use crate::file_verbs::{leads_out_reason, normalise_repo_path, resolve_repo_parent, resolve_repo_path, slashed_path};
 use crate::kept::{kept_overlap, kept_refusal};
 use edits::TingClient;
 use std::path::{Path, PathBuf};
@@ -105,12 +105,9 @@ fn check_side(
     }
 }
 
-/// A files refusal of the path `given` as the batch's answer: leading outside the root in the cli's own sentence,
-/// any other refusal in the files crate's words.
 fn files_refusal(given: &str, error: files::FilesError) -> Box<Answer> {
     if error.is_outside_root() {
-        let reason = format!("`{given}` leads out of the repository.");
-        return Box::new(file_answer(Verb::Batch, Outcome::Refused, Vec::new(), Some(reason)));
+        return Box::new(file_answer(Verb::Batch, Outcome::Refused, Vec::new(), Some(leads_out_reason(given))));
     }
     Box::new(files_error_answer(Verb::Batch, error))
 }

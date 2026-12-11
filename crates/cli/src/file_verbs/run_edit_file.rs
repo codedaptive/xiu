@@ -1,14 +1,10 @@
-use super::{commit_planned, resolve_verb_target};
+use super::{commit_planned, named_as, resolve_verb_target};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::Verb;
 use edits::{plan_edit_file, EditFileRequest, TingClient};
 use files::{read_current, TargetOp};
 use std::path::Path;
 
-/// `edit-file` in the repository `repo`, on a request already read (`check_call`): resolves the path and refuses its
-/// target through `resolve_verb_target` (a link leading out of the zone `walls` included) before the file is read, on
-/// a dry run too, reads the file, has the edits crate plan the edit (its parse check through `ting` included) and
-/// commits it inside the walls.
 pub fn run_edit_file(request: &EditFileRequest, repo: &Path, walls: Option<&str>, ting: &dyn TingClient) -> Answer {
     let (path, target) = match resolve_verb_target(Verb::EditFile, repo, walls, &request.path, TargetOp::Write) {
         Ok(resolved) => resolved,
@@ -16,7 +12,14 @@ pub fn run_edit_file(request: &EditFileRequest, repo: &Path, walls: Option<&str>
     };
     let current = match read_current(&target) {
         Ok(current) => current,
-        Err(error) => return file_answer(Verb::EditFile, Outcome::Failed, Vec::new(), Some(error.to_string())),
+        Err(error) => {
+            return file_answer(
+                Verb::EditFile,
+                Outcome::Failed,
+                Vec::new(),
+                Some(named_as(error, &target, &path).to_string()),
+            );
+        }
     };
     match plan_edit_file(repo, &path, request, current.as_deref(), ting) {
         Ok(plan) => commit_planned(Verb::EditFile, plan, request.dry_run, repo, walls, &target, ting),

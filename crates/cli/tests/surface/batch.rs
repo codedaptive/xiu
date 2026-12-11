@@ -979,11 +979,16 @@ ting_recovery_rows! {
     recovery_tells_ting_unavailable => false,
 }
 
-fn batch_dotdot(dry_run: bool, json_output: bool) {
+fn batch_dotdot(op: &str, dry_run: bool, json_output: bool) {
     let s = Scratch::new();
     fs::create_dir(s.repo.join("a")).unwrap();
     fs::write(s.repo.join("b.rs"), "old\n").unwrap();
-    let items = json!([{"op":"edit_file", "path":"a/../b.rs", "old_string":"old", "new_string":"new"}]).to_string();
+    let items = match op {
+        "edit_file" => json!([{"op":op, "path":"a/../b.rs", "old_string":"old", "new_string":"new"}]),
+        "delete_file" => json!([{"op":op, "path":"a/../b.rs"}]),
+        "move_file" => json!([{"op":op, "path":"b.rs", "destination":"a/../b.rs"}]),
+        _ => panic!("unknown op: {op}"),
+    }.to_string();
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let mut command = s.command();
@@ -999,16 +1004,25 @@ fn batch_dotdot(dry_run: bool, json_output: bool) {
         assert!(stdout.lines().any(|line| line == format!("reason: {reason}")), "{stdout}");
     }
     assert_eq!(fs::read(s.repo.join("b.rs")).unwrap(), b"old\n");
+    assert!(fs::read_dir(s.repo.join("a")).unwrap().next().is_none());
 }
 
 macro_rules! batch_dotdot_rows {
-    ($($name:ident => ($dry:literal, $json:literal)),* $(,)?) => {
-        $(#[test] fn $name() { batch_dotdot($dry, $json); })*
+    ($($name:ident => ($op:literal, $dry:literal, $json:literal)),* $(,)?) => {
+        $(#[test] fn $name() { batch_dotdot($op, $dry, $json); })*
     };
 }
 batch_dotdot_rows! {
-    batch_dotdot_text => (false, false),
-    batch_dotdot_json => (false, true),
-    batch_dotdot_dry_text => (true, false),
-    batch_dotdot_dry_json => (true, true),
+    batch_dotdot_edit_text => ("edit_file", false, false),
+    batch_dotdot_edit_json => ("edit_file", false, true),
+    batch_dotdot_edit_dry_text => ("edit_file", true, false),
+    batch_dotdot_edit_dry_json => ("edit_file", true, true),
+    batch_dotdot_delete_text => ("delete_file", false, false),
+    batch_dotdot_delete_json => ("delete_file", false, true),
+    batch_dotdot_delete_dry_text => ("delete_file", true, false),
+    batch_dotdot_delete_dry_json => ("delete_file", true, true),
+    batch_dotdot_move_text => ("move_file", false, false),
+    batch_dotdot_move_json => ("move_file", false, true),
+    batch_dotdot_move_dry_text => ("move_file", true, false),
+    batch_dotdot_move_dry_json => ("move_file", true, true),
 }
