@@ -102,6 +102,34 @@ fn batch_delete_outward_link() {
     assert_eq!(fs::read(outside).unwrap(), b"outside\n");
 }
 
+#[cfg(unix)]
+#[test]
+fn batch_link_and_undo() {
+    for (row, item, destination) in [
+        ("delete", json!({"op":"delete_file", "path":"link-file"}), None),
+        ("move", json!({"op":"move_file", "path":"link-file", "destination":"moved/link-file"}), Some("moved/link-file")),
+    ] {
+        let s = Scratch::new();
+        let target = s.repo.join("target.txt");
+        fs::write(&target, b"target\n").unwrap();
+        let link = s.repo.join("link-file");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        let text = answer(&invoke(&s, &["batch", "--items", &json!([item]).to_string()]), 0, "written", row);
+        assert!(fs::symlink_metadata(&link).is_err(), "{row}: link gone");
+        if let Some(destination) = destination {
+            let moved = s.repo.join(destination);
+            assert!(fs::symlink_metadata(&moved).unwrap().file_type().is_symlink(), "{row}: moved as a link");
+            assert_eq!(fs::read_link(&moved).unwrap(), target, "{row}: moved link text");
+        }
+        assert_eq!(fs::read(&target).unwrap(), b"target\n", "{row}: target after batch");
+        answer(&invoke(&s, &["undo", &batch_id(&text)]), 0, "written", &format!("{row} undo"));
+        assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "{row}: link back");
+        assert_eq!(fs::read_link(&link).unwrap(), target, "{row}: link text back");
+        assert!(destination.is_none_or(|d| fs::symlink_metadata(s.repo.join(d)).is_err()), "{row}: destination gone");
+        assert_eq!(fs::read(&target).unwrap(), b"target\n", "{row}: target after undo");
+    }
+}
+
 #[test]
 fn batch_good_and_repeat() {
     let s = Scratch::new();

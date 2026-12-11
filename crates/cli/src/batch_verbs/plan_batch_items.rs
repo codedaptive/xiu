@@ -2,13 +2,15 @@ use super::{files_error_answer, CheckedItem, CheckedKind, PlannedBatch};
 use crate::answer::{file_answer, file_change_from_entry, Answer, FileChange};
 use crate::args::Verb;
 use edits::{plan_edit_file, LinesChanged, TingClient};
-use files::BatchItem;
+use files::{BatchItem, FilesError};
 use std::path::{Path, PathBuf};
 
 /// Plans every checked item of a batch in the repository `repo` on its file's current bytes, in order, writing
 /// nothing: an `edit_file` by `edits::plan_edit_file` (its parse check through `ting` included; its refusal names
-/// the item, `item <n>: `), a move or delete against `expected_hash` or, when that is absent, the file's current
-/// hash. A file that cannot be read is the batch's answer.
+/// the item, `item <n>: `; through a symlink it reads the link's target), a move or delete against `expected_hash`
+/// or, when that is absent, the file's current hash. A move or delete of a symlink moves or deletes the link itself,
+/// so its hash is `files::link_hash` of the link's own target text and the target is never read (0 chars). A file or
+/// link that cannot be read is the batch's answer.
 pub fn plan_batch_items(
     repo: &Path,
     checked: Vec<CheckedItem>,
@@ -28,8 +30,18 @@ fn plan_item(
     ting: &dyn TingClient,
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
-    let current = files::read_current(&item.target).map_err(|error| Box::new(files_error_answer(Verb::Batch, error)))?;
-    let old_hash = |expected: Option<&String>| expected.cloned().or_else(|| current.as_deref().map(files::hash_bytes));
+    let disk = |error| Box::new(files_error_answer(Verb::Batch, error));
+    let link = match item.kind {
+        CheckedKind::EditFile(_) => None,
+        CheckedKind::Move { .. } | CheckedKind::Delete { .. } => link_text(&item.target).map_err(disk)?,
+    };
+    let current = match link {
+        Some(_) => None,
+        None => files::read_current(&item.target).map_err(disk)?,
+    };
+    let old_hash = |expected: Option<&String>| {
+        expected.cloned().or_else(|| link.as_deref().map(files::link_hash)).or_else(|| current.as_deref().map(files::hash_bytes))
+    };
     let old_chars = current.as_deref().map_or(0, |bytes| {
         u64::try_from(String::from_utf8_lossy(bytes).chars().count()).unwrap_or(u64::MAX)
     });
@@ -68,6 +80,17 @@ fn plan_item(
         }
     }
     Ok(())
+}
+
+/// The target text of the symlink at `target`, or `None` when the entry is not a symlink (a regular file, or a
+/// path that cannot be examined, which `read_current` then answers for).
+fn link_text(target: &Path) -> Result<Option<PathBuf>, FilesError> {
+    match std::fs::symlink_metadata(target) {
+        Ok(meta) if meta.file_type().is_symlink() => std::fs::read_link(target)
+            .map(Some)
+            .map_err(|source| FilesError::Disk { path: target.to_path_buf(), action: "read", source }),
+        _ => Ok(None),
+    }
 }
 
 /// The file entry of a move's side or a delete: the content is not changed, so no lines and no line ending.

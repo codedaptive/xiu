@@ -1,4 +1,5 @@
-use edits::{Eol, LinesChanged};
+use edits::LinesChanged;
+use files::Eol;
 
 /// One file a command changed, or would change on a dry run.
 #[derive(Debug, Clone, PartialEq, Eq)]

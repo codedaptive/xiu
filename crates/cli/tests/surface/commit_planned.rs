@@ -1,5 +1,6 @@
 use cli::{commit_planned, Outcome, Verb};
-use edits::{Eol, FileEntry, LinesChanged, PlannedWrite, TingClient};
+use edits::{FileEntry, LinesChanged, PlannedWrite, TingClient};
+use files::Eol;
 use std::fs;
 use std::path::Path;
 use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
@@ -32,6 +33,8 @@ struct Row {
     dry_run: bool,
     create: bool,
     on_disk: Option<&'static [u8]>,
+    /// A file sits where the target's parent folder would be.
+    parent_file: bool,
     target: &'static str,
     walls: Option<&'static str>,
     changed: Result<ChangedAnswer, TingError>,
@@ -39,8 +42,6 @@ struct Row {
     want_files: Vec<&'static str>,
     /// `{target}` stands for the target's full path.
     want_reason: &'static str,
-    /// The reason only starts with `want_reason` (the rest is the system's own error text).
-    reason_is_prefix: bool,
     want_next: &'static str,
     want_disk: Option<&'static [u8]>,
 }
@@ -55,13 +56,13 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             dry_run: true,
             create: false,
             on_disk: None,
+            parent_file: false,
             target: "a.txt",
             walls: None,
             changed: TOLD,
             want_outcome: Outcome::Planned,
             want_files: vec!["a.txt"],
             want_reason: "the parse check was not run",
-            reason_is_prefix: false,
             want_next: "run it again without --dry-run to write it",
             want_disk: None,
         },
@@ -70,13 +71,13 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             dry_run: false,
             create: false,
             on_disk: Some(b"old\n"),
+            parent_file: false,
             target: "a.txt",
             walls: None,
             changed: TOLD,
             want_outcome: Outcome::Written,
             want_files: vec!["a.txt"],
             want_reason: "the parse check was not run",
-            reason_is_prefix: false,
             want_next: "pass new_hash as base_hash on your next change to this file",
             want_disk: Some(b"new\n"),
         },
@@ -85,6 +86,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             dry_run: false,
             create: false,
             on_disk: None,
+            parent_file: false,
             target: "a.txt",
             walls: None,
             changed: Err(TingError::NotAvailable),
@@ -92,7 +94,6 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             want_files: vec!["a.txt"],
             want_reason:
                 "the parse check was not run; Code Chi Ting was not told of the change: Code Chi Ting is not available",
-            reason_is_prefix: false,
             want_next: "run ccting changed a.txt once Code Chi Ting answers, or let its watcher catch up",
             want_disk: Some(b"new\n"),
         },
@@ -101,13 +102,13 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             dry_run: false,
             create: true,
             on_disk: Some(b"old\n"),
+            parent_file: false,
             target: "a.txt",
             walls: None,
             changed: TOLD,
             want_outcome: Outcome::Refused,
             want_files: vec![],
             want_reason: "{target} already exists",
-            reason_is_prefix: false,
             want_next: "fix what the reason names and run it again; nothing was written",
             want_disk: Some(b"old\n"),
         },
@@ -116,13 +117,13 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             dry_run: false,
             create: false,
             on_disk: Some(b"old\n"),
+            parent_file: false,
             target: "a.txt",
             walls: Some("inside"),
             changed: TOLD,
             want_outcome: Outcome::Refused,
             want_files: vec![],
             want_reason: "{target}: outside the zone walls: a.txt",
-            reason_is_prefix: false,
             want_next: "fix what the reason names and run it again; nothing was written",
             want_disk: Some(b"old\n"),
         },
@@ -131,13 +132,13 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             dry_run: false,
             create: false,
             on_disk: None,
+            parent_file: false,
             target: "../outside.txt",
             walls: None,
             changed: TOLD,
             want_outcome: Outcome::Refused,
             want_files: vec![],
             want_reason: "{target}: outside the repository root: {target}",
-            reason_is_prefix: false,
             want_next: "fix what the reason names and run it again; nothing was written",
             want_disk: None,
         },
@@ -146,14 +147,29 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             dry_run: false,
             create: false,
             on_disk: None,
+            parent_file: false,
             target: "missing/a.txt",
             walls: None,
             changed: TOLD,
-            want_outcome: Outcome::Failed,
+            want_outcome: Outcome::Written,
+            want_files: vec!["a.txt"],
+            want_reason: "the parse check was not run",
+            want_next: "pass new_hash as base_hash on your next change to this file",
+            want_disk: Some(b"new\n"),
+        },
+        Row {
+            name: "target under a file",
+            dry_run: false,
+            create: false,
+            on_disk: None,
+            parent_file: true,
+            target: "a.txt/b.txt",
+            walls: None,
+            changed: TOLD,
+            want_outcome: Outcome::Refused,
             want_files: vec![],
-            want_reason: "could not write {target}: ",
-            reason_is_prefix: true,
-            want_next: "check the disk and the file's permissions, then run it again; nothing was written",
+            want_reason: "{target}: is under a file, not a folder",
+            want_next: "fix what the reason names and run it again; nothing was written",
             want_disk: None,
         },
     ];
@@ -167,6 +183,9 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
         };
         if let Some(bytes) = row.on_disk {
             fs::write(&target, bytes).unwrap();
+        }
+        if row.parent_file {
+            fs::write(target.parent().unwrap(), b"old\n").unwrap();
         }
         let plan = PlannedWrite {
             entry: FileEntry {
@@ -188,13 +207,8 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
         fs::remove_dir_all(&root).unwrap();
         assert_eq!(answer.outcome, row.want_outcome, "{}", row.name);
         assert_eq!(files, row.want_files, "{}", row.name);
-        let reason = answer.reason.unwrap_or_default();
         let want_reason = row.want_reason.replace("{target}", &target.display().to_string());
-        let got_reason = match row.reason_is_prefix {
-            true => reason.get(..want_reason.len()).unwrap_or(&reason),
-            false => &reason,
-        };
-        assert_eq!(got_reason, want_reason, "{}", row.name);
+        assert_eq!(answer.reason.unwrap_or_default(), want_reason, "{}", row.name);
         assert_eq!(answer.next, row.want_next, "{}", row.name);
         assert_eq!(disk.as_deref(), row.want_disk, "{}", row.name);
     }

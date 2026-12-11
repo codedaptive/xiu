@@ -6,8 +6,8 @@ use edits::EditFileRequest;
 pub enum BatchItemRequest {
     Edit,
     EditFile(EditFileRequest),
-    /// `expected_hash` None: the source's current hash is used.
+    /// `expected_hash` None: the source's current hash (a link's, `files::link_hash`) is used.
     MoveFile { path: String, destination: String, expected_hash: Option<String> },
-    /// `expected_hash` None: the file's current hash is used.
+    /// `expected_hash` None: the file's current hash (a link's, `files::link_hash`) is used.
     DeleteFile { path: String, expected_hash: Option<String> },
 }

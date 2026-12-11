@@ -1,5 +1,6 @@
 use super::{file_change_from_entry, FileChange};
-use edits::{Eol, FileEntry, LinesChanged};
+use edits::{FileEntry, LinesChanged};
+use files::Eol;
 
 #[test]
 fn file_change_from_entry_carries_every_field_with_the_eol_known() {

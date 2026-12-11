@@ -20,6 +20,7 @@ fn ok_is_true_for_written_and_planned_only() {
             reason: None,
             candidates: Vec::new(),
             recovered: Vec::new(),
+            kept: Vec::new(),
             next: String::new(),
             tokens_saved: 0,
             repeated: false,
