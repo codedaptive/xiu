@@ -1,93 +1,102 @@
-<img src="docs/assets/xiu-hero.png" alt="Code Chi Xiu: change code by name across files." width="100%">
+<img src="docs/assets/xiu-hero.png" alt="Code Chi Xiu: change code by name." width="100%">
 
 <div align="center">
 
 # Code Chi Xiu
 
-### Change code by name, without reading whole files first.
+### Change code by name.
 
-[code-chi.ai/xiu](https://code-chi.ai/xiu) · [First run](#first-run) · [What it needs](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Contribute](#contribute)
+[First run](#first-run) · [What it needs and what it touches](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Status](#status) · [Contribute](#contribute)
 
-**Gamma: in active development, moving fast. Beta by 24 December 2026.**
+**Gamma: in active development. First release 12 December 2026; beta by 24 December 2026.**
 
 </div>
 
 To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
-its context on every later turn. A rename across a codebase means a search, a dozen file reads and a dozen edits,
-any of which can miss a reference or clip a longer name.
-
-Code Chi Xiu (`ccxiu`) takes the symbol's name and the change, and touches nothing else. Every write is guarded by
-the file's hash and lands whole or not at all. Xiu needs [Code Chi Ting](https://github.com/codedaptive/ting) to find
-symbols: it does not work alone for the symbol commands.
-
-**Honest status:** nothing is installable yet. The first release, `v0.1.0-gamma1`, is planned for 12 December 2026;
-its install line and a full transcript go in this README the day it ships. No speed or token-saving figure is
-published yet, because none has been measured. What exists today is on the `develop` branch: the file commands
-`edit-file` and `write`, `serve --mcp`, and `stats`.
+its context on every later turn. Code Chi Xiu (`ccxiu`) takes the change and the file's last hash instead, writes
+the change whole or not at all, and returns the new hash so the next edit needs no read. The symbol commands change
+the references [Code Chi Ting](https://github.com/codedaptive/ting) verifies, list the places that only match by
+name without changing them, and refuse an ambiguous name or an incomplete answer.
 
 ## First run
 
-Today, from source on `develop` (about 20 seconds to build):
+There is no release to install until 12 December 2026, so today you build it from source on the `develop` branch,
+where the code is (a stable Rust toolchain):
 
 ```sh
 git clone -b develop https://github.com/codedaptive/xiu
-cd xiu && cargo build --release -p cli
+cd xiu
+cargo build -p cli --bins        # the binary is target/debug/ccxiu
 ```
 
-One real task, in a throwaway folder with a file `a.rs` that holds `"hello"`, run first as a dry run, then for real,
-then again to show a refusal (output shortened: the `reason:` lines appear because Ting has not indexed this folder, and the
-written run also prints that line, which is left out here):
+One real task: bump a version string without reading the file. This is the output of the build at commit `017aa3c`
+on macOS, in a fresh git repository with no Ting index (the repository's path is shortened to `<repo>`):
 
 ```text
-$ ccxiu edit-file a.rs --old-string '"hello"' --new-string '"hi"' --dry-run
+$ ccxiu edit-file app.toml --old-string "0.1.0" --new-string "0.2.0" --dry-run
 edit-file: planned
-file a.rs ae7339d768ce7b40cefb583c8d9863f16de8e6dc9aa9b0f0fe20d0f7f41e6ada
-reason: the parse check was not run: ccting failed (exit 1): no CodeGraph index at /tmp/xiu-demo, run `ccting init` first
+file app.toml 5824660dfdeab9bf3325439f7f04fa368f4472e3208a0738ed4a60c0bd8c0d4f
+reason: the parse check was not run: ccting failed (exit 1): ✗ no CodeGraph index at <repo> — run `ccting init` first
 next: run it again without --dry-run to write it
 
-$ ccxiu edit-file a.rs --old-string '"hello"' --new-string '"hi"'
+$ ccxiu edit-file app.toml --old-string "0.1.0" --new-string "0.2.0"
 edit-file: written
-file a.rs ae7339d768ce7b40cefb583c8d9863f16de8e6dc9aa9b0f0fe20d0f7f41e6ada
-[ccxiu] saved ≈ 0 tokens (estimate)
-next: run ccting changed a.rs once Code Chi Ting answers, or let its watcher catch up
+file app.toml 5824660dfdeab9bf3325439f7f04fa368f4472e3208a0738ed4a60c0bd8c0d4f
+reason: the parse check was not run: ccting failed (exit 1): ✗ no CodeGraph index at <repo> — run `ccting init` first; Code Chi Ting was not told of the change: ccting failed (exit 1): ✗ no CodeGraph index at <repo> — run `ccting init` first
+next: run ccting changed app.toml once Code Chi Ting answers, or let its watcher catch up
 
-$ ccxiu edit-file a.rs --old-string '"hello"' --new-string '"yo"'
-edit-file: refused
-reason: old_string was not found in the file.
-next: fix what the reason names and run it again; nothing was written     (exit 1)
+$ ccxiu edit-file app.toml --old-string "demo" --new-string "demo2" --base-hash 0000…0000
+edit-file: stale
+reason: The file's hash is 5824660dfdeab9bf3325439f7f04fa368f4472e3208a0738ed4a60c0bd8c0d4f, not the base_hash 0000…0000 that was given.
+next: read the file again and pass its new hash as base_hash; nothing was written
 ```
 
-The first command writes nothing; the second changes `"hello"` to `"hi"` and returns the file's new hash, so the
-next edit needs no read; the third is refused because the text is already gone, and nothing is written.
+The first call writes nothing; the second writes the file and prints its new hash; the third is refused with exit 4
+because the hash it was given is not the file's, and nothing is written. Add `--json` for one JSON answer.
 
-Not shown yet: a rename across files with its diff, and a refusal on an ambiguous name. `rename` is not wired in
-this build (`ccxiu: rename is not in this build yet`, exit 2), so it has no transcript to show.
-
-**Remove it:** delete the cloned folder, and `~/.local/state/ccxiu/` if you want the local record gone too. Xiu
-installs nothing else.
+To remove it, delete the `xiu` folder, and `~/.local/state/ccxiu` if you want its records gone too.
 
 ## What it needs and what it touches
 
-| | |
-|---|---|
-| Platforms tested | macOS only. Linux and Windows are built for but not proven yet. |
-| Required tools | A Rust toolchain and `git` to build; `make` for the checks. [Code Chi Ting](https://github.com/codedaptive/ting) (`ccting`) for every symbol command; `edit-file` and `write` run without it, with a note that the parse check was skipped. |
-| Files it writes | Only the files you name or that a symbol command changes, each written whole or not at all. A multi-change `batch` keeps an undo record in `.xiu/batches/` in the repository (local, ignored by git); a run that is killed is put right from it on the next run. |
-| Outside the repository | Reads `~/.config/ccxiu/config.toml` if it exists. Appends a record of calls and estimated tokens saved to `~/.local/state/ccxiu/savings.jsonl`; `ccxiu stats` sums it. The printed tokens-saved line is off unless you switch it on. |
-| Network | None. Xiu makes no network calls. |
-| Records it keeps | The two local files above and nothing else. It sends nothing anywhere. |
+- **Platforms tested:** macOS on Apple silicon. Windows has a test run on every acceptance pass and is not green
+  yet; Linux is not tested yet.
+- **Required tools:** a stable Rust toolchain to build it. [Code Chi Ting](https://github.com/codedaptive/ting)
+  (`ccting` on the `PATH`) for `edit`, `rename`, `move`, `inline` and `delete`, and for the parse check;
+  `edit-file`, `write`, `batch` (without symbol edits), `undo` and `stats` work without it, and say in their
+  answer when the parse check was not run.
+- **Files it writes:** only the files you name, inside the repository; each write is atomic. A batch keeps its undo
+  record in `.xiu/batches/` in the repository, and writes `.xiu/.gitignore` (containing `*`) so git ignores the
+  folder.
+- **Network use:** none. It runs `ccting` on the same machine.
+- **Local records it keeps:** one line per writing call in `~/.local/state/ccxiu/savings.jsonl` (an estimate of the
+  tokens saved, summed by `ccxiu stats`). Its settings, if you make any, are in `~/.config/ccxiu/config.toml`.
 
 ## What ships first
 
-`ccxiu edit-file`, `ccxiu write`, `ccxiu serve --mcp` and `ccxiu stats` are wired on `develop` today. The first
-release adds the symbol commands as they are finished. Every command takes `--dry-run`, which writes nothing and
-returns what it would change.
+The 12 December 2026 release carries these commands. Their acceptance checks pass today, except the tokens-saved
+count that `stats` sums, which is being fixed (see [Status](#status)):
 
-The rule for the symbol commands, once wired: a rename updates the references Ting resolves to the symbol, no more,
-and is refused with the reason, changing nothing, when the name is ambiguous or a change cannot be made safely.
+| Command | What it does |
+|---|---|
+| `ccxiu edit-file <path>` | Replaces an exact string in any file, with no read first |
+| `ccxiu write <path>` | Creates or overwrites a whole file |
+| `ccxiu batch --items <json>` | Applies several changes as one: all of them or none, with an undo record |
+| `ccxiu undo <batch_id>` | Restores every file of a finished batch |
+| `ccxiu stats` | Sums the recorded tokens-saved estimates per repository |
+| `ccxiu serve --mcp` | The same commands as MCP tools, prefixed `xiu_` |
 
-Planned, not yet in the binary: `edit`, `rename`, `move`, `inline`, `delete`, `batch` and `undo`. Their contract is
-in `docs/spec/SPEC-xiu-surface.md`; read the code, not the spec, for what is built.
+Every command takes `--dry-run`, which writes nothing and answers as a real run would. Exit codes: 0 done, 1 refused,
+2 the command could not be read, 3 Ting is not available, 4 stale, 5 the disk failed with nothing left half-written.
+
+**Built next, not in the first release:** `edit <symbol>` (one function or type by name), `rename`, `move`,
+`inline` and `delete --cascade`. Each changes only the references Ting verifies, lists name-only places
+without changing them, and refuses an ambiguous name or an incomplete answer.
+
+## Status
+
+On macOS at commit `017aa3c`, 9 of the 10 acceptance checks for the first release pass (edit chains, stale hashes,
+line endings, dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code); the tokens-saved
+count is being fixed. The Windows run is not green yet. The specification is in `docs/spec/`.
 
 ## Part of Code Chi, works with MOOT
 
@@ -104,11 +113,11 @@ Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agen
 | [ccvcslib](https://github.com/codedaptive/ccvcslib) | The git library |
 | [MOOT](https://github.com/codedaptive/mootx01-ce) | The memory layer for coding agents |
 
-Xiu needs Ting for the symbol commands and nothing from the others. MOOT keeps what your agents learn from one
-session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT so a team can see
-its trends, is coming.
+Xiu needs Ting for its symbol commands; it needs nothing from the others. MOOT keeps what your agents learn from one
+session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT, is specified and
+not built yet.
 
 ## Contribute
 
-Xiu is moving fast and help is welcome. The specification is in `docs/spec/`, and `docs/spec/CHARTER-xiu.md` wins
-where any file disagrees. Work on the `develop` branch: type-check with `make check`, run the unit tests with `make test`, and open an issue or a pull request.
+The specification is in `docs/spec/`, and `docs/spec/CHARTER-xiu.md` wins where any file disagrees. Type-check with
+`make check`, run the unit tests with `make test`, and open an issue or a pull request.
