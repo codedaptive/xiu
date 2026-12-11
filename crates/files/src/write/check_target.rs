@@ -1,19 +1,20 @@
-//! check_target: whether a `_within` write form would refuse a repository path, without writing anything.
+//! check_target: what a `_within` write form would answer for a repository path, without writing anything.
 
-use super::resolve_target::resolve_target;
+use super::prepare_target::prepare_target;
 use super::target_op::TargetOp;
 use crate::FilesError;
 use std::path::Path;
 
-/// Answers whether `path` (relative to `root`, or absolute) passes the root and walls checks of the form `op`
-/// names, writing and removing nothing.
+/// Answers for `path` (relative to `root`, or absolute) exactly as the form `op` names answers before it writes,
+/// writing, creating and removing nothing.
 ///
-/// `walls` is the CODETEAM_ZONE_WALLS value from the caller. Write and Create follow a final symlink and refuse a
-/// dangling one, as `write_atomic_within` and `create_atomic_within` do; Delete checks the link's own location, as
-/// `delete_file_within` does. Refused when the location, or a followed link's target, lies outside the canonical
-/// root or the walls, or under a dangling symlink in its parent folders. Disk on `root` when it cannot be
-/// canonicalised, and on `path` when a followed link cannot be resolved for another reason. It never answers Exists or
-/// Missing: it does not look at whether the file exists.
+/// `walls` is the CODETEAM_ZONE_WALLS value from the caller. Write follows a final symlink and refuses a dangling
+/// one, as `write_atomic_within` does; Create answers Exists for any symlink at the path, as `create_atomic_within`
+/// does; Delete checks the link's own location, as `delete_file_within` does. The answers are the form's: Refused (outside the root or walls, under a dangling
+/// symlink or a file, or a folder at the path for Write and Delete), Exists for Create, Missing for Delete, and Disk
+/// on `root` when it cannot be canonicalised or on `path` when a link or its metadata cannot be read. For Write and
+/// Create a missing parent folder answers Ok, since they make it. The one answer it cannot predict is a disk failure during the
+/// write itself.
 pub fn check_target(root: &Path, walls: Option<&str>, path: &Path, op: TargetOp) -> Result<(), FilesError> {
-    resolve_target(root, walls, path, op != TargetOp::Delete).map(drop)
+    prepare_target(root, walls, path, op).map(drop)
 }
