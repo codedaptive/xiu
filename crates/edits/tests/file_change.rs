@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use edits::{apply, plan_edit_file, plan_write, Applied, BaseHash, EditFileRequest, TingClient, WriteRequest};
 use files::FilesError;
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, RefusedPath, TingError};
+use ting::{ChangedAnswer, ParseCheckAnswer, Part, RefusedPath, SymbolAnswer, TingError};
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
 
@@ -44,6 +44,10 @@ impl FakeTing {
 impl TingClient for FakeTing {
     fn answers(&self, part: Part) -> bool {
         part == Part::A && self.answers_a
+    }
+
+    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
+        Err(TingError::NotAvailable)
     }
 
     fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {

@@ -8,11 +8,8 @@ pub trait TingClient {
     /// Whether Ting answers every command of `part`.
     fn answers(&self, part: Part) -> bool;
     /// The symbol `id_or_name` names in `repo`: found, the candidates when a name matches more than one, stale, or
-    /// not found. A client that does not ask A1 keeps the default, Ting not available, so `edit` through it answers
-    /// unavailable and writes nothing.
-    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
+    /// not found.
+    fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError>;
     /// Whether `content`, as the new text of `path` (relative to `repo`), parses.
     fn parse_check(&self, repo: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError>;
     /// Tells Ting that `paths` (relative to `repo`) changed on disk.

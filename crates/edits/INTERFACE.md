@@ -176,7 +176,7 @@ A failure to tell Ting never fails a write.
 ```rust
 pub trait TingClient {
     fn answers(&self, part: Part) -> bool;
-    fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError>; // default: Err(TingError::NotAvailable)
+    fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError>;
     fn parse_check(&self, repo: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError>;
     fn changed(&self, repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError>;
 }
@@ -184,8 +184,8 @@ pub trait TingClient {
 pub struct LiveTing;
 ```
 What the planners and `apply` ask of Ting: whether it answers a part, the place and source of one symbol (A1), the
-parse check, and the notice that files changed. `symbol` has a default body that answers `Err(TingError::NotAvailable)`,
-so `edit` through a client that does not override it answers unavailable. `LiveTing` is the implementation over
+parse check, and the notice that files changed. `symbol` is required: every client implements it.
+`edit` answers unavailable when the client's `symbol` returns `Err(TingError::NotAvailable)`. `LiveTing` is the implementation over
 `ting::answers`, `ting::symbol`, `ting::parse_check` and `ting::changed`, which run the installed `ccting`. Tests give their own implementation.
 
 ## String edit
