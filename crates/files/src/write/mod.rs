@@ -1,6 +1,6 @@
 //! Writing a file whole or not at all, creating one or a symlink without clobbering, and deleting one; the
-//! `_within` forms first resolve a symlink, check the root, the zone walls and what is at the path, and make missing
-//! parent folders; `check_target` gives the answer they would give without writing.
+//! `_within` forms first resolve a symlink, check the root, the zone walls and what is at the path, and, for Write
+//! and Create, make missing parent folders; `check_target` gives the answer they would give without writing.
 
 mod check_target;
 mod create_atomic;
