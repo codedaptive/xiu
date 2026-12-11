@@ -38,15 +38,15 @@
     "level": "zone"
   },
   "code": {
-    "after": "1abad4a231547b31945bc2b5ee0e73b91fe741a10e738231404a608baef5c75d",
-    "before": "1abad4a231547b31945bc2b5ee0e73b91fe741a10e738231404a608baef5c75d",
+    "after": "c8d6d8c20b95e5f63142dbf5d0a5079a30ac3361420268a62a6601bca32b1349",
+    "before": "c8d6d8c20b95e5f63142dbf5d0a5079a30ac3361420268a62a6601bca32b1349",
     "clean": true,
-    "commit": "0a63f81428920824536ad31ed67bb62b518b27b3",
+    "commit": "7ffecb915c7e936fa4af0182be3d0b667a011622",
     "cover": "declared",
     "files": {
       "crates/files/AGENTS.md": "d3ec4002ac972ad1ca72b0bf304b5384a5acf9bd4b07a41bf78e594c558b65ff",
       "crates/files/Cargo.toml": "078fbaa82b5f88be189c3ff0d535ffc018c3dff8a9a871cacd8513e05f93d2d9",
-      "crates/files/INTERFACE.md": "b536ed8c5afaaf3b75e12c1894f546adec1c0ce1ef49d624de615bd25135ef02",
+      "crates/files/INTERFACE.md": "fe7520dc32a6265dfd526ba1bd684953ee896a53d1343c263aa8530c3b7ad13e",
       "crates/files/src/batch/apply_batch.rs": "840292fe5218e741909758c34ea4433b5818c101a0985d1ffe8444bcf963a5c2",
       "crates/files/src/batch/apply_batch_within.rs": "0b205e14f9ec65815fd0705c7be4ad11c09ed7ad85da56dbe9252a7068856d4b",
       "crates/files/src/batch/apply_fenced.rs": "0edddf478929275596db00379b4bc5821e02870c9e5e01cde602a5c8409bbc42",
@@ -69,7 +69,7 @@
       "crates/files/src/batch/prepare_batch.rs": "3b02c7e5f03c48a16301c04974acd2e8868f3377784e5b1163976b7f83f9fbbb",
       "crates/files/src/batch/read_held_record.rs": "0641291fd0f511c9a8fc0f243fa63ac0f04653ad5d43a1538611745468561813",
       "crates/files/src/batch/recover.rs": "8b68b4d9477086a4653f6ac25863b92ceade179a7249df92127cbfab08ed8f05",
-      "crates/files/src/batch/recover_record.rs": "253f38fa1ede7bc9fa8b21535cae16d872559ac3444be08fbbefd1d294e96bf5",
+      "crates/files/src/batch/recover_record.rs": "da40af8b42c88ffff2ce30770c7bd2064cbafbbcec38504059537d1ce48225de",
       "crates/files/src/batch/recover_report.rs": "2ae6f9fe1f2d4fd0591a7e47b58b65c75170609462b64e98d6a210f85662d049",
       "crates/files/src/batch/recover_within.rs": "75cb4e2a333b422fb98a0975d984c99095893e686aa5828f97d6a45595f6cf46",
       "crates/files/src/batch/recovered.rs": "8b9f372d61b36c52e8842b017b2055751eeded72fe44b45ca7e1b81882176bf1",
@@ -130,7 +130,7 @@
       "crates/files/src/integration/recover_record_tests.rs": "06a5a92a900f19365c4577093807939b22b6d15ad984757d6e22c19486a5f52d",
       "crates/files/src/integration/recover_report_tests.rs": "43464e145834e5528671b4c47084fbe8133b05dd16a21c3fdd9653cb579c076c",
       "crates/files/src/integration/recover_tests.rs": "689f42bebb89836efea7791cd1d06b03c3f7ee78a1f2019f8db55de6636952ae",
-      "crates/files/src/integration/recover_within_tests.rs": "a3774d1dc1d79a538907f617d80555b251dcd4c7b044fbdcf1c16d864c63c0f2",
+      "crates/files/src/integration/recover_within_tests.rs": "d29cad9b2c90114470efbf589ebed6dffdb322e78cba740c213a2e976751fc41",
       "crates/files/src/integration/restore_record_tests.rs": "5a15497bf5571c298587a13da85b7c522e9d0d47290f426a74aa2d24199bec18",
       "crates/files/src/integration/restore_side_tests.rs": "58400f6ba8b1efd1288f27a098687076da0aae974def2f587a4b668fb3d0eb7d",
       "crates/files/src/integration/scratch_dir_tests.rs": "e893d45f1acbe174b9931462cc2e53bcae4348b3a39203f9544f4841122ceb00",
@@ -164,8 +164,8 @@
       "crates/files/src/record/record_op_tests.rs": "c25930f4e3b801687e44921adfb0e2aee7f285094cc72ae4a3f5913f99d4aa65",
       "crates/files/src/record/record_path.rs": "ae64d74b1e232aaaebe8776d336452e969cebfd8492ee7cdefa263e0880dcb78",
       "crates/files/src/record/record_path_tests.rs": "9bcb958a67cae5aafcb4c9b27be9320168e5e3dbe0f9bd9940f3779a9a266d9b",
-      "crates/files/src/record/record_sides.rs": "7fcc21a09d458547cbf015cf4800042f8b2fe45af06a8d4f8ad86826c4154b8b",
-      "crates/files/src/record/record_sides_tests.rs": "7e1e6c1408577fb49bb527a613bf364814b43afd98eaf439c76dbe6da17c306e",
+      "crates/files/src/record/record_sides.rs": "072ea9e1858f6ca51bcc3bf32f61ea1ca9d17094bff648a5641dd75dddb12ac2",
+      "crates/files/src/record/record_sides_tests.rs": "3cad82474c34de149e848ba130963b7dff2b763445cfd777e8b99693ae7d6d3b",
       "crates/files/src/record/restore_record.rs": "efd87328af610089d56eb470ea81292ac2dbcd8547115dd02e99c43743ed118b",
       "crates/files/src/record/restore_side.rs": "b274d2e6c9e774fe7daeebe808bebd168f8aac009ffed20e0929bb7b65b138a2",
       "crates/files/src/record/side.rs": "2fd0dafa95d92ff008ee90f33330769d1a485a8e6c7e77c60579be46717607ba",
@@ -211,10 +211,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "30e6c8702af581bd",
+  "id": "5fd28d0f494ce407",
   "log": {
-    "chars": 5004,
-    "hash": "578cfb7e98245a09c5c629b4090825503169fc3f27e0d81646675f57334042cc"
+    "chars": 5113,
+    "hash": "f265d06ac9cc2cb4f4f8b88d2276adaebedb25750fb3928f254fd8c07d4eff6f"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -224,7 +224,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "f26c099b46731a7fbeba3efa6f544957009ee625c929063de5a9f0959e05c7eb",
+  "signature": "5e9f27b12b18a9cda68c3df7d7cee4597b9858c328976bc1f7a502d6875eb8be",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -234,10 +234,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.77,
+    "cpu_seconds": 1.05,
     "load": null,
-    "started_ms": 1796953072817,
-    "wall_seconds": 9.067692458
+    "started_ms": 1796955406268,
+    "wall_seconds": 6.874075375
   },
   "tools": {}
 }

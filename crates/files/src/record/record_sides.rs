@@ -1,5 +1,6 @@
 //! record_sides: the paths a batch record changed, in record order; a move gives its source then its destination.
 //! A path or destination check_batch_path refuses is returned as that refusal, so no caller touches it.
+//! A write, create or delete naming a destination is refused as an unreadable record.
 
 use super::{check_batch_path, from_hex, BatchRecord, RecordFile, RecordOp, Side};
 use crate::FilesError;
@@ -7,8 +8,11 @@ use crate::FilesError;
 pub(crate) fn record_sides(record: &BatchRecord) -> Result<Vec<Side>, FilesError> {
     let mut sides = Vec::with_capacity(record.files.len());
     for file in &record.files {
-        // Any destination is checked, whatever the op: recovery sweeps temps beside every path a record names.
+        // Any destination is checked before the op is, so a bad one is refused by name; only a move may name one.
         std::iter::once(&file.path).chain(&file.destination).try_for_each(|path| check_batch_path(path))?;
+        if file.op != RecordOp::Move && file.destination.is_some() {
+            return Err(unreadable(file));
+        }
         let source = Side {
             path: file.path.clone(),
             old_hash: file.old_hash.clone(),

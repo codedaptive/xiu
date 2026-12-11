@@ -7,6 +7,30 @@ use std::os::unix::fs::symlink;
 use std::path::PathBuf;
 
 #[test]
+fn recover_within_refuses_write_record_with_escaping_destination() {
+    let dir = ScratchDir::new();
+    let outside = ScratchDir::new();
+    let root = dir.path();
+    let temp = outside.path().join(".victim.xiu-tmp-1");
+    let record_file = root.join(".xiu/batches/p.json");
+    fs::create_dir_all(root.join(".xiu/batches")).unwrap();
+    fs::write(&record_file, r#"{"batch_id":"p","state":"pending","files":[{"op":"write","path":"f.txt","destination":"escape/victim","old_content":"6f6c640a","old_hash":"01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee","new_hash":"7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"}]}"#).unwrap();
+    fs::write(root.join("f.txt"), b"new\n").unwrap();
+    fs::write(&temp, b"outside").unwrap();
+    symlink(outside.path(), root.join("escape")).unwrap();
+
+    let report = recover_within(root, None);
+    assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
+    match report.stopped {
+        Some(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from("f.txt")),
+        other => panic!("expected Refused, got {other:?}"),
+    }
+    assert_eq!(fs::read(&temp).unwrap(), b"outside");
+    assert!(record_file.exists());
+    assert_eq!(fs::read(root.join("f.txt")).unwrap(), b"new\n");
+}
+
+#[test]
 fn recover_within_restores_link_and_sweeps_target_temp() {
     let dir = ScratchDir::new();
     let root = dir.path();

@@ -114,8 +114,11 @@ touched. A file already at its old hash is skipped, so undo is safe to repeat. A
 `Refused`.
 
 `recover` undoes every `pending` record left by a kill. It removes the `.<name>.xiu-tmp-*` files beside every path a
-record names, deletes the record, and returns `Recovered { batch_id, action: Undone, files }`. A file at neither side
-is `Refused`, and that batch's record is kept. No batch function recovers first.
+record names, deletes the record, and returns `Recovered { batch_id, action: Undone, files }`. In the `_within` forms
+every sweep location is resolved against the root and walls before any of that record's temps is removed; a refusal
+there stops recovery and keeps the record. A file at neither side is `Refused`, and that batch's record is kept. A
+record that does not parse, or whose write or delete names a destination, is refused as unreadable (`Refused`, exit 1,
+record kept); only a move may name a destination. No batch function recovers first.
 
 Recovery stops at the first record it cannot recover. The report (`recover_within`, `recover_report`, and their
 `plan_` twins) lists the records undone (or planned) before the stop, and `stopped` holds the stop: `Refused` or
@@ -128,8 +131,9 @@ Every `plan_*` function returns the same answer as its writing twin and writes n
 The `_within` batch forms: `apply_batch_within` and `plan_batch_within` resolve every item path and Move destination
 (and the file a symlink there reaches) against the root and walls before any record or file is read, so a refused
 batch writes nothing and leaves no record. A Move's source and a Delete remove a link itself. The undo and recovery
-`_within` forms check every file a record names before touching any. Recovery also removes the temps beside the file a
-symlink at a recorded path resolves to.
+`_within` forms check every file a record names before touching any. Recovery checks every sweep location, including the
+file a symlink at a recorded path resolves to, before removing any temp; a missing file or dangling link is swept at its
+own location only.
 
 `.xiu` rule: Xiu's own bookkeeping under `.xiu/` (batch records and `.xiu/.gitignore`) is held to the repository root,
 not to the zone walls. A path the caller names is never exempt. In the `_within` forms, `.xiu` and `.xiu/batches` must
@@ -141,7 +145,8 @@ deprecated unfenced forms keep their behaviour and do not check this.
 Error paths: every path in an error that a batch, undo or recovery function returns (the `_within`, `_report` and
 `plan_*` forms too), that a report's `stopped` holds, or that `done_changes` returns is relative to `root`, written with
 `/` separators on every platform, including `Disk`, an item that fails while writing, and a record that is unknown or
-unreadable (`.xiu/batches/<id>.json`). A path outside `root` is given as it is.
+does not parse (`.xiu/batches/<id>.json`). A record refused for its content (bad hex, a stray destination) names the
+path of the file entry in it. A path outside `root` is given as it is.
 
 Batch paths: an item's `path` or a Move's `destination` that is absolute, has a `..` component, or names no file (empty,
 or only `.`) is `Refused` with the path as given, before anything is read or written; no record is made. `.` components
@@ -149,7 +154,7 @@ elsewhere are accepted. Undo and recovery refuse a record holding such a path or
 
 Record JSON: `{"batch_id","state":"pending"|"done","files":[{"op":"write"|"move"|"delete","path","destination",
 "old_content" (lowercase hex, or null when absent),"old_hash","new_hash"}]}`. `null` means absent. A move's record holds
-its source side (`new_hash` null).
+its source side (`new_hash` null). Only a move's record holds a `destination`.
 
 `XIU_TEST_STOP_AFTER=<n>` (tests only): `apply_batch` exits the process with status 9 right after the n-th item is
 written, leaving the record `pending`. If it is unset, zero or not a number, it has no effect.

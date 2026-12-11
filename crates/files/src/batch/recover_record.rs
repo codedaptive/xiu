@@ -6,13 +6,16 @@ use crate::record::{restore_record, BatchRecord};
 use crate::walls::Fence;
 use crate::write::resolve_target::resolve_target;
 use crate::{delete_file, delete_file_within, FilesError};
+use std::io::ErrorKind;
 use std::iter;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// `record_file` is the record's own path; a refusal names it relative to `root`, with "/" separators. A file at
 /// neither side refuses the whole record: nothing is touched and the record is kept. With dry_run nothing is written
-/// or deleted. With a fence the record is deleted held to the root, not the walls, and a link there is removed itself,
-/// never its target; without one (the deprecated unfenced forms) it is deleted as given.
+/// or deleted. With a fence every sweep location is resolved and checked before any temp is swept: one that is
+/// refused stops the record before anything is swept, and the record is kept. With a fence the record is deleted held
+/// to the root, not the walls, and a link there is removed itself, never its target; without one (the deprecated
+/// unfenced forms) it is deleted as given.
 pub(crate) fn recover_record(
     root: &Path,
     fence: Option<Fence<'_>>,
@@ -31,10 +34,14 @@ pub(crate) fn recover_record(
         other => other,
     })?;
     if !dry_run {
+        let mut locations = Vec::new();
         for file in &record.files {
             for path in iter::once(&file.path).chain(&file.destination) {
-                sweep_beside(root, fence, path)?;
+                locations.extend(sweep_locations(root, fence, path)?);
             }
+        }
+        for location in &locations {
+            sweep_temps(location)?;
         }
         match fence {
             Some(_) => delete_file_within(root, None, record_file)?,
@@ -48,17 +55,19 @@ pub(crate) fn recover_record(
     })
 }
 
-/// Sweeps beside `root.join(path)`; with a fence, also beside the file a symlink there resolves to, since a write
-/// through a link puts its temp beside the target. A path that no longer resolves is left: restore_record already
-/// held every side to the fence, so its refusal would have been raised before this point.
-fn sweep_beside(root: &Path, fence: Option<Fence<'_>>, path: &Path) -> Result<(), FilesError> {
-    let location = root.join(path);
-    sweep_temps(&location)?;
+/// The paths whose temps are swept for one record path. Without a fence the unfenced forms keep sweeping beside the
+/// path as written. With one, the path is resolved and held to the root and walls first, so a parent symlink out of
+/// the root can never send the sweep outside it; the link's location is swept, and so is its target when it differs,
+/// since a write through a link puts its temp beside the target. A location with nothing there (a missing file, or a
+/// dangling link after an undo deleted its target) has no target to sweep; every other refusal is returned.
+fn sweep_locations(root: &Path, fence: Option<Fence<'_>>, path: &Path) -> Result<Vec<PathBuf>, FilesError> {
     let Some(Fence { walls }) = fence else {
-        return Ok(());
+        return Ok(vec![root.join(path)]);
     };
-    match resolve_target(root, walls, path, true) {
-        Ok(target) if target != location => sweep_temps(&target),
-        _ => Ok(()),
+    let location = resolve_target(root, walls, path, false)?;
+    if std::fs::metadata(&location).is_err_and(|error| error.kind() == ErrorKind::NotFound) {
+        return Ok(vec![location]);
     }
+    let target = resolve_target(root, walls, path, true)?;
+    Ok(if target == location { vec![location] } else { vec![location, target] })
 }
