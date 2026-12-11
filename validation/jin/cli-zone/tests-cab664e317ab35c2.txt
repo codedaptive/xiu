@@ -5,6 +5,8 @@ batch::batch_destination_symlink
 batch::batch_edit_without_ting
 batch::batch_good_and_repeat
 batch::batch_link_and_undo
+batch::batch_move_dangling_link_and_undo
+batch::batch_move_outward_link_and_undo
 batch::batch_outside_the_walls
 batch::batch_recovery_conflict
 batch::batch_recovery_dry_run
@@ -62,6 +64,11 @@ surface_file_verbs::dry_run
 surface_file_verbs::edit_absent_hash
 surface_file_verbs::edit_parse_errors
 surface_file_verbs::edit_parse_unsupported
+surface_file_verbs::folders_edit_missing
+surface_file_verbs::folders_file_parent
+surface_file_verbs::folders_outside_walls
+surface_file_verbs::folders_write
+surface_file_verbs::folders_write_dry_run
 surface_file_verbs::hash_chain
 surface_file_verbs::lf_on_crlf
 surface_file_verbs::link_out_of_walls_dry_run_answers_as_real

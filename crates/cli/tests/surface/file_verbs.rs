@@ -122,9 +122,17 @@ fn file_verbs_respect_zone_walls(verb: &str, path: &str, dry_run: bool, code: i3
         check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if code == 1 {
-            let target = fs::canonicalize(&s.repo).unwrap().join("a.txt");
-            assert!(stdout.contains(&format!("{}: outside the zone walls: a.txt", target.display())), "{stdout}");
-            if json { assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}"); }
+            // The answer shows the plain path: the canonical one without Windows' verbatim prefix.
+            let target = fs::canonicalize(&s.repo).unwrap().join("a.txt").display().to_string();
+            let shown = target.strip_prefix(r"\\?\").unwrap_or(&target);
+            let expected = format!("{shown}: outside the zone walls: a.txt");
+            if json {
+                let reason: String = serde_json::from_str(field(stdout, "reason")).unwrap();
+                assert_eq!(reason, expected, "{stdout}");
+                assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}");
+            } else {
+                assert!(stdout.contains(&expected), "{stdout}");
+            }
         }
         assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
         assert_eq!(fs::read_to_string(s.repo.join("inside/in.txt")).unwrap(),
@@ -146,6 +154,59 @@ wall_rows! {
     walls_edit_outside_dry_run => ("edit-file", "a.txt", true, 1, "refused"),
     walls_write_inside_dry_run => ("write", "inside/in.txt", true, 0, "planned"),
     walls_edit_inside_dry_run => ("edit-file", "inside/in.txt", true, 0, "planned"),
+}
+
+#[derive(Clone, Copy)]
+enum FolderCase { Write, DryRun, FileParent, OutsideWalls, EditMissing }
+
+fn file_verbs_missing_parents(case: FolderCase, code: i32, outcome: &str, reason: &str) {
+    for json in [true, false] {
+        let s = Scratch::new();
+        if matches!(case, FolderCase::FileParent) { fs::write(s.repo.join("f.txt"), "old\n").unwrap(); }
+        if matches!(case, FolderCase::OutsideWalls) { fs::create_dir(s.repo.join("inside")).unwrap(); }
+        let path = if matches!(case, FolderCase::FileParent) { "f.txt/a.txt" } else { "missing/a.txt" };
+        let mut args = if matches!(case, FolderCase::EditMissing) {
+            vec!["edit-file", path, "--old-string", "old", "--new-string", "new"]
+        } else {
+            vec!["write", path, "--content", "new\n"]
+        };
+        if matches!(case, FolderCase::DryRun) { args.push("--dry-run"); }
+        let mut command = s.command();
+        if matches!(case, FolderCase::OutsideWalls) { command.env("CODETEAM_ZONE_WALLS", "inside"); }
+        if json { command.arg("--json"); }
+        let output = command.arg("--repo").arg(&s.repo).args(args).output().unwrap();
+        check(&output, code, Some(outcome), json);
+        let stdout = std::str::from_utf8(&output.stdout).unwrap();
+        if !reason.is_empty() {
+            assert!(stdout.contains(reason), "{stdout}");
+            if json { assert!(field(stdout, "reason").contains(reason), "{stdout}"); }
+        }
+        if matches!(case, FolderCase::EditMissing) {
+            assert!(stdout.contains("a.txt"), "{stdout}");
+            assert!(!stdout.contains("does not exist in the repository"), "{stdout}");
+        }
+        if matches!(case, FolderCase::Write) {
+            assert_eq!(fs::read_to_string(s.repo.join(path)).unwrap(), "new\n");
+        } else {
+            assert!(!s.repo.join("missing").exists());
+        }
+        if matches!(case, FolderCase::FileParent) {
+            assert_eq!(fs::read_to_string(s.repo.join("f.txt")).unwrap(), "old\n");
+        }
+    }
+}
+
+macro_rules! folder_rows {
+    ($($name:ident => ($case:ident, $code:literal, $outcome:literal, $reason:literal)),* $(,)?) => {
+        $(#[test] fn $name() { file_verbs_missing_parents(FolderCase::$case, $code, $outcome, $reason); })*
+    };
+}
+folder_rows! {
+    folders_write => (Write, 0, "written", ""),
+    folders_write_dry_run => (DryRun, 0, "planned", ""),
+    folders_file_parent => (FileParent, 1, "refused", "is under a file, not a folder"),
+    folders_outside_walls => (OutsideWalls, 1, "refused", "outside the zone walls"),
+    folders_edit_missing => (EditMissing, 1, "refused", "existing file"),
 }
 
 #[cfg(unix)]

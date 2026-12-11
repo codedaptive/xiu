@@ -130,6 +130,41 @@ fn batch_link_and_undo() {
     }
 }
 
+#[cfg(unix)]
+fn batch_move_link_target(row: &str, outward: bool) {
+    let s = Scratch::new();
+    let target = if outward { s.repo.parent().unwrap().join("outside.txt") } else { s.repo.join("missing.txt") };
+    if outward { fs::write(&target, b"outside\n").unwrap(); }
+    let link = s.repo.join("link-file");
+    let moved = s.repo.join("moved/link-file");
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    let items = json!([{"op":"move_file", "path":"link-file", "destination":"moved/link-file"}]).to_string();
+    let text = answer(&invoke(&s, &["batch", "--items", &items]), 0, "written", row);
+    assert!(fs::symlink_metadata(&link).is_err(), "{row}: source gone");
+    assert!(fs::symlink_metadata(&moved).unwrap().file_type().is_symlink(), "{row}: moved link");
+    assert_eq!(fs::read_link(&moved).unwrap(), target, "{row}: moved link text");
+    if outward { assert_eq!(fs::read(&target).unwrap(), b"outside\n", "{row}: target after batch"); }
+    else { assert!(!target.exists(), "{row}: target after batch"); }
+    answer(&invoke(&s, &["undo", &batch_id(&text)]), 0, "written", &format!("{row} undo"));
+    assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "{row}: link back");
+    assert_eq!(fs::read_link(&link).unwrap(), target, "{row}: link text back");
+    assert!(fs::symlink_metadata(&moved).is_err(), "{row}: destination gone");
+    if outward { assert_eq!(fs::read(&target).unwrap(), b"outside\n", "{row}: target after undo"); }
+    else { assert!(!target.exists(), "{row}: target after undo"); }
+}
+
+#[cfg(unix)]
+macro_rules! move_link_rows {
+    ($($name:ident => $row:literal, $outward:literal),* $(,)?) => {
+        $(#[test] fn $name() { batch_move_link_target($row, $outward); })*
+    };
+}
+#[cfg(unix)]
+move_link_rows! {
+    batch_move_dangling_link_and_undo => "dangling", false,
+    batch_move_outward_link_and_undo => "outward", true,
+}
+
 #[test]
 fn batch_good_and_repeat() {
     let s = Scratch::new();

@@ -1,8 +1,10 @@
-use super::normalise_repo_path;
+use super::slashed_path::slashed_path;
+use super::{normalise_repo_path, plain_path};
 use std::path::{Path, PathBuf};
 
 /// A path resolved in the repository `repo` up to its folder: the normalised relative path with forward slashes, for
-/// the answer and for Ting, and the absolute location (the parent folder's canonical path joined with the file name).
+/// the answer and for Ting, and the absolute location (the parent folder's canonical path joined with the file name,
+/// with Windows' verbatim prefix removed).
 /// What is at that location, a link included, is not looked at. Refused with a one-sentence reason when
 /// `normalise_repo_path` refuses the path, when the repository cannot be read, when its folder does not exist, or
 /// when the folder's canonical path is outside the repository's (a symlinked folder leading out).
@@ -14,14 +16,9 @@ pub fn resolve_repo_parent(repo: &Path, path: &str) -> Result<(String, PathBuf),
     let repo = std::fs::canonicalize(repo)
         .map_err(|error| format!("The repository {} cannot be read: {error}.", repo.display()))?;
     let parent = std::fs::canonicalize(repo.join(folder))
-        .map_err(|_| format!("The folder `{}` of `{path}` does not exist in the repository.", slashed(folder)))?;
+        .map_err(|_| format!("The folder `{}` of `{path}` does not exist in the repository.", slashed_path(folder)))?;
     if !parent.starts_with(&repo) {
         return Err(format!("`{path}` leads out of the repository."));
     }
-    Ok((slashed(&relative), parent.join(name)))
-}
-
-fn slashed(path: &Path) -> String {
-    let parts: Vec<_> = path.iter().map(|part| part.to_string_lossy()).collect();
-    parts.join("/")
+    Ok((slashed_path(&relative), plain_path(parent.join(name), cfg!(windows))))
 }
