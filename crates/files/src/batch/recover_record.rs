@@ -4,12 +4,14 @@ use super::{sweep_temps, Recovered, RecoveryAction};
 use crate::record::{restore_record, BatchRecord};
 use crate::walls::Fence;
 use crate::write::resolve_target::resolve_target;
-use crate::{delete_file, FilesError};
+use crate::{delete_file, delete_file_within, FilesError};
 use std::iter;
 use std::path::Path;
 
 /// `record_file` is the record's own path; a refusal names it relative to `root`. A file at neither side refuses the
-/// whole record: nothing is touched and the record is kept. With dry_run nothing is written or deleted.
+/// whole record: nothing is touched and the record is kept. With dry_run nothing is written or deleted. With a fence
+/// the record is deleted held to the root, not the walls, and a link there is removed itself, never its target;
+/// without one (the deprecated unfenced forms) it is deleted as given.
 pub(crate) fn recover_record(
     root: &Path,
     fence: Option<Fence<'_>>,
@@ -33,7 +35,10 @@ pub(crate) fn recover_record(
                 sweep_beside(root, fence, path)?;
             }
         }
-        delete_file(record_file)?;
+        match fence {
+            Some(_) => delete_file_within(root, None, record_file)?,
+            None => delete_file(record_file)?,
+        }
     }
     Ok(Recovered {
         batch_id: record.batch_id.clone(),

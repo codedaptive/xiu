@@ -11,6 +11,11 @@ const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239
 fn apply_batch_within_cases() {
     let cases = [
         "two writes across walls",
+        ".xiu outside walls",
+        #[cfg(unix)]
+        ".xiu link outside root",
+        #[cfg(unix)]
+        "dangling .xiu link",
         #[cfg(unix)]
         "write through link inside root",
         #[cfg(unix)]
@@ -31,6 +36,17 @@ fn apply_batch_within_cases() {
                     BatchItem::Write { path: "in/x".into(), old_hash: None, bytes: b"new\n".to_vec() },
                     BatchItem::Write { path: "out/x".into(), old_hash: None, bytes: b"new\n".to_vec() },
                 ]),
+                ".xiu outside walls" => (Some("in"), vec![BatchItem::Write {
+                    path: "in/x".into(), old_hash: None, bytes: b"new\n".to_vec(),
+                }]),
+                #[cfg(unix)]
+                ".xiu link outside root" | "dangling .xiu link" => {
+                    let target = if name == ".xiu link outside root" { outside.path().to_path_buf() } else { outside.path().join("gone") };
+                    symlink(target, root.join(".xiu")).unwrap();
+                    (None, vec![BatchItem::Write {
+                        path: "in/x".into(), old_hash: None, bytes: b"new\n".to_vec(),
+                    }])
+                }
                 #[cfg(unix)]
                 "write through link inside root" | "write through link outside root" => {
                     let target = if name == "write through link inside root" {
@@ -68,6 +84,11 @@ fn apply_batch_within_cases() {
                 },
                 #[cfg(unix)]
                 "write through link inside root" => assert!(outcome.is_ok(), "{name}: {outcome:?}"),
+                ".xiu outside walls" => assert!(outcome.is_ok(), "{name}: {outcome:?}"),
+                #[cfg(unix)]
+                ".xiu link outside root" | "dangling .xiu link" => {
+                    assert!(matches!(outcome, Err(FilesError::Refused { .. })), "{name}: {outcome:?}");
+                }
                 _ => unreachable!(),
             }
             match name {
@@ -80,6 +101,20 @@ fn apply_batch_within_cases() {
                 "move destination outside walls" => {
                     assert_eq!(fs::read(root.join("in/source")).unwrap(), b"old\n", "{name}");
                     assert!(!root.join("out/x").exists(), "{name}");
+                }
+                ".xiu outside walls" => {
+                    assert_eq!(fs::read(root.join("in/x")).unwrap(), b"new\n", "{name}");
+                    let records = fs::read_dir(root.join(".xiu/batches")).unwrap()
+                        .filter(|entry| entry.as_ref().unwrap().path().extension().is_some_and(|ext| ext == "json"))
+                        .count();
+                    assert_eq!(records, 1, "{name}");
+                }
+                #[cfg(unix)]
+                ".xiu link outside root" | "dangling .xiu link" => {
+                    assert!(!root.join("in/x").exists(), "{name}");
+                    assert!(!outside.path().join("batches").exists(), "{name}");
+                    assert!(!outside.path().join("gone").exists(), "{name}");
+                    assert!(fs::read_dir(outside.path()).unwrap().next().is_none(), "{name}");
                 }
                 #[cfg(unix)]
                 "write through link inside root" | "write through link outside root" => {

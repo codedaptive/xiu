@@ -1,7 +1,7 @@
 #![cfg(unix)]
 
 use super::scratch_dir_tests::ScratchDir;
-use crate::{recover_within, Recovered, RecoveryAction};
+use crate::{recover_within, FilesError, Recovered, RecoveryAction};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::PathBuf;
@@ -30,4 +30,20 @@ fn recover_within_restores_link_and_sweeps_target_temp() {
     assert_eq!(fs::read_link(&link).unwrap(), target);
     assert!(!temp.exists());
     assert!(!record_file.exists());
+}
+
+#[test]
+fn recover_within_refuses_xiu_link_outside_root() {
+    let dir = ScratchDir::new();
+    let outside = ScratchDir::new();
+    let root = dir.path();
+    let record_file = outside.path().join("batches/p.json");
+    fs::create_dir(outside.path().join("batches")).unwrap();
+    fs::write(&record_file, r#"{"batch_id":"p","state":"pending","files":[{"op":"write","path":"f.txt","destination":null,"old_content":"6f6c640a","old_hash":"01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee","new_hash":"7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"}]}"#).unwrap();
+    fs::write(root.join("f.txt"), b"new\n").unwrap();
+    symlink(outside.path(), root.join(".xiu")).unwrap();
+
+    assert!(matches!(recover_within(root, None), Err(FilesError::Refused { .. })));
+    assert_eq!(fs::read(root.join("f.txt")).unwrap(), b"new\n");
+    assert!(record_file.exists());
 }
