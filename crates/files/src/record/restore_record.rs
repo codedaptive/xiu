@@ -9,7 +9,7 @@ use std::path::Path;
 /// Every side is checked before any is touched, so a Stale or Refused leaves the disk as it was. With a fence every
 /// side is first resolved against the root and walls: a side with old bytes is written through a symlink, so its
 /// target is checked; the others are deleted as they stand, so only their own location is. Then, with a fence,
-/// every side's read target is resolved and checked before it is hashed, so a link to outside the root or a
+/// every side's read target is resolved and checked before it is hashed, so a link to outside the root or walls or a
 /// dangling link is Refused before anything is touched; deleting a side still removes the link itself. Without a
 /// fence each side is read at its path as written.
 pub(crate) fn restore_record(
