@@ -493,6 +493,67 @@ fn refuses_paths_before_the_record() {
 }
 
 #[cfg(unix)]
+fn leads_out(row: &str, dangling: bool, moving: bool, hashed: bool, dry_run: bool, done: bool) {
+    use std::os::unix::fs::symlink;
+    let s = Scratch::new();
+    let outside = s.repo.parent().unwrap().join("outside-dir");
+    fs::create_dir(&outside).unwrap();
+    symlink(&outside, s.repo.join("a")).unwrap();
+    symlink(s.repo.join("missing"), s.repo.join("gone")).unwrap();
+    fs::write(s.repo.join("keep.txt"), b"keep\n").unwrap();
+    let mut item = json!({"op": if moving { "move_file" } else { "delete_file" },
+        "path": if dangling { "gone/x.txt" } else { "a/b/x.txt" }});
+    if moving { item["destination"] = json!("moved.txt"); }
+    if hashed { item["expected_hash"] = json!(sha256::sha256_hex(b"x\n")); }
+    let items = json!([item]).to_string();
+    let record = s.repo.join(format!(".xiu/batches/{}.json", sha256::sha256_hex(items.as_bytes())));
+    let bytes = json!({"batch_id":sha256::sha256_hex(items.as_bytes()), "state":"done", "files":[]}).to_string();
+    if done {
+        fs::create_dir_all(record.parent().unwrap()).unwrap();
+        fs::write(&record, &bytes).unwrap();
+    }
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let text = answer(&invoke(&s, &args), 1, "refused", row);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert!(reason.starts_with("item 0: "), "{row}: {reason}");
+    let cause = if dangling { "is under a dangling symlink" } else { "leads out of the repository" };
+    assert!(reason.contains(cause), "{row}: {reason}");
+    assert_eq!(fs::read(s.repo.join("keep.txt")).unwrap(), b"keep\n", "{row}");
+    assert!(!s.repo.join("moved.txt").exists(), "{row}");
+    assert_eq!(fs::read_dir(outside).unwrap().count(), 0, "{row}");
+    if done { assert_eq!(fs::read(record).unwrap(), bytes.as_bytes(), "{row}"); }
+    else { assert!(!s.repo.join(".xiu/batches").exists(), "{row}"); }
+}
+
+#[cfg(unix)]
+macro_rules! leads_out_rows {
+    ($($name:ident => ($dangling:literal, $moving:literal, $hashed:literal, $dry:literal, $done:literal)),* $(,)?) => {
+        $(#[test] fn $name() { leads_out(stringify!($name), $dangling, $moving, $hashed, $dry, $done); })*
+    };
+}
+#[cfg(unix)]
+leads_out_rows! {
+    batch_leads_out_delete => (false, false, false, false, false),
+    batch_leads_out_delete_dry => (false, false, false, true, false),
+    batch_leads_out_delete_hash => (false, false, true, false, false),
+    batch_leads_out_delete_hash_dry => (false, false, true, true, false),
+    batch_leads_out_move => (false, true, false, false, false),
+    batch_leads_out_move_dry => (false, true, false, true, false),
+    batch_leads_out_move_hash => (false, true, true, false, false),
+    batch_leads_out_move_hash_dry => (false, true, true, true, false),
+    batch_leads_out_dangling_delete => (true, false, false, false, false),
+    batch_leads_out_dangling_delete_dry => (true, false, false, true, false),
+    batch_leads_out_dangling_delete_hash => (true, false, true, false, false),
+    batch_leads_out_dangling_delete_hash_dry => (true, false, true, true, false),
+    batch_leads_out_dangling_move => (true, true, false, false, false),
+    batch_leads_out_dangling_move_dry => (true, true, false, true, false),
+    batch_leads_out_dangling_move_hash => (true, true, true, false, false),
+    batch_leads_out_dangling_move_hash_dry => (true, true, true, true, false),
+    batch_leads_out_existing_done_record => (false, false, false, false, true),
+}
+
+#[cfg(unix)]
 fn recovery_tells_ting(with_ting: bool) {
     let s = Scratch::new();
     pending(&s, &"1".repeat(64), "one.txt", "new\n");
