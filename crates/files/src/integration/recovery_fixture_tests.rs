@@ -1,8 +1,8 @@
-//! Recovery reports keep earlier successes when a later pending record must be refused.
+//! Test support for recover_within and plan_recovery_within: two pending records, the second of which must be
+//! refused, and the report both forms give for them with no walls.
 
 use super::scratch_dir_tests::ScratchDir;
-use crate::batch::{recover_report, Recovered, RecoveryAction, RecoveryReport};
-use crate::FilesError;
+use crate::{FilesError, Recovered, RecoveryAction, RecoveryReport};
 use std::fs;
 use std::path::PathBuf;
 
@@ -11,6 +11,7 @@ const SECOND_ID: &str = "0000000000000000000000000000000000000000000000000000000
 pub(super) const FIRST_RECORD: &str = ".xiu/batches/0000000000000000000000000000000000000000000000000000000000000001.json";
 pub(super) const SECOND_RECORD: &str = ".xiu/batches/0000000000000000000000000000000000000000000000000000000000000002.json";
 
+/// first.txt holds its record's new side; second.txt matches neither side of its record.
 pub(super) fn pending_records_fixture() -> ScratchDir {
     let dir = ScratchDir::new();
     fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
@@ -31,6 +32,7 @@ pub(super) fn pending_records_fixture() -> ScratchDir {
     dir
 }
 
+/// The first record is undone and the second stops recovery with a refusal.
 pub(super) fn assert_partial_report(report: RecoveryReport) {
     assert_eq!(report.recovered, vec![Recovered {
         batch_id: FIRST_ID.to_string(),
@@ -46,16 +48,4 @@ pub(super) fn assert_partial_report(report: RecoveryReport) {
         }
         other => panic!("expected a refusal, got {other:?}"),
     }
-}
-
-#[test]
-fn recover_report_cases() {
-    let dir = pending_records_fixture();
-    let root = dir.path();
-    let second_record = fs::read(root.join(SECOND_RECORD)).unwrap();
-    assert_partial_report(recover_report(root));
-    assert_eq!(fs::read(root.join("first.txt")).unwrap(), b"old\n");
-    assert!(!root.join(FIRST_RECORD).exists());
-    assert_eq!(fs::read(root.join("second.txt")).unwrap(), b"other\n");
-    assert_eq!(fs::read(root.join(SECOND_RECORD)).unwrap(), second_record);
 }

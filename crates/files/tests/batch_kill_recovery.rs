@@ -4,7 +4,7 @@ mod support;
 
 mod integration {
     use super::support::{read, records, temp_files, write, ScratchDir};
-    use files::{apply_batch, hash_bytes, recover, BatchItem, RecoveryAction};
+    use files::{apply_batch_within, hash_bytes, recover_within, BatchItem, RecoveryAction};
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
@@ -23,7 +23,7 @@ mod integration {
             let items: Vec<_> = FILES.iter().map(|(path, old, new)| BatchItem::Write {
                 path: (*path).into(), old_hash: Some(hash_bytes(old)), bytes: new.to_vec(),
             }).collect();
-            apply_batch(Path::new(&root), CANONICAL, &items).unwrap();
+            apply_batch_within(Path::new(&root), None, CANONICAL, &items).unwrap();
             return;
         }
         let dir = ScratchDir::new();
@@ -47,7 +47,9 @@ mod integration {
         assert_eq!(json["state"], "pending");
         assert_eq!(read(root, ".xiu/.gitignore").as_deref(), Some(&b"*\n"[..]));
         write(root, ".one.txt.xiu-tmp-orphan", b"partial");
-        let recovered = recover(root).unwrap();
+        let report = recover_within(root, None);
+        assert!(report.stopped.is_none(), "stopped: {:?}", report.stopped);
+        let recovered = report.recovered;
         assert_eq!(recovered.len(), 1);
         assert_eq!(recovered[0].batch_id, id);
         assert_eq!(recovered[0].action, RecoveryAction::Undone);
@@ -59,6 +61,8 @@ mod integration {
         }
         assert!(records(root).is_empty());
         assert!(temp_files(root).is_empty());
-        assert!(recover(root).unwrap().is_empty());
+        let repeat = recover_within(root, None);
+        assert!(repeat.stopped.is_none(), "stopped: {:?}", repeat.stopped);
+        assert!(repeat.recovered.is_empty());
     }
 }

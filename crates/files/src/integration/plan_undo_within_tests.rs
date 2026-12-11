@@ -1,7 +1,7 @@
-//! plan_undo: a batch already undone plans nothing and says it is already done.
+//! plan_undo_within with no walls: a batch already undone plans nothing and says it is already done.
 
-use crate::batch::{plan_undo, BatchOutcome};
 use super::scratch_dir_tests::ScratchDir;
+use crate::{plan_undo_within, BatchOutcome};
 use std::fs;
 
 const ID: &str = "4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae";
@@ -9,7 +9,7 @@ const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239
 const NEW: &str = "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"; // "new\n"
 
 #[test]
-fn plan_undo_cases() {
+fn plan_undo_within_cases() {
     let dir = ScratchDir::new();
     fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
     fs::write(
@@ -21,5 +21,5 @@ fn plan_undo_cases() {
     .unwrap();
     fs::write(dir.path().join("a.txt"), "old\n").unwrap();
     let expected = BatchOutcome { batch_id: ID.to_string(), files: vec![], already_done: true };
-    assert_eq!(plan_undo(dir.path(), ID).unwrap(), expected);
+    assert_eq!(plan_undo_within(dir.path(), None, ID).unwrap(), expected);
 }

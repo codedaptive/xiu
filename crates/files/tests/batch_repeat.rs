@@ -4,7 +4,7 @@ mod support;
 
 mod integration {
     use super::support::{read, records, write, ScratchDir};
-    use files::{apply_batch, hash_bytes, BatchItem};
+    use files::{apply_batch_within, hash_bytes, BatchItem};
     use std::fs;
 
     #[test]
@@ -23,7 +23,7 @@ mod integration {
         }).collect();
         let canonical = b"repeat two writes";
         let id = hash_bytes(canonical);
-        let first = apply_batch(root, canonical, &items).unwrap();
+        let first = apply_batch_within(root, None, canonical, &items).unwrap();
         assert_eq!(first.batch_id, id);
         assert!(!first.already_done);
         for (path, _, new) in cases {
@@ -32,7 +32,7 @@ mod integration {
         let record_path = root.join(".xiu/batches").join(format!("{id}.json"));
         assert_eq!(records(root), [record_path.clone()]);
         let record_before = fs::read(&record_path).unwrap();
-        let second = apply_batch(root, canonical, &items).unwrap();
+        let second = apply_batch_within(root, None, canonical, &items).unwrap();
         assert!(second.already_done);
         assert_eq!(second.batch_id, id);
         for (path, _, new) in cases {

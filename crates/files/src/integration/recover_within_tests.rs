@@ -1,11 +1,87 @@
-#![cfg(unix)]
+//! recover_within with no walls: finished records stay, pending records with escaping paths or links out of the root
+//! are refused unchanged, and a refusal keeps the records undone before it.
 
+use super::recovery_fixture_tests::{assert_partial_report, pending_records_fixture, FIRST_RECORD, SECOND_RECORD};
 use super::scratch_dir_tests::ScratchDir;
-use crate::{recover_within, FilesError, Recovered, RecoveryAction};
+use crate::{recover_within, FilesError};
+#[cfg(unix)]
+use crate::{Recovered, RecoveryAction};
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 use std::path::PathBuf;
 
+const DONE: &str = r#"{"batch_id":"d","state":"done","files":[]}"#;
+
+#[test]
+fn recover_within_cases() {
+    let cases = [("no .xiu", None), ("done record", Some(DONE))];
+    for (name, record) in cases {
+        let dir = ScratchDir::new();
+        let record_file = dir.path().join(".xiu/batches/d.json");
+        if let Some(text) = record {
+            fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
+            fs::write(&record_file, text).unwrap();
+        }
+        let report = recover_within(dir.path(), None);
+        assert!(report.stopped.is_none(), "{name}: stopped: {:?}", report.stopped);
+        assert_eq!(report.recovered, vec![], "{name}");
+        assert_eq!(fs::read_to_string(&record_file).ok().as_deref(), record, "{name}: record after");
+    }
+}
+
+#[test]
+fn recover_within_invalid_record_path_cases() {
+    let mut failed = Vec::new();
+    for name in ["parent path", "absolute path"] {
+        if std::panic::catch_unwind(|| {
+            let dir = ScratchDir::new();
+            let outside = ScratchDir::new();
+            let root = dir.path().join("root");
+            fs::create_dir_all(root.join(".xiu/batches")).unwrap();
+            let absolute = outside.path().join("x.txt");
+            let path = match name {
+                "parent path" => PathBuf::from("../x.txt"),
+                "absolute path" => absolute.clone(),
+                _ => unreachable!(),
+            };
+            let record = serde_json::to_vec(&serde_json::json!({
+                "batch_id": "4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae",
+                "state": "pending", "files": [{
+                    "op": "write", "path": path, "destination": null, "old_content": "6f6c640a",
+                    "old_hash": "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee", "new_hash": null
+                }]
+            })).unwrap();
+            let record_file = root.join(".xiu/batches/4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae.json");
+            fs::write(&record_file, &record).unwrap();
+            let report = recover_within(&root, None);
+            assert_eq!(fs::read(&record_file).ok().as_deref(), Some(record.as_slice()), "{name}: record changed");
+            assert!(!dir.path().join("x.txt").exists(), "{name}: parent target written");
+            assert!(!absolute.exists(), "{name}: absolute target written");
+            match report.stopped {
+                Some(FilesError::Refused { path: found, .. }) => assert_eq!(found, path, "{name}"),
+                other => panic!("{name}: expected refused, got {other:?}"),
+            }
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn recover_within_partial_report_cases() {
+    let dir = pending_records_fixture();
+    let root = dir.path();
+    let second_record = fs::read(root.join(SECOND_RECORD)).unwrap();
+    assert_partial_report(recover_within(root, None));
+    assert_eq!(fs::read(root.join("first.txt")).unwrap(), b"old\n");
+    assert!(!root.join(FIRST_RECORD).exists());
+    assert_eq!(fs::read(root.join("second.txt")).unwrap(), b"other\n");
+    assert_eq!(fs::read(root.join(SECOND_RECORD)).unwrap(), second_record);
+}
+
+#[cfg(unix)]
 #[test]
 fn recover_within_refuses_write_record_naming_a_destination() {
     let dir = ScratchDir::new();
@@ -30,6 +106,7 @@ fn recover_within_refuses_write_record_naming_a_destination() {
     assert_eq!(fs::read(root.join("f.txt")).unwrap(), b"new\n");
 }
 
+#[cfg(unix)]
 #[test]
 fn recover_within_refuses_pending_write_at_leaf_link_out_of_root() {
     let dir = ScratchDir::new();
@@ -60,6 +137,7 @@ fn recover_within_refuses_pending_write_at_leaf_link_out_of_root() {
     assert_eq!(fs::read_link(&link).unwrap(), victim);
 }
 
+#[cfg(unix)]
 #[test]
 fn recover_within_restores_link_and_sweeps_target_temp() {
     let dir = ScratchDir::new();
@@ -86,6 +164,7 @@ fn recover_within_restores_link_and_sweeps_target_temp() {
     assert!(!record_file.exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn recover_within_refuses_xiu_link_outside_root() {
     let dir = ScratchDir::new();
@@ -107,6 +186,7 @@ fn recover_within_refuses_xiu_link_outside_root() {
     assert!(record_file.exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn recover_within_refuses_pending_record_link_outside_root() {
     let dir = ScratchDir::new();

@@ -4,11 +4,11 @@ mod support;
 
 mod integration {
     use super::support::{read, write, ScratchDir};
-    use files::{apply_batch, hash_bytes, plan_batch, BatchItem, BatchOutcome, FilesError};
+    use files::{apply_batch_within, hash_bytes, plan_batch_within, BatchItem, BatchOutcome, FilesError};
     use std::path::Path;
 
-    /// plan_batch and apply_batch share this shape.
-    type BatchCall = fn(&Path, &[u8], &[BatchItem]) -> Result<BatchOutcome, FilesError>;
+    /// plan_batch_within and apply_batch_within share this shape.
+    type BatchCall = fn(&Path, Option<&str>, &[u8], &[BatchItem]) -> Result<BatchOutcome, FilesError>;
 
     #[test]
     fn stale_fourth_item_rejects_the_whole_batch() {
@@ -29,9 +29,9 @@ mod integration {
                 bytes: b"replacement\n".to_vec(),
             }
         }).collect();
-        let calls: [(&str, BatchCall); 2] = [("plan", plan_batch), ("apply", apply_batch)];
+        let calls: [(&str, BatchCall); 2] = [("plan", plan_batch_within), ("apply", apply_batch_within)];
         for (name, call) in calls {
-            match call(root, b"A6 four writes", &items) {
+            match call(root, None, b"A6 four writes", &items) {
                 Err(FilesError::Stale { path, expected, found }) => {
                     assert_eq!(path, Path::new("four.txt"), "{name}");
                     assert_eq!(expected, Some(wrong.clone()), "{name}");
