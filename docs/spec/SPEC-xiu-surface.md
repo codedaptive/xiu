@@ -85,6 +85,9 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
   - write each file atomically, then record the batch under `.xiu/batches/<batch_id>.json` with each file's old content (for a link, its link text: see "Paths, links and folders");
   - delete the record when every file is written.
   - The batch id is the SHA-256 of the canonical item list, so a repeat of the same batch is recognised.
+  - **Which failure answers.** A batch is checked in two passes, and the first failing item in the list answers. Nothing is written either way.
+    1. Before any item is planned, every item's paths are checked: against the root, the walls and any record left outside them (see "Paths, links and folders"). Each move's destination is checked too, and that Ting is there for `edit` items.
+    2. Then the items are planned in order. In this pass a file can be stale, missing or under a file, or its old text not found.
 - **A run killed part-way** is finished or undone from its record on the next `ccxiu` call in that repository. That recovery is reported.
 - **`.xiu/`** is local and ignored by git. Deleting it loses only the undo records.
 - **Line endings:** text given with LF matches a CRLF file, and the reverse. What is written uses the file's own endings.
@@ -93,7 +96,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 
 ## Paths, links and folders
 
-- **The root first, then the walls.** Every path a call names or reaches is resolved, with every link in the folders on the way followed, and checked against the repository root. A path that resolves outside the root is refused (exit 1), whether or not walls are set. When the call deletes or moves a path that is itself a link, that last link is not followed: the link's own location is what is checked, and its target may be gone or lie outside the root. Only then are the walls (`CODETEAM_ZONE_WALLS`) checked. `.xiu/` is not held to the walls, but it must resolve inside the root. For `undo`, the paths are the files in its record.
+- **The root first, then the walls.** Every path a call names or reaches is resolved, with every link in the folders on the way followed, and checked against the repository root. A path that resolves outside the root is refused (exit 1), whether or not walls are set. So is a path through a folder link whose target is gone, since it cannot be followed, whether or not a hash was given; in a batch it fails in the first pass. A missing folder that is not a link is a missing file, as below. When the call deletes or moves a path that is itself a link, that last link is not followed: the link's own location is what is checked, and its target may be gone or lie outside the root. Only then are the walls (`CODETEAM_ZONE_WALLS`) checked. `.xiu/` is not held to the walls, but it must resolve inside the root. For `undo`, the paths are the files in its record.
 - **Paths in an answer** are shown in their plain form. On Windows that is `C:\...` or `\\server\share\...`, never the verbatim `\\?\` form used internally.
 - **Links.** Whether a path is a link is decided by looking at the path itself without following it, both when a batch is prepared and when it is undone or recovered.
   - The record keeps a link's target text, read without following the link, never the bytes it leads to. Its hash is the SHA-256, in lowercase hex, of the five bytes `link:` followed by the target text's bytes as the system gives them (on Unix, readlink's raw bytes). The prefix keeps a link's hash apart from the hash of a file holding only the target text. A given hash is checked against what is actually at the path: a regular file's bytes, or a link's `link:` form. If it does not match, the call is stale (exit 4). A regular file whose bytes match is taken, recorded and undone as that file, even when its bytes happen to read `link:` and a target text.
@@ -113,6 +116,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
   - A pending record whose paths are all inside the walls is recovered as usual.
   - A pending record that names a path inside the root but outside the walls is left whole. Each call reports it: its batch id, its outside paths and `next: recover it from a session without walls`.
   - Only a call whose own paths overlap that record's paths is refused (exit 1). Two paths overlap when they are equal, or one is a folder that holds the other.
+  - Every side of the record counts, inside the walls too. Paths are compared as written, joined to the root, and also in their resolved forms wherever both resolve; either overlapping refuses. A link that the record deletes or moves, at its source or its destination, counts at its own location only.
 
 ## MOOT-aware mode
 
