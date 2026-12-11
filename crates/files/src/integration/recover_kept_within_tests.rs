@@ -18,20 +18,25 @@ fn pending(root: &Path, id: &str, path: &str) -> PathBuf {
 
 #[test]
 fn recover_within_kept_cases() {
-    for name in ["outside only", "continues inside", "two kept records"] {
+    for (name, continues_inside, two_kept) in [
+        ("outside only", false, false),
+        ("continues inside", true, false),
+        ("two kept records", false, true),
+    ] {
         let dir = ScratchDir::new();
         let root = dir.path();
         fs::create_dir(root.join("outside")).unwrap();
         fs::create_dir(root.join("inside")).unwrap();
         fs::write(root.join("outside/f.txt"), b"new\n").unwrap();
-        let second = if name == "continues inside" {
+        let second = if continues_inside {
             fs::write(root.join("inside/f.txt"), b"new\n").unwrap();
             Some(pending(root, "b", "inside/f.txt"))
         } else { None };
-        let kept_second = if name == "two kept records" {
+        let kept_second = if two_kept {
             fs::write(root.join("outside/g.txt"), b"new\n").unwrap();
             fs::write(root.join("outside/h.txt"), b"new\n").unwrap();
-            let record = pending(root, "b", "outside/g.txt");
+            let record = root.join(".xiu/batches/b.json");
+            fs::create_dir_all(record.parent().unwrap()).unwrap();
             fs::write(&record, format!(r#"{{"batch_id":"b","state":"pending","files":[{{"op":"write","path":"outside/g.txt","destination":null,"old_content":"6f6c640a","old_hash":"{OLD}","new_hash":"{NEW}"}},{{"op":"write","path":"outside/h.txt","destination":null,"old_content":"6f6c640a","old_hash":"{OLD}","new_hash":"{NEW}"}}]}}"#)).unwrap();
             Some(record)
         } else { None };

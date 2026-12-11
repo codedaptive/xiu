@@ -48,5 +48,4 @@ fn remove_made_folders_keeps_non_empty_and_existing() {
     assert!(!root.join("pre/a/b").exists(), "pre/a/b remains");
     assert!(root.join("pre/a").is_dir(), "pre/a removed");
     assert_eq!(fs::read(root.join("pre/a/foreign.txt")).unwrap(), b"x\n");
-    assert!(root.join("pre").is_dir(), "pre removed");
 }
