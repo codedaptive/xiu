@@ -32,6 +32,7 @@ impl Scratch {
         fs::create_dir_all(&bin).unwrap();
         let script = bin.join("ccting");
         fs::write(&script, r##"#!/bin/sh
+printf '%s\n' "$*" >> "$TING_CALLS"
 case "$1" in
   --version) exit 0 ;;
   --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n\n'; exit 0 ;;
@@ -42,7 +43,7 @@ esac
 "##).unwrap();
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
         command.env("PATH", bin).env("TING_ANSWER", answer).env("TING_INPUT", self.root.join("ting-input"))
-            .env("TING_CHANGED", self.root.join("ting-changed"));
+            .env("TING_CHANGED", self.root.join("ting-changed")).env("TING_CALLS", self.root.join("ting-calls"));
     }
 
     pub fn command(&self) -> Command {

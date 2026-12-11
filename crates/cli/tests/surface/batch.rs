@@ -216,6 +216,7 @@ fn batch_pass_one(row: &str, dry_run: bool) {
             fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
             if fs::read(&locked).is_ok() {
                 fs::set_permissions(&locked, fs::Permissions::from_mode(0o644)).unwrap();
+                eprintln!("{row} skipped: the unreadable file is readable anyway (running as root)");
                 return;
             }
         }
@@ -236,8 +237,8 @@ fn batch_pass_one(row: &str, dry_run: bool) {
     if row == "kept_then_bad" {
         assert!(reason.contains(&format!("overlaps batch {id}")), "{row}: {reason}");
         assert_eq!(value["next"], "recover it from a session without walls", "{row}");
-    } else if row != "nothing_read" {
-        assert!(reason.contains("outside the zone walls"), "{row}: {reason}");
+    } else {
+        assert!(reason.contains("outside the zone walls: a.txt"), "{row}: {reason}");
     }
     for path in ["a.txt", "inside/a.txt", "outside/out.txt"] {
         assert_eq!(fs::read(s.repo.join(path)).unwrap(), b"old\n", "{row}: {path}");
@@ -247,7 +248,7 @@ fn batch_pass_one(row: &str, dry_run: bool) {
     #[cfg(unix)]
     if row == "nothing_read" { assert_eq!(fs::read(s.repo.join("inside/locked.txt")).unwrap(), b"old\n"); }
     #[cfg(unix)]
-    if row == "ting" { assert!(!s.repo.parent().unwrap().join("ting-input").exists(), "{row}"); }
+    if row == "ting" { assert!(!s.repo.parent().unwrap().join("ting-calls").exists(), "{row}"); }
     if kept { assert_eq!(fs::read(&record).unwrap(), bytes.as_bytes(), "{row}"); }
     if record.parent().unwrap().exists() {
         let records: Vec<_> = fs::read_dir(record.parent().unwrap()).unwrap().map(|entry| entry.unwrap().path())
