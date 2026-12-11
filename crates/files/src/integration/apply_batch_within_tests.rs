@@ -1,5 +1,6 @@
 use super::scratch_dir_tests::ScratchDir;
-use crate::{apply_batch_within, BatchItem, FilesError};
+use crate::write::prepare_target::UNDER_A_FILE;
+use crate::{apply_batch_within, plan_batch_within, BatchItem, FilesError};
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::symlink;
@@ -10,25 +11,29 @@ const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239
 #[test]
 fn apply_batch_within_cases() {
     let cases = [
-        "two writes across walls",
-        ".xiu outside walls",
+        ("two writes across walls", None),
+        (".xiu outside walls", None),
         #[cfg(unix)]
-        ".xiu link outside root",
+        (".xiu link outside root", None),
         #[cfg(unix)]
-        "done record behind .xiu link",
+        ("done record behind .xiu link", None),
         #[cfg(unix)]
-        "dangling .xiu link",
+        ("dangling .xiu link", None),
         #[cfg(unix)]
-        "write through link inside root",
+        ("write through link inside root", None),
         #[cfg(unix)]
-        "write through link outside root",
-        "move destination outside walls",
-        "move destination folder above walls",
+        ("write through link outside root", None),
+        ("move destination outside walls", None),
+        ("write folder above walls", Some(("in/x/y/b", None))),
+        ("move destination folder above walls", Some(("in/x/y/b", None))),
         #[cfg(unix)]
-        "link move destination folder above walls",
+        ("link move destination folder above walls", Some(("in/x/y/b", None))),
+        ("write under file", Some(("in/f/x", Some(UNDER_A_FILE)))),
+        ("delete under file", Some(("in/f/x", Some(UNDER_A_FILE)))),
+        ("move under file", Some(("in/f/x", Some(UNDER_A_FILE)))),
     ];
     let mut failed = Vec::new();
-    for name in cases {
+    for (name, plan_first) in cases {
         if std::panic::catch_unwind(|| {
             let dir = ScratchDir::new();
             let root = dir.path();
@@ -84,6 +89,21 @@ fn apply_batch_within_cases() {
                         path: "in/source".into(), destination: "out/x".into(), old_hash: Some(OLD.into()),
                     }])
                 }
+                "write folder above walls" => (Some("in/x/y:src"), vec![BatchItem::Write {
+                    path: "in/x/y/b".into(), old_hash: None, bytes: b"new\n".to_vec(),
+                }]),
+                "write under file" | "delete under file" | "move under file" => {
+                    fs::write(root.join("in/f"), b"parent\n").unwrap();
+                    let item = match name {
+                        "write under file" => BatchItem::Write { path: "in/f/x".into(), old_hash: None, bytes: b"new\n".to_vec() },
+                        "delete under file" => BatchItem::Delete { path: "in/f/x".into(), old_hash: Some(OLD.into()) },
+                        _ => {
+                            fs::write(root.join("in/source"), b"old\n").unwrap();
+                            BatchItem::Move { path: "in/source".into(), destination: "in/f/x".into(), old_hash: Some(OLD.into()) }
+                        }
+                    };
+                    (Some("in"), vec![item])
+                }
                 "move destination folder above walls" => {
                     fs::create_dir(root.join("src")).unwrap();
                     fs::write(root.join("src/a"), b"old\n").unwrap();
@@ -109,7 +129,42 @@ fn apply_batch_within_cases() {
             } else {
                 None
             };
+            let planned = plan_first.map(|_| plan_batch_within(root, walls, b"batch", &items));
             let outcome = apply_batch_within(root, walls, b"batch", &items);
+            if let Some((expected_path, expected_reason)) = plan_first {
+                let (plan_path, plan_reason) = match planned.unwrap() {
+                    Err(FilesError::Refused { path, reason }) => (path, reason),
+                    other => panic!("{name}: expected plan Refused, got {other:?}"),
+                };
+                let (apply_path, apply_reason) = match &outcome {
+                    Err(FilesError::Refused { path, reason }) => (path, reason),
+                    other => panic!("{name}: expected apply Refused, got {other:?}"),
+                };
+                assert_eq!(plan_path, PathBuf::from(expected_path), "{name}");
+                assert_eq!(apply_path, &plan_path, "{name}");
+                assert_eq!(apply_reason, &plan_reason, "{name}");
+                if let Some(reason) = expected_reason {
+                    assert_eq!(plan_reason, reason, "{name}");
+                    assert_eq!(fs::read(root.join("in/f")).unwrap(), b"parent\n", "{name}");
+                    if name == "move under file" {
+                        assert_eq!(fs::read(root.join("in/source")).unwrap(), b"old\n", "{name}");
+                    }
+                } else {
+                    assert!(plan_reason.starts_with("outside the zone walls: "), "{name}: {plan_reason}");
+                    assert!(!root.join("in/x").exists(), "{name}");
+                    if name == "move destination folder above walls" {
+                        assert_eq!(fs::read(root.join("src/a")).unwrap(), b"old\n", "{name}");
+                    }
+                    #[cfg(unix)]
+                    if name == "link move destination folder above walls" {
+                        assert_eq!(fs::read_link(root.join("src/lnk")).unwrap(), outside.path().join("target"), "{name}");
+                        assert_eq!(fs::read(outside.path().join("target")).unwrap(), b"secret\n", "{name}");
+                    }
+                }
+                let batches = root.join(".xiu/batches");
+                assert!(!batches.exists() || fs::read_dir(batches).unwrap().next().is_none(), "{name}");
+                return;
+            }
             match name {
                 "two writes across walls" | "move destination outside walls" => match outcome {
                     Err(FilesError::Refused { path, reason }) => {

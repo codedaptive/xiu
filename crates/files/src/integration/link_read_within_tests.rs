@@ -71,6 +71,25 @@ fn apply_batch_within_outside_link_cases() {
 }
 
 #[test]
+fn apply_batch_within_move_onto_live_link() {
+    let dir = ScratchDir::new();
+    let root = dir.path();
+    fs::write(root.join("source"), b"old\n").unwrap();
+    fs::write(root.join("target"), b"target\n").unwrap();
+    symlink("target", root.join("dest")).unwrap();
+    let items = [BatchItem::Move {
+        path: "source".into(), destination: "dest".into(),
+        old_hash: Some("01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee".into()),
+    }];
+    let result = apply_batch_within(root, None, b"move onto link", &items);
+    assert!(matches!(result, Err(FilesError::Exists { path, .. }) if path == Path::new("dest")));
+    assert_eq!(fs::read(root.join("source")).unwrap(), b"old\n");
+    assert_eq!(fs::read_link(root.join("dest")).unwrap(), Path::new("target"));
+    assert_eq!(fs::read(root.join("target")).unwrap(), b"target\n");
+    assert!(!root.join(".xiu").exists());
+}
+
+#[test]
 fn apply_batch_within_file_given_link_hash() {
     let dir = ScratchDir::new();
     let root = dir.path();

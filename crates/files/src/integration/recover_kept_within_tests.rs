@@ -18,24 +18,42 @@ fn pending(root: &Path, id: &str, path: &str) -> PathBuf {
 
 #[test]
 fn recover_within_kept_cases() {
-    for name in ["outside only", "continues inside"] {
+    for name in ["outside only", "continues inside", "two kept records"] {
         let dir = ScratchDir::new();
         let root = dir.path();
         fs::create_dir(root.join("outside")).unwrap();
         fs::create_dir(root.join("inside")).unwrap();
         fs::write(root.join("outside/f.txt"), b"new\n").unwrap();
-        let first = pending(root, "a", "outside/f.txt");
         let second = if name == "continues inside" {
             fs::write(root.join("inside/f.txt"), b"new\n").unwrap();
             Some(pending(root, "b", "inside/f.txt"))
         } else { None };
+        let kept_second = if name == "two kept records" {
+            fs::write(root.join("outside/g.txt"), b"new\n").unwrap();
+            fs::write(root.join("outside/h.txt"), b"new\n").unwrap();
+            let record = pending(root, "b", "outside/g.txt");
+            fs::write(&record, format!(r#"{{"batch_id":"b","state":"pending","files":[{{"op":"write","path":"outside/g.txt","destination":null,"old_content":"6f6c640a","old_hash":"{OLD}","new_hash":"{NEW}"}},{{"op":"write","path":"outside/h.txt","destination":null,"old_content":"6f6c640a","old_hash":"{OLD}","new_hash":"{NEW}"}}]}}"#)).unwrap();
+            Some(record)
+        } else { None };
+        let first = pending(root, "a", "outside/f.txt");
         let report = recover_within(root, Some("inside"));
-        assert_eq!(report.kept, vec![Kept { batch_id: "a".into(), paths: vec!["outside/f.txt".into()] }], "{name}");
+        let expected_kept = if kept_second.is_some() {
+            vec![Kept { batch_id: "a".into(), paths: vec!["outside/f.txt".into()] },
+                 Kept { batch_id: "b".into(), paths: vec!["outside/g.txt".into(), "outside/h.txt".into()] }]
+        } else {
+            vec![Kept { batch_id: "a".into(), paths: vec!["outside/f.txt".into()] }]
+        };
+        assert_eq!(report.kept, expected_kept, "{name}");
         assert!(report.stopped.is_none(), "{name}: {:?}", report.stopped);
         let expected = if second.is_some() { vec![Recovered { batch_id: "b".into(), action: RecoveryAction::Undone, files: vec!["inside/f.txt".into()] }] } else { vec![] };
         assert_eq!(report.recovered, expected, "{name}");
         assert!(first.exists(), "{name}");
         assert_eq!(fs::read(root.join("outside/f.txt")).unwrap(), b"new\n", "{name}");
+        if let Some(record) = kept_second {
+            assert!(record.exists());
+            assert_eq!(fs::read(root.join("outside/g.txt")).unwrap(), b"new\n");
+            assert_eq!(fs::read(root.join("outside/h.txt")).unwrap(), b"new\n");
+        }
         if let Some(second) = second {
             assert!(!second.exists());
             assert_eq!(fs::read(root.join("inside/f.txt")).unwrap(), b"old\n");
