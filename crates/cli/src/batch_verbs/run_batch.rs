@@ -1,7 +1,7 @@
-use super::{check_item_paths, files_error_answer, notify_changed, plan_batch_items, BatchItemRequest, PlannedBatch};
+use super::{check_item_paths, files_error_answer, plan_batch_items, BatchItemRequest, PlannedBatch};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
-use edits::TingClient;
+use edits::{tell_ting, TingClient};
 use files::BatchOutcome;
 use serde_json::Value;
 use std::path::Path;
@@ -25,7 +25,8 @@ pub fn run_batch(call: &VerbCall, requests: &[BatchItemRequest], repo: &Path, ti
     if call.dry_run || outcome.already_done {
         return answer;
     }
-    if let Some(note) = notify_changed(ting, repo, &planned.changed) {
+    let changed: Vec<&str> = planned.changed.iter().map(String::as_str).collect();
+    if let Some(note) = tell_ting(ting, repo, &changed) {
         answer.reason = Some(match answer.reason.take() {
             Some(parse) => format!("{parse}; {note}"),
             None => note,
