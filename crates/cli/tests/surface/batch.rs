@@ -324,6 +324,88 @@ batch_destination_folders_rows! {
     #[cfg(unix)] batch_destination_folders_ting_dry_run => ("ting", true),
 }
 
+fn batch_destination_links(row: &str, dry_run: bool) {
+    let s = Scratch::new();
+    let parent = s.repo.parent().unwrap();
+    fs::write(s.repo.join("b.txt"), "bee\n").unwrap();
+    let (destination, code, outcome, expected) = match row {
+        #[cfg(unix)]
+        "link_out" => {
+            let target = parent.join("outside.txt");
+            fs::write(&target, "outside\n").unwrap();
+            std::os::unix::fs::symlink(target, s.repo.join("dest-link")).unwrap();
+            ("dest-link", 1, "refused", "dest-link already exists".to_string())
+        }
+        #[cfg(unix)]
+        "link_dangling" => {
+            std::os::unix::fs::symlink(s.repo.join("missing"), s.repo.join("dest-link")).unwrap();
+            ("dest-link", 1, "refused", "dest-link already exists".to_string())
+        }
+        #[cfg(unix)]
+        "folder_link_text_out" => {
+            std::os::unix::fs::symlink(parent.join("missing-dir"), s.repo.join("gone")).unwrap();
+            ("gone/x.txt", 1, "refused", "item 0: `gone/x.txt` leads out of the repository.".to_string())
+        }
+        #[cfg(unix)]
+        "folder_link_text_inside" => {
+            std::os::unix::fs::symlink(s.repo.join("missing-dir"), s.repo.join("gone")).unwrap();
+            ("gone/x.txt", 1, "refused", "item 0: gone/x.txt: is under a dangling symlink: gone".to_string())
+        }
+        "under_file_after_stale" => {
+            fs::write(s.repo.join("plain"), "plain\n").unwrap();
+            ("plain/x.rs", 4, "stale", format!("missing.txt has changed: expected {}, found absent", "a".repeat(64)))
+        }
+        _ => unreachable!(),
+    };
+    let moved = json!({"op":"move_file", "path":"b.txt", "destination":destination});
+    let items = if row == "under_file_after_stale" {
+        json!([{"op":"delete_file", "path":"missing.txt", "expected_hash":"a".repeat(64)}, moved])
+    } else {
+        json!([moved])
+    }.to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let text = answer(&invoke(&s, &args), code, outcome, row);
+    assert_eq!(fs::read(s.repo.join("b.txt")).unwrap(), b"bee\n", "{row}");
+    #[cfg(unix)]
+    match row {
+        "link_out" => {
+            assert_eq!(fs::read(parent.join("outside.txt")).unwrap(), b"outside\n", "{row}");
+            assert_eq!(fs::read_link(s.repo.join(destination)).unwrap(), parent.join("outside.txt"), "{row}");
+        }
+        "link_dangling" => assert_eq!(fs::read_link(s.repo.join(destination)).unwrap(), s.repo.join("missing"), "{row}"),
+        _ => assert!(fs::symlink_metadata(s.repo.join(destination)).is_err(), "{row}: destination created"),
+    }
+    #[cfg(not(unix))]
+    assert!(fs::symlink_metadata(s.repo.join(destination)).is_err(), "{row}: destination created");
+    assert!(!s.repo.join("missing").exists(), "{row}");
+    assert!(!parent.join("missing-dir").exists(), "{row}");
+    let records = s.repo.join(".xiu/batches");
+    if records.exists() {
+        assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{row}");
+    }
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert_eq!(reason, expected, "{row}");
+}
+
+macro_rules! batch_destination_links_rows {
+    ($($(#[$attr:meta])* $name:ident => ($row:literal, $dry_run:literal)),* $(,)?) => {
+        $($(#[$attr])* #[test] fn $name() { batch_destination_links($row, $dry_run); })*
+    };
+}
+batch_destination_links_rows! {
+    #[cfg(unix)] batch_destination_links_out => ("link_out", false),
+    #[cfg(unix)] batch_destination_links_out_dry_run => ("link_out", true),
+    #[cfg(unix)] batch_destination_links_dangling => ("link_dangling", false),
+    #[cfg(unix)] batch_destination_links_dangling_dry_run => ("link_dangling", true),
+    #[cfg(unix)] batch_destination_links_folder_text_out => ("folder_link_text_out", false),
+    #[cfg(unix)] batch_destination_links_folder_text_out_dry_run => ("folder_link_text_out", true),
+    #[cfg(unix)] batch_destination_links_folder_text_inside => ("folder_link_text_inside", false),
+    #[cfg(unix)] batch_destination_links_folder_text_inside_dry_run => ("folder_link_text_inside", true),
+    batch_destination_links_under_file_after_stale => ("under_file_after_stale", false),
+    batch_destination_links_under_file_after_stale_dry_run => ("under_file_after_stale", true),
+}
+
 #[cfg(unix)]
 #[test]
 fn batch_delete_outward_link() {
@@ -745,9 +827,8 @@ fn leads_out(row: &str, dangling: bool, moving: bool, hashed: bool, dry_run: boo
     if dry_run { args.push("--dry-run"); }
     let text = answer(&invoke(&s, &args), 1, "refused", row);
     let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
-    assert!(reason.starts_with("item 0: "), "{row}: {reason}");
-    let cause = if dangling { "is under a dangling symlink" } else { "leads out of the repository" };
-    assert!(reason.contains(cause), "{row}: {reason}");
+    assert_eq!(reason, if dangling { "item 0: gone/x.txt: is under a dangling symlink: gone" }
+        else { "item 0: `a/b/x.txt` leads out of the repository." }, "{row}");
     assert_eq!(fs::read(s.repo.join("keep.txt")).unwrap(), b"keep\n", "{row}");
     assert!(!s.repo.join("moved.txt").exists(), "{row}");
     assert_eq!(fs::read_dir(outside).unwrap().count(), 0, "{row}");
@@ -819,6 +900,49 @@ resolver_swap_batch_rows! {
 }
 
 #[cfg(unix)]
+fn root_first_batch(op: &str, dry_run: bool) {
+    use std::os::unix::fs::symlink;
+    let s = Scratch::new();
+    let outside = s.repo.parent().unwrap().join("outside-dir");
+    fs::create_dir(&outside).unwrap();
+    symlink(outside.join("missing"), outside.join("gone")).unwrap();
+    symlink(&outside, s.repo.join("out")).unwrap();
+    let mut item = json!({"op":op, "path":"out/gone/x.txt"});
+    match op {
+        "edit_file" => { item["old_string"] = json!("old"); item["new_string"] = json!("new"); }
+        "move_file" => item["destination"] = json!("moved.txt"),
+        _ => {}
+    }
+    let items = json!([item]).to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let text = answer(&invoke(&s, &args), 1, "refused", op);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert_eq!(reason, "item 0: `out/gone/x.txt` leads out of the repository.", "{op}");
+    let names: Vec<_> = fs::read_dir(&outside).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+    assert_eq!(names, ["gone"], "{op}");
+    assert!(!outside.join("missing").exists(), "{op}");
+    assert!(!s.repo.join("moved.txt").exists(), "{op}");
+    assert!(!s.repo.join(".xiu/batches").exists(), "{op}");
+}
+
+#[cfg(unix)]
+macro_rules! root_first_batch_rows {
+    ($($name:ident => ($op:literal, $dry:literal)),* $(,)?) => {
+        $(#[test] fn $name() { root_first_batch($op, $dry); })*
+    };
+}
+#[cfg(unix)]
+root_first_batch_rows! {
+    root_first_batch_edit => ("edit_file", false),
+    root_first_batch_edit_dry => ("edit_file", true),
+    root_first_batch_delete => ("delete_file", false),
+    root_first_batch_delete_dry => ("delete_file", true),
+    root_first_batch_move => ("move_file", false),
+    root_first_batch_move_dry => ("move_file", true),
+}
+
+#[cfg(unix)]
 fn recovery_tells_ting(with_ting: bool) {
     let s = Scratch::new();
     pending(&s, &"1".repeat(64), "one.txt", "new\n");
@@ -853,4 +977,38 @@ macro_rules! ting_recovery_rows {
 ting_recovery_rows! {
     recovery_tells_ting_available => true,
     recovery_tells_ting_unavailable => false,
+}
+
+fn batch_dotdot(dry_run: bool, json_output: bool) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("a")).unwrap();
+    fs::write(s.repo.join("b.rs"), "old\n").unwrap();
+    let items = json!([{"op":"edit_file", "path":"a/../b.rs", "old_string":"old", "new_string":"new"}]).to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let mut command = s.command();
+    if json_output { command.arg("--json"); }
+    let output = command.arg("--repo").arg(fs::canonicalize(&s.repo).unwrap()).args(args).output().unwrap();
+    let stdout = std::str::from_utf8(&output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(1), "stdout: {stdout}\nstderr: {}", String::from_utf8_lossy(&output.stderr));
+    let reason = "item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.";
+    if json_output {
+        assert_eq!(field(stdout, "outcome"), "\"refused\"");
+        assert_eq!(serde_json::from_str::<String>(field(stdout, "reason")).unwrap(), reason);
+    } else {
+        assert!(stdout.lines().any(|line| line == format!("reason: {reason}")), "{stdout}");
+    }
+    assert_eq!(fs::read(s.repo.join("b.rs")).unwrap(), b"old\n");
+}
+
+macro_rules! batch_dotdot_rows {
+    ($($name:ident => ($dry:literal, $json:literal)),* $(,)?) => {
+        $(#[test] fn $name() { batch_dotdot($dry, $json); })*
+    };
+}
+batch_dotdot_rows! {
+    batch_dotdot_text => (false, false),
+    batch_dotdot_json => (false, true),
+    batch_dotdot_dry_text => (true, false),
+    batch_dotdot_dry_json => (true, true),
 }

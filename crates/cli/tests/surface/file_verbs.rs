@@ -288,13 +288,12 @@ fn hash_chain() {
 
 #[cfg(unix)]
 #[derive(Clone, Copy)]
-enum ResolverCase { Dangling, NestedDangling, LeadsOut }
+enum ResolverCase { Dangling, NestedDangling, LeadsOut, RootFirstLeadsOut }
 
 #[cfg(unix)]
 fn resolver_swap_file(verb: &str, case: ResolverCase, dry_run: bool) {
-    // The leads-out reason is pinned in both modes; the dangling reasons in JSON only, until files' resolve_target
-    // text settles.
-    let modes: &[bool] = if matches!(case, ResolverCase::LeadsOut) { &[true, false] } else { &[true] };
+    // The leads-out reasons are pinned in JSON and text; the dangling reasons in JSON only.
+    let modes: &[bool] = if matches!(case, ResolverCase::LeadsOut | ResolverCase::RootFirstLeadsOut) { &[true, false] } else { &[true] };
     for &json in modes { resolver_swap_file_in(verb, case, dry_run, json); }
 }
 
@@ -306,14 +305,19 @@ fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bo
     fs::create_dir(&outside).unwrap();
     fs::write(outside.join("a.txt"), "old\n").unwrap();
     symlink(&outside, s.repo.join("link")).unwrap();
+    symlink(&outside, s.repo.join("out")).unwrap();
+    symlink(outside.join("missing"), outside.join("gone")).unwrap();
     symlink(s.repo.join("missing"), s.repo.join("gone")).unwrap();
     fs::create_dir(s.repo.join("d")).unwrap();
     symlink(s.repo.join("missing"), s.repo.join("d/gone")).unwrap();
     symlink(s.repo.join("d"), s.repo.join("a")).unwrap();
     let (path, link) = match case {
         ResolverCase::Dangling => ("gone/x.txt", Some("gone")),
+        // `a` is a link to `d`; the dangling link is named as the caller spelled it, relative to the root.
         ResolverCase::NestedDangling => ("a/gone/x.txt", Some("a/gone")),
         ResolverCase::LeadsOut => ("link/a.txt", None),
+        // Walked from the root, `out` leaves the repository before its dangling `gone` is reached.
+        ResolverCase::RootFirstLeadsOut => ("out/gone/x.txt", None),
     };
     let mut args = if verb == "write" {
         vec![verb, path, "--content", "new\n"]
@@ -329,11 +333,12 @@ fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bo
     let reason = if let Some(link) = link {
         format!("{}: is under a dangling symlink: {link}", repo.join(path).display())
     } else {
-        "`link/a.txt` leads out of the repository.".to_string()
+        format!("`{path}` leads out of the repository.")
     };
     assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json, &reason);
     assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
     assert!(!s.repo.join("missing").exists());
+    assert!(!outside.join("missing").exists());
 }
 
 #[cfg(unix)]
@@ -356,6 +361,10 @@ resolver_swap_file_rows! {
     resolver_swap_leads_out_write_dry => ("write", LeadsOut, true),
     resolver_swap_leads_out_edit => ("edit-file", LeadsOut, false),
     resolver_swap_leads_out_edit_dry => ("edit-file", LeadsOut, true),
+    root_first_leads_out_write => ("write", RootFirstLeadsOut, false),
+    root_first_leads_out_write_dry => ("write", RootFirstLeadsOut, true),
+    root_first_leads_out_edit => ("edit-file", RootFirstLeadsOut, false),
+    root_first_leads_out_edit_dry => ("edit-file", RootFirstLeadsOut, true),
 }
 
 #[cfg(unix)]
@@ -475,6 +484,41 @@ macro_rules! savings_baseline_rows {
 savings_baseline_rows! {
     savings_grow => (Some("0123456789"), "3"),
     savings_create => (None, "0"),
+}
+
+fn dotdot_file(verb: &str, dry_run: bool, json: bool) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("a")).unwrap();
+    fs::write(s.repo.join("b.rs"), "old\n").unwrap();
+    let mut args = if verb == "write" {
+        vec![verb, "a/../b.rs", "--content", "new\n"]
+    } else {
+        vec![verb, "a/../b.rs", "--old-string", "old", "--new-string", "new"]
+    };
+    if dry_run { args.push("--dry-run"); }
+    let mut command = s.command();
+    if json { command.arg("--json"); }
+    let output = command.arg("--repo").arg(fs::canonicalize(&s.repo).unwrap()).args(args).output().unwrap();
+    check(&output, 1, Some("refused"), json);
+    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json,
+        "`a/../b.rs` has a `..` part; give the path from the repository root without one.");
+    assert_eq!(fs::read(s.repo.join("b.rs")).unwrap(), b"old\n");
+}
+
+macro_rules! dotdot_file_rows {
+    ($($name:ident => ($verb:literal, $dry:literal, $json:literal)),* $(,)?) => {
+        $(#[test] fn $name() { dotdot_file($verb, $dry, $json); })*
+    };
+}
+dotdot_file_rows! {
+    dotdot_write_text => ("write", false, false),
+    dotdot_write_json => ("write", false, true),
+    dotdot_write_dry_text => ("write", true, false),
+    dotdot_write_dry_json => ("write", true, true),
+    dotdot_edit_text => ("edit-file", false, false),
+    dotdot_edit_json => ("edit-file", false, true),
+    dotdot_edit_dry_text => ("edit-file", true, false),
+    dotdot_edit_dry_json => ("edit-file", true, true),
 }
 
 #[test]

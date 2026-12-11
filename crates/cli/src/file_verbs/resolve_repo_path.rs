@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 /// link's own location is returned, Windows' verbatim prefix removed). A link at the target is checked by
 /// `resolve_path` following it. A folder that does not exist yet passes. Refused with a one-sentence reason when
 /// `normalise_repo_path` refuses the path, when the repository cannot be read, when the path or the link at the
-/// target leads outside the repository ("leads out of the repository"), and when that link cannot be resolved ("is a
-/// link that cannot be resolved"). Any other `resolve_path` refusal (a dangling folder link) is left for the later
-/// files check, `check_target` or the batch walls check, to answer.
+/// target leads outside the repository ("leads out of the repository"; a dangling link at the target is judged by its
+/// own text), and when the followed call fails in any other way ("is a link that cannot be resolved"), a Disk error
+/// on an unreadable link text included. Any other refusal of the unfollowed call (a dangling folder link) is left for
+/// the later files check, `check_target` or the batch walls check, to answer.
 pub fn resolve_repo_path(repo: &Path, path: &str) -> Result<(String, PathBuf), String> {
     let relative = normalise_repo_path(path)?;
     let repo = std::fs::canonicalize(repo)
