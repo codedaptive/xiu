@@ -15,7 +15,7 @@
 To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
 its context on every later turn. Code Chi Xiu (`ccxiu`) takes the change and the file's last hash instead, checks
 that a source file still parses, writes the change whole or not at all, and returns the new hash so the next edit
-needs no read. Renaming, moving, inlining and deleting code by name, across files, is built next (see
+needs no read. Editing, renaming, deleting, moving and inlining code by name, across files, is built next (see
 [What ships first](#what-ships-first)).
 
 ## First run
@@ -59,8 +59,8 @@ To remove it, delete the `xiu` folder, and `~/.local/state/ccxiu` if you want it
 ## Why not the harness's own edit
 
 A harness's built-in edit tool makes the agent read the file first. Measured on a 415-line, 20,742-byte Rust file
-(`crates/cli/tests/surface/file_verbs.rs` from this repository, copied into a throwaway repository) for a one-line
-change at commit `63d9603`:
+(`crates/cli/tests/surface/file_verbs.rs` from this repository at commit `bc0ea6d`, copied into a throwaway
+repository) for a one-line change, with the `ccxiu` built at commit `63d9603`:
 
 | | Bytes the agent takes in |
 |---|---|
@@ -101,8 +101,8 @@ macOS:
 Every command takes `--dry-run`, which writes nothing and answers as a real run would. Exit codes: 0 done, 1 refused,
 2 the command could not be read, 3 Ting is not available, 4 stale, 5 the disk failed with nothing left half-written.
 
-**Built next, not in the first release:** `rename`, `edit <symbol>` (one function or type by name), `move`, `inline`
-and `delete --cascade`. Each changes only the references Ting verifies, lists name-only places without changing them,
+**Built next, not in the first release, in this order:** `edit <symbol>` (one function or type by name), `rename`,
+`delete --cascade`, `move` and `inline`. Each changes only the references Ting verifies, lists name-only places without changing them,
 and refuses an ambiguous name or an incomplete answer.
 
 ## Status
