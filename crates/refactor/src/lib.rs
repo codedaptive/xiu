@@ -35,8 +35,8 @@ pub use delete::{
 pub use file_places::FilePlaces;
 pub use file_rewrite::FileRewrite;
 pub use imports::{
-    ImportEdit, ImportLine, ImportRefusal, ModulePath, ReferenceSite, TargetFacts, TargetFile, TargetRefusal,
-    import_edits, plan_target_file, python_import_edits, rust_import_edits,
+    ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
+    TargetRefusal, import_edits, plan_target_file, python_import_edits, rust_import_edits,
 };
 pub use place::Place;
 pub use place_kind::PlaceKind;
