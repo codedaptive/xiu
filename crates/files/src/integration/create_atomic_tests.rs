@@ -35,6 +35,18 @@ fn create_atomic_outcomes() {
 }
 
 #[test]
+fn create_atomic_onto_folder_says_folder() {
+    let dir = ScratchDir::new();
+    let target = dir.path().join("target");
+    fs::create_dir(&target).unwrap();
+
+    let result = create_atomic(&target, b"new bytes\n");
+    assert!(matches!(&result, Err(FilesError::Exists { path, folder: true }) if path == &target), "{result:?}");
+    assert!(target.is_dir());
+    assert!(fs::read_dir(dir.path()).unwrap().all(|entry| !entry.unwrap().file_name().to_string_lossy().contains(".xiu-tmp-")));
+}
+
+#[test]
 fn create_atomic_keeps_target_when_temp_removal_fails() {
     let dir = ScratchDir::new();
     let target = dir.path().join("target");
