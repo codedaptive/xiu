@@ -43,7 +43,8 @@ fn pending(s: &Scratch, file: Value) -> (String, Vec<u8>) {
     let id = "1".repeat(64);
     let path = s.repo.join(format!(".xiu/batches/{id}.json"));
     fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let bytes = json!({"batch_id":id, "state":"pending", "files":[file]}).to_string().into_bytes();
+    let files = if file.is_array() { file } else { json!([file]) };
+    let bytes = json!({"batch_id":id, "state":"pending", "files":files}).to_string().into_bytes();
     fs::write(path, &bytes).unwrap();
     (id, bytes)
 }
@@ -93,15 +94,15 @@ fn kept_overlap_refused_equal() {
 
 #[cfg(unix)]
 #[test]
-fn kept_overlap_refused_folder() {
+fn kept_link_delete_own_location_written() {
     let s = setup();
     let (id, bytes) = pending(&s, json!({"op":"delete", "path":"outside/in", "destination":null,
         "old_content":null, "old_hash":sha256::sha256_hex(b"link:../inside"),
         "new_hash":null, "link":"../inside"}));
     let output = invoke(&s, true, &["write", "inside/c.txt", "--content", "see\n"]);
-    let value = answer(&output, 1, "refused");
-    assert_kept(&value, &id, "outside/in", true);
-    assert!(!s.repo.join("inside/c.txt").exists());
+    let value = answer(&output, 0, "written");
+    assert_kept(&value, &id, "outside/in", false);
+    assert_eq!(fs::read(s.repo.join("inside/c.txt")).unwrap(), b"see\n");
     assert_record(&s, &id, &bytes);
 }
 
@@ -145,4 +146,24 @@ fn kept_undo_outside_path_refused() {
     let value = answer(&output, 1, "refused");
     assert!(value.get("kept").is_none(), "{value}");
     assert_eq!(fs::read(s.repo.join("outside/b.txt")).unwrap(), b"new\n");
+}
+
+#[cfg(unix)]
+#[test]
+fn kept_overlap_refused_inside_side() {
+    let s = setup();
+    fs::write(s.repo.join("inside/a.txt"), "old\n").unwrap();
+    let (id, bytes) = pending(&s, json!([
+        {"op":"write", "path":"outside/out.txt", "destination":null,
+         "old_content":"6f6c640a", "old_hash":sha256::sha256_hex(b"old\n"),
+         "new_hash":sha256::sha256_hex(b"new\n")},
+        {"op":"write", "path":"inside/a.txt", "destination":null,
+         "old_content":"6f6c640a", "old_hash":sha256::sha256_hex(b"old\n"),
+         "new_hash":sha256::sha256_hex(b"new\n")}
+    ]));
+    let output = invoke(&s, true, &["write", "inside/a.txt", "--content", "x"]);
+    let value = answer(&output, 1, "refused");
+    assert_kept(&value, &id, "outside/out.txt", true);
+    assert_eq!(fs::read(s.repo.join("inside/a.txt")).unwrap(), b"old\n");
+    assert_record(&s, &id, &bytes);
 }
