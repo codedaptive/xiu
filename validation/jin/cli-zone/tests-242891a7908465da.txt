@@ -4,6 +4,7 @@ batch::batch_destination_parent
 batch::batch_destination_symlink
 batch::batch_edit_without_ting
 batch::batch_good_and_repeat
+batch::batch_link_and_undo
 batch::batch_outside_the_walls
 batch::batch_recovery_conflict
 batch::batch_recovery_dry_run
@@ -19,6 +20,10 @@ batch::recovery_usage_batch
 batch::recovery_usage_edit_file
 batch::refuses_paths_before_the_record
 commit_planned::commit_planned_answers_dry_runs_writes_and_failed_writes
+kept_records::kept_overlap_refused_equal
+kept_records::kept_overlap_refused_folder
+kept_records::kept_undo_outside_path_refused
+kept_records::kept_undo_overlap_refused
 savings::bad_config
 savings::below_rotation
 savings::created
@@ -59,6 +64,7 @@ surface_file_verbs::edit_parse_errors
 surface_file_verbs::edit_parse_unsupported
 surface_file_verbs::hash_chain
 surface_file_verbs::lf_on_crlf
+surface_file_verbs::link_out_of_walls_dry_run_answers_as_real
 surface_file_verbs::missing_file
 surface_file_verbs::no_ting
 surface_file_verbs::old_ambiguous
