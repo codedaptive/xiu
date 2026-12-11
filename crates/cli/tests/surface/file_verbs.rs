@@ -288,13 +288,12 @@ fn hash_chain() {
 
 #[cfg(unix)]
 #[derive(Clone, Copy)]
-enum ResolverCase { Dangling, NestedDangling, LeadsOut }
+enum ResolverCase { Dangling, NestedDangling, LeadsOut, RootFirstLeadsOut }
 
 #[cfg(unix)]
 fn resolver_swap_file(verb: &str, case: ResolverCase, dry_run: bool) {
-    // The leads-out reason is pinned in both modes; the dangling reasons in JSON only, until files' resolve_target
-    // text settles.
-    let modes: &[bool] = if matches!(case, ResolverCase::LeadsOut) { &[true, false] } else { &[true] };
+    // The leads-out reasons are pinned in JSON and text; the dangling reasons in JSON only.
+    let modes: &[bool] = if matches!(case, ResolverCase::LeadsOut | ResolverCase::RootFirstLeadsOut) { &[true, false] } else { &[true] };
     for &json in modes { resolver_swap_file_in(verb, case, dry_run, json); }
 }
 
@@ -306,14 +305,19 @@ fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bo
     fs::create_dir(&outside).unwrap();
     fs::write(outside.join("a.txt"), "old\n").unwrap();
     symlink(&outside, s.repo.join("link")).unwrap();
+    symlink(&outside, s.repo.join("out")).unwrap();
+    symlink(outside.join("missing"), outside.join("gone")).unwrap();
     symlink(s.repo.join("missing"), s.repo.join("gone")).unwrap();
     fs::create_dir(s.repo.join("d")).unwrap();
     symlink(s.repo.join("missing"), s.repo.join("d/gone")).unwrap();
     symlink(s.repo.join("d"), s.repo.join("a")).unwrap();
     let (path, link) = match case {
         ResolverCase::Dangling => ("gone/x.txt", Some("gone")),
-        ResolverCase::NestedDangling => ("a/gone/x.txt", Some("a/gone")),
+        // `a` is a link to `d`, so the dangling link is named by its place under the canonical root.
+        ResolverCase::NestedDangling => ("a/gone/x.txt", Some("d/gone")),
         ResolverCase::LeadsOut => ("link/a.txt", None),
+        // Walked from the root, `out` leaves the repository before its dangling `gone` is reached.
+        ResolverCase::RootFirstLeadsOut => ("out/gone/x.txt", None),
     };
     let mut args = if verb == "write" {
         vec![verb, path, "--content", "new\n"]
@@ -329,11 +333,12 @@ fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bo
     let reason = if let Some(link) = link {
         format!("{}: is under a dangling symlink: {link}", repo.join(path).display())
     } else {
-        "`link/a.txt` leads out of the repository.".to_string()
+        format!("`{path}` leads out of the repository.")
     };
     assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json, &reason);
     assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
     assert!(!s.repo.join("missing").exists());
+    assert!(!outside.join("missing").exists());
 }
 
 #[cfg(unix)]
@@ -356,6 +361,10 @@ resolver_swap_file_rows! {
     resolver_swap_leads_out_write_dry => ("write", LeadsOut, true),
     resolver_swap_leads_out_edit => ("edit-file", LeadsOut, false),
     resolver_swap_leads_out_edit_dry => ("edit-file", LeadsOut, true),
+    root_first_leads_out_write => ("write", RootFirstLeadsOut, false),
+    root_first_leads_out_write_dry => ("write", RootFirstLeadsOut, true),
+    root_first_leads_out_edit => ("edit-file", RootFirstLeadsOut, false),
+    root_first_leads_out_edit_dry => ("edit-file", RootFirstLeadsOut, true),
 }
 
 #[cfg(unix)]
