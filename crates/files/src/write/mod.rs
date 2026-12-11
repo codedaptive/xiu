@@ -1,5 +1,5 @@
 //! Writing a file whole or not at all, creating one without clobbering, and deleting one; the `_within` forms first
-//! resolve a symlink and check the root and the zone walls.
+//! resolve a symlink and check the root and the zone walls; `check_target` runs those checks alone.
 
 mod check_target;
 mod create_atomic;
