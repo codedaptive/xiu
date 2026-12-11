@@ -3,8 +3,8 @@ use crate::args::Verb;
 use std::path::Path;
 
 /// The refusal for a command path `path` that overlaps the kept record `record`: its reason names the path, the batch
-/// and the record's paths outside the walls, joined with `/`. Its next step is left empty for `report_recovery` to
-/// fill with the step that recovers the record.
+/// and the record's paths outside the walls, `/` joining the parts of each path and `, ` separating the paths. Its
+/// next step is left empty for `report_recovery` to fill with the step that recovers the record.
 pub fn kept_refusal(verb: Verb, record: &files::Kept, path: &str) -> Answer {
     let held: Vec<String> = record.paths.iter().map(|held| slash_joined(held)).collect();
     let reason = format!(
