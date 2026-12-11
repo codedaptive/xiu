@@ -51,84 +51,153 @@ fn file(path: &str) -> FileChange {
     }
 }
 
-/// What the answer and Ting hold afterwards: the recovered batches, the reason, the next step, the paths told.
-type Want = (Vec<(String, bool)>, Option<&'static str>, &'static str, Vec<Vec<&'static str>>);
+fn kept(id: char, paths: &[&str]) -> files::Kept {
+    files::Kept {
+        batch_id: id.to_string().repeat(64),
+        paths: paths.iter().map(|path| path.split('/').collect::<PathBuf>()).collect(),
+    }
+}
 
-/// One row: its name, the records, dry_run, whether Ting answers, the command's outcome and reason, and the want.
-type Row = (&'static str, Vec<files::Recovered>, bool, bool, Outcome, Option<&'static str>, Want);
+/// One row: the recovery report, dry_run, whether Ting answers, and the command's outcome, reason and next step;
+/// then what the answer and Ting hold afterwards.
+struct Row {
+    name: &'static str,
+    recovered: Vec<files::Recovered>,
+    kept: Vec<files::Kept>,
+    dry_run: bool,
+    answers: bool,
+    outcome: Outcome,
+    reason: Option<&'static str>,
+    next: &'static str,
+    want_recovered: Vec<(String, bool)>,
+    want_kept: Vec<(String, Vec<&'static str>)>,
+    want_reason: Option<&'static str>,
+    want_next: &'static str,
+    want_told: Vec<Vec<&'static str>>,
+}
 
 #[test]
 fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
     let ones = "1".repeat(64);
     let twos = "2".repeat(64);
+    let threes = "3".repeat(64);
     let restored = || vec![record('1', &["one.txt", "sub/two.txt"]), record('2', &["one.txt"])];
-    let rows: Vec<Row> = vec![
-        ("no records", Vec::new(), false, true, Outcome::Written, None, (Vec::new(), None, "the command's next", Vec::new())),
-        (
-            "dry run",
-            vec![record('1', &["one.txt"])],
-            true,
-            false,
-            Outcome::Planned,
-            None,
-            (vec![(ones.clone(), true)], None, "the command's next", Vec::new()),
-        ),
-        (
-            "Ting takes the restored files",
-            restored(),
-            false,
-            true,
-            Outcome::Written,
-            None,
-            (
-                vec![(ones.clone(), false), (twos.clone(), false)],
-                None,
-                "the command's next",
-                vec![vec!["one.txt", "sub/two.txt"]],
-            ),
-        ),
-        (
-            "no Ting, written",
-            restored(),
-            false,
-            false,
-            Outcome::Written,
-            Some("edit note"),
-            (
-                vec![(ones.clone(), false), (twos.clone(), false)],
-                Some("edit note; Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
-                "run ccting changed one.txt sub/two.txt target.txt once Code Chi Ting answers, or let its watcher catch up",
-                Vec::new(),
-            ),
-        ),
-        (
-            "no Ting, refused",
-            restored(),
-            false,
-            false,
-            Outcome::Refused,
-            None,
-            (
-                vec![(ones.clone(), false), (twos.clone(), false)],
-                Some("Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
-                "the command's next; run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its \
-                 watcher catch up",
-                Vec::new(),
-            ),
-        ),
+    let outside = || vec![kept('3', &["outside/a.txt", "outside/in"])];
+    let want_outside = || vec![(threes.clone(), vec!["outside/a.txt", "outside/in"])];
+    let base = || Row {
+        name: "no records",
+        recovered: Vec::new(),
+        kept: Vec::new(),
+        dry_run: false,
+        answers: true,
+        outcome: Outcome::Written,
+        reason: None,
+        next: "the command's next",
+        want_recovered: Vec::new(),
+        want_kept: Vec::new(),
+        want_reason: None,
+        want_next: "the command's next",
+        want_told: Vec::new(),
+    };
+    let rows = vec![
+        base(),
+        Row {
+            name: "dry run",
+            recovered: vec![record('1', &["one.txt"])],
+            dry_run: true,
+            answers: false,
+            outcome: Outcome::Planned,
+            want_recovered: vec![(ones.clone(), true)],
+            ..base()
+        },
+        Row {
+            name: "Ting takes the restored files",
+            recovered: restored(),
+            want_recovered: vec![(ones.clone(), false), (twos.clone(), false)],
+            want_told: vec![vec!["one.txt", "sub/two.txt"]],
+            ..base()
+        },
+        Row {
+            name: "no Ting, written",
+            recovered: restored(),
+            answers: false,
+            reason: Some("edit note"),
+            want_recovered: vec![(ones.clone(), false), (twos.clone(), false)],
+            want_reason: Some("edit note; Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
+            want_next: "run ccting changed one.txt sub/two.txt target.txt once Code Chi Ting answers, or let its watcher \
+                        catch up",
+            ..base()
+        },
+        Row {
+            name: "no Ting, refused",
+            recovered: restored(),
+            answers: false,
+            outcome: Outcome::Refused,
+            want_recovered: vec![(ones.clone(), false), (twos.clone(), false)],
+            want_reason: Some("Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
+            want_next: "the command's next; run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its \
+                        watcher catch up",
+            ..base()
+        },
+        Row {
+            name: "kept, written",
+            kept: outside(),
+            want_kept: want_outside(),
+            want_next: "the command's next; recover it from a session without walls",
+            ..base()
+        },
+        Row {
+            name: "kept, dry run",
+            kept: outside(),
+            dry_run: true,
+            outcome: Outcome::Planned,
+            want_kept: want_outside(),
+            want_next: "the command's next; recover it from a session without walls",
+            ..base()
+        },
+        Row {
+            name: "kept, empty next",
+            kept: outside(),
+            outcome: Outcome::Refused,
+            next: "",
+            want_kept: want_outside(),
+            want_next: "recover it from a session without walls",
+            ..base()
+        },
+        Row {
+            name: "kept, empty next, no Ting, refused",
+            recovered: restored(),
+            kept: outside(),
+            answers: false,
+            outcome: Outcome::Refused,
+            next: "",
+            want_recovered: vec![(ones.clone(), false), (twos.clone(), false)],
+            want_kept: want_outside(),
+            want_reason: Some("Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
+            want_next: "run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its watcher catch up; \
+                        recover it from a session without walls",
+            ..base()
+        },
     ];
-    for (row, records, dry_run, answers, outcome, reason, want) in rows {
-        let ting = FakeTing { answers, told: RefCell::new(Vec::new()) };
+    for row in rows {
+        let name = row.name;
+        let ting = FakeTing { answers: row.answers, told: RefCell::new(Vec::new()) };
         let files = vec![file("target.txt"), file("one.txt")];
-        let mut answer = file_answer(Verb::EditFile, outcome, files, reason.map(str::to_string));
-        answer.next = "the command's next".to_string();
-        report_recovery(&mut answer, &records, dry_run, Path::new("/repo"), &ting);
+        let mut answer = file_answer(Verb::EditFile, row.outcome, files, row.reason.map(str::to_string));
+        answer.next = row.next.to_string();
+        let report = files::RecoveryReport { recovered: row.recovered, kept: row.kept, stopped: None };
+        report_recovery(&mut answer, &report, row.dry_run, Path::new("/repo"), &ting);
         let recovered: Vec<(String, bool)> =
             answer.recovered.iter().map(|entry| (entry.batch_id.clone(), entry.planned)).collect();
-        let (want_recovered, want_reason, want_next, want_told) = want;
-        assert_eq!(recovered, want_recovered, "{row}: recovered");
-        assert_eq!(answer.reason.as_deref(), want_reason, "{row}: reason");
-        assert_eq!(answer.next, want_next, "{row}: next");
-        assert_eq!(ting.told.into_inner(), want_told, "{row}: told");
+        let kept: Vec<(String, Vec<&str>)> = answer
+            .kept
+            .iter()
+            .map(|entry| (entry.batch_id.clone(), entry.paths.iter().map(String::as_str).collect()))
+            .collect();
+        assert_eq!(recovered, row.want_recovered, "{name}: recovered");
+        assert_eq!(kept, row.want_kept, "{name}: kept");
+        assert_eq!(answer.reason.as_deref(), row.want_reason, "{name}: reason");
+        assert_eq!(answer.next, row.want_next, "{name}: next");
+        assert_eq!(ting.told.into_inner(), row.want_told, "{name}: told");
     }
 }
