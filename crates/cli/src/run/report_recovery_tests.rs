@@ -52,10 +52,10 @@ fn file(path: &str) -> FileChange {
 }
 
 fn kept(id: char, paths: &[&str]) -> files::Kept {
-    files::Kept {
-        batch_id: id.to_string().repeat(64),
-        paths: paths.iter().map(|path| path.split('/').collect::<PathBuf>()).collect(),
-    }
+    files::Kept::new(
+        id.to_string().repeat(64),
+        paths.iter().map(|path| path.split('/').collect::<PathBuf>()).collect(),
+    )
 }
 
 /// One row: the recovery report, dry_run, whether Ting answers, and the command's outcome, reason and next step;
@@ -185,7 +185,7 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
         let files = vec![file("target.txt"), file("one.txt")];
         let mut answer = file_answer(Verb::EditFile, row.outcome, files, row.reason.map(str::to_string));
         answer.next = row.next.to_string();
-        let report = files::RecoveryReport { recovered: row.recovered, kept: row.kept, stopped: None };
+        let report = files::RecoveryReport::new(row.recovered, row.kept, None);
         report_recovery(&mut answer, &report, row.dry_run, Path::new("/repo"), &ting);
         let recovered: Vec<(String, bool)> =
             answer.recovered.iter().map(|entry| (entry.batch_id.clone(), entry.planned)).collect();
