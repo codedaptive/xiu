@@ -8,9 +8,10 @@ use std::path::Path;
 /// `edit_file` path through `resolve_repo_path`, a move's source and a delete's path through `resolve_repo_parent`
 /// (the files crate moves or deletes a link at the path as itself, never its target, so only the link's own location
 /// is checked, and a dangling link or one leading out of the repository is moved or deleted like any other), and a
-/// move's destination through `resolve_destination`. A source whose folder does not exist is let through, so
-/// `plan_batch_items` answers it in item order: stale (exit 4) given an `expected_hash`, "<path> does not exist"
-/// (exit 1) without one. The first refusal is the batch's answer, its reason naming the item (`item <n>: `, 0-based).
+/// move's destination through `resolve_destination`. A source whose missing folder would sit inside the repository is
+/// let through, so `plan_batch_items` answers it in item order: stale (exit 4) given an `expected_hash`, "<path> does
+/// not exist" (exit 1) without one; one under a folder link leading out, or under a dangling folder link, is refused
+/// here. The first refusal is the batch's answer, its reason naming the item (`item <n>: `, 0-based).
 /// An `edit` item answers unavailable: `read_batch_items` let it through only because Ting does not answer part A.
 pub fn check_item_paths<'a>(
     repo: &Path,
