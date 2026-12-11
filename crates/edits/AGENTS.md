@@ -7,8 +7,9 @@ The edits crate plans one file's change and applies it. It has:
 - `check_base_hash`, for `edit-file` and `write`;
 - `plan_edit_file`, `plan_write` and `plan_edit_symbol`, which work out the change on the bytes `files::read_current`
   returns, run Ting's parse check and write nothing, and return a `PlannedWrite` or a `FileRefusal` (`plan_edit_symbol`: an `EditSymbolRefusal`);
-- `apply`, which writes a `PlannedWrite` whole through the files crate, then tells Ting and returns `Applied`;
-- `TingClient`, what the planners and `apply` ask of Ting, and `LiveTing`, its implementation over the ting crate;
+- `apply_within`, which writes a `PlannedWrite` whole through the files crate's walled writes, held to the repository
+  root and the zone walls, then tells Ting and returns `Applied`; `apply` is `apply_within` with no walls;
+- `TingClient`, what the planners and `apply_within` ask of Ting, and `LiveTing`, its implementation over the ting crate;
 - `EditSymbolRequest`, `SymbolRefusal`, `EditSymbolRefusal` and `Candidate`, for `edit`;
 - `FileEntry`, `Outcome`, `Eol` and `LinesChanged`, the parts of the answer the cli prints.
 
@@ -16,7 +17,7 @@ The edits crate plans one file's change and applies it. It has:
 are the files crate's; this crate calls them.
 
 Every product file in `src/` holds one public symbol. A file that holds logic has a sibling `<name>_tests.rs`, except
-`apply` and `plan_edit_symbol` (covered by `tests/file_change` and `tests/edit_symbol`), `pass_guard` (covered by the
+`apply`, `apply_within` and `plan_edit_symbol` (covered by `tests/file_change` and `tests/edit_symbol`), `pass_guard` (covered by the
 planners' tests) and the `TingClient` impl of `LiveTing`; files that only declare a type or a trait have none.
 Test-only support files (`fake_ting*.rs`, each declared `#[cfg(test)]` in `lib.rs`) are not product files and have no
 sibling `_tests.rs`.

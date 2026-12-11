@@ -152,9 +152,24 @@ pub fn apply(
     ting: &dyn TingClient,
 ) -> Result<Applied, files::FilesError>
 ```
-Writes the plan whole to `target`, creating the file when `create` is set, then tells Ting (A4). A failed write comes
-back as the `FilesError` (`Exists` when `create` found a file) and Ting is not told. A failure to tell Ting never fails
-the write: the write stands, the outcome is written, `ting_told` is false and `note` says why.
+`apply_within` with no walls: the write is held to the repository root, and a symlink at `target` is written through to
+its target (a create plan answers `Exists` for a live link). A target or a link's target outside the root, or a dangling
+link, is `Refused`; nothing is written and Ting is not told.
+
+```rust
+pub fn apply_within(
+    repo: &Path,
+    walls: Option<&str>,
+    target: &Path,
+    plan: &PlannedWrite,
+    ting: &dyn TingClient,
+) -> Result<Applied, files::FilesError>
+```
+Writes the plan whole inside `repo` and, when `walls` (the caller's CODETEAM_ZONE_WALLS value) is given, inside the zone
+walls, then tells Ting (A4). A symlink at `target` is written through, so the link stays a link. A target or a link's
+target outside the root or the walls, or a dangling link, is `Refused` with nothing written and Ting not told; `Exists`
+when `create` found a file. Any other failed write comes back as the `FilesError` and Ting is not told. A failure to
+tell Ting never fails the write: the write stands, the outcome is written, `ting_told` is false and `note` says why.
 
 ```rust
 pub struct Applied {
@@ -162,7 +177,7 @@ pub struct Applied {
     pub ting_told: bool,
 }
 ```
-What `apply` did after a good write. `note` joins the plan's parse-check note and the note on telling Ting (`None` when
+What `apply_within` (and so `apply`) did after a good write. `note` joins the plan's parse-check note and the note on telling Ting (`None` when
 there is neither). `ting_told` is whether Ting took the change.
 
 ```rust
@@ -170,7 +185,7 @@ pub fn tell_ting(ting: &dyn TingClient, repo: &Path, paths: &[&str]) -> Option<S
 ```
 Tells Ting that `paths` (relative to `repo`) changed, in one A4 call. `None`: Ting took every change, or `paths` is
 empty (then Ting is not asked). `Some(note)`: Ting was not told, and the note says why: part A not answered, Ting's
-error, or each refused path as "Ting refused <path>: <reason>" joined by "; ". `apply` calls it with its one path.
+error, or each refused path as "Ting refused <path>: <reason>" joined by "; ". `apply_within` calls it with its one path.
 A failure to tell Ting never fails a write.
 
 ```rust
@@ -183,7 +198,7 @@ pub trait TingClient {
 
 pub struct LiveTing;
 ```
-What the planners and `apply` ask of Ting: whether it answers a part, the place and source of one symbol (A1), the
+What the planners and `apply_within` ask of Ting: whether it answers a part, the place and source of one symbol (A1), the
 parse check, and the notice that files changed. `symbol` is required: every client implements it.
 `edit` answers unavailable when the client's `symbol` returns `Err(TingError::NotAvailable)`. `LiveTing` is the implementation over
 `ting::answers`, `ting::symbol`, `ting::parse_check` and `ting::changed`, which run the installed `ccting`. Tests give their own implementation.

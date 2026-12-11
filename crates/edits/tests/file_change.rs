@@ -140,3 +140,48 @@ write_cases! {
     apply_without_part_a: NoPartA,
     apply_changed_refused: Refused,
 }
+
+#[cfg(unix)]
+#[test]
+fn apply_within_refuses_outside_walls() {
+    let dir = ScratchDir::new();
+    let target = dir.0.join("outside.txt");
+    let ting = FakeTing::new(true, accepted());
+    let request = WriteRequest {
+        path: "outside.txt".into(), content: "new content\n".into(),
+        base_hash: Some(BaseHash::Absent), dry_run: false,
+    };
+    let plan = plan_write(&dir.0, "outside.txt", &request, None, &ting).unwrap();
+    assert!(matches!(
+        edits::apply_within(&dir.0, Some("crates/edits"), &target, &plan, &ting),
+        Err(FilesError::Refused { path, reason })
+            if path == target && reason == "outside the zone walls: outside.txt"
+    ));
+    assert!(!target.exists());
+    assert!(ting.calls.borrow().is_empty());
+}
+
+#[cfg(unix)]
+#[test]
+fn apply_refuses_link_outside_root() {
+    let dir = ScratchDir::new();
+    let other = ScratchDir::new();
+    let original = other.0.join("other.txt");
+    let target = dir.0.join("link.txt");
+    fs::write(&original, b"original bytes").unwrap();
+    std::os::unix::fs::symlink(&original, &target).unwrap();
+    let ting = FakeTing::new(true, accepted());
+    let request = WriteRequest {
+        path: "link.txt".into(), content: "new content\n".into(),
+        base_hash: None, dry_run: false,
+    };
+    let plan = plan_write(&dir.0, "link.txt", &request, Some(b"original bytes"), &ting).unwrap();
+    assert!(matches!(
+        apply(&dir.0, &target, &plan, &ting),
+        Err(FilesError::Refused { path, reason })
+            if path == target && reason == "outside the repository root: link.txt"
+    ));
+    assert_eq!(fs::read(&original).unwrap(), b"original bytes");
+    assert!(fs::symlink_metadata(&target).unwrap().file_type().is_symlink());
+    assert!(ting.calls.borrow().is_empty());
+}

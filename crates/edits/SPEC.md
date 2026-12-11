@@ -4,7 +4,7 @@ The edits crate is the lane for `edit-file`, `write` and `edit`: one file's chan
 checked. The commands themselves are in `docs/spec/SPEC-xiu-surface.md`, section Commands.
 
 The crate depends on `files` and `ting`. It hashes and reads a file through `files` (`files::read_current`), writes through
-the atomic writes of `files` in `apply`, and talks to Ting only through `TingClient`. `plan_string_edit` and
+the atomic writes of `files` in `apply_within`, and talks to Ting only through `TingClient`. `plan_string_edit` and
 `plan_symbol_edit` are pure: they do no I/O.
 
 ## String edit (`edit-file`)
@@ -120,10 +120,13 @@ argument error.
   parser for the file, or gave no answer), the write goes ahead and the plan's note says why.
 - `PlannedWrite.old_chars` is the file's character count before the change (UTF-8, each invalid sequence counted as one
   character), 0 when it did not exist. It is the tokens-saved baseline.
-- `apply` writes the plan whole: with `files::create_atomic` when the plan creates the file, so a file that appeared
-  since the plan is not replaced and the write fails with `Exists`; else with `files::write_atomic`. A failed write is
-  returned and Ting is not told.
-- After a good write `apply` tells Ting that the file changed (A4, `docs/spec/SPEC-ting-xiu.md`, section Part A). A
+- `apply_within(repo, walls, target, plan, ting)` writes the plan whole: with `files::create_atomic_within` when the
+  plan creates the file, so a file that appeared since the plan (a live link included) is not replaced and the write
+  fails with `Exists`; else with `files::write_atomic_within`, which writes through a symlink so the link stays a link.
+  A target, or a link's target, outside the repository root or the zone walls, or a dangling link, is `Refused` with
+  nothing written. A failed write is returned and Ting is not told. `apply` is `apply_within` with `walls` `None`: the
+  root still holds.
+- After a good write `apply_within` tells Ting that the file changed (A4, `docs/spec/SPEC-ting-xiu.md`, section Part A). A
   failure to tell Ting never fails the write: the write stands, the outcome is written, `ting_told` is false, and the
   note says why. The caller can then catch Ting up.
 - `tell_ting` words the A4 note for one or many paths in one call; an empty list asks Ting nothing and returns no note.

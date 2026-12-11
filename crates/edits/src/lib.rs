@@ -5,6 +5,7 @@
 
 mod applied;
 mod apply;
+mod apply_within;
 mod base_hash;
 mod candidate;
 mod char_count;
@@ -43,6 +44,7 @@ mod write_request;
 
 pub use applied::Applied;
 pub use apply::apply;
+pub use apply_within::apply_within;
 pub use base_hash::BaseHash;
 pub use candidate::Candidate;
 pub use check_base_hash::check_base_hash;

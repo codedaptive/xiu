@@ -2,6 +2,8 @@ apply_changed_error
 apply_changed_refused
 apply_create
 apply_create_when_file_appeared
+apply_refuses_link_outside_root
+apply_within_refuses_outside_walls
 apply_without_part_a
 edit_file_crlf_round_trip
 edit_symbol_crlf_round_trip
