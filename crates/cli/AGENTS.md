@@ -12,9 +12,10 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
 ## Modules
 
 - `src/args`: the shared flags, the command and its arguments (`Verb`, `Param`), the environment (`Settings`).
-- `src/answer`: the `Answer`, its `Outcome`, and its text and JSON forms.
+- `src/answer`: the `Answer`, its `Outcome`, its text and JSON forms, and `files_error_answer`, the answer for a files-crate error.
 - `src/exit`: `ExitCode` and the one mapping from outcome to exit code.
 - `src/run`: `run_main`, which the binary calls: one command line in, one exit code out; `check_call` holds the usage checks and `report_recovery` puts the recovery on the answer.
+- `src/kept`: `kept_overlap`, which finds a command's or batch item's path kept whole by a batch record, and `kept_refusal`, the refusal that names it.
 - `src/file_verbs`: edit-file and write: the path check, then the edits crate's plan (with its parse check through Ting) and whole write, and the answer from them.
 - `src/batch_verbs`: `batch` and `undo` on the files crate's batch writer, and the recovery before each command (it stops the command when a record cannot be recovered).
 - `src/savings`: the tokens-saved count, the line switch, its config file, its log, and the `stats` sum.

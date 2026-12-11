@@ -1,5 +1,5 @@
-use super::{files_error_answer, CheckedItem, CheckedKind, PlannedBatch};
-use crate::answer::{file_answer, file_change_from_entry, Answer, FileChange};
+use super::{CheckedItem, CheckedKind, PlannedBatch};
+use crate::answer::{file_answer, file_change_from_entry, files_error_answer, Answer, FileChange};
 use crate::args::Verb;
 use edits::{plan_edit_file, LinesChanged, TingClient};
 use files::{BatchItem, FilesError, TargetOp};

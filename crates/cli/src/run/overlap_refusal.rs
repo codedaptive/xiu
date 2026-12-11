@@ -1,7 +1,8 @@
-use super::{call_paths, kept_overlap, kept_refusal, CheckedCall};
-use crate::answer::Answer;
+use super::{call_paths, CheckedCall};
+use crate::answer::{files_error_answer, Answer};
 use crate::args::{Verb, VerbCall};
-use crate::batch_verbs::{files_error_answer, run_recovery};
+use crate::batch_verbs::run_recovery;
+use crate::kept::{kept_overlap, kept_refusal};
 use serde_json::Value;
 use std::path::Path;
 

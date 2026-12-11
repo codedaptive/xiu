@@ -1,5 +1,5 @@
-use super::{check_item_paths, file_change_from_record, files_error_answer, plan_batch_items, BatchItemRequest, PlannedBatch};
-use crate::answer::{file_answer, ting_catch_up, Answer, Outcome};
+use super::{check_item_paths, file_change_from_record, plan_batch_items, BatchItemRequest, PlannedBatch};
+use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use edits::{tell_ting, TingClient};
 use files::BatchOutcome;
@@ -52,7 +52,8 @@ pub fn run_batch(
 /// Every item's paths are checked first (pass 1: root, walls and `kept`, then Ting for `edit` items), before any
 /// batch record is read. Then a repeat is recognised by asking the files crate about the batch id with no items: it
 /// reads only the batch's own record and the files it names, and the items could not be planned again anyway, since
-/// the first run changed the files they name. A repeat's files are the done record's changes (`files::done_changes`).
+/// the first run changed the files they name. A repeat's files are the done record's changes
+/// (`files::done_changes_within`), every path the record names held to the root and the walls.
 /// Anything else is planned in item order (pass 2: what is at each target checked within `walls` before it is read),
 /// then written as one (only checked under `dry_run`).
 fn write_batch(
@@ -68,7 +69,7 @@ fn write_batch(
     let checked = check_item_paths(repo, walls, kept, requests, ting)?;
     let repeat = files::plan_batch_within(repo, walls, canonical, &[]).map_err(files_stop)?;
     if repeat.already_done {
-        let done = files::done_changes(repo, canonical).map_err(files_stop)?.unwrap_or_default();
+        let done = files::done_changes_within(repo, walls, &repeat.batch_id).map_err(files_stop)?.unwrap_or_default();
         let files = done.iter().map(file_change_from_record).collect();
         return Ok((PlannedBatch { files, ..PlannedBatch::default() }, repeat));
     }

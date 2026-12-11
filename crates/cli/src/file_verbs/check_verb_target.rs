@@ -1,6 +1,5 @@
-use crate::answer::Answer;
+use crate::answer::{files_error_answer, Answer};
 use crate::args::Verb;
-use crate::batch_verbs::files_error_answer;
 use files::{check_target, TargetOp};
 use std::path::Path;
 

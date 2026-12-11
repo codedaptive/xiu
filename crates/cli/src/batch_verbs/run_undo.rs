@@ -1,5 +1,5 @@
-use super::{file_change_from_record, files_error_answer};
-use crate::answer::{file_answer, ting_catch_up, Answer, FileChange, Outcome};
+use super::file_change_from_record;
+use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
 use crate::args::{Verb, VerbCall};
 use edits::{tell_ting, TingClient};
 use serde_json::Value;

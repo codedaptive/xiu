@@ -19,6 +19,9 @@ mod file_change;
 mod file_change_from_entry;
 #[cfg(test)]
 mod file_change_from_entry_tests;
+mod files_error_answer;
+#[cfg(test)]
+mod files_error_answer_tests;
 mod kept;
 mod next_step;
 #[cfg(test)]
@@ -44,6 +47,7 @@ pub use answer_text::answer_text;
 pub use file_answer::file_answer;
 pub use file_change::FileChange;
 pub use file_change_from_entry::file_change_from_entry;
+pub use files_error_answer::files_error_answer;
 pub use kept::Kept;
 pub use next_step::next_step;
 pub use outcome::Outcome;

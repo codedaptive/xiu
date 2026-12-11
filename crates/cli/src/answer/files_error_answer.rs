@@ -1,4 +1,4 @@
-use crate::answer::{file_answer, Answer, Outcome};
+use super::{file_answer, Answer, Outcome};
 use crate::args::Verb;
 use files::FilesError;
 

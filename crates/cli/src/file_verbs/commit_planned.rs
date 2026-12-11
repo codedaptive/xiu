@@ -1,6 +1,5 @@
-use crate::answer::{file_answer, file_change_from_entry, ting_catch_up, Answer, Outcome};
+use crate::answer::{file_answer, file_change_from_entry, files_error_answer, ting_catch_up, Answer, Outcome};
 use crate::args::Verb;
-use crate::batch_verbs::files_error_answer;
 use edits::{PlannedWrite, TingClient};
 use std::path::Path;
 

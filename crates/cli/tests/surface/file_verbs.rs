@@ -287,6 +287,68 @@ fn hash_chain() {
 }
 
 #[cfg(unix)]
+#[derive(Clone, Copy)]
+enum ResolverCase { Dangling, NestedDangling, LeadsOut }
+
+#[cfg(unix)]
+fn resolver_swap_file(verb: &str, case: ResolverCase, dry_run: bool) {
+    use std::os::unix::fs::symlink;
+    let s = Scratch::new();
+    let outside = s.repo.parent().unwrap().join("outside-dir");
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join("a.txt"), "old\n").unwrap();
+    symlink(&outside, s.repo.join("link")).unwrap();
+    symlink(s.repo.join("missing"), s.repo.join("gone")).unwrap();
+    fs::create_dir(s.repo.join("d")).unwrap();
+    symlink(s.repo.join("missing"), s.repo.join("d/gone")).unwrap();
+    symlink(s.repo.join("d"), s.repo.join("a")).unwrap();
+    let (path, link) = match case {
+        ResolverCase::Dangling => ("gone/x.txt", Some("gone")),
+        ResolverCase::NestedDangling => ("a/gone/x.txt", Some("a/gone")),
+        ResolverCase::LeadsOut => ("link/a.txt", None),
+    };
+    let mut args = if verb == "write" {
+        vec![verb, path, "--content", "new\n"]
+    } else {
+        vec![verb, path, "--old-string", "old", "--new-string", "new"]
+    };
+    if dry_run { args.push("--dry-run"); }
+    let repo = fs::canonicalize(&s.repo).unwrap();
+    let output = s.command().arg("--json").arg("--repo").arg(&repo).args(args).output().unwrap();
+    check(&output, 1, Some("refused"), true);
+    let reason = if let Some(link) = link {
+        format!("{}: is under a dangling symlink: {link}", repo.join(path).display())
+    } else {
+        "`link/a.txt` leads out of the repository.".to_string()
+    };
+    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), true, &reason);
+    assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
+    assert!(!s.repo.join("missing").exists());
+}
+
+#[cfg(unix)]
+macro_rules! resolver_swap_file_rows {
+    ($($name:ident => ($verb:literal, $case:ident, $dry:literal)),* $(,)?) => {
+        $(#[test] fn $name() { resolver_swap_file($verb, ResolverCase::$case, $dry); })*
+    };
+}
+#[cfg(unix)]
+resolver_swap_file_rows! {
+    resolver_swap_dangling_write => ("write", Dangling, false),
+    resolver_swap_dangling_write_dry => ("write", Dangling, true),
+    resolver_swap_dangling_edit => ("edit-file", Dangling, false),
+    resolver_swap_dangling_edit_dry => ("edit-file", Dangling, true),
+    resolver_swap_dangling_nested_write => ("write", NestedDangling, false),
+    resolver_swap_dangling_nested_write_dry => ("write", NestedDangling, true),
+    resolver_swap_dangling_nested_edit => ("edit-file", NestedDangling, false),
+    resolver_swap_dangling_nested_edit_dry => ("edit-file", NestedDangling, true),
+    resolver_swap_leads_out_write => ("write", LeadsOut, false),
+    resolver_swap_leads_out_write_dry => ("write", LeadsOut, true),
+    resolver_swap_leads_out_edit => ("edit-file", LeadsOut, false),
+    resolver_swap_leads_out_edit_dry => ("edit-file", LeadsOut, true),
+}
+
+#[cfg(unix)]
 fn parse_case(verb: &str, answer: &str, code: i32, outcome: &str, reason: &[&str]) {
     for json in [true, false] {
         let s = Scratch::new();
@@ -321,22 +383,6 @@ parse_rows! {
     edit_parse_unsupported => ("edit-file", r#"{"parses":false,"unsupported":"unknown language"}"#, 0, "written", &["not run", "unknown language"]),
     write_parse_unsupported => ("write", r#"{"parses":false,"unsupported":"unknown language"}"#, 0, "written", &["not run", "unknown language"]),
 }
-#[cfg(unix)]
-#[test]
-fn symlink_outside() {
-    use std::os::unix::fs::symlink;
-    for json in [true, false] {
-        let s = Scratch::new();
-        let outside = s.repo.parent().unwrap().join("outside");
-        fs::create_dir(&outside).unwrap();
-        fs::write(outside.join("a.txt"), "old\n").unwrap();
-        symlink(&outside, s.repo.join("link")).unwrap();
-        let output = invoke(&s, json, &["edit-file", "link/a.txt", "--old-string", "old", "--new-string", "new"]);
-        check(&output, 1, Some("refused"), json);
-        assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
-    }
-}
-
 #[cfg(unix)]
 #[test]
 fn symlink_file_outside() {

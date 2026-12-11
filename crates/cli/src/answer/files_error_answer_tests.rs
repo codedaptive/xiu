@@ -1,9 +1,8 @@
-use super::files_error_answer;
-use crate::answer::Outcome;
+use super::{files_error_answer, Outcome};
 use crate::args::Verb;
 use files::FilesError;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[test]
 fn files_error_answer_maps_each_error_to_its_outcome() {
@@ -22,11 +21,10 @@ fn files_error_answer_maps_each_error_to_its_outcome() {
         (FilesError::exists(PathBuf::from("new.txt")), Outcome::Refused, "new.txt already exists"),
         (FilesError::Missing { path: record() }, Outcome::Refused, ".xiu/batches/b1.json does not exist"),
         (
-            FilesError::Refused {
-                path: PathBuf::from("k1.txt"),
-                reason: "matches neither side of batch record .xiu/batches/b1.json; nothing in that batch was touched"
-                    .to_string(),
-            },
+            FilesError::refused(
+                Path::new("k1.txt"),
+                "matches neither side of batch record .xiu/batches/b1.json; nothing in that batch was touched",
+            ),
             Outcome::Refused,
             "k1.txt: matches neither side of batch record .xiu/batches/b1.json; nothing in that batch was touched",
         ),

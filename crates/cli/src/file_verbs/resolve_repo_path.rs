@@ -2,49 +2,33 @@ use super::{normalise_repo_path, plain_path, slashed_path};
 use std::path::{Path, PathBuf};
 
 /// A file verb's path resolved in the repository `repo`: the normalised relative path with forward slashes, and the
-/// absolute target to read and write (the folder's canonical path joined with the file name, with Windows' verbatim
-/// prefix removed). A folder that does not exist yet passes: the files crate makes it on the write, or refuses a
-/// parent that is a file and a folder outside the walls. Refused with a one-sentence reason when `normalise_repo_path`
-/// refuses the path, when the repository cannot be read, when the existing part of the folder leads out of the
-/// repository (a symlinked folder), and when the target is itself a link whose canonical path is outside the
-/// repository's or cannot be resolved (a dangling link).
+/// absolute target to read and write, placed by `files::resolve_path` without following a link at the target (the
+/// link's own location is returned, Windows' verbatim prefix removed). A link at the target is checked by
+/// `resolve_path` following it. A folder that does not exist yet passes. Refused with a one-sentence reason when
+/// `normalise_repo_path` refuses the path, when the repository cannot be read, when the path or the link at the
+/// target leads outside the repository ("leads out of the repository"), and when that link cannot be resolved ("is a
+/// link that cannot be resolved"). Any other `resolve_path` refusal (a dangling folder link) is left for the later
+/// files check, `check_target` or the batch walls check, to answer.
 pub fn resolve_repo_path(repo: &Path, path: &str) -> Result<(String, PathBuf), String> {
     let relative = normalise_repo_path(path)?;
-    // normalise_repo_path keeps at least one plain component, so the last one is the file name.
-    let name = relative.file_name().ok_or_else(|| format!("`{path}` does not end in a file name."))?;
     let repo = std::fs::canonicalize(repo)
         .map_err(|error| format!("The repository {} cannot be read: {error}.", repo.display()))?;
-    let folder = canonical_folder(&repo, relative.parent().unwrap_or(Path::new("")));
-    if !folder.starts_with(&repo) {
-        return Err(format!("`{path}` leads out of the repository."));
-    }
-    let target = folder.join(name);
-    check_link(&repo, &target, path)?;
+    let target = match files::resolve_path(&repo, None, &relative, false) {
+        Ok(location) => {
+            // The followed call repeats the locate and root check that just passed, so it can fail only at the
+            // final link: its target outside the root, or a dangling or otherwise unresolvable link.
+            files::resolve_path(&repo, None, &relative, true).map_err(|error| {
+                if error.is_outside_root() {
+                    format!("`{path}` leads out of the repository.")
+                } else {
+                    format!("`{path}` is a link that cannot be resolved.")
+                }
+            })?;
+            location
+        }
+        Err(error) if error.is_outside_root() => return Err(format!("`{path}` leads out of the repository.")),
+        // Any other refusal is answered by the later files check, with its own reason.
+        Err(_) => repo.join(&relative),
+    };
     Ok((slashed_path(&relative), plain_path(target, cfg!(windows))))
-}
-
-/// `folder` under the canonical `repo`, with its deepest existing ancestor canonicalised and the missing rest joined
-/// on as written. The walk ends at the empty ancestor, the repository itself, which canonicalises.
-fn canonical_folder(repo: &Path, folder: &Path) -> PathBuf {
-    folder
-        .ancestors()
-        .find_map(|ancestor| {
-            let found = std::fs::canonicalize(repo.join(ancestor)).ok()?;
-            Some(found.join(folder.strip_prefix(ancestor).ok()?))
-        })
-        .unwrap_or_else(|| repo.join(folder))
-}
-
-/// Refuses `target` when it is a link leading out of `repo` or one that cannot be resolved; anything that is not a
-/// link (a regular file, or nothing yet) passes.
-fn check_link(repo: &Path, target: &Path, path: &str) -> Result<(), String> {
-    if !std::fs::symlink_metadata(target).is_ok_and(|meta| meta.file_type().is_symlink()) {
-        return Ok(());
-    }
-    let linked = std::fs::canonicalize(target)
-        .map_err(|_| format!("`{path}` is a link that cannot be resolved."))?;
-    if !linked.starts_with(repo) {
-        return Err(format!("`{path}` leads out of the repository."));
-    }
-    Ok(())
 }

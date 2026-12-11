@@ -297,8 +297,7 @@ fn batch_destination_folders(row: &str, dry_run: bool) {
     let output = command.arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
     let text = answer(&output, 1, "refused", row);
     let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
-    assert!(reason.starts_with("item 1: "), "{row}: {reason}");
-    assert!(reason.contains("outside the zone walls: deep"), "{row}: {reason}");
+    assert_eq!(reason, "item 1: deep/inner/x.txt: outside the zone walls: deep", "{row}");
     #[cfg(unix)]
     if row == "ting" { assert!(!s.repo.parent().unwrap().join("ting-calls").exists(), "{row}"); }
     for (path, text) in [("inside/a.txt", "old\n"), ("inside/b.txt", "bee\n")] {
@@ -459,6 +458,84 @@ fn batch_repeat_credits_nothing() {
     assert_eq!(field(edit, "session"), "\"session-one\"");
     assert_eq!(field(edit, "baseline_tokens"), "51");
     assert_eq!(entries(field(edit, "files"), '[', ']'), vec![serde_json::to_string(&s.repo.join("a.txt")).unwrap()]);
+}
+
+fn repeat_outside_walls(row: &str, dry_run: bool) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    fs::write(s.repo.join("inside/a.txt"), "old\n").unwrap();
+    fs::write(s.repo.join("out.txt"), "out\n").unwrap();
+    let items = json!([{"op":"edit_file", "path":"inside/a.txt", "old_string":"old", "new_string":"new"}]).to_string();
+    let run = |args: &[&str]| {
+        s.command().env("CODETEAM_ZONE_WALLS", "inside").arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap()
+    };
+    let id = batch_id(&answer(&run(&["batch", "--items", &items]), 0, "written", row));
+    let record = s.repo.join(format!(".xiu/batches/{id}.json"));
+    let mut done: Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    done["files"].as_array_mut().unwrap().push(json!({"op":"write", "path":"out.txt", "destination":null,
+        "old_content":null, "old_hash":null, "new_hash":sha256::sha256_hex(b"out\n")}));
+    let bytes = done.to_string();
+    fs::write(&record, &bytes).unwrap();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let text = answer(&run(&args), 1, "refused", row);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert_eq!(reason, "out.txt: outside the zone walls: out.txt", "{row}");
+    assert_eq!(fs::read(s.repo.join("inside/a.txt")).unwrap(), b"new\n", "{row}");
+    assert_eq!(fs::read(s.repo.join("out.txt")).unwrap(), b"out\n", "{row}");
+    assert_eq!(fs::read(&record).unwrap(), bytes.as_bytes(), "{row}");
+}
+
+macro_rules! batch_repeat_outside_walls_rows {
+    ($($name:ident => $dry_run:literal),* $(,)?) => {
+        $(#[test] fn $name() { repeat_outside_walls(stringify!($name), $dry_run); })*
+    };
+}
+batch_repeat_outside_walls_rows! {
+    batch_repeat_outside_walls => false,
+    batch_repeat_outside_walls_dry_run => true,
+}
+
+#[cfg(unix)]
+fn unreadable_parent(row: &str, dry_run: bool) {
+    use std::os::unix::fs::PermissionsExt;
+    let s = Scratch::new();
+    let locked = s.repo.join("inside/locked");
+    fs::create_dir_all(&locked).unwrap();
+    fs::write(s.repo.join("inside/b.txt"), "bee\n").unwrap();
+    fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read_dir(&locked).is_ok() {
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+        eprintln!("{row} skipped: the locked folder is readable anyway (running as root)");
+        return;
+    }
+    let items = json!([{"op":"move_file", "path":"inside/b.txt", "destination":"inside/locked/sub/x.txt"}]).to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let output = s.command().env("CODETEAM_ZONE_WALLS", "inside").arg("--json").arg("--repo").arg(&s.repo).args(args)
+        .output().unwrap();
+    fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+    let text = answer(&output, 5, "failed", row);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert_eq!(reason, "item 0: could not resolve inside/locked/sub/x.txt: Permission denied (os error 13)", "{row}");
+    assert_eq!(fs::read(s.repo.join("inside/b.txt")).unwrap(), b"bee\n", "{row}");
+    assert!(!locked.join("sub").exists(), "{row}");
+    let records = s.repo.join(".xiu/batches");
+    if records.exists() {
+        assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{row}");
+    }
+}
+
+#[cfg(unix)]
+macro_rules! batch_destination_unreadable_parent_rows {
+    ($($name:ident => $dry_run:literal),* $(,)?) => {
+        $(#[test] fn $name() { unreadable_parent(stringify!($name), $dry_run); })*
+    };
+}
+#[cfg(unix)]
+batch_destination_unreadable_parent_rows! {
+    batch_destination_unreadable_parent => false,
+    batch_destination_unreadable_parent_dry_run => true,
 }
 
 #[test]
@@ -703,6 +780,42 @@ leads_out_rows! {
     batch_leads_out_dangling_move_hash => (true, true, true, false, false),
     batch_leads_out_dangling_move_hash_dry => (true, true, true, true, false),
     batch_leads_out_existing_done_record => (false, false, false, false, true),
+}
+
+#[cfg(unix)]
+fn resolver_swap_batch(dangling: bool, dry_run: bool) {
+    use std::os::unix::fs::symlink;
+    let s = Scratch::new();
+    let outside = s.repo.parent().unwrap().join("outside-dir");
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join("a.txt"), "old\n").unwrap();
+    symlink(&outside, s.repo.join("link")).unwrap();
+    symlink(s.repo.join("missing"), s.repo.join("gone")).unwrap();
+    let path = if dangling { "gone/x.txt" } else { "link/a.txt" };
+    let items = json!([{"op":"edit_file", "path":path, "old_string":"old", "new_string":"new"}]).to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let text = answer(&invoke(&s, &args), 1, "refused", path);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert_eq!(reason, if dangling { "item 0: gone/x.txt: is under a dangling symlink: gone" }
+        else { "item 0: `link/a.txt` leads out of the repository." });
+    assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
+    assert!(!s.repo.join("missing").exists());
+    assert!(!s.repo.join(".xiu/batches").exists());
+}
+
+#[cfg(unix)]
+macro_rules! resolver_swap_batch_rows {
+    ($($name:ident => ($dangling:literal, $dry:literal)),* $(,)?) => {
+        $(#[test] fn $name() { resolver_swap_batch($dangling, $dry); })*
+    };
+}
+#[cfg(unix)]
+resolver_swap_batch_rows! {
+    resolver_swap_dangling_batch_edit => (true, false),
+    resolver_swap_dangling_batch_edit_dry => (true, true),
+    resolver_swap_leads_out_batch_edit => (false, false),
+    resolver_swap_leads_out_batch_edit_dry => (false, true),
 }
 
 #[cfg(unix)]
