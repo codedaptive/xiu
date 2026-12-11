@@ -7,6 +7,7 @@ mod create_atomic;
 pub(crate) mod create_atomic_with;
 mod create_atomic_within;
 pub(crate) mod create_link;
+pub(crate) mod create_link_within;
 pub(crate) mod create_parent;
 mod delete_file;
 mod delete_file_within;
