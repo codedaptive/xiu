@@ -4,7 +4,7 @@ use super::rust_insert_after::rust_insert_after;
 
 #[test]
 fn rust_insert_after_rows() {
-    let rows: [(&str, &[&str], usize); 21] = [
+    let rows: [(&str, &[&str], usize); 25] = [
         ("empty", &[], 0),
         ("inner doc then fn", &["//! Docs.", "fn main() {}"], 1),
         (
@@ -58,6 +58,14 @@ fn rust_insert_after_rows() {
             0,
         ),
         ("code after a block comment", &["/* a */ fn main() {}", "#![x]", "fn"], 0),
+        ("inner block comment then code on its line", &["/*! Docs. */ fn main() {}", "//! late"], 1),
+        ("inner block comment over lines then code", &["/*! Docs", "more */ fn main() {}"], 2),
+        ("nested block comment", &["/* a /* b */ c */", "//! Docs.", "fn main() {}"], 2),
+        (
+            "commented bracket inside an attribute over lines",
+            &["#![doc = foo!(", "    [1] /* c */, 2", ")]", "fn main() {}"],
+            3,
+        ),
     ];
     for (name, lines, expected) in rows {
         assert_eq!(rust_insert_after(lines), expected, "row {name:?}");

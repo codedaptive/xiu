@@ -5,21 +5,25 @@ use super::rust_line_code::rust_line_code;
 /// The line a new `use` goes after in a file with no `use`: after the leading inner block, since a `use` before
 /// inner docs or a `#![...]` attribute breaks the build. `file_lines` are every line of the file, in order; only
 /// their start is read. Scans from line 1 over constructs: a blank line, a `//` comment, a block comment (over
-/// several lines too) and an inner attribute (over several lines too, closed on the line whose code, as
-/// rust_line_code answers, ends with `]`, or whose code before a block comment opening there does). What follows a
-/// comment's `*/` on its line is read as the start of a line, so constructs chain (`/* c */ #![deny(x)]`); any
-/// other code ends the scan. Answers the 1-based number of the last line of the last construct with a `//!`,
-/// `/*!` or `#![` part; 0 when there is none, so the new line goes first. A construct the lines end inside is not
-/// counted, since where it ends is not known.
+/// several lines too, nested `/* */` pairs inside it) and an inner attribute (over several lines too, closed on the
+/// line whose code, as rust_line_code answers, ends with `]`, or, when a block comment still open at that line's end
+/// hides its code, whose code before that comment does). What follows a comment's `*/` on its line is read as the
+/// start of a line, so constructs chain (`/* c */ #![deny(x)]`); any other code ends the scan, after the line's
+/// constructs before it are counted. Answers the 1-based number of the last line of the last construct with a
+/// `//!`, `/*!` or `#![` part; 0 when there is none, so the new line goes first. A construct the lines end inside
+/// is not counted, since where it ends is not known.
 pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
     let mut last = 0;
     let mut at = 0;
     while let Some(line) = file_lines.get(at) {
-        let Some((end, inner)) = construct_end(file_lines, at, line) else {
+        let Some((end, inner, stop)) = construct_end(file_lines, at, line) else {
             return last;
         };
         if inner {
             last = end + 1;
+        }
+        if stop {
+            return last;
         }
         at = end + 1;
     }
@@ -27,39 +31,62 @@ pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
 }
 
 // The 0-based index of the last line of the construct `text`, on line `at`, starts when read as the start of a line,
-// and whether it is inner; None when it holds other code or the lines run out inside it.
-fn construct_end<'a>(lines: &[&'a str], at: usize, text: &'a str) -> Option<(usize, bool)> {
+// whether it is inner, and whether other code follows it there, which ends the scan; other code alone answers line
+// `at`, not inner, stop. None when the lines run out inside the construct.
+fn construct_end<'a>(lines: &[&'a str], at: usize, text: &'a str) -> Option<(usize, bool, bool)> {
     let text = text.trim();
     if let Some(rest) = text.strip_prefix("/*") {
         let (end, after) = comment_close(lines, at, rest)?;
-        let (end, inner) = construct_end(lines, end, after)?;
-        return Some((end, inner || rest.starts_with('!')));
+        let (end, inner, stop) = construct_end(lines, end, after)?;
+        return Some((end, inner || rest.starts_with('!'), stop));
     }
     if text.starts_with("#![") {
         return attribute_end(lines, at, text);
     }
-    (text.is_empty() || text.starts_with("//")).then_some((at, text.starts_with("//!")))
+    let construct = text.is_empty() || text.starts_with("//");
+    Some((at, text.starts_with("//!"), !construct))
 }
 
 // The 0-based index of the line holding the `*/` that closes the block comment whose text after `/*`, on line `at`,
-// is `rest`, and the text after that `*/`.
+// is `rest`, and the text after that `*/`. Block comments nest, so each `/*` inside needs its own `*/` first.
 fn comment_close<'a>(lines: &[&'a str], at: usize, rest: &'a str) -> Option<(usize, &'a str)> {
-    if let Some((_, after)) = rest.split_once("*/") {
-        return Some((at, after));
+    let mut depth = 1;
+    for (end, text) in (at..).zip(std::iter::once(rest).chain(lines[at + 1..].iter().copied())) {
+        let bytes = text.as_bytes();
+        let mut i = 0;
+        while i + 1 < bytes.len() {
+            match &bytes[i..i + 2] {
+                b"/*" => depth += 1,
+                b"*/" => depth -= 1,
+                _ => {
+                    i += 1;
+                    continue;
+                }
+            }
+            i += 2;
+            if depth == 0 {
+                return Some((end, &text[i..]));
+            }
+        }
     }
-    (at + 1..lines.len()).find_map(|end| lines[end].split_once("*/").map(|(_, after)| (end, after)))
+    None
 }
 
 // The end of the inner attribute `first` opens on line `at`, as construct_end answers it.
-fn attribute_end<'a>(lines: &[&'a str], at: usize, first: &'a str) -> Option<(usize, bool)> {
+fn attribute_end<'a>(lines: &[&'a str], at: usize, first: &'a str) -> Option<(usize, bool, bool)> {
     let following = lines[at + 1..].iter().copied();
     for (end, line) in (at..).zip(std::iter::once(first).chain(following)) {
-        if ends_attribute(line) {
-            return Some((end, true));
+        match rust_line_code(line) {
+            Some(code) if code.ends_with(']') => return Some((end, true, false)),
+            Some(_) => continue,
+            None => {}
         }
-        // A block comment opening after the `]` hides the line's code: judge the code before it, then follow it.
-        if let Some(open) = line.rfind("/*").filter(|&open| ends_attribute(&line[..open])) {
-            return construct_end(lines, end, &line[open..]).map(|(end, _)| (end, true));
+        // A block comment after the `]` still open at the line's end makes rust_line_code answer none: judge the
+        // code before the comment, then follow it. The first `/*` from the left whose code before it ends with `]`
+        // opens it, since a `/*` inside a string before the `]` is not a comment.
+        let mut opens = line.match_indices("/*").map(|(open, _)| open);
+        if let Some(open) = opens.find(|&open| ends_attribute(&line[..open])) {
+            return construct_end(lines, end, &line[open..]).map(|(end, _, stop)| (end, true, stop));
         }
     }
     None
