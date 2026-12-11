@@ -56,8 +56,7 @@ fn command_line(verb: Verb) -> String {
     let positionals = verb.params().iter().filter(|param| param.positional).map(|param| format!(" <{}>", param.name));
     let named = verb.params().iter().filter(|param| !param.positional).map(named_param);
     let words: String = positionals.chain(named).collect();
-    let unbuilt = if verb.is_built() { "" } else { " (not in this build yet)" };
-    format!("  {}{words}{unbuilt}\n", verb.cli_name())
+    format!("  {}{words}\n", verb.cli_name())
 }
 
 fn named_param(param: &Param) -> String {

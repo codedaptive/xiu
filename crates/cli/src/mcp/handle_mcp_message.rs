@@ -37,7 +37,7 @@ fn initialize(params: &Value) -> Value {
     })
 }
 
-/// Runs a `tools/call`: a built command's tool name, its arguments checked as the command line's are. The result is
+/// Runs a `tools/call`: a command's tool name, its arguments checked as the command line's are. The result is
 /// an error exactly when the structured answer's `ok` is `false`: a command's Answer carries `ok`, while the `stats`
 /// answer has none and is never an error.
 fn call_tool(
@@ -45,9 +45,7 @@ fn call_tool(
     run: &mut dyn FnMut(VerbCall) -> Result<Value, UsageError>,
 ) -> Result<Value, (i64, String)> {
     let name = params.get("name").and_then(Value::as_str).unwrap_or_default();
-    let verb = Verb::from_mcp_name(name)
-        .filter(|verb| verb.is_built())
-        .ok_or_else(|| (INVALID_PARAMS, format!("unknown tool `{name}`")))?;
+    let verb = Verb::from_mcp_name(name).ok_or_else(|| (INVALID_PARAMS, format!("unknown tool `{name}`")))?;
     let arguments = match params.get("arguments") {
         None => Map::new(),
         Some(Value::Object(arguments)) => arguments.clone(),
