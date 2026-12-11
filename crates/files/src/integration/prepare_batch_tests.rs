@@ -4,6 +4,7 @@
 
 use crate::batch::{prepare_batch, BatchItem, BatchOutcome};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
+use crate::walls::Fence;
 use super::scratch_dir_tests::ScratchDir;
 use crate::FilesError;
 use std::fs;
@@ -91,7 +92,7 @@ fn prepare_batch_cases() {
             fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
             fs::write(dir.path().join(format!(".xiu/batches/{ID}.json")), serde_json::to_vec(saved).unwrap()).unwrap();
         }
-        let prepared = prepare_batch(dir.path(), None, b"batch", &items).map_err(|error| match error {
+        let prepared = prepare_batch(dir.path(), Fence { walls: None }, b"batch", &items).map_err(|error| match error {
             FilesError::Refused { path, reason } => format!("refused {}: {reason}", path.display()),
             FilesError::Missing { path } => format!("missing {}", path.display()),
             FilesError::Exists { path, folder } => format!("exists {}{}", if folder { "folder " } else { "" }, path.display()),

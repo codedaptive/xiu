@@ -1,6 +1,5 @@
 //! Batches: several file changes made whole or not at all, recovery after a kill, and undo of a finished batch.
 
-mod apply_batch;
 mod apply_batch_within;
 mod apply_fenced;
 mod apply_item;
@@ -8,7 +7,9 @@ mod batch_item;
 mod batch_outcome;
 mod batches_folder;
 mod done_changes;
+mod done_changes_within;
 mod done_record;
+mod file_changes;
 mod finished_record;
 mod kept;
 mod kept_new;
@@ -18,18 +19,12 @@ mod kept_sides;
 mod kept_with_sides;
 mod outside_walls;
 mod pending_records;
-mod plan_batch;
 mod plan_batch_within;
-mod plan_recovery;
-mod plan_recovery_report;
 mod plan_recovery_within;
-mod plan_undo;
 mod plan_undo_within;
 mod prepare_batch;
 mod read_held_record;
-mod recover;
 mod recover_record;
-mod recover_report;
 mod recover_within;
 mod recovered;
 mod recovery_action;
@@ -40,10 +35,11 @@ mod remove_made_folders;
 mod restore_done;
 mod stop_after;
 mod sweep_temps;
-mod undo_batch;
 mod undo_batch_within;
 mod undo_pending;
 mod write_record;
+#[cfg(test)]
+mod file_changes_tests;
 #[cfg(test)]
 mod kept_new_tests;
 #[cfg(test)]
@@ -65,33 +61,27 @@ mod relative_error_tests;
 #[cfg(test)]
 mod stop_after_tests;
 
-pub use apply_batch::apply_batch;
 pub use apply_batch_within::apply_batch_within;
 pub use batch_item::BatchItem;
 pub use batch_outcome::BatchOutcome;
 pub use done_changes::done_changes;
+pub use done_changes_within::done_changes_within;
 pub use kept::Kept;
 pub use kept_op::KeptOp;
 pub use kept_side::KeptSide;
-pub use plan_batch::plan_batch;
 pub use plan_batch_within::plan_batch_within;
-pub use plan_recovery::plan_recovery;
-pub use plan_recovery_report::plan_recovery_report;
 pub use plan_recovery_within::plan_recovery_within;
-pub use plan_undo::plan_undo;
 pub use plan_undo_within::plan_undo_within;
-pub use recover::recover;
-pub use recover_report::recover_report;
 pub use recover_within::recover_within;
 pub use recovered::Recovered;
 pub use recovery_action::RecoveryAction;
 pub use recovery_report::RecoveryReport;
-pub use undo_batch::undo_batch;
 pub use undo_batch_within::undo_batch_within;
 pub(crate) use apply_fenced::apply_fenced;
 pub(crate) use apply_item::apply_item;
 pub(crate) use batches_folder::batches_folder;
 pub(crate) use done_record::done_record;
+pub(crate) use file_changes::file_changes;
 pub(crate) use finished_record::finished_record;
 pub(crate) use kept_sides::kept_sides;
 pub(crate) use outside_walls::outside_walls;

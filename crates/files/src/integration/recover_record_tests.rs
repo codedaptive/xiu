@@ -3,6 +3,7 @@
 
 use super::scratch_dir_tests::ScratchDir;
 use crate::batch::{recover_record, Recovered, RecoveryAction};
+use crate::walls::Fence;
 use crate::record::{BatchRecord, BatchState, RecordFile, RecordOp};
 use crate::FilesError;
 use std::fs;
@@ -50,7 +51,7 @@ fn recover_record_cases() {
             }
         }
         let record_file = dir.path().join(RECORD);
-        let outcome = recover_record(dir.path(), None, &record_file, &record, dry_run).map_err(|error| match error {
+        let outcome = recover_record(dir.path(), Fence { walls: None }, &record_file, &record, dry_run).map_err(|error| match error {
             FilesError::Refused { path, reason } => format!("refused {}: {}", path.display(), reason),
             other => format!("{other:?}"),
         });

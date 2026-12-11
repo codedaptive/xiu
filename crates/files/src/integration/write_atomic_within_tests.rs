@@ -27,3 +27,20 @@ fn write_atomic_within_outcomes() {
         }
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn write_atomic_within_keeps_the_target_mode() {
+    use super::scratch_dir_tests::ScratchDir;
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::Path;
+
+    let dir = ScratchDir::new();
+    let target = dir.path().join("script.sh");
+    fs::write(&target, b"echo old\n").unwrap();
+    fs::set_permissions(&target, fs::Permissions::from_mode(0o755)).unwrap();
+
+    write_atomic_within(dir.path(), None, Path::new("script.sh"), b"echo new\n").unwrap();
+    assert_eq!(fs::read(&target).unwrap(), b"echo new\n");
+    assert_eq!(fs::metadata(&target).unwrap().permissions().mode() & 0o777, 0o755);
+}

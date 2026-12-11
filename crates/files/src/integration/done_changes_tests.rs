@@ -1,7 +1,7 @@
 //! A finished batch's changes come from its record only while its results remain on disk.
 
 use super::scratch_dir_tests::ScratchDir;
-use crate::batch::{apply_batch, done_changes, BatchItem};
+use crate::batch::{apply_batch_within, done_changes, BatchItem};
 use crate::record::{FileChange, RecordOp};
 use std::fs;
 
@@ -36,7 +36,7 @@ fn done_changes_cases() {
                 BatchItem::Move { path: "move.txt".into(), destination: "moved.txt".into(), old_hash: Some(OLD.into()) },
                 BatchItem::Delete { path: "delete.txt".into(), old_hash: Some(OLD.into()) },
             ];
-            apply_batch(root, b"batch", &items).unwrap();
+            apply_batch_within(root, None, b"batch", &items).unwrap();
             if changed {
                 fs::write(root.join("moved.txt"), b"changed\n").unwrap();
             }

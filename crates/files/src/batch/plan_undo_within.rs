@@ -9,5 +9,5 @@ use std::path::Path;
 /// As undo_batch_within, with nothing written. `walls` is the CODETEAM_ZONE_WALLS value from the caller. An error names
 /// its path relative to `root`.
 pub fn plan_undo_within(root: &Path, walls: Option<&str>, batch_id: &str) -> Result<BatchOutcome, FilesError> {
-    restore_done(root, Some(Fence { walls }), batch_id, true).map_err(|error| relative_error(root, error))
+    restore_done(root, Fence { walls }, batch_id, true).map_err(|error| relative_error(root, error))
 }

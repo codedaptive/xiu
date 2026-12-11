@@ -32,7 +32,7 @@ fn restore_record_preflights_every_side() {
             file("in/first", Some("7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c")),
             file(second, None),
         ] };
-        let outcome = restore_record(root, Some(Fence { walls: Some(walls) }), &record, false);
+        let outcome = restore_record(root, Fence { walls: Some(walls) }, &record, false);
         assert_eq!(fs::read(root.join("in/first")).unwrap(), b"new\n", "{name}");
         if parent_file {
             assert_eq!(fs::read(root.join("in/f")).unwrap(), b"parent\n", "{name}");

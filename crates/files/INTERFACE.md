@@ -32,21 +32,15 @@ pub fn check_target(root: &Path, walls: Option<&str>, path: &Path, op: TargetOp)
 pub fn resolve_path(root: &Path, walls: Option<&str>, path: &Path, follow: bool) -> Result<PathBuf, FilesError>
 pub enum TargetOp { Write, Create, Delete }
 pub fn check_walls<S: AsRef<str>>(walls: Option<&str>, paths: &[S]) -> Result<(), FilesError>
-
-// Deprecated: use `<name>_within`; removed once edits, cli and refactor have moved.
-pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError>
-pub fn create_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError>
-pub fn delete_file(path: &Path) -> Result<(), FilesError>
+pub fn check_new_folders(root: &Path, walls: Option<&str>, path: &Path) -> Result<(), FilesError>
 ```
-New callers use the `_within` forms, with `root` and `walls` from the caller. Files reads no environment: `walls` is the
-CODETEAM_ZONE_WALLS value the caller passes.
+Callers pass `root` and `walls`. Files reads no environment: `walls` is the CODETEAM_ZONE_WALLS value the caller passes.
 
 `write_atomic_within`: whole or not at all. It replaces or creates the file and keeps an existing file's permissions.
 It follows a symlink at the path and writes its target whole, so the link stays a link and the temp sits beside the
 target. A missing parent folder is created one folder at a time, inside the root and walls; a folder at the path is
 `Refused` ("is a folder"). On failure the target is unchanged, no temp is left (except after a kill), and only the
-folders the call made are removed. The deprecated `write_atomic` still replaces a symlink with a regular file and
-creates no folders.
+folders the call made are removed.
 
 `create_atomic_within`: only for a path where nothing is. Anything already at the path, by lstat (a file, a folder, or
 a symlink, whether live, dangling or pointing out of the root or walls), gives `Exists` (exit 1) and nothing changes.
@@ -83,6 +77,15 @@ path outside the root or walls, or under a dangling symlink, and `Disk` on `root
 `follow`, a link that cannot be resolved for another reason is `Disk` on `path`). It checks nothing about what is at
 the resolved location: a folder or a file among the parents is not refused here; `check_target` does that.
 
+`check_new_folders(root, walls, path)` answers whether the parent folders a write to `path` would make lie inside the
+walls, and writes nothing. `path` is resolved as a Move destination is (a link at the path is not followed), so a path
+outside the root, outside the walls, climbing with "..", or under a dangling symlink is refused as the `_within` forms
+refuse it. A root that cannot be canonicalised is a Disk error on the root. When the shallowest folder to make lies
+outside the walls, the answer is `Refused` naming `path`, with check_walls' reason (`outside the zone walls:
+<folder>`). The answer is Ok when no folder is missing, when every folder to make lies inside the walls, or when a
+parent is a file or a symlink (the write itself refuses that). A parent that cannot be read for another reason is a
+Disk error naming `path`.
+
 `check_walls(walls, paths)`: `None` or an empty `walls` means no walls. The first path inside no wall is `Refused`,
 reason `outside the zone walls: <path>`. `/` is a separator everywhere, `\` only on Windows.
 
@@ -116,17 +119,10 @@ pub fn plan_undo_within(root: &Path, walls: Option<&str>, batch_id: &str) -> Res
 pub fn undo_batch_within(root: &Path, walls: Option<&str>, batch_id: &str) -> Result<BatchOutcome, FilesError>
 pub fn plan_recovery_within(root: &Path, walls: Option<&str>) -> RecoveryReport
 pub fn recover_within(root: &Path, walls: Option<&str>) -> RecoveryReport
-pub fn plan_recovery_report(root: &Path) -> RecoveryReport
-pub fn recover_report(root: &Path) -> RecoveryReport
 pub fn done_changes(root: &Path, canonical: &[u8]) -> Result<Option<Vec<FileChange>>, FilesError>
-
-// Deprecated: use `<name>_within`; removed once edits, cli and refactor have moved.
-pub fn plan_batch(root: &Path, canonical: &[u8], items: &[BatchItem]) -> Result<BatchOutcome, FilesError>
-pub fn apply_batch(root: &Path, canonical: &[u8], items: &[BatchItem]) -> Result<BatchOutcome, FilesError>
-pub fn plan_undo(root: &Path, batch_id: &str) -> Result<BatchOutcome, FilesError>
-pub fn undo_batch(root: &Path, batch_id: &str) -> Result<BatchOutcome, FilesError>
-pub fn plan_recovery(root: &Path) -> Result<Vec<Recovered>, FilesError>
-pub fn recover(root: &Path) -> Result<Vec<Recovered>, FilesError>
+pub fn done_changes_within(
+    root: &Path, walls: Option<&str>, batch_id: &str,
+) -> Result<Option<Vec<FileChange>>, FilesError>
 ```
 Paths are relative to `root`. `old_hash` is the hash the path must have now; `None` means it must be absent, and only a
 `Write` takes `None`. To delete or move a symlink, pass `old_hash = files::link_hash(read_link text)`; the target is
@@ -137,10 +133,10 @@ through a link, with the hash of the target's bytes. In the `_within` forms a De
 location.
 The batch id is `hash_bytes(canonical)`. `already_done` is true when nothing needed changing.
 
-The paragraphs below say `apply_batch`, `undo_batch` and `recover`; each `_within` form behaves the same and adds the
-checks under "The `_within` batch forms".
+The paragraphs below name `apply_batch_within`, `undo_batch_within` and `recover_within`; the walled checks are under
+"The `_within` batch forms".
 
-`apply_batch` first checks every item against the disk, before it writes anything:
+`apply_batch_within` first checks every item against the disk, before it writes anything:
 - a path whose hash is not `old_hash` is `Stale`;
 - a Move or Delete of an absent path is `Stale`, or `Missing` when its `old_hash` is `None`;
 - a Move onto an existing path is `Exists`;
@@ -150,16 +146,22 @@ It then writes the record `.xiu/batches/<batch_id>.json` as `pending` (`.xiu/.gi
 atomically, and sets the record to `done`. The done record is kept as the undo receipt. When an item fails,
 `apply_batch_within` puts back what the batch wrote, then removes the empty folders the batch made, deepest first, and
 drops the record. A folder that already existed, or that is no longer empty, stays. If the put-back fails, the record
-stays `pending` and the next recovery restores the files but removes no folders. The deprecated `apply_batch` puts the
-files back and drops the record the same way, and removes no folders it made. A repeat of a done batch whose files
+stays `pending` and the next recovery restores the files but removes no folders. A repeat of a done batch whose files
 are all still at their new hashes writes nothing and gives `already_done: true`. In the `_within` forms the repeat
 check reads each recorded file through its symlink, after holding it to the root and walls: a link out of the root or
 walls, or a dangling link, is `Refused` before that file is read, and nothing is written; a side recorded as a
-link is looked at, never followed, so a dangling one counts as present. The deprecated forms and `done_changes` read
-each file as written. `plan_batch` and `apply_batch` answer a repeat with the caller's items' changes.
+link is looked at, never followed, so a dangling one counts as present. `done_changes` reads
+each file as written. `plan_batch_within` and `apply_batch_within` answer a repeat with the caller's items' changes.
 `done_changes(root, canonical)` lists the done record's changes (a Move as source then destination), or `None`.
 
-`undo_batch` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
+`done_changes_within(root, walls, batch_id)` answers like `done_changes`: the done record's changes in record order (a
+Move as source then destination), or `None` when there is no done record or a file no longer holds what the batch left.
+The record is read from `.xiu/batches` held to the root. Every file it names is resolved against the root, then the
+walls, before any is read or hashed: a file side through its symlink, a link side at its own location. A path outside
+the root or walls, or one through an outward or dangling link, is `Refused` (exit 1), even when an earlier file would
+already have answered `None`. Errors name paths relative to `root`. `done_changes` stays until cli moves to this.
+
+`undo_batch_within` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
 touched. A file already at its old hash is skipped, so undo is safe to repeat. An unknown id, or a `pending` batch, is
 `Refused`. In the `_within` forms each file is read through its symlink, after holding it to the root and walls: a link
 out of the root or walls, or a dangling link, is `Refused` before anything is touched. Putting a file back still removes
@@ -167,20 +169,19 @@ only the link itself. A side that was a symlink is put back as a link with its r
 and never by reading through it. The record's `link` field makes the side a link side: lstat finds what is at the path,
 and a symlink gives `link_hash` of its own text, taken without following it, so a dangling link counts as present;
 a regular file there is `Stale`. A side with no `link` field is hashed by its bytes. Off Unix, an undo that would put
-back a link is `Refused` before any step. The deprecated forms read each file as written.
+back a link is `Refused` before any step.
 
-`recover` undoes every `pending` record left by a kill. It removes the `.<name>.xiu-tmp-*` files beside every path a
-record names, deletes the record, and returns `Recovered { batch_id, action: Undone, files }`. In the `_within` forms
-every sweep location is resolved against the root and walls before any of that record's temps is removed; a refusal
-there stops recovery and keeps the record. A file at neither side is `Refused`, and that batch's record is kept. A
-record that does not parse, or whose write or delete names a destination, is refused as unreadable (`Refused`, exit 1,
-record kept); only a move may name a destination. No batch function recovers first.
+`recover_within` undoes every `pending` record left by a kill. It removes the `.<name>.xiu-tmp-*` files beside every
+path a record names, deletes the record, and returns `Recovered { batch_id, action: Undone, files }`. In the `_within`
+forms every sweep location is resolved against the root and walls before any of that record's temps is removed; a
+refusal there stops recovery and keeps the record. A file at neither side is `Refused`, and that batch's record is
+kept. A record that does not parse, or whose write or delete names a destination, is refused as unreadable (`Refused`,
+exit 1, record kept); only a move may name a destination. No batch function recovers first.
 
-Recovery stops at the first record it cannot recover. The report (`recover_within`, `recover_report`, and their
-`plan_` twins) lists the records undone (or planned) before the stop, and `stopped` holds the stop: `Refused` or
-`Missing` (exit 1), or `Disk` (exit 5). Its path is relative to the root, and a refusal names the record. A pending
-record that does not parse stops recovery before anything is undone, because every record is parsed first. The
-deprecated `recover` and `plan_recovery` return the stop as the `Err` and drop the report's list.
+Recovery stops at the first record it cannot recover. The report (`recover_within` and `plan_recovery_within`) lists
+the records undone (or planned) before the stop, and `stopped` holds the stop: `Refused` or `Missing` (exit 1), or
+`Disk` (exit 5). Its path is relative to the root, and a refusal names the record. A pending record that does not parse
+stops recovery before anything is undone, because every record is parsed first.
 
 In the `_within` forms with walls, a record is kept whole and listed in `kept` only when it names a path or Move
 destination outside the walls and every one of its paths resolves inside the root. Nothing of a kept record is
@@ -195,7 +196,7 @@ field, so a caller outside the crate can make them, for instance in a test. `Kep
 `Kept` for a test, with empty `sides`.
 Recovery goes on to the next record. A record with a path outside the root, or an unreadable record, is `Refused`,
 not kept.
-`kept` is empty without walls and in the unfenced forms. Off Unix, a link record that is not kept is planned before any
+`kept` is empty without walls. Off Unix, a link record that is not kept is planned before any
 record is recovered, so its refusal stops recovery first, and `kept` is filled before that stop.
 
 Every `plan_*` function returns the same answer as its writing twin and writes nothing. `plan_batch_within` returns the
@@ -221,14 +222,13 @@ entry that is a link. A recorded path that is a dangling link before the undo, a
 not to the zone walls. A path the caller names is never exempt. In the `_within` forms, `.xiu` and `.xiu/batches` must
 resolve inside the root for every write, read and delete of a record. A `.xiu` symlink out of the root, or a dangling
 one, refuses the batch, undo, plan or recovery (exit 1), and nothing is created, read or restored from outside. A
-record file that is itself a symlink is refused, never followed, and stops recovery before anything is undone. The
-deprecated unfenced forms keep their behaviour and do not check this.
+record file that is itself a symlink is refused, never followed, and stops recovery before anything is undone.
 
-Error paths: every path in an error that a batch, undo or recovery function returns (the `_within`, `_report` and
-`plan_*` forms too), that a report's `stopped` holds, or that `done_changes` returns is relative to `root`, written with
-`/` separators on every platform, including `Disk`, an item that fails while writing, and a record that is unknown or
-does not parse (`.xiu/batches/<id>.json`). A record refused for its content (bad hex, a stray destination) names the
-path of the file entry in it. A path outside `root` is given as it is.
+Error paths: every path in an error that a batch, undo or recovery function returns (the `_within` and `plan_*_within`
+forms too), that a report's `stopped` holds, or that `done_changes` or `done_changes_within` returns is relative to
+`root`, written with `/` separators on every platform, including `Disk`, an item that fails while writing, and a record
+that is unknown or does not parse (`.xiu/batches/<id>.json`). A record refused for its content (bad hex, a stray
+destination) names the path of the file entry in it. A path outside `root` is given as it is.
 
 Batch paths: an item's `path` or a Move's `destination` that is absolute, has a `..` component, or names no file (empty,
 or only `.`) is `Refused` with the path as given, before anything is read or written; no record is made. `.` components
@@ -241,8 +241,8 @@ text as `read_link` gives it. It appears only for a Delete or Move of a symlink,
 is `link_hash` of `link`, and `new_hash` is null. It is left out when absent, and a record without it reads as not a
 link. A link on a write, a link with `old_content`, or an empty link makes the record unreadable.
 
-`XIU_TEST_STOP_AFTER=<n>` (tests only): `apply_batch` exits the process with status 9 right after the n-th item is
-written, leaving the record `pending`. If it is unset, zero or not a number, it has no effect.
+`XIU_TEST_STOP_AFTER=<n>` (tests only): `apply_batch_within` exits the process with status 9 right after the n-th item
+is written, leaving the record `pending`. If it is unset, zero or not a number, it has no effect.
 
 ## Line endings
 
@@ -277,6 +277,8 @@ Display is "PATH already exists" when `folder` is false and "PATH already exists
 outside the root, followed by the path relative to the root when it is absolute under it, else as given; either way
 with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an absolute path outside
 the root keeps its "\" separators)), and false for every other error, including every other `Refused`.
+
+`FilesError::refused(path, reason)` builds `Refused { path, reason }`.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
 the path in the reason (its Display names the path). `Stale` is a file whose hash is not the one given (exit 4); `None`
