@@ -1,9 +1,10 @@
-batch::batch_delete_symlink
+batch::batch_delete_outward_link
 batch::batch_destination_absolute
 batch::batch_destination_parent
 batch::batch_destination_symlink
 batch::batch_edit_without_ting
 batch::batch_good_and_repeat
+batch::batch_outside_the_walls
 batch::batch_recovery_conflict
 batch::batch_recovery_dry_run
 batch::batch_recovery_writes
@@ -28,6 +29,7 @@ savings::line_on_by_env
 savings::no_session
 savings::older_key
 savings::planned
+savings::refused
 savings::repeat_in_session
 savings::rotation
 savings::same_file_new_session

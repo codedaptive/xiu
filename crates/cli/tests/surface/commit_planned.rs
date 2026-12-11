@@ -107,6 +107,20 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             want_disk: Some(b"old\n"),
         },
         Row {
+            name: "target outside the repository",
+            dry_run: false,
+            create: false,
+            on_disk: None,
+            target: "../outside.txt",
+            changed: TOLD,
+            want_outcome: Outcome::Refused,
+            want_files: vec![],
+            want_reason: "{target}: outside the repository root: {target}",
+            reason_is_prefix: false,
+            want_next: "fix what the reason names and run it again; nothing was written",
+            want_disk: None,
+        },
+        Row {
             name: "target in a missing folder",
             dry_run: false,
             create: false,
@@ -125,7 +139,10 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
     for (index, row) in rows.into_iter().enumerate() {
         let repo = root.join(index.to_string());
         fs::create_dir_all(&repo).unwrap();
-        let target = repo.join(row.target);
+        let target = match row.target.strip_prefix("../") {
+            Some(sibling) => root.join(sibling),
+            None => repo.join(row.target),
+        };
         if let Some(bytes) = row.on_disk {
             fs::write(&target, bytes).unwrap();
         }
@@ -145,6 +162,8 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
         let ting = FakeTing { changed: row.changed };
         let answer = commit_planned(Verb::Write, plan, row.dry_run, &repo, &target, &ting);
         let files: Vec<&str> = answer.files.iter().map(|file| file.path.as_str()).collect();
+        let disk = fs::read(&target).ok();
+        fs::remove_dir_all(&root).unwrap();
         assert_eq!(answer.outcome, row.want_outcome, "{}", row.name);
         assert_eq!(files, row.want_files, "{}", row.name);
         let reason = answer.reason.unwrap_or_default();
@@ -155,7 +174,6 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
         };
         assert_eq!(got_reason, want_reason, "{}", row.name);
         assert_eq!(answer.next, row.want_next, "{}", row.name);
-        assert_eq!(fs::read(&target).ok().as_deref(), row.want_disk, "{}", row.name);
+        assert_eq!(disk.as_deref(), row.want_disk, "{}", row.name);
     }
-    fs::remove_dir_all(&root).unwrap();
 }

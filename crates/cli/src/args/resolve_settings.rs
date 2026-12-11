@@ -3,7 +3,8 @@ use std::path::Path;
 use super::{Settings, SharedFlags, UsageError};
 
 /// Applies the environment to the shared flags: CODECHI_FORMAT, CODECHI_NO_COLOR and CODECHI_REPO. A flag wins over
-/// its variable, and a relative repository is taken from `cwd`. Reads no files.
+/// its variable, and a relative repository is taken from `cwd`. The zone walls come from CODETEAM_ZONE_WALLS, None
+/// when it is unset or empty. Reads no files.
 pub fn resolve_settings(
     flags: &SharedFlags,
     env: &dyn Fn(&str) -> Option<String>,
@@ -20,5 +21,6 @@ pub fn resolve_settings(
         quiet: flags.quiet,
         no_color: env("CODECHI_NO_COLOR").as_deref() == Some("1"),
         repo: repo.map_or_else(|| cwd.to_path_buf(), |repo| cwd.join(repo)),
+        walls: env("CODETEAM_ZONE_WALLS").filter(|walls| !walls.is_empty()),
     })
 }

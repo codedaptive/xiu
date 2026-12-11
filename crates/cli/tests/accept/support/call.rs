@@ -13,6 +13,7 @@ pub struct Call<'a> {
     pub(super) flags: Vec<String>,
     pub(super) args: Vec<String>,
     pub(super) env: Vec<(String, String)>,
+    pub(super) json: bool,
 }
 
 impl<'a> Call<'a> {
@@ -40,14 +41,21 @@ impl<'a> Call<'a> {
         self
     }
 
+    /// Asks for the text answer: `--json` is left off. Only a text answer can carry the tokens-saved line.
+    pub fn text(mut self) -> Self {
+        self.json = false;
+        self
+    }
+
     pub fn run(self) -> Run {
         let bin = binary().unwrap_or_else(|| panic!("ccxiu is not built (CARGO_BIN_EXE_ccxiu unset at compile time)"));
         let repo = self.scratch.repo().to_string_lossy().into_owned();
         // The command-line form: `ccxiu --json --repo <repo> <verb> <main argument>
-        // --<kebab-name> <value> ...`. The main argument is positional: the path for edit-file and write, the
-        // symbol for edit, the batch id for undo; batch takes its items as `--items <JSON array>`. Flags such as
-        // --dry-run go right after the verb.
-        let mut argv = vec!["--json".to_string(), "--repo".to_string(), repo];
+        // --<kebab-name> <value> ...`, without `--json` after `text`. The main argument is positional: the path
+        // for edit-file and write, the symbol for edit, the batch id for undo; batch takes its items as
+        // `--items <JSON array>`. Flags such as --dry-run go right after the verb.
+        let mut argv = if self.json { vec!["--json".to_string()] } else { Vec::new() };
+        argv.extend(["--repo".to_string(), repo]);
         if !self.verb.is_empty() {
             argv.push(self.verb);
         }

@@ -67,12 +67,12 @@ fn tools_list_and_call() {
     assert_eq!(field(lines[4], "id"), "5");
     let stats = field(field(lines[4], "result"), "structuredContent");
     assert!(field(stats, "since").ends_with("Z\""));
-    assert_eq!(field(field(stats, "total"), "calls"), "1");
+    assert_eq!(field(field(stats, "total"), "calls"), "2");
     assert_eq!(field(field(stats, "total"), "tokens_saved"), "0");
     let repos = entries(field(stats, "repos"), '[', ']');
     assert_eq!(repos.len(), 1);
     assert_eq!(field(repos[0], "repo"), format!("{:?}", scratch.repo.to_string_lossy()));
-    assert_eq!(field(repos[0], "calls"), "1");
+    assert_eq!(field(repos[0], "calls"), "2");
     assert_eq!(field(repos[0], "tokens_saved"), "0");
     assert_eq!(
         field(stats, "estimate"),

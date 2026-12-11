@@ -3,12 +3,18 @@ use crate::answer::Answer;
 use crate::args::Verb;
 use std::path::Path;
 
-/// Recovery, run before every command that works in the repository `repo`: undoes every batch a killed run left
-/// pending, or under `--dry-run` checks what would be undone and writes nothing, and returns the files crate's
-/// record of each batch and the files it put back. A record the files crate refuses (a file at neither side of it)
-/// stops the command with that answer, its reason naming the record relative to the repository; on a real run,
-/// records before it in path order are already undone.
-pub fn run_recovery(verb: Verb, repo: &Path, dry_run: bool) -> Result<Vec<files::Recovered>, Box<Answer>> {
-    let recovered = if dry_run { files::plan_recovery(repo) } else { files::recover(repo) };
-    recovered.map_err(|error| Box::new(files_error_answer(verb, error)))
+/// Recovery, run before every command that works in the repository `repo` inside the zone `walls`: undoes every
+/// batch a killed run left pending, or under `--dry-run` checks what would be undone and writes nothing. Returns the
+/// files crate's record of each batch undone (planned) before any stop, with the files it put back, and the stop's
+/// answer when recovery stopped (a record it refuses, its reason naming the record relative to the repository, or a
+/// disk failure).
+pub fn run_recovery(
+    verb: Verb,
+    repo: &Path,
+    walls: Option<&str>,
+    dry_run: bool,
+) -> (Vec<files::Recovered>, Option<Answer>) {
+    let report =
+        if dry_run { files::plan_recovery_within(repo, walls) } else { files::recover_within(repo, walls) };
+    (report.recovered, report.stopped.map(|error| files_error_answer(verb, error)))
 }

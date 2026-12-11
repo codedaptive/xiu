@@ -9,4 +9,6 @@ pub struct Settings {
     pub no_color: bool,
     /// The repository to work in, absolute.
     pub repo: std::path::PathBuf,
+    /// The zone walls from CODETEAM_ZONE_WALLS, None when unset or empty.
+    pub walls: Option<String>,
 }

@@ -36,12 +36,13 @@ fn settle_savings_sets_tokens_saved_and_gives_the_line() {
     // {"files":[{"lines_changed":[1,1],"new_hash":"h1","old_hash":"h0","path":"lib.rs"}],"next":"n","ok":true,"outcome":"written","verb":"rename"},
     // is 140 characters, 35 tokens.
     let on: &[(&str, &str)] = &[("CCXIU_TOKENS_SAVED", "1")];
-    let rows: [Row; 5] = [
+    let rows: [Row; 6] = [
         ("text, line off by default", Outcome::Written, false, &[], 990, None),
         ("text, line on", Outcome::Written, false, on, 990, Some("[ccxiu] saved ≈ 990 tokens (estimate)")),
         ("json, line on", Outcome::Written, true, on, 965, None),
-        ("planned text", Outcome::Planned, false, on, 0, None),
+        ("planned text", Outcome::Planned, false, on, 0, Some("[ccxiu] saved ≈ 0 tokens (estimate)")),
         ("planned json", Outcome::Planned, true, on, 0, None),
+        ("refused text", Outcome::Refused, false, on, 0, Some("[ccxiu] saved ≈ 0 tokens (estimate)")),
     ];
     for (case, outcome, json, vars, tokens_saved, line) in rows {
         let mut answer = answer(outcome);

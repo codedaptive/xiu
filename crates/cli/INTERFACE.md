@@ -40,7 +40,7 @@ required argument exit 2.
 `move_file {path, destination?, expected_hash?}` or `delete_file {path, expected_hash?}`.
 
 Environment: `CODECHI_REPO` (the repository when `--repo` is not given; the default is the current folder),
-`CODECHI_FORMAT` (`text` or `json`; any other value exits 2) and `CODECHI_NO_COLOR=1`. A flag beats its variable. The
+`CODECHI_FORMAT` (`text` or `json`; any other value exits 2) and `CODECHI_NO_COLOR=1`. `CODETEAM_ZONE_WALLS`: the zone walls, passed to the files crate for `batch`, `undo` and recovery; unset or empty means no walls (the repository root still fences). `edit-file` and `write` do not pass the walls. A flag beats its variable. The
 repository must be a folder, or the command exits 2.
 
 ## The answer
@@ -56,9 +56,9 @@ One answer per command. As JSON:
 | `batch_id` | the batch's id, on `batch` (written or planned) and on `undo` |
 | `reason` | why nothing was written; or, on a written or planned answer, a check that was not run, or Ting not told of the change, and why; the "Ting was not told" note can appear on any outcome after a recovery |
 | `candidates` | names the caller may have meant; only when there are some |
-| `recovered` | a list with one `{batch_id, action}` per batch a killed run left half-done; `action` is "undone", or "would be undone" under `--dry-run`; the key is there only when the list is not empty. A call that fails a usage check (exit 2) recovers nothing and changes nothing |
+| `recovered` | a list with one `{batch_id, action}` per batch a killed run left half-done; `action` is "undone", or "would be undone" under `--dry-run`; the key is there only when the list is not empty. A recovery that stops (a record it refuses, or a disk failure) answers the command instead; that answer carries `recovered` for the batches undone before the stop and exits with the stop's code. A call that fails a usage check (exit 2) recovers nothing and changes nothing |
 | `next` | the next step |
-| `tokens_saved` | the tokens this answer saved; 0 when nothing is counted |
+| `tokens_saved` | the tokens this answer saved; 0 for a call that wrote nothing |
 
 `lines_changed` is `[first, last]` (1-based) or `[]`. `eol` is `lf` or `crlf`. A key marked `?` appears only when it
 holds something.
@@ -96,9 +96,9 @@ over an existing file that holds a line break also takes that file's ending.
 
 The edits crate sends the new content to Ting's parse check before any write, dry runs included, when Ting answers part A. A file that would not parse is refused (exit 1) with the first error's line and column as the edits crate reports them. If Ting is not reachable, fails, or has no parser for the file, the write goes ahead and `reason` says the parse check was not run. An answer from another folder's index is refused. After a good write the edits crate tells Ting of the change (A4). If Ting is not told, the write still stands, `reason` says Code Chi Ting was not told of the change (joined to any parse-check note with "; "), and the next line is `run ccting changed <path> once Code Chi Ting answers, or let its watcher catch up`.
 
-After a recovery that put files back, Ting is told once of the restored paths (not under `--dry-run`). If it is not told, `reason` says why, and the catch-up `run ccting changed <paths> …` is `next` on a written answer (restored paths, then the paths written) or follows the command's own `next` on any other answer.
+After a recovery that put files back, Ting is told once of the restored paths (not under `--dry-run`). If it is not told, `reason` says why, and the catch-up `run ccting changed <paths> …` is `next` on a written answer (restored paths, then the paths written) or follows the command's own `next` on any other answer. This holds on a recovery's stop answer too: Ting is told of the files put back before the stop.
 
-A write is atomic: `create` when `base_hash` is `absent`, replace otherwise. A disk failure is `failed` (exit 5).
+A write is atomic: `create` when `base_hash` is `absent`, replace otherwise. A path the files crate refuses (outside the repository) is `refused` (exit 1); a disk failure is `failed` (exit 5).
 
 ## Commands not yet run
 
@@ -108,10 +108,10 @@ exits 3 when `ting::answers` is false for its part, and exits 2 "not in this bui
 ## batch and undo
 
 `batch` and `undo` run on the files crate's batch writer. Before each command that works in the repository, every
-batch a killed run left half-done is undone (`recovered`).
+batch a killed run left half-done is undone (`recovered`), inside the zone walls when `CODETEAM_ZONE_WALLS` is set. A record recovery cannot undo stops the command with refused (exit 1), or failed (exit 5) on a disk failure, listing the batches undone before it.
 
 Every item's paths are checked before the batch record is read: a path that leads out is refused (exit 1) with
-`item <n>: `, even when a record of the batch exists. A batch `edit` item exits 2 "not in this build yet" when Ting
+`item <n>: `, even when a record of the batch exists. A `delete_file` item is checked at its own location only: a link there is removed as itself, and its target is not checked. A batch that touches a path outside the zone walls is refused (exit 1) by the files crate, with nothing written and no record. A repeat of a finished batch lists the files its record names. A batch `edit` item exits 2 "not in this build yet" when Ting
 answers part A, and 3 when it does not.
 
 ## serve --mcp
@@ -137,14 +137,16 @@ they were before the write, less the tokens of the answer as printed without the
 
 - The line is off by default. `CCXIU_TOKENS_SAVED` set to `1` or `0` decides first (any other value is ignored); else
   `savings_line = true|false` in `~/.config/ccxiu/config.toml`; else a plain `CODETEAM_SESSION` turns it on.
-- `tokens_saved` is in every counted JSON answer, whether the line is on or off.
-- Every written answer is recorded; a dry run is not. A call with no session, or one that is not plain, is logged with
-  `"session":""` and credits its changed files, at most 8. A named session credits each file once, by absolute path.
-  A write whose files were all credited before in that session is still logged, with `"files":[]` and
-  `"baseline_tokens":0`, and counts 0; when the line is on it prints `saved ≈ 0`.
+- `tokens_saved` is in every JSON answer, whether the line is on or off.
+- Every call of a command that works in the repository (every exit but 2) is recorded, whether it wrote or not, when a
+  home folder is known. A call that wrote nothing (a refusal, a dry run, a stale or unavailable answer, a failure) is
+  logged with `"files":[]` and `"baseline_tokens":0`, and counts 0. A call with no session, or one that is not plain,
+  is logged with `"session":""` and credits its changed files, at most 8. A named session credits each file once, by
+  absolute path. A write whose files were all credited before in that session is also logged with `"files":[]` and
+  `"baseline_tokens":0`, and counts 0. When the line is on, a call that counts 0 prints `saved ≈ 0`.
 - The config's only key is `savings_line`. Any other key, `state` included, means the file is ignored with one warning
   on stderr (none under `--quiet`); so does a file that cannot be read or parsed.
-- `~/.local/state/ccxiu/savings.jsonl` gets one line per recorded call: `time`, `folder`, `verb`, `output_tokens`,
+- `~/.local/state/ccxiu/savings.jsonl` gets one line per call (every exit but 2): `time`, `folder`, `verb`, `output_tokens`,
   `baseline_tokens`, `session`, `files`. At 16 MiB it becomes `savings.jsonl.1`, replacing the older one. A link at the
   log's path stops the write; a failure to write is silent.
 - The home folder is `HOME`, else `USERPROFILE`; on Windows `USERPROFILE` first.

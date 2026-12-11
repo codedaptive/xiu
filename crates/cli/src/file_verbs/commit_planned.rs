@@ -1,13 +1,13 @@
 use crate::answer::{file_answer, file_change_from_entry, Answer, Outcome};
 use crate::args::Verb;
+use crate::batch_verbs::files_error_answer;
 use edits::{PlannedWrite, TingClient};
-use files::FilesError;
 use std::path::Path;
 
 /// Answers a planned change: on a dry run `planned` with the plan's note, else written to `target` whole by
 /// `edits::apply`, which then tells Ting of the change, with the note it gives. When Ting was not told, the next
-/// step says how to catch it up. A file `create` finds already there is refused; any other disk failure is
-/// `failed` (exit 5).
+/// step says how to catch it up. A files-crate error answers through `files_error_answer`: an existing, missing or
+/// refused path is refused (exit 1), a hash mismatch stale (exit 4), a disk failure failed (exit 5).
 pub fn commit_planned(
     verb: Verb,
     plan: PlannedWrite,
@@ -31,9 +31,6 @@ pub fn commit_planned(
             }
             answer
         }
-        Err(error @ FilesError::Exists { .. }) => {
-            file_answer(verb, Outcome::Refused, Vec::new(), Some(error.to_string()))
-        }
-        Err(error) => file_answer(verb, Outcome::Failed, Vec::new(), Some(error.to_string())),
+        Err(error) => files_error_answer(verb, error),
     }
 }

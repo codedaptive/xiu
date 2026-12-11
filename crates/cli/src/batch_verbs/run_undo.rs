@@ -1,18 +1,22 @@
-use super::{file_change_from_record, files_error_answer, notify_changed};
+use super::{file_change_from_record, files_error_answer};
 use crate::answer::{file_answer, Answer, FileChange, Outcome};
 use crate::args::{Verb, VerbCall};
-use edits::TingClient;
+use edits::{tell_ting, TingClient};
 use serde_json::Value;
 use std::path::Path;
 
-/// `undo <batch_id>` in the repository `repo`: the files crate puts back every file the finished batch changed, or
-/// under `--dry-run` says what it would put back. An undo already done restores nothing and says so. An unknown
-/// id, a pending batch or a file changed since the batch is refused or stale, with paths relative to the
-/// repository. After a real undo Ting is told once of every path restored; when it is not, the reason carries
-/// why and the next step says how to catch it up.
-pub fn run_undo(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Answer {
+/// `undo <batch_id>` in the repository `repo` inside the zone `walls`: the files crate puts back every file the
+/// finished batch changed, or under `--dry-run` says what it would put back. An undo already done restores nothing
+/// and says so. An unknown id, a pending batch or a file changed since the batch is refused or stale, with paths
+/// relative to the repository. After a real undo Ting is told once of every path restored; when it is not, the
+/// reason carries why and the next step says how to catch it up.
+pub fn run_undo(call: &VerbCall, repo: &Path, walls: Option<&str>, ting: &dyn TingClient) -> Answer {
     let batch_id = call.args.get("batch_id").and_then(Value::as_str).unwrap_or_default();
-    let undone = if call.dry_run { files::plan_undo(repo, batch_id) } else { files::undo_batch(repo, batch_id) };
+    let undone = if call.dry_run {
+        files::plan_undo_within(repo, walls, batch_id)
+    } else {
+        files::undo_batch_within(repo, walls, batch_id)
+    };
     let outcome = match undone {
         Ok(outcome) => outcome,
         Err(error) => return files_error_answer(Verb::Undo, error),
@@ -26,7 +30,8 @@ pub fn run_undo(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Answer {
     if call.dry_run {
         return answer;
     }
-    if let Some(note) = notify_changed(ting, repo, &paths) {
+    let changed: Vec<&str> = paths.iter().map(String::as_str).collect();
+    if let Some(note) = tell_ting(ting, repo, &changed) {
         answer.reason = Some(note);
         answer.next =
             format!("run ccting changed {} once Code Chi Ting answers, or let its watcher catch up", paths.join(" "));

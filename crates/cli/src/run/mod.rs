@@ -1,8 +1,6 @@
 //! Running one ccxiu command line from start to exit code.
 
 mod answer_call;
-#[cfg(test)]
-mod answer_call_tests;
 mod check_call;
 #[cfg(test)]
 mod check_call_tests;

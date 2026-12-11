@@ -12,8 +12,9 @@ use crate::answer::{Answer, Outcome};
 
 /// Counts the tokens an answer saved against reading the files it changed, and logs the count.
 ///
-/// Returns the numbers and whether the line is switched on (`line_switched_on`), or None when nothing is counted:
-/// an answer that wrote nothing (a dry run is never counted) or no changed file. The session is a plain
+/// Every call is counted and logged, one line each; returns the numbers and whether the line is switched on
+/// (`line_switched_on`). Only a written answer credits files: an answer that wrote nothing (a dry run, a refusal, a
+/// stale or unavailable answer, a failure) logs no files and a baseline of 0, so it saves 0. The session is a plain
 /// `CODETEAM_SESSION`, else empty. Within a named session each changed file is credited once, keyed by its absolute
 /// path, as found in the lines of `savings.jsonl.1` and `savings.jsonl`; with an empty session the log is not read
 /// and every changed file is credited (at most 8 a call). A call whose changed files were all credited before is
@@ -30,18 +31,15 @@ pub fn count_savings(
     env: &dyn Fn(&str) -> Option<String>,
     now_secs: u64,
     warn: &mut dyn FnMut(String),
-) -> Option<(Savings, bool)> {
+) -> (Savings, bool) {
     let session_value = env("CODETEAM_SESSION");
     let plain = plain_session(session_value.as_deref());
     let session = plain.unwrap_or_default();
-    if answer.outcome != Outcome::Written {
-        return None;
-    }
-    let candidates: Vec<String> =
-        answer.files.iter().map(|file| repo.join(&file.path).to_string_lossy().into_owned()).collect();
-    if candidates.is_empty() {
-        return None;
-    }
+    let candidates: Vec<String> = if answer.outcome == Outcome::Written {
+        answer.files.iter().map(|file| repo.join(&file.path).to_string_lossy().into_owned()).collect()
+    } else {
+        Vec::new()
+    };
     let paths = savings_paths(env);
     let config = paths.as_ref().map_or_else(SavingsConfig::default, |(config, _)| read_savings_config(config, warn));
     let seen: BTreeSet<String> = paths
@@ -73,5 +71,5 @@ pub fn count_savings(
         append_savings_log(log, &line);
     }
     let variable = env("CCXIU_TOKENS_SAVED");
-    Some((savings, line_switched_on(variable.as_deref(), config.savings_line, plain)))
+    (savings, line_switched_on(variable.as_deref(), config.savings_line, plain))
 }

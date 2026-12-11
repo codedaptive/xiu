@@ -21,6 +21,7 @@ enum Case {
     EnvOn,
     EnvOffConfigOn,
     Planned,
+    Refused,
     BadConfig,
     Rotation,
     BelowRotation,
@@ -53,7 +54,11 @@ fn count_savings(case: Case) {
         .collect();
     let answer = Answer {
         verb: Verb::Write,
-        outcome: if matches!(case, Case::Planned) { Outcome::Planned } else { Outcome::Written },
+        outcome: match case {
+            Case::Planned => Outcome::Planned,
+            Case::Refused => Outcome::Refused,
+            _ => Outcome::Written,
+        },
         files,
         batch_id: None,
         reason: None,
@@ -123,21 +128,15 @@ fn count_savings(case: Case) {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(config.parent().unwrap(), fs::Permissions::from_mode(0o700)).unwrap();
     }
-    if matches!(case, Case::Planned) {
-        assert_eq!(result, None);
-        assert!(!log.exists());
-        assert!(warnings.is_empty());
-        return;
-    }
     let expected = if matches!(case, Case::TenFiles) {
         Savings { baseline_tokens: 80, output_tokens: 2, saved: 78 }
-    } else if matches!(case, Case::Created | Case::OlderKey) {
+    } else if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused) {
         Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }
     } else {
         Savings { baseline_tokens: 10, output_tokens: 2, saved: 8 }
     };
     let line_on = !matches!(case, Case::NoSession | Case::InvalidSession | Case::SessionlessRepeat | Case::SwitchOff | Case::EnvOffConfigOn);
-    assert_eq!(result, Some((expected, line_on)));
+    assert_eq!(result, (expected, line_on));
     #[cfg(unix)]
     let unreadable = matches!(case, Case::UnreadableConfig);
     #[cfg(not(unix))]
@@ -173,11 +172,11 @@ fn count_savings(case: Case) {
     assert_eq!(lines.len(), 1);
     let sessionless = matches!(case, Case::NoSession | Case::InvalidSession | Case::SessionlessRepeat | Case::ConfigOn | Case::EnvOn | Case::EnvOffConfigOn);
     assert_eq!(field(lines[0], "session"), if sessionless { "\"\"" } else { "\"session-one\"" });
-    if matches!(case, Case::Created | Case::OlderKey) {
+    if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused) {
         assert_eq!(field(lines[0], "baseline_tokens"), "0");
     }
     let paths = entries(field(lines[0], "files"), '[', ']');
-    let credited = match case { Case::TenFiles => 8, Case::OlderKey => 0, _ => 1 };
+    let credited = match case { Case::TenFiles => 8, Case::OlderKey | Case::Planned | Case::Refused => 0, _ => 1 };
     let expected_paths: Vec<_> = answer.files.iter().take(credited)
         .map(|file| format!("{:?}", scratch.repo.join(&file.path).to_string_lossy())).collect();
     assert_eq!(paths, expected_paths);
@@ -188,7 +187,7 @@ fn count_savings(case: Case) {
         }
         let again = cli::count_savings(&answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
         if matches!(case, Case::Repeat | Case::Created) {
-            assert_eq!(again, Some((Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }, true)));
+            assert_eq!(again, (Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }, true));
             let after = fs::read_to_string(&log).unwrap();
             let lines: Vec<_> = after.lines().collect();
             assert_eq!(lines.len(), 2);
@@ -198,7 +197,7 @@ fn count_savings(case: Case) {
             assert_eq!(field(lines[1], "output_tokens"), "2");
             assert!(entries(field(lines[1], "files"), '[', ']').is_empty());
         } else {
-            assert_eq!(again, Some((expected, !matches!(case, Case::SessionlessRepeat))));
+            assert_eq!(again, (expected, !matches!(case, Case::SessionlessRepeat)));
             let after = fs::read_to_string(&log).unwrap();
             let lines: Vec<_> = after.lines().collect();
             assert_eq!(lines.len(), 2);
@@ -229,6 +228,7 @@ savings_rows! {
     line_on_by_env => EnvOn,
     env_off_beats_config_on => EnvOffConfigOn,
     planned => Planned,
+    refused => Refused,
     bad_config => BadConfig,
     rotation => Rotation,
     below_rotation => BelowRotation,
