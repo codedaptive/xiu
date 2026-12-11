@@ -74,7 +74,7 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
             "batch edit item, Ting answers",
             call(Verb::Batch, false, edit_item.clone()),
             true,
-            usage("item 0: `edit` items in a batch are not in this build yet"),
+            Ok(CheckedCall::Batch(vec![BatchItemRequest::Edit])),
         ),
         ("batch edit item, no Ting", call(Verb::Batch, false, edit_item), false, Ok(CheckedCall::Batch(vec![BatchItemRequest::Edit]))),
         (

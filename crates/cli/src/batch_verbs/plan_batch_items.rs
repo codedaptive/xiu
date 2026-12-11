@@ -5,17 +5,18 @@ use edits::{plan_edit_file, LinesChanged, TingClient};
 use files::{BatchItem, FilesError, TargetOp};
 use std::path::{Path, PathBuf};
 
-/// Plans every checked item of a batch in the repository `repo` on its file's current bytes, in order, writing
-/// nothing. Each item's path is checked first as the files form would check it (`files::check_target` with `walls`:
-/// an `edit_file` as a write, following a final link; a move or delete source at its own location), so a path under
-/// a file, or a folder at the path, is refused (exit 1) rather than failing its read. A move or delete source with
-/// nothing at its path is stale (exit 4) when the item gives `expected_hash` and refused as missing (exit 1) when it
-/// does not; that item answers for the batch, before any later item is planned. Then an `edit_file` is planned
-/// by `edits::plan_edit_file` (its parse check through `ting` included; its refusal names the item, `item <n>: `;
-/// through a symlink it reads the link's target), a move or delete against `expected_hash` or, when that is absent,
-/// the file's current hash. A move or delete of a symlink moves or deletes the link itself, so its hash is
-/// `files::link_hash` of the link's own target text and the target is never read (0 chars). A file or link that
-/// cannot be read is the batch's answer.
+/// Pass 2 of a batch: plans every checked item in the repository `repo` on its file's current bytes, in order,
+/// writing nothing. Each item's paths, the zone walls and the kept records were already checked in pass 1
+/// (`check_item_paths`). Each item's path is checked first for what is at it, as the files form would check it
+/// (`files::check_target` with `walls`: an `edit_file` as a write, following a final link; a move or delete source at
+/// its own location), so a path under a file, or a folder at the path, is refused (exit 1) rather than failing its
+/// read. A move or delete source with nothing at its path is stale (exit 4) when the item gives `expected_hash` and
+/// refused as missing (exit 1) when it does not; that item answers for the batch, before any later item is planned.
+/// Then an `edit_file` is planned by `edits::plan_edit_file` (its parse check through `ting` included; its refusal
+/// names the item, `item <n>: `; through a symlink it reads the link's target), a move or delete against
+/// `expected_hash` or, when that is absent, the file's current hash. A move or delete of a symlink moves or deletes
+/// the link itself, so its hash is `files::link_hash` of the link's own target text and the target is never read (0
+/// chars). A file or link that cannot be read is the batch's answer.
 pub fn plan_batch_items(
     repo: &Path,
     walls: Option<&str>,
