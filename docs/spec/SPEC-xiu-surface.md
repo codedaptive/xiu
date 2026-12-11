@@ -82,7 +82,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 - **Atomic:** write a temporary file in the same folder, flush it, then rename it over the target. On Windows, use a replace that is atomic on the same volume.
 - **A multi-file command or batch:**
   - check every file's hash and every target line first;
-  - write each file atomically, then record the batch under `.xiu/batches/<batch_id>.json` with each file's old content;
+  - write each file atomically, then record the batch under `.xiu/batches/<batch_id>.json` with each file's old content (for a link, its link text: see "Paths, links and folders");
   - delete the record when every file is written.
   - The batch id is the SHA-256 of the canonical item list, so a repeat of the same batch is recognised.
 - **A run killed part-way** is finished or undone from its record on the next `ccxiu` call in that repository. That recovery is reported.
@@ -90,6 +90,28 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 - **Line endings:** text given with LF matches a CRLF file, and the reverse. What is written uses the file's own endings.
 - **Before anything is written,** every changed file's new content goes to Ting's parse check (`SPEC-ting-xiu.md` A3). A file that no longer parses refuses the whole call.
 - **After every write,** Xiu sends Ting the changed paths (A4).
+
+## Paths, links and folders
+
+- **The root first, then the walls.** Every path a call names or reaches is resolved, with every link on the way followed, and checked against the repository root. A path that resolves outside the root is refused (exit 1), whether or not walls are set. Only then are the walls (`CODETEAM_ZONE_WALLS`) checked. `.xiu/` is not held to the walls, but it must resolve inside the root. For `undo`, the paths are the files in its record.
+- **Links.** Whether a path is a link is decided by looking at the path itself without following it, both when a batch is prepared and when it is undone or recovered.
+  - The record keeps a link's target text, read without following the link, never the bytes it leads to. Its hash is the hash of that text. A regular file given a link's hash is stale (exit 4).
+  - Undo and recovery put a link back as a link, with the text recorded. They never write a regular file where a link was, and never read bytes through one. The link text is put back as recorded; only the link's own location is checked against the root and the walls.
+  - Moving a link makes a link at the destination.
+  - Deleting a link removes the link, never its target. A link whose target is gone is still there, and deleting it removes it. A file is missing (exit 1) only when nothing at all is at its path.
+  - On Windows, an undo or recovery that would put back a link is refused whole (exit 1), with nothing done.
+- **Folders.**
+  - A `write`, and the destination of a move, creates any missing parent folders, inside the root and the walls.
+  - A parent that is a regular file is refused (exit 1).
+  - A call that fails after creating folders removes only the folders it created.
+  - A `write`, `edit-file` or delete aimed at a folder is refused (exit 1).
+  - A `write` with `base_hash` `absent` onto anything already at the path, a folder included, is refused (exit 1), and the reason says what is there.
+  - Exit 5 is only for the disk or file system actually failing.
+- **A dry run** checks all of this and gives the same answer the real run would, writing nothing.
+- **Walls and records left by a killed run.** With walls set, a run never touches a path outside them, recovery included.
+  - A pending record whose paths are all inside the walls is recovered as usual.
+  - A pending record that names a path inside the root but outside the walls is left whole. Each call reports it: its batch id, its outside paths and `next: recover it from a session without walls`.
+  - Only a call whose own paths overlap that record's paths is refused (exit 1). Two paths overlap when they are equal, or one is a folder that holds the other.
 
 ## MOOT-aware mode
 
