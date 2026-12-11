@@ -1,4 +1,4 @@
-use crate::answer::{file_answer, file_change_from_entry, Answer, Outcome};
+use crate::answer::{file_answer, file_change_from_entry, ting_catch_up, Answer, Outcome};
 use crate::args::Verb;
 use crate::batch_verbs::files_error_answer;
 use edits::{PlannedWrite, TingClient};
@@ -28,8 +28,7 @@ pub fn commit_planned(
             let file = file_change_from_entry(plan.entry, plan.old_chars);
             let mut answer = file_answer(verb, Outcome::Written, vec![file], applied.note);
             if !applied.ting_told {
-                answer.next =
-                    format!("run ccting changed {path} once Code Chi Ting answers, or let its watcher catch up");
+                answer.next = ting_catch_up(&[path]);
             }
             answer
         }
