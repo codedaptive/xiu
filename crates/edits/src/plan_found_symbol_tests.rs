@@ -1,6 +1,7 @@
 use crate::fake_ting::FakeTing;
 use crate::plan_found_symbol::plan_found_symbol;
-use crate::{EditSymbolRefusal, EditSymbolRequest, Eol, FileEntry, LinesChanged, Outcome, PlannedWrite};
+use crate::{EditSymbolRefusal, EditSymbolRequest, FileEntry, LinesChanged, Outcome, PlannedWrite};
+use files::Eol;
 use std::path::Path;
 use ting::{FoundSymbol, ParseCheckAnswer, SymbolPlace, SyntaxError};
 

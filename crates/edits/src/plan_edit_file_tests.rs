@@ -1,5 +1,6 @@
 use crate::fake_ting::FakeTing;
-use crate::{plan_edit_file, EditFileRequest, Eol, FileEntry, FileRefusal, LinesChanged, Outcome, PlannedWrite};
+use crate::{plan_edit_file, EditFileRequest, FileEntry, FileRefusal, LinesChanged, Outcome, PlannedWrite};
+use files::Eol;
 use std::path::Path;
 use ting::{ParseCheckAnswer, SyntaxError};
 

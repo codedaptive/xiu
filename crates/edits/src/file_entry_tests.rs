@@ -1,4 +1,5 @@
-use crate::{Eol, FileEntry, LinesChanged};
+use crate::{FileEntry, LinesChanged};
+use files::Eol;
 use serde_json::json;
 
 #[test]

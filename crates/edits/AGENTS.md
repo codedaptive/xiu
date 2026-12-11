@@ -11,7 +11,7 @@ The edits crate plans one file's change and applies it. It has:
   root and the zone walls, then tells Ting and returns `Applied`;
 - `TingClient`, what the planners and `apply_within` ask of Ting, and `LiveTing`, its implementation over the ting crate;
 - `EditSymbolRequest`, `SymbolRefusal`, `EditSymbolRefusal` and `Candidate`, for `edit`;
-- `FileEntry`, `Outcome`, `Eol` and `LinesChanged`, the parts of the answer the cli prints.
+- `FileEntry`, `Outcome` and `LinesChanged`, the parts of the answer the cli prints; a file entry's `eol` is files' `Eol`.
 
 `plan_string_edit` and `plan_symbol_edit` do no I/O. The file reads and writes, the hashing and the line-ending work
 are the files crate's; this crate calls them.

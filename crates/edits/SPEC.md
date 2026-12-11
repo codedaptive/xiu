@@ -73,7 +73,7 @@ argument error.
 
 ## Answer field types
 
-- The JSON answer and its field order are the cli's. This crate supplies `FileEntry`, `Outcome`, `Eol` and `LinesChanged`; every key of a file entry is always in the JSON, and `None` is null.
+- The JSON answer and its field order are the cli's. This crate supplies `FileEntry`, `Outcome` and `LinesChanged`; a file entry's `eol` is files' `Eol`; every key of a file entry is always in the JSON, and `None` is null.
 - In a file entry, `old_hash` is null when the file did not exist before the call. `new_hash` is an `Option` too, and
   the type does not force it. `plan_edit_file`, `plan_write` and `plan_edit_symbol` fill it, because the spec puts it
   in every written file's entry.
@@ -134,5 +134,4 @@ argument error.
 
 ## Not here yet
 
-- `Eol` is the files crate's `Eol`, re-exported from edits' `lib.rs`.
 - The batch record is not in this crate.

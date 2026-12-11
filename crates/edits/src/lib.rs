@@ -47,7 +47,6 @@ pub use check_base_hash::check_base_hash;
 pub use edit_file_request::EditFileRequest;
 pub use edit_symbol_refusal::EditSymbolRefusal;
 pub use edit_symbol_request::EditSymbolRequest;
-pub use files::Eol;
 pub use file_entry::FileEntry;
 pub use file_refusal::FileRefusal;
 pub use guard_decision::GuardDecision;

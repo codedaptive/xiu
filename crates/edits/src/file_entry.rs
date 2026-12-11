@@ -1,4 +1,5 @@
-use crate::{Eol, LinesChanged};
+use crate::LinesChanged;
+use files::Eol;
 use serde::Serialize;
 
 /// One file's entry in the answer's `files` (SPEC-xiu-surface, Answer). Every key is always in the JSON:

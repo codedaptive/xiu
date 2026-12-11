@@ -10,10 +10,7 @@ pub enum Outcome { Written, Planned, Refused, Stale, Unavailable }
 ```
 Serializes in lowercase. `Unavailable` is never produced by `edit-file` or `write`.
 
-```rust
-pub use files::Eol; // enum Eol { Lf, Crlf }
-```
-The files crate's `Eol`, re-exported by edits: the line ending a `FileEntry` reports. Serializes in lowercase.
+`Eol` is the files crate's type; edits does not re-export it. `FileEntry.eol` has that type, and it serializes in lowercase (`lf`, `crlf`).
 
 ```rust
 pub struct LinesChanged(pub Option<(usize, usize)>);
@@ -32,7 +29,7 @@ pub struct FileEntry {
     pub old_hash: Option<String>,
     pub new_hash: Option<String>,
     pub lines_changed: LinesChanged,
-    pub eol: Eol, // files' Eol, re-exported by edits
+    pub eol: Eol, // files' Eol
 }
 ```
 One file's entry in the answer's `files` (the answer itself is cli's). Every key is always in the JSON; `None` is null.
