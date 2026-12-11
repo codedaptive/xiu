@@ -131,6 +131,36 @@ fn batch_good_and_repeat() {
 }
 
 #[test]
+fn batch_repeat_credits_nothing() {
+    let s = Scratch::new();
+    initial_files(&s);
+    fs::write(s.repo.join("a.txt"), format!("old{}", "x".repeat(200))).unwrap();
+    let items = good_items();
+    answer(&invoke(&s, &["batch", "--items", &items]), 0, "written", "first");
+    let repeat = s.command().env("CODETEAM_SESSION", "session-one").arg("--json").arg("--repo").arg(&s.repo)
+        .args(["batch", "--items", &items]).output().unwrap();
+    let text = answer(&repeat, 0, "written", "repeat");
+    let files = entries(field(&text, "files"), '[', ']');
+    assert_eq!(files.iter().map(|f| field(f, "path")).collect::<Vec<_>>(), ["\"a.txt\"", "\"b.txt\"", "\"moved/b.txt\"", "\"c.txt\""]);
+
+    let log = s.repo.parent().unwrap().join("home/.local/state/ccxiu/savings.jsonl");
+    let text = fs::read_to_string(&log).unwrap();
+    let repeat = text.lines().last().unwrap();
+    assert_eq!(field(repeat, "session"), "\"session-one\"");
+    assert_eq!(field(repeat, "baseline_tokens"), "0");
+    assert_eq!(entries(field(repeat, "files"), '[', ']'), Vec::<&str>::new());
+
+    let edit = s.command().env("CODETEAM_SESSION", "session-one").arg("--json").arg("--repo").arg(&s.repo)
+        .args(["edit-file", "a.txt", "--old-string", "new", "--new-string", "later"]).output().unwrap();
+    answer(&edit, 0, "written", "later edit");
+    let text = fs::read_to_string(&log).unwrap();
+    let edit = text.lines().last().unwrap();
+    assert_eq!(field(edit, "session"), "\"session-one\"");
+    assert_eq!(field(edit, "baseline_tokens"), "51");
+    assert_eq!(entries(field(edit, "files"), '[', ']'), vec![serde_json::to_string(&s.repo.join("a.txt")).unwrap()]);
+}
+
+#[test]
 fn batch_outside_the_walls() {
     let s = Scratch::new();
     fs::create_dir(s.repo.join("inside")).unwrap();
