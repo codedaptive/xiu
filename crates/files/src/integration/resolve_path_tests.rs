@@ -61,35 +61,21 @@ fn resolve_path_canonical_spelling_under_alias_root() {
 }
 
 #[test]
-fn resolve_path_outside_root_first() {
-    let rows = [
-        ("outward link then dangling beyond", "in/away/gone/x.txt", "outside the repository root: in/away/gone/x.txt"),
-        ("dangling link text leads out", "in/gone/new", "outside the repository root: in/gone/new"),
-    ];
-    let mut actual = Vec::new();
-    let mut expected = Vec::new();
-    for (name, path, reason) in rows {
-        let scratch = ScratchDir::new();
-        let outside = ScratchDir::new();
-        let root = scratch.path();
-        fs::create_dir(root.join("in")).unwrap();
-        match name {
-            "outward link then dangling beyond" => {
-                symlink(outside.path(), root.join("in/away")).unwrap();
-                symlink(outside.path().join("nowhere"), outside.path().join("gone")).unwrap();
-            }
-            _ => symlink(outside.path().join("nowhere"), root.join("in/gone")).unwrap(),
-        }
-        let path = Path::new(path);
-        let error = resolve_path(root, None, path, false).unwrap_err();
-        let outside_root = error.is_outside_root();
-        let FilesError::Refused { path: resolved_path, reason: resolved_reason } = error else {
-            panic!("{name}: resolve_path did not refuse the path");
+fn resolve_path_climbs_out_of_root() {
+    let scratch = ScratchDir::new();
+    let root = scratch.path().join("root");
+    fs::create_dir_all(root.join("in")).unwrap();
+    symlink(root.join("in/nowhere"), scratch.path().join("gone")).unwrap();
+    let path = Path::new("../gone/x");
+    for (name, error) in [
+        ("resolve_path", resolve_path(&root, None, path, false).unwrap_err()),
+        ("check_target", check_target(&root, None, path, TargetOp::Write).unwrap_err()),
+    ] {
+        assert!(error.is_outside_root(), "{name}: not outside root: {error:?}");
+        let FilesError::Refused { path: actual, reason } = error else {
+            panic!("{name}: did not refuse the path");
         };
-        let Err(FilesError::Refused { path: checked_path, reason: checked_reason }) =
-            check_target(root, None, path, TargetOp::Write) else { panic!("{name}: check_target did not refuse the path") };
-        actual.push((name, outside_root, resolved_path, resolved_reason, checked_path, checked_reason));
-        expected.push((name, true, path.to_path_buf(), reason.to_owned(), path.to_path_buf(), reason.to_owned()));
+        assert_eq!(actual, path, "{name}: refusal path");
+        assert_eq!(reason, "outside the repository root: ../gone/x", "{name}: refusal reason");
     }
-    assert_eq!(actual, expected);
 }
