@@ -44,6 +44,46 @@ fn recover_within_kept_cases() {
 }
 
 #[test]
+fn recover_within_root_refusals_before_walls() {
+    for name in ["outside root link", "unreadable delete"] {
+        let dir = ScratchDir::new();
+        let outside = ScratchDir::new();
+        let root = dir.path();
+        fs::create_dir(root.join("outside")).unwrap();
+        let target = outside.path().join("target");
+        fs::write(&target, b"new\n").unwrap();
+        let record = if name == "outside root link" {
+            symlink(&target, root.join("outside/lnk")).unwrap();
+            pending(root, "a", "outside/lnk")
+        } else {
+            let record = pending(root, "a", "outside/f.txt");
+            let json = serde_json::json!({"batch_id":"a", "state":"pending", "files":[{
+                "op":"delete", "path":"outside/f.txt", "destination":"outside/dest",
+                "old_content":null, "old_hash":null, "new_hash":null
+            }]});
+            fs::write(&record, serde_json::to_vec(&json).unwrap()).unwrap();
+            record
+        };
+        let report = recover_within(root, Some("inside"));
+        match report.stopped {
+            Some(FilesError::Refused { path, reason }) => {
+                if name == "outside root link" {
+                    assert_eq!(path, Path::new("outside/lnk"), "{name}");
+                } else {
+                    assert_eq!(path, Path::new("outside/f.txt"), "{name}");
+                    assert_eq!(reason, "unreadable batch record", "{name}");
+                }
+            }
+            other => panic!("{name}: expected Refused, got {other:?}"),
+        }
+        assert!(report.kept.is_empty(), "{name}");
+        assert!(report.recovered.is_empty(), "{name}");
+        assert!(record.exists(), "{name}");
+        assert_eq!(fs::read(&target).unwrap(), b"new\n", "{name}");
+    }
+}
+
+#[test]
 fn plan_recovery_within_kept() {
     let dir = ScratchDir::new();
     let root = dir.path();
