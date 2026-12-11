@@ -1,8 +1,8 @@
 //! write_with_parents: make a write's missing parent folders, check the target again, then write; a failed call
 //! removes only the folders it made.
 
-use super::prepare_target::UNDER_A_FILE;
 use super::resolve_target::resolve_target;
+use super::under_a_file::UNDER_A_FILE;
 use crate::FilesError;
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -47,7 +47,7 @@ fn make_parents(path: &Path, missing: &[PathBuf], made: &mut Vec<PathBuf>) -> Re
             Ok(()) => made.push(folder.clone()),
             Err(source) if source.kind() == ErrorKind::AlreadyExists => match fs::symlink_metadata(folder) {
                 Ok(metadata) if metadata.is_dir() => {}
-                Ok(_) => return Err(FilesError::Refused { path: path.to_path_buf(), reason: UNDER_A_FILE.to_string() }),
+                Ok(_) => return Err(FilesError::refused(path, UNDER_A_FILE)),
                 Err(source) => return Err(disk(path, source)),
             },
             Err(source) => return Err(disk(path, source)),

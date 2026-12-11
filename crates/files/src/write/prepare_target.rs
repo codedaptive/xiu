@@ -9,9 +9,6 @@ use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
-/// The reason every check gives when a parent of the path is a file or a symlink rather than a folder.
-pub(crate) const UNDER_A_FILE: &str = "is under a file, not a folder";
-
 /// Resolves `path` (relative to `root`, or absolute) with resolve_target, following a final symlink for Write only,
 /// and answers the resolved target with its missing parent folders, absolute and shallowest first. Reads only.
 ///
@@ -32,7 +29,7 @@ pub(crate) fn prepare_target(
     let missing = check_parents(root, walls, path, &target, op)?;
     match (op, fs::symlink_metadata(&target)) {
         (TargetOp::Create, Ok(_)) => Err(FilesError::exists(path)),
-        (_, Ok(metadata)) if metadata.is_dir() => Err(refused(path, "is a folder")),
+        (_, Ok(metadata)) if metadata.is_dir() => Err(FilesError::refused(path, "is a folder")),
         (TargetOp::Delete, Err(source)) if source.kind() == ErrorKind::NotFound => {
             Err(FilesError::Missing { path: path.to_path_buf() })
         }
@@ -40,10 +37,6 @@ pub(crate) fn prepare_target(
         (_, Err(source)) if source.kind() == ErrorKind::NotFound => Ok((target, missing)),
         (_, Err(source)) => Err(disk(path, source)),
     }
-}
-
-fn refused(path: &Path, reason: &str) -> FilesError {
-    FilesError::Refused { path: path.to_path_buf(), reason: reason.to_string() }
 }
 
 fn disk(path: &Path, source: io::Error) -> FilesError {

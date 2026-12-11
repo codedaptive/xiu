@@ -5,6 +5,9 @@ mod files_error;
 mod files_error_exists;
 #[cfg(test)]
 mod files_error_exists_tests;
+mod files_error_refused;
+#[cfg(test)]
+mod files_error_refused_tests;
 mod files_error_source;
 #[cfg(test)]
 mod files_error_source_tests;
