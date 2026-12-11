@@ -14,5 +14,5 @@ pub(crate) fn check_batch_path(path: &Path) -> Result<(), FilesError> {
     } else {
         return Ok(());
     };
-    Err(FilesError::Refused { path: path.to_path_buf(), reason: reason.to_string() })
+    Err(FilesError::refused(path, reason))
 }
