@@ -43,7 +43,12 @@ fn recover_within_refuses_xiu_link_outside_root() {
     fs::write(root.join("f.txt"), b"new\n").unwrap();
     symlink(outside.path(), root.join(".xiu")).unwrap();
 
-    assert!(matches!(recover_within(root, None), Err(FilesError::Refused { .. })));
+    let report = recover_within(root, None);
+    assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
+    match report.stopped {
+        Some(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from(".xiu/batches")),
+        other => panic!("expected Refused, got {other:?}"),
+    }
     assert_eq!(fs::read(root.join("f.txt")).unwrap(), b"new\n");
     assert!(record_file.exists());
 }

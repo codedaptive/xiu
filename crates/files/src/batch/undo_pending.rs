@@ -4,12 +4,12 @@ use super::{pending_records, recover_record, relative_error, RecoveryReport};
 use crate::walls::Fence;
 use std::path::Path;
 
-/// The body recover_report, plan_recovery_report and their `_within` forms share; with a fence every file a record
-/// names is held to the root and walls. Recovery stops at the first stop; records before it are already recovered
-/// (or planned). A record that fails to parse stops recovery before anything is undone, because pending_records
+/// The body recover_report, plan_recovery_report and their `_within` forms share; with a fence the records are read
+/// from `.xiu/batches` held to the root (batches_folder) and every file a record names is held to the root and
+/// walls. Recovery stops at the first stop; records before it are already recovered (or planned). A record that fails to parse stops recovery before anything is undone, because pending_records
 /// parses every record first. The stop names its path relative to `root`.
 pub(crate) fn undo_pending(root: &Path, fence: Option<Fence<'_>>, dry_run: bool) -> RecoveryReport {
-    let records = match pending_records(root) {
+    let records = match pending_records(root, fence) {
         Ok(records) => records,
         Err(error) => return RecoveryReport { recovered: Vec::new(), stopped: Some(relative_error(root, error)) },
     };
