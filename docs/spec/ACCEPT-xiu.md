@@ -12,7 +12,11 @@
 - **A6.** `batch` with four items, the last of which fails its hash, changes nothing: all four files are byte-identical afterwards.
 - **A7.** `batch` killed after its second file is written. The next `ccxiu` call in the repository finishes it or undoes it from its record, reports which, and leaves no half state.
 - **A8.** `undo <batch_id>` restores every file of a finished batch.
-- **A9.** Every exit code in `SPEC-xiu-surface.md` is shown by one case. The tokens-saved line counts once per file per session and at most 8 files, and counts nothing when `CODETEAM_SESSION` is unset.
+- **A9.** Every exit code in `SPEC-xiu-surface.md` is shown by one case. Tokens saved, as `SPEC-xiu-surface.md` "Tokens saved" says:
+  - every read call appends one record line, a refusal with 0;
+  - a file is credited once per named session, at most 8 a call;
+  - the line is absent by default, printed with `CCXIU_TOKENS_SAVED=1` and absent with `0` whatever the config says;
+  - `stats --json` sums the calls and tokens the test made.
 
 ## Step 2: symbol edits
 
@@ -41,3 +45,10 @@
 ## Step 5
 
 - **A25.** In a codeteam-jj session with zone walls, `xiu_edit_file` on a path outside the walls is refused by the zone guard. `xiu_rename` whose references reach outside the walls is refused by Xiu itself (exit 1, the zone guard's text). In both cases nothing is written.
+
+## MOOT-aware mode (added 2026-12-10, ADR 0002)
+
+- **A26.** With a stand-in `mootx01` first on the `PATH` that records its arguments (no MOOT running):
+  - with the mode off, nothing is called;
+  - with `CCXIU_MOOT=1`, a refused `edit-file` makes one call whose JSON has the refusal's kind and no path or text, and a clean write makes none;
+  - a stand-in that fails or hangs changes neither the answer nor the exit code, and the call ends within the 5-second limit.

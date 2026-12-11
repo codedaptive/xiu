@@ -19,6 +19,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 | `delete` / `xiu_delete` | `symbol`, `cascade? = off\|preview\|apply`, `allow_test_callers? = false` | the defining files | yes (B) |
 | `batch` / `xiu_batch` | `items[]`, each `{op: edit\|edit_file\|move_file\|delete_file, ...}`; `move_file` and `delete_file` take `path`, `destination?` and `expected_hash?` | every item's file | for `edit` items only |
 | `undo` / `xiu_undo` | `batch_id` | the files the batch changed | no |
+| `stats` / `xiu_stats` | `since? = 7d` | nothing (reads the tokens-saved record) | no |
 
 **Every command takes `--dry-run`** (MCP: `dry_run: true`). It writes nothing and returns the same answer as a real run, with each change planned.
 
@@ -36,7 +37,34 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 - `reason` is filled on every refusal, in one plain sentence that names the cause.
 - `next` is the next step, as in the other tools.
 - The text output ends with `next: <step>`.
-- The tokens-saved line is printed before it, counted as the mission says.
+- When the tokens-saved line is switched on, it is printed just before that last line (see "Tokens saved"). `tokens_saved` is in the JSON answer either way.
+
+## Tokens saved
+
+- **The record.** Every call whose command was read (every exit but 2) appends one line to `~/.local/state/ccxiu/savings.jsonl` holding:
+  - the time;
+  - the repository root;
+  - the verb;
+  - the session (a plain `CODETEAM_SESSION`, else empty);
+  - the files credited;
+  - the estimate.
+
+  A call that wrote nothing (a refusal, a dry run) records 0. Recording does not depend on the switch below. At 16 MiB the log becomes `savings.jsonl.1`, replacing the older one. A failure to write the record is silent and never changes the answer or the exit code.
+- **The estimate.** Characters / 4, rounded half up. The baseline is each changed file's size before the write: the read the agent did not make.
+  - A file the call created counts 0.
+  - At most 8 files are credited a call.
+  - Within a named session, each file is credited once.
+  - The estimate is the baseline less the answer's own size, and never below 0.
+- **The switch.** It decides only whether the line is printed; it never stops the record. The first that applies decides:
+  1. `CCXIU_TOKENS_SAVED=1` or `0` (any other value is ignored);
+  2. `savings_line = true` or `false` in `~/.config/ccxiu/config.toml`;
+  3. a plain `CODETEAM_SESSION` turns it on;
+  4. otherwise it is off.
+- **The line** is the plain string `[ccxiu] saved ≈ N tokens (estimate)`, with no instruction to the agent.
+- **`stats`** sums the record from the start of `--since` (`<n>d`, `<n>h` or `YYYY-MM-DD`; default 7 days), per repository and in total.
+  - It works whether the line is on or off.
+  - Its text says the figures are estimates and how they are counted.
+  - JSON: `{"since", "repos":[{"repo","calls","tokens_saved"}], "total":{"calls","tokens_saved"}, "estimate":"<how counted>"}`.
 
 ## Exit codes (CLI-SPEC v0.2: 0, 1 and 2 shared; 3 and up are Xiu's)
 
@@ -62,3 +90,57 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 - **Line endings:** text given with LF matches a CRLF file, and the reverse. What is written uses the file's own endings.
 - **Before anything is written,** every changed file's new content goes to Ting's parse check (`SPEC-ting-xiu.md` A3). A file that no longer parses refuses the whole call.
 - **After every write,** Xiu sends Ting the changed paths (A4).
+
+## MOOT-aware mode
+
+Code Chi Xiu changes code; MOOT (https://mootx01.ai) remembers across runs. With this mode on, Xiu files what a team would want to learn from over time into MOOT. That covers:
+- which changes agents keep getting refused, and why;
+- how often a file changed under them (stale);
+- when Ting could not answer;
+- what had to be recovered or undone.
+
+Xiu never reads MOOT back: finding the trend is MOOT's job.
+
+- **The switch.** Off by default. `moot = true` in `~/.config/ccxiu/config.toml` turns it on. `CCXIU_MOOT=1` or `0` decides it for one call, whatever the config says; any other value is ignored. MOOT is present when `mootx01` is on the `PATH`.
+- **Events.** A call files one memory when it met any of these:
+  - a refusal (exit 1), with its kind;
+  - a stale file (exit 4);
+  - Ting not available or not answering (exit 3);
+  - a disk failure (exit 5);
+  - a recovery;
+  - an `undo`;
+  - a write whose parse check was not run;
+  - a write Ting was not told of.
+
+  A call that met none of these files nothing. In `serve --mcp`, each tool call is a call.
+- **The trend.** On the first call of a day, for each repository, Xiu files the previous day's summary from the tokens-saved record: calls per verb and tokens saved. `~/.local/state/ccxiu/moot-days` holds one line per day and repository already filed.
+- **What a memory holds.** One JSON object, `format` 1:
+
+  ```json
+  {"format":1,"tool":"ccxiu","version":"…","time":"…","repository":"<root id>","verb":"…","outcome":"…","exit":0,
+   "kind":"<refusal kind or null>","languages":["rs"],"files":2,"recovered":0,"ting_told":true,"parse_checked":true,
+   "session":"<plain CODETEAM_SESSION or null>"}
+  ```
+
+  - The root id is the first 16 hex characters of the SHA-256 of the repository root's absolute path.
+  - The refusal kinds are a fixed list of short names that the cli crate keeps in its `INTERFACE.md`. One example is `old_text_not_found`.
+  - A summary memory has `"kind":"summary"` and `{"day", "calls":{"<verb>":n}, "tokens_saved"}` in place of the event fields.
+- **Never sent:**
+  - file contents;
+  - old or new text;
+  - source;
+  - symbol names or ids;
+  - paths;
+  - the reason's sentence.
+
+  Counts, kinds and file extensions only.
+- **How it reaches MOOT.** Each memory is one call to MOOT's own command line:
+
+  ```
+  mootx01 query file_memory --json --content <json> --subject "ccxiu <root id>" --location tools/ccxiu/<root id>
+    --kind structured_json --sensitivity normal --exportability private
+  ```
+
+  It runs after the answer is written and the exit code chosen. All the filings of one call share a 5-second limit, past which the program is killed. Any failure is silent: a missing program, a non-zero exit or a timeout produces no line, no retry and no queue.
+- **Unchanged without MOOT.** With the mode off, or `mootx01` not on the `PATH`, Xiu looks for no program, spends no time and says nothing. With both, the answer, `--json`, the exit code and the files written are exactly as they would be with the mode off.
+- **Where it lives.** In the cli crate, which alone knows when a call is over. It adds no crate dependency.
