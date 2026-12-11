@@ -22,5 +22,8 @@ pub use hash::{hash_bytes, hash_file, link_hash};
 pub use read::read_current;
 pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 pub use walls::check_walls;
-pub use write::{check_target, create_atomic_within, delete_file_within, resolve_path, write_atomic_within, TargetOp};
+pub use write::{
+    check_new_folders, check_target, create_atomic_within, delete_file_within, resolve_path, write_atomic_within,
+    TargetOp,
+};
 pub(crate) use write::{create_atomic, delete_file, write_atomic};
