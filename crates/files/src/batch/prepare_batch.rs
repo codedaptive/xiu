@@ -5,6 +5,8 @@ use super::{finished_record, BatchItem, BatchOutcome};
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
+use crate::write::link_unsupported::link_unsupported;
+use crate::write::read_location::read_location;
 use crate::write::resolve_target::resolve_target;
 use crate::hash::link_hash;
 use crate::{hash_bytes, read_current, FilesError};
@@ -34,7 +36,7 @@ pub(crate) fn prepare_batch(
         return Ok((record, BatchOutcome { batch_id, files: changes, already_done: true }));
     }
     refuse_named_twice(&changes)?;
-    let files = changes.iter().map(|change| record_file(root, change)).collect::<Result<_, _>>()?;
+    let files = changes.iter().map(|change| record_file(root, fence, change)).collect::<Result<_, _>>()?;
     let record = BatchRecord { batch_id: batch_id.clone(), state: BatchState::Pending, files };
     Ok((record, BatchOutcome { batch_id, files: changes, already_done: false }))
 }
@@ -69,11 +71,18 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
     Ok(())
 }
 
-/// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash.
+/// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash;
+/// a Write reads them at read_location followed through a symlink, a Delete or Move at the path's own location.
 /// A Delete or Move of a symlink reads the link's own target text instead and hashes that; the target is never read,
-/// so a dangling link counts as present. Missing is only for a Delete or Move with nothing at its path.
-fn record_file(root: &Path, change: &FileChange) -> Result<RecordFile, FilesError> {
-    let (old_bytes, link) = read_old(&root.join(&change.path), change.op)?;
+/// so a dangling link counts as present. Off Unix such an item is Refused: its batch could not make the link again
+/// to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with nothing at its
+/// path.
+fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Result<RecordFile, FilesError> {
+    let location = read_location(root, fence, &change.path, change.op == RecordOp::Write)?;
+    let (old_bytes, link) = read_old(&location, change.op)?;
+    if cfg!(not(unix)) && link.is_some() {
+        return Err(link_unsupported(&change.path));
+    }
     let found = match &link {
         Some(text) => Some(link_hash(text)),
         None => old_bytes.as_deref().map(hash_bytes),
