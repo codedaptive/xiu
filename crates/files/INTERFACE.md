@@ -52,15 +52,22 @@ When the link succeeds but the temp cannot be removed, it returns Ok: the target
 `Refused` ("is a folder"). It removes a symlink itself, never its target, so a dangling link or a link to a folder is
 removed.
 
-The `_within` forms canonicalise the root and the path's whole parent chain. A location outside the root, or outside
-the walls when walls are given, is `Refused` (exit 1) before anything is written, created or removed; for
-`write_atomic_within`, which follows a link at the path, so is a link target outside them. `write_atomic_within` also
-refuses a dangling link at the path. All three refuse a path with a dangling symlink anywhere in its parent folders, or
-a file among its parent folders ("is under a file, not a folder"); `delete_file_within` answers `Refused`, not
+The `_within` forms walk the path's parent folders from the canonical root down, following each folder link, and stop at
+the first that settles the answer. A folder link that leads outside the root is `Refused` as outside the root (exit 1),
+and nothing beyond it is looked at; a ".." that climbs out of the root is refused the same way, and so is a dangling
+link met while the path is outside the root. A folder link that does not resolve (missing, looping or denied) is judged
+by its own text, read and not followed: text leading outside the root is refused as outside the root; any other text is
+`Refused` "is under a dangling symlink: <link>", the link named relative to the canonical root. A file among the parent
+folders is `Refused` ("is under a file, not a folder"), and a ".." after a file or after a folder that does not exist
+yet is refused as climbing out of its folder. Folders that do not exist yet are taken as written. An absolute path is
+accepted under either spelling of the root, as given or canonical. A location outside the walls, when walls are given,
+is `Refused` (exit 1) before anything is written, created or removed. `write_atomic_within`, which follows a link at the
+path, also refuses a link target outside the root or the walls, and refuses a dangling link at the path: as outside the
+root when its text leads outside the root, else as "is a dangling symlink". `delete_file_within` answers `Refused`, not
 `Missing`, for those. `write_atomic_within` and `create_atomic_within` refuse a missing parent folder that lies outside
 the walls (a folder above a wall) before making any folder. `delete_file_within` walls-checks the link's own path. A
-refusal for a path outside the root names it relative to the root when it is absolute under it. `Disk` (exit 5) is left
-for a real disk failure.
+refusal for a path outside the root names it relative to the root, or else to the canonical root, when it is absolute
+under either. `Disk` (exit 5) is left for a real disk failure.
 
 `check_target(root, walls, path, op)` answers exactly as the `_within` form `op` names would before it writes (`Write`
 is `write_atomic_within`, `Create` is `create_atomic_within`, `Delete` is `delete_file_within`), and writes, creates and
@@ -71,20 +78,23 @@ disk failure during the write itself is the one answer it cannot predict.
 
 `resolve_path(root, walls, path, follow)` gives where a `_within` form would act for `path`, and writes, creates and
 removes nothing. Without `follow`, a symlink at the path answers its own location, as `delete_file_within` and
-`check_target`'s `Delete` see it; with `follow` it answers the link's target, which must pass the same checks, and a
-missing target is `Refused` as dangling. It gives the same `Refused` as the `_within` forms and `check_target` for a
-path outside the root or walls, or under a dangling symlink, and `Disk` on `root` when it cannot be canonicalised (with
-`follow`, a link that cannot be resolved for another reason is `Disk` on `path`). It checks nothing about what is at
-the resolved location: a folder or a file among the parents is not refused here; `check_target` does that.
+`check_target`'s `Delete` see it; with `follow` it answers the link's target, which must pass the same checks; a target
+that does not resolve (missing, looping or denied) is `Refused` as "is a dangling symlink", or as outside the root when
+the link's text leads outside it, and `Disk` on `path` only when the link's text cannot be read. It gives the same
+`Refused` as the `_within` forms and `check_target` for a path outside the root (an outward folder link answers outside
+the root before anything beyond it, and so does climbing out of the root with ".."), outside the walls, or under a
+dangling symlink whose text stays inside the root, and `Disk` on `root` when it cannot be canonicalised. It checks
+nothing about what is at the resolved location: a folder or a file among the parents is not refused here;
+`check_target` does that.
 
 `check_new_folders(root, walls, path)` answers whether the parent folders a write to `path` would make lie inside the
 walls, and writes nothing. `path` is resolved as a Move destination is (a link at the path is not followed), so a path
-outside the root, outside the walls, climbing with "..", or under a dangling symlink is refused as the `_within` forms
-refuse it. A root that cannot be canonicalised is a Disk error on the root. When the shallowest folder to make lies
-outside the walls, the answer is `Refused` naming `path`, with check_walls' reason (`outside the zone walls:
-<folder>`). The answer is Ok when no folder is missing, when every folder to make lies inside the walls, or when a
-parent is a file or a symlink (the write itself refuses that). A parent that cannot be read for another reason is a
-Disk error naming `path`.
+outside the root (an outward folder link first), outside the walls, climbing with ".." after a file or a missing folder,
+or under a dangling symlink whose text stays inside the root is refused as the `_within` forms refuse it. A root that
+cannot be canonicalised is a Disk error on the root. When the shallowest folder to make lies outside the walls, the
+answer is `Refused` naming `path`, with check_walls' reason (`outside the zone walls: <folder>`). The answer is Ok when
+no folder is missing, when every folder to make lies inside the walls, or when a parent is a file or a symlink (the
+write itself refuses that). A parent that cannot be read for another reason is a Disk error naming `path`.
 
 `check_walls(walls, paths)`: `None` or an empty `walls` means no walls. The first path inside no wall is `Refused`,
 reason `outside the zone walls: <path>`. `/` is a separator everywhere, `\` only on Windows.
@@ -272,11 +282,11 @@ pub enum FilesError {
 `Exists { path, folder: true }` for a folder at a Create or batch Move destination (a symlink to a folder is not one).
 Display is "PATH already exists" when `folder` is false and "PATH already exists as a folder" when it is true.
 
-`FilesError::is_outside_root(&self) -> bool` is true for a `Refused` whose reason starts with
-`outside the repository root: ` (the reason the `_within` forms, `check_target` and `resolve_path` give for a path
-outside the root, followed by the path relative to the root when it is absolute under it, else as given; either way
-with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an absolute path outside
-the root keeps its "\" separators)), and false for every other error, including every other `Refused`.
+`FilesError::is_outside_root(&self) -> bool` is true for a `Refused` whose reason starts with `outside the repository
+root: ` (the reason the `_within` forms, `check_target` and `resolve_path` give for a path outside the root, followed by
+the path relative to the root, or else to the canonical root, when it is absolute under it, else as given; either way
+with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an absolute path outside the
+root keeps its "\" separators)), and false for every other error, including every other `Refused`.
 
 `FilesError::refused(path, reason)` builds `Refused { path, reason }`.
 

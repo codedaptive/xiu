@@ -16,7 +16,9 @@ pub(crate) mod create_link_within;
 mod delete_file;
 mod delete_file_within;
 pub(crate) mod found_at;
+pub(crate) mod link_text_location;
 pub(crate) mod link_unsupported;
+pub(crate) mod locate;
 pub(crate) mod missing_folders;
 pub(crate) mod outside_root;
 #[cfg(test)]
@@ -27,7 +29,7 @@ mod resolve_path;
 pub(crate) mod resolve_target;
 mod target_op;
 pub(crate) mod under_a_file;
-mod write_atomic;
+pub(crate) mod write_atomic;
 pub(crate) mod write_atomic_made;
 mod write_atomic_within;
 pub(crate) mod write_temp;
