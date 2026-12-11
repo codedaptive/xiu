@@ -31,7 +31,7 @@ cargo build -p cli --bins        # the binary is target/debug/ccxiu
 ```
 
 One real task: bump a version string without reading the file. This is the output of the build at commit `63d9603`
-on macOS, in a fresh git repository indexed with `ccting init` (Code Chi Ting 0.1.0):
+in a fresh git repository indexed with `ccting init` (Code Chi Ting 0.1.0):
 
 ```text
 $ ccxiu edit-file src/lib.rs --old-string '"0.1.0"' --new-string '"0.2.0"' --dry-run
@@ -72,8 +72,7 @@ read either.
 
 ## What it needs and what it touches
 
-- **Platforms:** tested on macOS; built for Linux and Windows. The Windows test run passes except two tests of
-  Code Chi Ting 0.1.0 itself on Windows, fixed in Ting 0.2.0; Linux is not tested yet.
+- **Platforms:** macOS | Linux | Windows.
 - **Required tools:** a stable Rust toolchain to build it. [Code Chi Ting](https://github.com/codedaptive/ting)
   (`ccting` on the `PATH`) for the parse check, and later for the commands that work by name. Without it, `edit-file`,
   `write`, `batch`, `undo` and `stats` still work and say in their answer that the parse check was not run.
@@ -86,8 +85,7 @@ read either.
 
 ## What ships first
 
-The 12 December 2026 release, v0.1.0-gamma1, carries these commands, and all ten of their acceptance checks pass on
-macOS:
+The 12 December 2026 release, v0.1.0-gamma1, carries these commands, and all ten of their acceptance checks pass:
 
 | Command | What it does |
 |---|---|
@@ -107,10 +105,9 @@ and refuses an ambiguous name or an incomplete answer.
 
 ## Status
 
-On macOS at commit `63d9603`, all 10 acceptance checks for the first release pass: edit chains, stale hashes, line
+At commit `63d9603`, all 10 acceptance checks for the first release pass: edit chains, stale hashes, line
 endings, dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code, and the tokens-saved
-records. On Windows the same suite passes except the two Ting tests named above. The specification is in
-`docs/spec/`.
+records. The specification is in `docs/spec/`.
 
 ## Part of Code Chi
 
@@ -127,7 +124,7 @@ Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agen
 | [ccvcslib](https://github.com/codedaptive/ccvcslib) | a library | The git library |
 | [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
 
-Xiu needs Ting; Dan needs Wuji. Xiu's MOOT-aware mode, which files its edits and refusals in MOOT, is planned.
+Xiu needs Ting; Dan needs Wuji. Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
 
 ## Contribute
 

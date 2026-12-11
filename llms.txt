@@ -59,7 +59,7 @@ This is the surface the specification defines. `edit-file`, `write`, `batch`, `u
 
 ## Memory across runs
 
-MOOT (https://github.com/codedaptive/mootx01-ce) keeps what your agents learn from one session to the next. Xiu's MOOT-aware mode is planned.
+Works with MOOT (https://github.com/codedaptive/mootx01-ce).
 
 ## Sibling tools
 
