@@ -1,4 +1,4 @@
-//! The zone-walls check: the one place the CODETEAM_ZONE_WALLS format and its refusal text live.
+//! The zone-walls check: the CODETEAM_ZONE_WALLS format and its refusal text, for the `_within` writes and callers.
 
 use crate::FilesError;
 use std::path::PathBuf;

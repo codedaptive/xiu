@@ -43,7 +43,7 @@ fn locate(full: &Path, path: &Path) -> Result<PathBuf, FilesError> {
     let (Some(parent), Some(name)) = (full.parent(), full.file_name()) else {
         return Err(refused(path, "has no file name".to_string()));
     };
-    // Only a missing ancestor chain reaches past the root, which exists, so nothing found is outside it.
+    // Ancestors end at the filesystem root, which exists, so one is found; check_inside holds the result to the root.
     let Some((mut location, rest)) = parent
         .ancestors()
         .find_map(|ancestor| Some((fs::canonicalize(ancestor).ok()?, parent.strip_prefix(ancestor).ok()?)))
