@@ -10,7 +10,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 /// The parent folders `target` (resolve_target's answer for `path`) is missing, absolute and shallowest first:
-/// Refused "is under a file, not a folder" when a parent is a file or a symlink, and for Write and Create Refused
+/// Refused "is under a file, not a folder" when a parent is a file, and for Write and Create Refused
 /// when a folder they would make lies outside the walls. A parent that cannot be read for another reason is a Disk
 /// error. A folder to make that is not under the canonical root is Refused "outside the repository root", which
 /// cannot happen: resolve_target placed the target under the root. Every answer names `path`, except the Disk error
