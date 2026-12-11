@@ -1,4 +1,4 @@
-use super::{answer_text, Answer, FileChange, Outcome, Recovered};
+use super::{answer_text, Answer, FileChange, Kept, Outcome, Recovered};
 use crate::args::Verb;
 use edits::LinesChanged;
 use files::Eol;
@@ -12,6 +12,7 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         reason: None,
         candidates: Vec::new(),
         recovered: Vec::new(),
+        kept: Vec::new(),
         next: "do this".to_string(),
         tokens_saved: 0,
         repeated: false,
@@ -46,6 +47,7 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
             Recovered { batch_id: "old".to_string(), planned: false },
             Recovered { batch_id: "older".to_string(), planned: true },
         ],
+        kept: vec![Kept { batch_id: "far".to_string(), paths: vec!["other/y.rs".to_string(), "z.md".to_string()] }],
         ..bare(Verb::Move, Outcome::Written)
     };
     let rows = [
@@ -56,7 +58,7 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
             Some("[ccxiu] saved"),
             "move: written\nfile a/x.rs h1\nfile b.rs\nbatch_id: b1\nreason: why\ncandidate: a.rs::f\n\
              candidate: b.rs::f\nrecovered: batch old undone\nrecovered: batch older would be undone\n\
-             [ccxiu] saved\nnext: do this\n",
+             kept: batch far outside the walls: other/y.rs z.md\n[ccxiu] saved\nnext: do this\n",
         ),
     ];
     for (answer, line, expected) in rows {

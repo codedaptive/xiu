@@ -42,6 +42,7 @@ fn file_answer_fills_the_answer_with_the_outcomes_next_step() {
             reason: reason.clone(),
             candidates: Vec::new(),
             recovered: Vec::new(),
+            kept: Vec::new(),
             next: next_step(outcome).to_string(),
             tokens_saved: 0,
             repeated: false,

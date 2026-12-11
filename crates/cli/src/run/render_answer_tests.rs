@@ -12,6 +12,7 @@ fn unavailable() -> Answer {
         reason: Some("why".to_string()),
         candidates: Vec::new(),
         recovered: Vec::new(),
+        kept: Vec::new(),
         next: "retry".to_string(),
         tokens_saved: 0,
         repeated: false,

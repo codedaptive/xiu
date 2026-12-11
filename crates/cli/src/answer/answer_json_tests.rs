@@ -1,4 +1,4 @@
-use super::{answer_json, Answer, FileChange, Outcome, Recovered};
+use super::{answer_json, Answer, FileChange, Kept, Outcome, Recovered};
 use crate::args::Verb;
 use edits::LinesChanged;
 use files::Eol;
@@ -13,6 +13,7 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         reason: None,
         candidates: Vec::new(),
         recovered: Vec::new(),
+        kept: Vec::new(),
         next: "n".to_string(),
         tokens_saved: 0,
         repeated: false,
@@ -55,6 +56,7 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
             Recovered { batch_id: "old".to_string(), planned: false },
             Recovered { batch_id: "older".to_string(), planned: true },
         ],
+        kept: vec![Kept { batch_id: "far".to_string(), paths: vec!["other/y.rs".to_string(), "z.md".to_string()] }],
         tokens_saved: 42,
         repeated: false,
         ..bare(Verb::EditFile, Outcome::Written)
@@ -82,6 +84,7 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
                     {"batch_id": "old", "action": "undone"},
                     {"batch_id": "older", "action": "would be undone"}
                 ],
+                "kept": [{"batch_id": "far", "paths": ["other/y.rs", "z.md"]}],
                 "next": "n", "tokens_saved": 42
             }),
         ),

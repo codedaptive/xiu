@@ -65,6 +65,7 @@ fn count_savings(case: Case) {
         reason: None,
         candidates: vec![],
         recovered: Vec::new(),
+        kept: Vec::new(),
         next: String::new(),
         tokens_saved: 0,
         repeated: matches!(case, Case::Repeated),
