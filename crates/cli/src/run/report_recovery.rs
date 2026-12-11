@@ -1,4 +1,5 @@
 use crate::answer::{ting_catch_up, Answer, Kept, Outcome, Recovered};
+use crate::file_verbs::slashed_path;
 use edits::{tell_ting, TingClient};
 use std::path::Path;
 
@@ -30,7 +31,7 @@ pub fn report_recovery(
         .iter()
         .map(|record| Kept {
             batch_id: record.batch_id.clone(),
-            paths: record.paths.iter().map(|path| slash_joined(path)).collect(),
+            paths: record.paths.iter().map(|path| slashed_path(path)).collect(),
         })
         .collect();
     if !dry_run {
@@ -44,7 +45,7 @@ pub fn report_recovery(
 fn tell_restored(answer: &mut Answer, records: &[files::Recovered], repo: &Path, ting: &dyn TingClient) {
     let mut paths = Vec::new();
     for path in records.iter().flat_map(|record| &record.files) {
-        push_once(&mut paths, slash_joined(path));
+        push_once(&mut paths, slashed_path(path));
     }
     let changed: Vec<&str> = paths.iter().map(String::as_str).collect();
     let Some(note) = tell_ting(ting, repo, &changed) else {
@@ -71,10 +72,6 @@ fn then(first: &str, step: String) -> String {
         return step;
     }
     format!("{first}; {step}")
-}
-
-fn slash_joined(path: &Path) -> String {
-    path.iter().map(|part| part.to_string_lossy()).collect::<Vec<_>>().join("/")
 }
 
 fn push_once(paths: &mut Vec<String>, path: String) {
