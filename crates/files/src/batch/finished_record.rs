@@ -1,7 +1,7 @@
 //! finished_record: a batch's done record, while every path it changed still holds what the batch left there.
 
 use super::read_held_record;
-use crate::record::{current_hash, record_path, record_sides, BatchRecord, BatchState};
+use crate::record::{record_path, record_sides, side_hash, BatchRecord, BatchState};
 use crate::walls::Fence;
 use crate::FilesError;
 use std::path::Path;
@@ -21,7 +21,7 @@ pub(crate) fn finished_record(
         return Ok(None);
     }
     for side in record_sides(&record)? {
-        if current_hash(&root.join(&side.path))? != side.new_hash {
+        if side_hash(root, &side)? != side.new_hash {
             return Ok(None);
         }
     }

@@ -1,9 +1,10 @@
-//! Writing a file whole or not at all, creating one without clobbering, and deleting one; the `_within` forms first
-//! resolve a symlink and check the root and the zone walls.
+//! Writing a file whole or not at all, creating one or a symlink without clobbering, and deleting one; the
+//! `_within` forms first resolve a symlink and check the root and the zone walls.
 
 mod create_atomic;
 pub(crate) mod create_atomic_with;
 mod create_atomic_within;
+pub(crate) mod create_link;
 mod delete_file;
 mod delete_file_within;
 pub(crate) mod resolve_target;

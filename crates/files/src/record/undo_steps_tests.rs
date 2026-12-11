@@ -12,6 +12,8 @@ fn side(path: &str, old_hash: Option<&str>, new_hash: Option<&str>, old_bytes: O
         old_hash: old_hash.map(str::to_string),
         new_hash: new_hash.map(str::to_string),
         old_bytes: old_bytes.map(<[u8]>::to_vec),
+        link: None,
+        link_hashed: false,
     }
 }
 
@@ -30,7 +32,8 @@ fn undo_steps_cases() {
             side("w", Some("w0"), Some("w1"), Some(b"W")),
         ]
     };
-    let cases: [Case; 4] = [
+    let cases: [Case; 5] = [
+        ("link restored before delete", &[("b", "ha"), ("u", "u0"), ("w", "w0"), ("a", "ha")], Ok(&["link", "b"])),
         // u is at its new hash too, but that is also its old hash: dropped, not rewritten.
         ("all at new: writes back first, unchanged u dropped", &[("b", "ha"), ("c", "hc"), ("u", "u0"), ("w", "w1")], Ok(&["a", "w", "b", "c"])),
         ("all at old: nothing to do", &[("a", "ha"), ("u", "u0"), ("w", "w0")], Ok(&[])),
@@ -41,9 +44,16 @@ fn undo_steps_cases() {
         let disk: HashMap<&Path, String> =
             disk.iter().map(|(path, hash)| (Path::new(*path), hash.to_string())).collect();
         let mut observed = Vec::new();
-        let outcome = undo_steps(sides(), |path| {
-            observed.push(path.to_path_buf());
-            Ok(disk.get(path).cloned())
+        let mut input = sides();
+        if name == "link restored before delete" {
+            let mut link = side("link", Some("hl"), None, None);
+            link.link = Some("target".into());
+            link.link_hashed = true;
+            input.push(link);
+        }
+        let outcome = undo_steps(input, |side| {
+            observed.push(side.path.clone());
+            Ok(disk.get(side.path.as_path()).cloned())
         });
         let outcome = match outcome {
             Ok(steps) => Ok(steps.iter().map(|side| side.path.to_string_lossy().into_owned()).collect::<Vec<_>>()),
@@ -54,6 +64,8 @@ fn undo_steps_cases() {
         };
         let expected = expected.map(|paths| paths.iter().map(|path| path.to_string()).collect()).map_err(str::to_string);
         assert_eq!(outcome, expected, "{name}");
-        assert_eq!(observed, ["a", "b", "c", "u", "w"].map(PathBuf::from), "{name}: every side observed");
+        let mut expected_observed = vec!["a", "b", "c", "u", "w"];
+        if name == "link restored before delete" { expected_observed.push("link"); }
+        assert_eq!(observed, expected_observed.into_iter().map(PathBuf::from).collect::<Vec<_>>(), "{name}: every side observed");
     }
 }

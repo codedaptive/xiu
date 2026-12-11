@@ -19,6 +19,7 @@ fn file(op: RecordOp, path: &str, destination: Option<&str>, old: bool, new_hash
         old_content: old.then(|| "6f6c640a".to_string()),
         old_hash: old.then(|| OLD.to_string()),
         new_hash: new_hash.map(str::to_string),
+        link: None,
     }
 }
 

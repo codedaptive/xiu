@@ -25,6 +25,7 @@ fn recover_record_cases() {
             old_content: Some("6f6c640a".to_string()),
             old_hash: Some(OLD.to_string()),
             new_hash: None,
+            link: None,
         }],
     };
     let killed = [None, Some("old\n"), Some("tmp"), Some("tmp"), Some("{}")];
