@@ -2,7 +2,7 @@ use super::notify_changed;
 use edits::TingClient;
 use std::cell::RefCell;
 use std::path::Path;
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, RefusedPath, TingError};
+use ting::{ChangedAnswer, ParseCheckAnswer, Part, RefusedPath, SymbolAnswer, TingError};
 
 /// A Ting that answers part A or not, gives one `changed` answer, and records each `changed` call's paths.
 struct FakeTing {
@@ -23,6 +23,10 @@ impl TingClient for FakeTing {
     fn changed(&self, _repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError> {
         self.calls.borrow_mut().push(paths.iter().map(|path| path.to_string()).collect());
         self.changed.clone()
+    }
+
+    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
+        Err(TingError::NotAvailable)
     }
 }
 
