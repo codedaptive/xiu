@@ -43,17 +43,15 @@ pub(crate) fn locate(root: &Path, canonical_root: &Path, path: &Path) -> Result<
             (Component::CurDir, _) => {}
             (Component::Normal(part), true) => location.push(part),
             (_, true) => return Err(FilesError::refused(path, "climbs out of its folder with \"..\"")),
-            // Only a ".." at the canonical root itself takes a canonical location from inside the root to outside.
             (Component::ParentDir, false) if location == canonical_root => {
                 return Err(outside_root(root, canonical_root, path));
             }
-            // The location is a canonical folder, so dropping its last part is where the OS would take "..".
             (Component::ParentDir, false) => {
                 location.pop();
             }
             (Component::Normal(part), false) => {
-                let spelled = spelled.as_deref();
-                (location, stopped) = descend(root, canonical_root, path, &location, &location.join(part), spelled)?;
+                (location, stopped) =
+                    descend(root, canonical_root, path, &location, &location.join(part), spelled.as_deref())?;
             }
             (other, false) => location.push(other),
         }
