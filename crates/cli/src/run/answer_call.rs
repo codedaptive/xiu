@@ -6,25 +6,27 @@ use crate::file_verbs::{run_edit_file, run_write};
 use edits::TingClient;
 use std::path::Path;
 
-/// Answers one command in the repository `repo`. The usage checks run first (`check_call`), so a call that cannot
-/// be read is a usage error and changes nothing, recovery included. Then recovery: every batch a killed run left
-/// pending is undone (under `--dry-run`, only checked); a record it must refuse answers the command instead. Then
-/// the command runs, and its answer reports the recovery (`report_recovery`: the batches listed in `recovered`,
-/// and Ting told of the files put back). A symbol command answers `unavailable` while `ting` does not answer the
-/// part it needs.
-pub fn answer_call(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Result<Answer, UsageError> {
+/// Answers one command in the repository `repo` inside the zone `walls`. The usage checks run first (`check_call`),
+/// so a call that cannot be read is a usage error and changes nothing, recovery included. Then recovery: every batch
+/// a killed run left pending is undone (under `--dry-run`, only checked); when recovery stops (a record it must
+/// refuse, or a disk failure), the stop answers the command instead and the command does not run. Either answer
+/// reports the recovery (`report_recovery`: the batches undone before any stop listed in `recovered`, and Ting told
+/// of the files put back). A symbol command answers `unavailable` while `ting` does not answer the part it needs.
+pub fn answer_call(
+    call: &VerbCall,
+    repo: &Path,
+    walls: Option<&str>,
+    ting: &dyn TingClient,
+) -> Result<Answer, UsageError> {
     let checked = check_call(call, ting)?;
-    let records = match run_recovery(call.verb, repo, call.dry_run) {
-        Ok(records) => records,
-        Err(answer) => return Ok(*answer),
-    };
-    let mut answer = match checked {
+    let (records, stop) = run_recovery(call.verb, repo, walls, call.dry_run);
+    let mut answer = stop.unwrap_or_else(|| match checked {
         CheckedCall::EditFile(request) => run_edit_file(&request, repo, ting),
         CheckedCall::Write(request) => run_write(&request, repo, ting),
-        CheckedCall::Batch(requests) => run_batch(call, &requests, repo, ting),
-        CheckedCall::Undo => run_undo(call, repo, ting),
+        CheckedCall::Batch(requests) => run_batch(call, &requests, repo, walls, ting),
+        CheckedCall::Undo => run_undo(call, repo, walls, ting),
         CheckedCall::Unavailable => ting_unavailable(call.verb),
-    };
+    });
     report_recovery(&mut answer, &records, call.dry_run, repo, ting);
     Ok(answer)
 }

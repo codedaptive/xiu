@@ -46,10 +46,13 @@ fn answer_call_answers_symbol_verbs_unavailable_without_ting() {
         (Verb::Inline, unavailable("inline")),
         (Verb::Delete, unavailable("delete")),
     ];
+    // The `_within` recovery canonicalises the repository, so the call needs a real (empty) folder.
+    let repo = std::env::temp_dir().join(format!("xiu-answer-call-{}", std::process::id()));
+    std::fs::create_dir(&repo).unwrap();
     for (verb, want) in rows {
         let call = VerbCall { verb, dry_run: false, args: serde_json::Map::new() };
-        let answer = answer_call(&call, Path::new("/nowhere"), &NoTing)
-            .unwrap_or_else(|error| panic!("{verb:?}: {error:?}"));
+        let answer = answer_call(&call, &repo, None, &NoTing).unwrap_or_else(|error| panic!("{verb:?}: {error:?}"));
         assert_eq!((answer.outcome, answer.reason.unwrap_or_default(), answer.recovered.len()), want, "{verb:?}");
     }
+    std::fs::remove_dir(&repo).unwrap();
 }
