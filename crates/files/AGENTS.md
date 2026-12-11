@@ -8,10 +8,10 @@ Every product file in `src/` holds one public symbol. Its pure tests sit in a si
 touch the disk sit in `src/integration/`, the lib's `integration::` group.
 
 Atomic writes go through `write_temp`: a temp file in the target's folder, flushed then `sync_all`, then a rename
-(`write_atomic`) or a hard link (`create_atomic`). Never write a target in place.
+(`write_atomic_within`) or a hard link (`create_atomic_within`). Never write a target in place.
 
-New callers use the `_within` forms with root and walls from the caller. The old forms stay only until edits, cli and
-refactor move.
+The write and batch surface is the `_within` forms, which take root and walls from the caller, plus `done_changes`,
+which stays unfenced until cli moves to `done_changes_within`.
 
 Its public API is in `crates/files/INTERFACE.md`.
 

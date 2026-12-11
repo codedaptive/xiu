@@ -5,7 +5,8 @@ use crate::FilesError;
 use std::fs;
 use std::path::Path;
 
-/// The no-clobber create behind create_atomic_made and the batch's record and apply steps, with no checks of its own.
+/// The no-clobber create behind create_atomic_made and the batch's record and apply steps, with no root, walls or
+/// symlink checks of its own.
 pub(crate) fn create_atomic(path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
     create_atomic_with(path, bytes, |temp| fs::remove_file(temp))
 }

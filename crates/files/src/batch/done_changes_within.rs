@@ -11,8 +11,8 @@ use std::path::Path;
 /// The same shape as done_changes: Ok(None) when the batch has no done record or a file it changed no longer holds
 /// what the batch left; otherwise the changes in record order, a Move as two entries (see file_changes). The record
 /// is read from `.xiu/batches` held to the root. Every path it names is resolved against the root, then `walls`,
-/// before any file is read, so a path outside them, or one through a dangling or outward link, is Refused even when
-/// an earlier file would already have answered None. An error names its path relative to `root`.
+/// before any side is read or hashed, so a path outside them, or one through a dangling or outward link, is Refused
+/// even when an earlier file would already have answered None. An error names its path relative to `root`.
 pub fn done_changes_within(
     root: &Path,
     walls: Option<&str>,
