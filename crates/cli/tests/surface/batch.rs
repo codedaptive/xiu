@@ -324,6 +324,88 @@ batch_destination_folders_rows! {
     #[cfg(unix)] batch_destination_folders_ting_dry_run => ("ting", true),
 }
 
+fn batch_destination_links(row: &str, dry_run: bool) {
+    let s = Scratch::new();
+    let parent = s.repo.parent().unwrap();
+    fs::write(s.repo.join("b.txt"), "bee\n").unwrap();
+    let (destination, code, outcome, expected) = match row {
+        #[cfg(unix)]
+        "link_out" => {
+            let target = parent.join("outside.txt");
+            fs::write(&target, "outside\n").unwrap();
+            std::os::unix::fs::symlink(target, s.repo.join("dest-link")).unwrap();
+            ("dest-link", 1, "refused", "dest-link already exists".to_string())
+        }
+        #[cfg(unix)]
+        "link_dangling" => {
+            std::os::unix::fs::symlink(s.repo.join("missing"), s.repo.join("dest-link")).unwrap();
+            ("dest-link", 1, "refused", "dest-link already exists".to_string())
+        }
+        #[cfg(unix)]
+        "folder_link_text_out" => {
+            std::os::unix::fs::symlink(parent.join("missing-dir"), s.repo.join("gone")).unwrap();
+            ("gone/x.txt", 1, "refused", "item 0: `gone/x.txt` leads out of the repository.".to_string())
+        }
+        #[cfg(unix)]
+        "folder_link_text_inside" => {
+            std::os::unix::fs::symlink(s.repo.join("missing-dir"), s.repo.join("gone")).unwrap();
+            ("gone/x.txt", 1, "refused", "item 0: gone/x.txt: is under a dangling symlink: gone".to_string())
+        }
+        "under_file_after_stale" => {
+            fs::write(s.repo.join("plain"), "plain\n").unwrap();
+            ("plain/x.rs", 4, "stale", format!("missing.txt has changed: expected {}, found absent", "a".repeat(64)))
+        }
+        _ => unreachable!(),
+    };
+    let moved = json!({"op":"move_file", "path":"b.txt", "destination":destination});
+    let items = if row == "under_file_after_stale" {
+        json!([{"op":"delete_file", "path":"missing.txt", "expected_hash":"a".repeat(64)}, moved])
+    } else {
+        json!([moved])
+    }.to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let text = answer(&invoke(&s, &args), code, outcome, row);
+    assert_eq!(fs::read(s.repo.join("b.txt")).unwrap(), b"bee\n", "{row}");
+    #[cfg(unix)]
+    match row {
+        "link_out" => {
+            assert_eq!(fs::read(parent.join("outside.txt")).unwrap(), b"outside\n", "{row}");
+            assert_eq!(fs::read_link(s.repo.join(destination)).unwrap(), parent.join("outside.txt"), "{row}");
+        }
+        "link_dangling" => assert_eq!(fs::read_link(s.repo.join(destination)).unwrap(), s.repo.join("missing"), "{row}"),
+        _ => assert!(fs::symlink_metadata(s.repo.join(destination)).is_err(), "{row}: destination created"),
+    }
+    #[cfg(not(unix))]
+    assert!(fs::symlink_metadata(s.repo.join(destination)).is_err(), "{row}: destination created");
+    assert!(!s.repo.join("missing").exists(), "{row}");
+    assert!(!parent.join("missing-dir").exists(), "{row}");
+    let records = s.repo.join(".xiu/batches");
+    if records.exists() {
+        assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{row}");
+    }
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert_eq!(reason, expected, "{row}");
+}
+
+macro_rules! batch_destination_links_rows {
+    ($($(#[$attr:meta])* $name:ident => ($row:literal, $dry_run:literal)),* $(,)?) => {
+        $($(#[$attr])* #[test] fn $name() { batch_destination_links($row, $dry_run); })*
+    };
+}
+batch_destination_links_rows! {
+    #[cfg(unix)] batch_destination_links_out => ("link_out", false),
+    #[cfg(unix)] batch_destination_links_out_dry_run => ("link_out", true),
+    #[cfg(unix)] batch_destination_links_dangling => ("link_dangling", false),
+    #[cfg(unix)] batch_destination_links_dangling_dry_run => ("link_dangling", true),
+    #[cfg(unix)] batch_destination_links_folder_text_out => ("folder_link_text_out", false),
+    #[cfg(unix)] batch_destination_links_folder_text_out_dry_run => ("folder_link_text_out", true),
+    #[cfg(unix)] batch_destination_links_folder_text_inside => ("folder_link_text_inside", false),
+    #[cfg(unix)] batch_destination_links_folder_text_inside_dry_run => ("folder_link_text_inside", true),
+    batch_destination_links_under_file_after_stale => ("under_file_after_stale", false),
+    batch_destination_links_under_file_after_stale_dry_run => ("under_file_after_stale", true),
+}
+
 #[cfg(unix)]
 #[test]
 fn batch_delete_outward_link() {
