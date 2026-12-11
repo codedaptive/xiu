@@ -31,6 +31,7 @@ pub(super) fn rows() -> Vec<Row> {
         Row { name: "dangling final link", setup: |root, _| { symlink(root.join("in/missing"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: None, answers: [DANGLING, Exists(" already exists"), Ok] },
         Row { name: "missing path without walls", setup: |_, _| {}, path: "in/missing", absolute: false, walls: None, answers: [Ok, Ok, Missing] },
         Row { name: "missing parent", setup: |_, _| {}, path: "in/a/b/new", absolute: false, walls: Some("in"), answers: [Ok, Ok, Missing] },
+        Row { name: "missing parent above the walls", setup: |_, _| {}, path: "in/x/y/a/new", absolute: false, walls: Some("in/x/y"), answers: [RefusedExact("outside the zone walls: in/x"), RefusedExact("outside the zone walls: in/x"), Missing] },
         #[cfg(unix)]
         Row { name: "missing parent under link out of walls", setup: |root, _| { symlink(root.join("out"), root.join("in/dir")).unwrap(); }, path: "in/dir/a/new", absolute: false, walls: Some("in"), answers: [WALLS, WALLS, WALLS] },
         #[cfg(unix)]
