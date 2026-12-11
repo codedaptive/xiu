@@ -6,8 +6,9 @@ use files::read_current;
 use std::path::Path;
 
 /// `edit-file` in the repository `repo`, on a request already read (`check_call`): resolves the path, reads the
-/// file, has the edits crate plan the edit (its parse check through `ting` included) and commits it.
-pub fn run_edit_file(request: &EditFileRequest, repo: &Path, ting: &dyn TingClient) -> Answer {
+/// file, has the edits crate plan the edit (its parse check through `ting` included) and commits it inside the zone
+/// `walls`.
+pub fn run_edit_file(request: &EditFileRequest, repo: &Path, walls: Option<&str>, ting: &dyn TingClient) -> Answer {
     let (path, target) = match resolve_repo_path(repo, &request.path) {
         Ok(resolved) => resolved,
         Err(reason) => return file_answer(Verb::EditFile, Outcome::Refused, Vec::new(), Some(reason)),
@@ -17,7 +18,7 @@ pub fn run_edit_file(request: &EditFileRequest, repo: &Path, ting: &dyn TingClie
         Err(error) => return file_answer(Verb::EditFile, Outcome::Failed, Vec::new(), Some(error.to_string())),
     };
     match plan_edit_file(repo, &path, request, current.as_deref(), ting) {
-        Ok(plan) => commit_planned(Verb::EditFile, plan, request.dry_run, repo, &target, ting),
+        Ok(plan) => commit_planned(Verb::EditFile, plan, request.dry_run, repo, walls, &target, ting),
         Err(refusal) => file_answer(Verb::EditFile, refusal.outcome.into(), Vec::new(), Some(refusal.reason)),
     }
 }
