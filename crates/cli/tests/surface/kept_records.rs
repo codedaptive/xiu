@@ -116,7 +116,7 @@ fn kept_overlap_refused_dangling() {
     let output = invoke(&s, true, &["write", "outside/dang/a.txt", "--content", "other\n"]);
     let value = answer(&output, 1, "refused");
     assert_kept(&value, &id, "outside/dang", true);
-    assert!(!s.repo.join("outside/missing/a.txt").exists());
+    assert!(!s.repo.join("missing/a.txt").exists());
     assert!(!s.repo.join("outside/dang/a.txt").exists());
     assert_record(&s, &id, &bytes);
 }

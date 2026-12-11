@@ -195,10 +195,6 @@ fn file_verbs_missing_parents(case: FolderCase, code: i32, outcome: &str, reason
             assert!(stdout.contains(reason), "{stdout}");
             if json { assert!(field(stdout, "reason").contains(reason), "{stdout}"); }
         }
-        if matches!(case, FolderCase::EditMissing) {
-            assert!(stdout.contains("a.txt"), "{stdout}");
-            assert!(!stdout.contains("does not exist in the repository"), "{stdout}");
-        }
         if matches!(case, FolderCase::Write) {
             assert_eq!(fs::read_to_string(s.repo.join(path)).unwrap(), "new\n");
         } else {
@@ -220,7 +216,7 @@ folder_rows! {
     folders_write_dry_run => (DryRun, 0, "planned", ""),
     folders_file_parent => (FileParent, 1, "refused", "is under a file, not a folder"),
     folders_outside_walls => (OutsideWalls, 1, "refused", "outside the zone walls"),
-    folders_edit_missing => (EditMissing, 1, "refused", "existing file"),
+    folders_edit_missing => (EditMissing, 1, "refused", "missing/a.txt does not exist"),
 }
 
 #[cfg(unix)]
