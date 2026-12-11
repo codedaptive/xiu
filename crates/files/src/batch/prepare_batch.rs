@@ -86,8 +86,10 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
 
 /// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash;
 /// a Write reads them at read_location followed through a symlink, a Delete or Move at the path's own location.
-/// A Delete or Move of a symlink reads the link's own target text instead and gives it to link_hash; the target is
-/// never read, so a dangling link counts as present. Off Unix such an item is Refused: its batch could not make the
+/// lstat decides what is there: a Delete or Move of a symlink reads the link's own target text instead and gives it
+/// to link_hash; the target is never read, so a dangling link counts as present. A regular file is hashed by its
+/// bytes, so one whose bytes match old_hash, "link:" and a text included, is that file; no match is Stale.
+/// Off Unix a symlink item is Refused: its batch could not make the
 /// link again to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with
 /// nothing at its path.
 fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Result<RecordFile, FilesError> {

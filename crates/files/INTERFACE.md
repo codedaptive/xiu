@@ -11,7 +11,8 @@ pub fn link_hash(text: &Path) -> String
 ```
 `hash_bytes` gives the SHA-256 in lowercase hex. `hash_file` hashes what `read_current` returns; a missing path is
 `Missing`. `link_hash` is the hash a caller passes as `old_hash` to delete or move a symlink: `hash_bytes` of `link:`
-and the link's target text as `read_link` gives it. A file holding just that text never matches it.
+and the link's target text as `read_link` gives it. No prefix is added to file hashes, so a regular file whose bytes
+are `link:` and that text has the same hash.
 
 ## Reads
 
@@ -113,7 +114,9 @@ pub fn recover(root: &Path) -> Result<Vec<Recovered>, FilesError>
 ```
 Paths are relative to `root`. `old_hash` is the hash the path must have now; `None` means it must be absent, and only a
 `Write` takes `None`. To delete or move a symlink, pass `old_hash = files::link_hash(read_link text)`; the target is
-never read, and a dangling link counts as present. A link-text hash given for a regular file is `Stale`. `Write` writes
+never read, and a dangling link counts as present. An `old_hash` is checked against what lstat finds at the path: a
+symlink gives `link_hash` of its target text, a regular file the hash of its bytes; if they differ it is `Stale`, and
+if a regular file's bytes match it is that file, taken and undone as that file. `Write` writes
 through a link, with the hash of the target's bytes. In the `_within` forms a Delete or Move is read at the link's own
 location.
 The batch id is `hash_bytes(canonical)`. `already_done` is true when nothing needed changing.
@@ -145,8 +148,9 @@ touched. A file already at its old hash is skipped, so undo is safe to repeat. A
 `Refused`. In the `_within` forms each file is read through its symlink, after holding it to the root and walls: a link
 out of the root or walls, or a dangling link, is `Refused` before anything is touched. Putting a file back still removes
 only the link itself. A side that was a symlink is put back as a link with its recorded text, never as a regular file
-and never by reading through it. Its hash is `link_hash` of its own text, taken without following it, so a dangling link
-counts as present; anything else at that path, a regular file included, is `Stale`. Off Unix, an undo that would put
+and never by reading through it. The record's `link` field makes the side a link side: lstat finds what is at the path,
+and a symlink gives `link_hash` of its own text, taken without following it, so a dangling link counts as present;
+a regular file there is `Stale`. A side with no `link` field is hashed by its bytes. Off Unix, an undo that would put
 back a link is `Refused` before any step. The deprecated forms read each file as written.
 
 `recover` undoes every `pending` record left by a kill. It removes the `.<name>.xiu-tmp-*` files beside every path a
