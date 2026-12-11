@@ -20,10 +20,11 @@ name without changing them, and refuse an ambiguous name or an incomplete answer
 
 ## First run
 
-There is no release to install until 12 December 2026, so today you build it from source (a stable Rust toolchain):
+There is no release to install until 12 December 2026, so today you build it from source on the `develop` branch,
+where the code is (a stable Rust toolchain):
 
 ```sh
-git clone https://github.com/codedaptive/xiu
+git clone -b develop https://github.com/codedaptive/xiu
 cd xiu
 cargo build -p cli --bins        # the binary is target/debug/ccxiu
 ```
@@ -64,14 +65,16 @@ To remove it, delete the `xiu` folder, and `~/.local/state/ccxiu` if you want it
   `edit-file`, `write`, `batch` (without symbol edits), `undo` and `stats` work without it, and say in their
   answer when the parse check was not run.
 - **Files it writes:** only the files you name, inside the repository; each write is atomic. A batch keeps its undo
-  record in `.xiu/batches/` in the repository.
+  record in `.xiu/batches/` in the repository, and writes `.xiu/.gitignore` (containing `*`) so git ignores the
+  folder.
 - **Network use:** none. It runs `ccting` on the same machine.
 - **Local records it keeps:** one line per writing call in `~/.local/state/ccxiu/savings.jsonl` (an estimate of the
   tokens saved, summed by `ccxiu stats`). Its settings, if you make any, are in `~/.config/ccxiu/config.toml`.
 
 ## What ships first
 
-The 12 December 2026 release carries the commands that pass their acceptance tests today:
+The 12 December 2026 release carries these commands. Their acceptance checks pass today, except the tokens-saved
+count that `stats` sums, which is being fixed (see [Status](#status)):
 
 | Command | What it does |
 |---|---|
