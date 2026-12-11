@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 
 /// The record is written `pending` before any file and rewritten `done` after the last, where it stays as the
 /// receipt undo reads. `XIU_TEST_STOP_AFTER=<n>` (tests only) exits the process with status 9 right after the n-th
-/// item is written, leaving the record pending as a kill would. The fence is passed down the whole chain.
+/// item is written, leaving the record pending as a kill would. The fence is passed to every step that reads or
+/// changes a repository file; the record itself is held to the root only.
 pub(crate) fn apply_fenced(
     root: &Path,
     fence: Fence<'_>,
