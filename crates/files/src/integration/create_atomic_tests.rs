@@ -23,7 +23,7 @@ fn create_atomic_outcomes() {
         }
         let outcome = match create_atomic(&target, b"new bytes\n") {
             Ok(()) => "created".to_string(),
-            Err(FilesError::Exists { path }) if path == target => "exists".to_string(),
+            Err(FilesError::Exists { path, folder: false }) if path == target => "exists".to_string(),
             Err(FilesError::Disk { path, action, .. }) if path == target => format!("disk {action}"),
             Err(other) => format!("{other:?}"),
         };

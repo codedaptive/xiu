@@ -109,8 +109,8 @@ fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Re
         return Err(FilesError::Missing { path: change.path.clone() });
     }
     if let Some(destination) = &change.destination {
-        if exists(&root.join(destination))? {
-            return Err(FilesError::exists(destination.clone()));
+        if let Some(folder) = exists(&root.join(destination))? {
+            return Err(FilesError::Exists { path: destination.clone(), folder });
         }
     }
     Ok(RecordFile {
@@ -136,11 +136,11 @@ fn read_old(path: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBu
     Ok((None, Some(text)))
 }
 
-/// A dangling symlink counts as existing: create_atomic would refuse it too.
-fn exists(path: &Path) -> Result<bool, FilesError> {
+/// None if nothing is there, else whether it is a folder (a link to one is not); a dangling link is something.
+fn exists(path: &Path) -> Result<Option<bool>, FilesError> {
     match std::fs::symlink_metadata(path) {
-        Ok(_) => Ok(true),
-        Err(source) if source.kind() == ErrorKind::NotFound => Ok(false),
+        Ok(metadata) => Ok(Some(metadata.is_dir())),
+        Err(source) if source.kind() == ErrorKind::NotFound => Ok(None),
         Err(source) => Err(disk_read(path, source)),
     }
 }

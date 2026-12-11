@@ -14,10 +14,11 @@ use std::path::{Path, PathBuf};
 ///
 /// After resolve_target's own answers: Refused "is under a file, not a folder" when a parent is a file;
 /// for Write and Create, Refused when a folder they would make lies outside the walls; for Write and Delete, Refused
-/// "is a folder" when a folder is at the target; for Create, Exists when anything is there, a folder or any symlink
-/// included; for Delete, Missing when nothing is there, missing parents included. A parent or target that cannot
-/// be read for another reason is a Disk error. Every answer names `path` as the caller gave it, except the Disk
-/// error on a `root` that cannot be canonicalised, which names `root`.
+/// "is a folder" when a folder is at the target; for Create, Exists when anything is there, a symlink included, with
+/// its folder flag set when it is a folder (a symlink to a folder is not one); for Delete, Missing when nothing is
+/// there, missing parents included. A parent or target that cannot be read for another reason is a Disk error. Every
+/// answer names `path` as the caller gave it, except the Disk error on a `root` that cannot be canonicalised, which
+/// names `root`.
 pub(crate) fn prepare_target(
     root: &Path,
     walls: Option<&str>,
@@ -28,6 +29,7 @@ pub(crate) fn prepare_target(
     let target = resolve_target(root, walls, path, op == TargetOp::Write)?;
     let missing = check_parents(root, walls, path, &target, op)?;
     match (op, fs::symlink_metadata(&target)) {
+        (TargetOp::Create, Ok(metadata)) if metadata.is_dir() => Err(FilesError::exists_folder(path)),
         (TargetOp::Create, Ok(_)) => Err(FilesError::exists(path)),
         (_, Ok(metadata)) if metadata.is_dir() => Err(FilesError::refused(path, "is a folder")),
         (TargetOp::Delete, Err(source)) if source.kind() == ErrorKind::NotFound => {

@@ -12,6 +12,6 @@ fn files_error_exists() {
     ];
     for (name, error, expected, message) in cases {
         assert_eq!(error.to_string(), message, "{name}");
-        assert!(matches!(error, FilesError::Exists { path } if path == expected), "{name}");
+        assert!(matches!(error, FilesError::Exists { path, folder: false } if path == expected), "{name}");
     }
 }

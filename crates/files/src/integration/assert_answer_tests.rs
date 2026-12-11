@@ -17,7 +17,7 @@ pub(super) fn assert_answer(
                     assert_eq!(actual, path, "{name} {op:?}: refusal path");
                     Shape::Refused(reason.clone())
                 }
-                FilesError::Exists { path: actual } => {
+                FilesError::Exists { path: actual, folder: _ } => {
                     assert_eq!(actual, path, "{name} {op:?}: exists path");
                     let display = error.to_string();
                     let prefix = path.display().to_string();

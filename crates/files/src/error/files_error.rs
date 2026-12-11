@@ -8,7 +8,8 @@ pub enum FilesError {
     /// The disk or file system failed; the cli maps it to exit 5. `action` is a verb phrase such as "write".
     Disk { path: PathBuf, action: &'static str, source: std::io::Error },
     /// Something was already at a path a create or a batch move was to fill; what was there is left as it was.
-    Exists { path: PathBuf },
+    /// `folder` is true when what was there is a folder.
+    Exists { path: PathBuf, folder: bool },
     /// The path does not exist.
     Missing { path: PathBuf },
     /// A file's hash is not the one given (cli exit 4). `None` means the file is absent.
@@ -24,7 +25,8 @@ impl fmt::Display for FilesError {
             Self::Disk { path, action, source } => {
                 write!(f, "could not {action} {}: {source}", path.display())
             }
-            Self::Exists { path } => write!(f, "{} already exists", path.display()),
+            Self::Exists { path, folder: false } => write!(f, "{} already exists", path.display()),
+            Self::Exists { path, folder: true } => write!(f, "{} already exists as a folder", path.display()),
             Self::Missing { path } => write!(f, "{} does not exist", path.display()),
             Self::Stale { path, expected, found } => write!(
                 f,

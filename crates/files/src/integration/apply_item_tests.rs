@@ -31,7 +31,9 @@ fn apply_item_cases() {
         fs::write(dir.path().join("a.txt"), "old\n").unwrap();
         let mut made = Vec::new();
         let outcome = apply_item(dir.path(), None, &item, old_bytes, None, &mut made).map_err(|error| match error {
-            FilesError::Exists { path } => format!("exists {}", path.strip_prefix(dir.path()).unwrap().display()),
+            FilesError::Exists { path, folder: false } => {
+                format!("exists {}", path.strip_prefix(dir.path()).unwrap().display())
+            }
             FilesError::Missing { path } => format!("missing {}", path.strip_prefix(dir.path()).unwrap().display()),
             other => format!("{other:?}"),
         });

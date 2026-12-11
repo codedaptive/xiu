@@ -36,7 +36,7 @@ pub(super) fn rows() -> Vec<Row> {
         Row { name: "missing parent under link out of walls", setup: |root, _| { symlink(root.join("out"), root.join("in/dir")).unwrap(); }, path: "in/dir/a/new", absolute: false, walls: Some("in"), answers: [WALLS, WALLS, WALLS] },
         #[cfg(unix)]
         Row { name: "missing parent under link out of root", setup: |root, outside| { symlink(outside, root.join("in/ext")).unwrap(); }, path: "in/ext/a/new", absolute: false, walls: None, answers: [RefusedExact("outside the repository root: in/ext/a/new"); 3] },
-        Row { name: "folder at path", setup: |root, _| { fs::create_dir(root.join("in/dir")).unwrap(); }, path: "in/dir", absolute: false, walls: Some("in"), answers: [RefusedExact("is a folder"), Exists(" already exists"), RefusedExact("is a folder")] },
+        Row { name: "folder at path", setup: |root, _| { fs::create_dir(root.join("in/dir")).unwrap(); }, path: "in/dir", absolute: false, walls: Some("in"), answers: [RefusedExact("is a folder"), Exists(" already exists as a folder"), RefusedExact("is a folder")] },
         #[cfg(unix)]
         Row { name: "link to a folder", setup: |root, _| { fs::create_dir(root.join("in/real")).unwrap(); symlink(root.join("in/real"), root.join("in/link")).unwrap(); }, path: "in/link", absolute: false, walls: Some("in"), answers: [RefusedExact("is a folder"), Exists(" already exists"), Ok] },
         Row { name: "parent is a file", setup: |root, _| { fs::write(root.join("in/plain"), b"old").unwrap(); }, path: "in/plain/new", absolute: false, walls: Some("in"), answers: [RefusedExact("is under a file, not a folder"); 3] },
