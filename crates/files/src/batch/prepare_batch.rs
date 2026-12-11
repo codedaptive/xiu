@@ -13,7 +13,8 @@ use std::path::{Path, PathBuf};
 
 /// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
 /// checked before the disk is read, so a refused path reads nothing. With a fence every path is also resolved
-/// against the root and walls before any record or file is read; the first refusal wins.
+/// against the root and walls before any record or file is read, and the repeat check reads each recorded side only
+/// after resolving it against the root and walls; the first refusal wins.
 pub(crate) fn prepare_batch(
     root: &Path,
     fence: Option<Fence<'_>>,
