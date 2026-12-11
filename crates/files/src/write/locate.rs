@@ -3,6 +3,7 @@
 //! It reads the disk, so it has no sibling unit test (rule 11): the target refusal rows and the resolve_path tests in
 //! src/integration answer for it.
 
+use super::climb_up::climb_up;
 use super::link_text_location::link_text_location;
 use super::outside_root::outside_root;
 use crate::error::slash_path;
@@ -43,12 +44,7 @@ pub(crate) fn locate(root: &Path, canonical_root: &Path, path: &Path) -> Result<
             (Component::CurDir, _) => {}
             (Component::Normal(part), true) => location.push(part),
             (_, true) => return Err(FilesError::refused(path, "climbs out of its folder with \"..\"")),
-            (Component::ParentDir, false) if location == canonical_root => {
-                return Err(outside_root(root, canonical_root, path));
-            }
-            (Component::ParentDir, false) => {
-                location.pop();
-            }
+            (Component::ParentDir, false) => climb_up(root, canonical_root, path, &mut location)?,
             (Component::Normal(part), false) => {
                 (location, stopped) =
                     descend(root, canonical_root, path, &location, &location.join(part), spelled.as_deref())?;
