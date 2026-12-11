@@ -41,6 +41,16 @@ batch::batch_move_two_under_file_dry_run
 batch::batch_move_under_file
 batch::batch_move_under_file_dry_run
 batch::batch_outside_the_walls
+batch::batch_pass_one_kept_then_bad
+batch::batch_pass_one_kept_then_bad_dry_run
+batch::batch_pass_one_nothing_read
+batch::batch_pass_one_nothing_read_dry_run
+batch::batch_pass_one_stale_then_walls
+batch::batch_pass_one_stale_then_walls_dry_run
+batch::batch_pass_one_ting
+batch::batch_pass_one_ting_dry_run
+batch::batch_pass_one_walls_then_kept
+batch::batch_pass_one_walls_then_kept_dry_run
 batch::batch_recovery_conflict
 batch::batch_recovery_dry_run
 batch::batch_recovery_writes

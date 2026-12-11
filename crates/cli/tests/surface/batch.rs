@@ -173,6 +173,108 @@ refused_target_rows! {
     batch_destination_above_walls_dry_run => ("destination_above_walls", true),
 }
 
+fn batch_pass_one(row: &str, dry_run: bool) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    fs::create_dir(s.repo.join("outside")).unwrap();
+    for path in ["a.txt", "inside/a.txt", "outside/out.txt"] {
+        fs::write(s.repo.join(path), b"old\n").unwrap();
+    }
+    let outside = s.repo.parent().unwrap().join("outside.txt");
+    fs::write(&outside, b"outside\n").unwrap();
+    let id = "1".repeat(64);
+    let record = s.repo.join(format!(".xiu/batches/{id}.json"));
+    let kept = matches!(row, "walls_then_kept" | "kept_then_bad");
+    let files = ["outside/out.txt", "inside/a.txt"].map(|path| json!({"op":"write", "path":path,
+        "destination":null, "old_content":"6f6c640a", "old_hash":sha256::sha256_hex(b"old\n"),
+        "new_hash":sha256::sha256_hex(b"new\n")}));
+    let bytes = json!({"batch_id":id, "state":"pending", "files":files}).to_string();
+    if kept {
+        fs::create_dir_all(record.parent().unwrap()).unwrap();
+        fs::write(&record, &bytes).unwrap();
+    }
+    let edit = json!({"op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new"});
+    let items = match row {
+        "stale_then_walls" => json!([{"op":"delete_file", "path":"inside/missing.txt", "expected_hash":"a".repeat(64)}, edit]),
+        "walls_then_kept" => json!([edit, {"op":"delete_file", "path":"inside/a.txt"}]),
+        "kept_then_bad" => json!([{"op":"delete_file", "path":"inside/a.txt"}, {"op":"delete_file", "path":"../outside.txt"}]),
+        #[cfg(unix)]
+        "ting" => json!([{"op":"edit", "symbol":"lib.rs::f", "old_source":"fn f() {}", "new_source":"fn f() { }"}, edit]),
+        #[cfg(unix)]
+        "nothing_read" => json!([{"op":"edit_file", "path":"inside/locked.txt", "old_string":"old", "new_string":"new"}, edit]),
+        _ => unreachable!(),
+    }.to_string();
+    let mut command = s.command();
+    command.env("CODETEAM_ZONE_WALLS", "inside");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if row == "ting" { s.fake_ting(&mut command, r#"{"parses":true}"#); }
+        if row == "nothing_read" {
+            let locked = s.repo.join("inside/locked.txt");
+            fs::write(&locked, b"old\n").unwrap();
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+            if fs::read(&locked).is_ok() {
+                fs::set_permissions(&locked, fs::Permissions::from_mode(0o644)).unwrap();
+                eprintln!("{row} skipped: the unreadable file is readable anyway (running as root)");
+                return;
+            }
+        }
+    }
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let output = command.arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
+    #[cfg(unix)]
+    if row == "nothing_read" {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(s.repo.join("inside/locked.txt"), fs::Permissions::from_mode(0o644)).unwrap();
+    }
+    let text = answer(&output, 1, "refused", row);
+    let value: Value = serde_json::from_str(&text).unwrap();
+    let reason = value["reason"].as_str().unwrap();
+    let item = if matches!(row, "walls_then_kept" | "kept_then_bad") { 0 } else { 1 };
+    assert!(reason.starts_with(&format!("item {item}: ")), "{row}: {reason}");
+    if row == "kept_then_bad" {
+        assert!(reason.contains(&format!("overlaps batch {id}")), "{row}: {reason}");
+        assert_eq!(value["next"], "recover it from a session without walls", "{row}");
+    } else {
+        assert!(reason.contains("outside the zone walls: a.txt"), "{row}: {reason}");
+    }
+    for path in ["a.txt", "inside/a.txt", "outside/out.txt"] {
+        assert_eq!(fs::read(s.repo.join(path)).unwrap(), b"old\n", "{row}: {path}");
+    }
+    assert_eq!(fs::read(outside).unwrap(), b"outside\n", "{row}");
+    assert!(!s.repo.join("inside/missing.txt").exists(), "{row}");
+    #[cfg(unix)]
+    if row == "nothing_read" { assert_eq!(fs::read(s.repo.join("inside/locked.txt")).unwrap(), b"old\n"); }
+    #[cfg(unix)]
+    if row == "ting" { assert!(!s.repo.parent().unwrap().join("ting-calls").exists(), "{row}"); }
+    if kept { assert_eq!(fs::read(&record).unwrap(), bytes.as_bytes(), "{row}"); }
+    if record.parent().unwrap().exists() {
+        let records: Vec<_> = fs::read_dir(record.parent().unwrap()).unwrap().map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "json")).collect();
+        assert_eq!(records, if kept { vec![record] } else { vec![] }, "{row}");
+    }
+}
+
+macro_rules! batch_pass_one_rows {
+    ($($(#[$attr:meta])* $name:ident => ($row:literal, $dry_run:literal)),* $(,)?) => {
+        $($(#[$attr])* #[test] fn $name() { batch_pass_one($row, $dry_run); })*
+    };
+}
+batch_pass_one_rows! {
+    batch_pass_one_stale_then_walls => ("stale_then_walls", false),
+    batch_pass_one_stale_then_walls_dry_run => ("stale_then_walls", true),
+    batch_pass_one_walls_then_kept => ("walls_then_kept", false),
+    batch_pass_one_walls_then_kept_dry_run => ("walls_then_kept", true),
+    batch_pass_one_kept_then_bad => ("kept_then_bad", false),
+    batch_pass_one_kept_then_bad_dry_run => ("kept_then_bad", true),
+    #[cfg(unix)] batch_pass_one_ting => ("ting", false),
+    #[cfg(unix)] batch_pass_one_ting_dry_run => ("ting", true),
+    #[cfg(unix)] batch_pass_one_nothing_read => ("nothing_read", false),
+    #[cfg(unix)] batch_pass_one_nothing_read_dry_run => ("nothing_read", true),
+}
+
 #[cfg(unix)]
 #[test]
 fn batch_delete_outward_link() {

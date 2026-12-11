@@ -1,5 +1,4 @@
 use super::{call_paths, CheckedCall};
-use crate::batch_verbs::BatchItemRequest;
 use edits::{EditFileRequest, WriteRequest};
 use std::path::PathBuf;
 
@@ -35,16 +34,9 @@ fn call_paths_names_each_path_the_command_works_on() {
         already_done: false,
     };
     let write = WriteRequest { path: "w/x.txt".to_string(), content: String::new(), base_hash: None, dry_run: false };
-    let batch = vec![
-        BatchItemRequest::Edit,
-        BatchItemRequest::EditFile(edit_file("e.txt")),
-        BatchItemRequest::MoveFile { path: "m.txt".to_string(), destination: "d/m.txt".to_string(), expected_hash: None },
-        BatchItemRequest::DeleteFile { path: "gone.txt".to_string(), expected_hash: None },
-    ];
     let rows: Vec<(&str, CheckedCall, Option<&files::BatchOutcome>, Vec<&str>)> = vec![
         ("write", CheckedCall::Write(write), None, vec!["w/x.txt"]),
         ("edit-file", CheckedCall::EditFile(edit_file("./a/../f.txt")), None, vec!["./a/../f.txt"]),
-        ("batch", CheckedCall::Batch(batch), None, vec!["e.txt", "m.txt", "d/m.txt", "gone.txt"]),
         ("undo", CheckedCall::Undo, Some(&undone), vec!["src/a.txt", "old/b.txt", "new/sub/b.txt"]),
         ("undo without a plan", CheckedCall::Undo, None, vec![]),
         ("unavailable", CheckedCall::Unavailable, None, vec![]),

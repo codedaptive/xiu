@@ -22,7 +22,7 @@ pub fn resolve_repo_parent(repo: &Path, path: &str) -> Result<(String, PathBuf),
     let Ok(parent) = std::fs::canonicalize(repo.join(folder)) else {
         return match files::resolve_path(&repo, None, &relative, false) {
             Ok(_) => Ok((slashed_path(&relative), plain_path(repo.join(&relative), cfg!(windows)))),
-            Err(FilesError::Refused { reason, .. }) if reason.starts_with("outside the repository root") => {
+            Err(error) if error.is_outside_root() => {
                 Err(format!("`{path}` leads out of the repository."))
             }
             Err(FilesError::Refused { reason, .. }) => Err(format!("`{path}` {reason}.")),
