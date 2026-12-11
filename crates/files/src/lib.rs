@@ -1,4 +1,4 @@
-//! The hash, reading a file's current bytes, atomic writes, line endings, file errors, and the batch record behind batches, recovery and undo.
+//! The hash, reading a file's current bytes, atomic writes, line endings, file errors, the zone-walls check, and the batch record behind batches, recovery and undo.
 
 mod batch;
 mod eol;
@@ -8,6 +8,7 @@ mod hash;
 mod integration;
 mod read;
 mod record;
+mod walls;
 mod write;
 
 pub use batch::{
@@ -19,4 +20,5 @@ pub use error::FilesError;
 pub use hash::{hash_bytes, hash_file};
 pub use read::read_current;
 pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
+pub use walls::check_walls;
 pub use write::{create_atomic, delete_file, write_atomic};
