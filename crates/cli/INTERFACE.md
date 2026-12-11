@@ -53,10 +53,10 @@ One answer per command. As JSON:
 | `ok` | true for `written` and `planned` |
 | `outcome` | `written`, `planned`, `refused`, `stale`, `unavailable` or `failed` |
 | `files` | always there; each `{path, old_hash?, new_hash?, lines_changed, eol?}` |
-| `batch_id` | when the change was written as a batch |
-| `reason` | why nothing was written; or, on a written or planned answer, a check that was not run, or Ting not told of the change, and why |
+| `batch_id` | the batch's id, on `batch` (written or planned) and on `undo` |
+| `reason` | why nothing was written; or, on a written or planned answer, a check that was not run, or Ting not told of the change, and why; the "Ting was not told" note can appear on any outcome after a recovery |
 | `candidates` | names the caller may have meant; only when there are some |
-| `recovered` | `{batch_id, action: "undone"}`: a batch a killed run left half-done, undone before this call |
+| `recovered` | a list with one `{batch_id, action}` per batch a killed run left half-done; `action` is "undone", or "would be undone" under `--dry-run`; the key is there only when the list is not empty. A call that fails a usage check (exit 2) recovers nothing and changes nothing |
 | `next` | the next step |
 | `tokens_saved` | the tokens this answer saved; 0 when nothing is counted |
 
@@ -64,7 +64,7 @@ One answer per command. As JSON:
 holds something.
 
 As text, one item per line: `<verb>: <outcome>`, then `file <path> <hash>` for each file (no hash when `new_hash` is
-absent), `batch_id: <id>`, `reason: <why>`, `candidate: <name>` for each, `recovered: batch <id> undone`, the
+absent), `batch_id: <id>`, `reason: <why>`, `candidate: <name>` for each, one `recovered: batch <id> undone` line per recovered batch (`would be undone` under `--dry-run`), the
 tokens-saved line, and last `next: <step>`.
 
 ## Exit codes
@@ -96,20 +96,30 @@ over an existing file that holds a line break also takes that file's ending.
 
 The edits crate sends the new content to Ting's parse check before any write, dry runs included, when Ting answers part A. A file that would not parse is refused (exit 1) with the first error's line and column as the edits crate reports them. If Ting is not reachable, fails, or has no parser for the file, the write goes ahead and `reason` says the parse check was not run. An answer from another folder's index is refused. After a good write the edits crate tells Ting of the change (A4). If Ting is not told, the write still stands, `reason` says Code Chi Ting was not told of the change (joined to any parse-check note with "; "), and the next line is `run ccting changed <path> once Code Chi Ting answers, or let its watcher catch up`.
 
+After a recovery that put files back, Ting is told once of the restored paths (not under `--dry-run`). If it is not told, `reason` says why, and the catch-up `run ccting changed <paths> …` is `next` on a written answer (restored paths, then the paths written) or follows the command's own `next` on any other answer.
+
 A write is atomic: `create` when `base_hash` is `absent`, replace otherwise. A disk failure is `failed` (exit 5).
 
 ## Commands not yet run
 
 The symbol commands: `edit` needs part A of Ting, `rename` and `delete` part B, `move` and `inline` part C. Each
-exits 3 when `ting::answers` is false for its part, and exits 2 "not in this build yet" when it is true. `batch` and
-`undo` exit 2 "not in this build yet".
+exits 3 when `ting::answers` is false for its part, and exits 2 "not in this build yet" when it is true.
+
+## batch and undo
+
+`batch` and `undo` run on the files crate's batch writer. Before each command that works in the repository, every
+batch a killed run left half-done is undone (`recovered`).
+
+Every item's paths are checked before the batch record is read: a path that leads out is refused (exit 1) with
+`item <n>: `, even when a record of the batch exists. A batch `edit` item exits 2 "not in this build yet" when Ting
+answers part A, and 3 when it does not.
 
 ## serve --mcp
 
 `ccxiu serve --mcp` speaks JSON-RPC 2.0 over stdio, one message per line, and ends when stdin ends (exit 5 if stdin or
 stdout fails). It answers `initialize`, `ping`, `tools/list` and `tools/call`; a message without an id gets no reply.
 
-The tools are `xiu_edit_file`, `xiu_write`, `xiu_edit`, `xiu_rename`, `xiu_move`, `xiu_inline`, `xiu_delete` and `xiu_stats`. Each
+The tools are `xiu_edit_file`, `xiu_write`, `xiu_edit`, `xiu_rename`, `xiu_move`, `xiu_inline`, `xiu_delete`, `xiu_batch`, `xiu_undo` and `xiu_stats`. Each
 takes its command's named arguments, the main arguments too, plus `dry_run`; `xiu_stats` takes `since`. A call answers `content` (the answer's
 JSON as text), `structuredContent` (the answer's JSON) and `isError`, true when the answer is not `ok`. `xiu_stats` answers `structuredContent` with the same JSON as `ccxiu stats --json`, and is never `isError`. An unknown tool,
 or arguments that fail the command's checks, answer error -32602. Unknown methods answer -32601 and text that is not
