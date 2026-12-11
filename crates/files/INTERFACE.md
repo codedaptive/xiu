@@ -128,14 +128,16 @@ checks under "The `_within` batch forms".
 - a path named twice in the batch is `Refused`.
 
 It then writes the record `.xiu/batches/<batch_id>.json` as `pending` (`.xiu/.gitignore` holds `*`), writes each item
-atomically, and sets the record to `done`. The done record is kept as the undo receipt. If an item fails, the files
-written so far are restored and the record is deleted; if that restore also fails, the record stays `pending` and the
-next `recover` undoes it. A repeat of a done batch whose files are all still at their new hashes writes nothing and
-gives `already_done: true`. In the `_within` forms the repeat check reads each recorded file through its symlink, after
-holding it to the root and walls: a link out of the root or walls, or a dangling link, is `Refused` before that file is
-read, and nothing is written; a side recorded as a link is looked at, never followed, so a dangling one counts as
-present. The deprecated forms and `done_changes` read each file as written. `plan_batch` and `apply_batch` answer a
-repeat with the caller's items' changes.
+atomically, and sets the record to `done`. The done record is kept as the undo receipt. When an item fails,
+`apply_batch_within` puts back what the batch wrote, then removes the empty folders the batch made, deepest first, and
+drops the record. A folder that already existed, or that is no longer empty, stays. If the put-back fails, the record
+stays `pending` and the next recovery restores the files but removes no folders. The deprecated `apply_batch` puts the
+files back and drops the record the same way, and removes no folders it made. A repeat of a done batch whose files
+are all still at their new hashes writes nothing and gives `already_done: true`. In the `_within` forms the repeat
+check reads each recorded file through its symlink, after holding it to the root and walls: a link out of the root or
+walls, or a dangling link, is `Refused` before that file is read, and nothing is written; a side recorded as a
+link is looked at, never followed, so a dangling one counts as present. The deprecated forms and `done_changes` read
+each file as written. `plan_batch` and `apply_batch` answer a repeat with the caller's items' changes.
 `done_changes(root, canonical)` lists the done record's changes (a Move as source then destination), or `None`.
 
 `undo_batch` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
@@ -162,22 +164,27 @@ deprecated `recover` and `plan_recovery` return the stop as the `Err` and drop t
 
 In the `_within` forms with walls, a record is kept whole and listed in `kept` only when it names a path or Move
 destination outside the walls and every one of its paths resolves inside the root. Nothing of a kept record is
-restored, swept or deleted, and its record file stays. `kept` lists every outside path, in record order, and recovery
-goes on to the next record. A record with a path outside the root, or an unreadable record, is `Refused`, not kept.
+restored, swept or deleted, and its record file stays. `RecoveryReport.kept` lists kept records in the order of their
+record file names (`BATCHID.json`, sorted); within a record, its outside paths in the order its files list them.
+Recovery goes on to the next record. A record with a path outside the root, or an unreadable record, is `Refused`,
+not kept.
 `kept` is empty without walls and in the unfenced forms. Off Unix, a link record that is not kept is planned before any
 record is recovered, so its refusal stops recovery first, and `kept` is filled before that stop.
 
-Every `plan_*` function returns the same answer as its writing twin and writes nothing.
+Every `plan_*` function returns the same answer as its writing twin and writes nothing. `plan_batch_within` returns the
+answer `apply_batch_within` would give, refusals included; a dry run refuses what the real run refuses.
 
 The `_within` batch forms: `apply_batch_within` and `plan_batch_within` resolve every item path (and the file a symlink
 at a written path reaches), and check every Move destination at its own location, never followed, against the root and
 walls before any record or file is read, so a batch refused there writes nothing and leaves no record. Anything already
-at a destination, a symlink included, is `Exists`. `apply_batch_within` also refuses a folder a Write or Move would make
-above the walls, when it reaches that item: the record is written, that item makes no folder, the files written before
-it are put back, and the record is removed. A Move's source and a Delete remove a link itself. A Move of a link makes a
+at a destination, a symlink included, is `Exists`. `apply_batch_within` and `plan_batch_within` also refuse, before any
+record is written, a folder a Write or Move would make above the walls, and a path under a file (`is under a file, not a
+folder`), with the same path and reason. A Move's source and a Delete remove a link itself. A Move of a link makes a
 link with the same text at the destination, checked at its own location. The undo and recovery `_within` forms check
 every file a record names, and read each file side through its symlink held to the root and walls (a link out of either,
-or a dangling link, is `Refused`), before touching any; a side recorded as a link is checked at its own location only.
+or a dangling link, is `Refused`), before touching any, and check every side for any folder it would make above the
+walls and for a file among its parents. One refusal refuses the whole undo, or stops recovery at that record, with
+nothing of it changed. A side recorded as a link is checked at its own location only.
 Recovery checks every sweep location, including the file a symlink at a recorded path resolves to, before removing any
 temp; a missing file, or a link left dangling by the undo itself, is swept at its own location only, and so is a record
 entry that is a link. A recorded path that is a dangling link before the undo, and is not recorded as a link, is

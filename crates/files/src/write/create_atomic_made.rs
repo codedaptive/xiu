@@ -1,4 +1,4 @@
-//! create_atomic_made: create_atomic_within's body, answering the parent folders the create made.
+//! create_atomic_made: the body of create_atomic_within, answering the parent folders the create made.
 
 use super::create_atomic::create_atomic;
 use super::prepare_target::prepare_target;
