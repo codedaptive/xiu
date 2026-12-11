@@ -14,8 +14,8 @@ use std::path::{Component, Path, PathBuf};
 /// missing is refused as dangling. Without `follow` the link's own location is returned.
 ///
 /// Every refusal names `path` as the caller gave it; an outside-the-root reason names `path` too, relative to
-/// `root` when it is absolute under it, never the resolved location. A root that cannot be canonicalised is a Disk error on the root; a link that cannot be
-/// resolved for another reason is a Disk error on `path`.
+/// `root` when it is absolute under it, never the resolved location. A root that cannot be canonicalised is a Disk
+/// error on the root; a link that cannot be resolved for another reason is a Disk error on `path`.
 pub(crate) fn resolve_target(
     root: &Path,
     walls: Option<&str>,
@@ -45,7 +45,8 @@ fn locate(root: &Path, path: &Path) -> Result<PathBuf, FilesError> {
     let (Some(parent), Some(name)) = (full.parent(), full.file_name()) else {
         return Err(refused(path, "has no file name".to_string()));
     };
-    // The root was canonicalised first, so for a path under it an ancestor is found; none found means outside it.
+    // The root exists (it was canonicalised first) and is an ancestor of any path under it, and an absolute path's
+    // ancestors end at the filesystem root; if none canonicalises, the path is refused as outside the root.
     let mut found = None;
     for ancestor in parent.ancestors() {
         if let Ok(canonical) = fs::canonicalize(ancestor) {

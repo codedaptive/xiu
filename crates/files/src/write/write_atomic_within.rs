@@ -9,8 +9,8 @@ use std::path::Path;
 /// to its target, so the link stays a link and the temp sits beside the target.
 ///
 /// `walls` is the CODETEAM_ZONE_WALLS value from the caller. Refused, with nothing written, when the file or a
-/// link's target lies outside the canonical root or the walls, or the link is dangling. Every error names `path`,
-/// except a Disk error on a `root` that cannot be canonicalised.
+/// link's target lies outside the canonical root or the walls, or the link, or a symlink in its parent folders, is
+/// dangling. Every error names `path`, except a Disk error on a `root` that cannot be canonicalised.
 pub fn write_atomic_within(root: &Path, walls: Option<&str>, path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
     let target = resolve_target(root, walls, path, true)?;
     write_atomic(&target, bytes).map_err(|err| match err {
