@@ -10,6 +10,8 @@ mod batches_folder;
 mod done_changes;
 mod done_record;
 mod finished_record;
+mod kept;
+mod outside_walls;
 mod pending_records;
 mod plan_batch;
 mod plan_batch_within;
@@ -36,6 +38,8 @@ mod undo_batch_within;
 mod undo_pending;
 mod write_record;
 #[cfg(test)]
+mod outside_walls_tests;
+#[cfg(test)]
 mod recovered_tests;
 #[cfg(test)]
 mod recovery_action_tests;
@@ -49,6 +53,7 @@ pub use apply_batch_within::apply_batch_within;
 pub use batch_item::BatchItem;
 pub use batch_outcome::BatchOutcome;
 pub use done_changes::done_changes;
+pub use kept::Kept;
 pub use plan_batch::plan_batch;
 pub use plan_batch_within::plan_batch_within;
 pub use plan_recovery::plan_recovery;
@@ -69,6 +74,7 @@ pub(crate) use apply_item::apply_item;
 pub(crate) use batches_folder::batches_folder;
 pub(crate) use done_record::done_record;
 pub(crate) use finished_record::finished_record;
+pub(crate) use outside_walls::outside_walls;
 pub(crate) use pending_records::pending_records;
 pub(crate) use prepare_batch::prepare_batch;
 pub(crate) use read_held_record::read_held_record;
