@@ -40,7 +40,7 @@ fn file_answer_fills_the_answer_with_the_outcomes_next_step() {
             batch_id: None,
             reason: reason.clone(),
             candidates: Vec::new(),
-            recovered: None,
+            recovered: Vec::new(),
             next: next_step(outcome).to_string(),
             tokens_saved: 0,
         };

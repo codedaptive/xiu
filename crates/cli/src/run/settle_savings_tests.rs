@@ -22,7 +22,7 @@ fn answer(outcome: Outcome) -> Answer {
         batch_id: None,
         reason: None,
         candidates: Vec::new(),
-        recovered: None,
+        recovered: Vec::new(),
         next: "n".to_string(),
         tokens_saved: 7,
     }

@@ -1,9 +1,7 @@
+use super::sha256;
 use super::support::{entries, field, Scratch};
 use std::fs;
 use std::process::Command;
-
-#[path = "../accept/support/sha256.rs"]
-mod sha256;
 
 fn invoke(s: &Scratch, json: bool, args: &[&str]) -> std::process::Output {
     let mut command = s.command();

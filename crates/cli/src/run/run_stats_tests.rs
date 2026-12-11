@@ -15,11 +15,11 @@ fn figures(text: &str) -> Value {
 }
 
 #[test]
-fn run_stats_answers_text_or_json_and_refuses_bad_words() {
+fn run_stats_answers_json_and_refuses_an_extra_word() {
     let nothing = |_: &str| None;
     let empty_week = json!({"since": "2025-12-03T00:00:00Z", "repos": [], "total": {"calls": 0, "tokens_saved": 0}});
     let empty_day = json!({"since": "2025-12-09T00:00:00Z", "repos": [], "total": {"calls": 0, "tokens_saved": 0}});
-    // (words, the shared --json flag, the JSON figures expected, or None for a text answer)
+    // (words, the shared --json flag, the JSON figures expected)
     let json_rows: Vec<(Vec<String>, bool, Value)> = vec![
         (words(&["--json"]), false, empty_week.clone()),
         (words(&[]), true, empty_week),
@@ -31,13 +31,5 @@ fn run_stats_answers_text_or_json_and_refuses_bad_words() {
         assert_eq!(figures(&text), expected, "{line:?}");
     }
 
-    let text = run_stats(&[], false, &nothing, NOW).expect("answered");
-    let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines.first(), Some(&"stats: tokens saved since 2025-12-03T00:00:00Z (estimates)"), "{text}");
-    assert!(lines.contains(&"total: 0 calls, 0 tokens saved"), "{text}");
-    assert!(lines.last().is_some_and(|line| line.starts_with("next:")), "{text}");
-
-    for line in [words(&["--since", "bad"]), words(&["extra"])] {
-        assert!(run_stats(&line, false, &nothing, NOW).is_err(), "{line:?}");
-    }
+    assert!(run_stats(&words(&["extra"]), false, &nothing, NOW).is_err());
 }

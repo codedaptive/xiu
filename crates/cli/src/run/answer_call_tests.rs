@@ -1,18 +1,16 @@
 use super::answer_call;
-use crate::answer::{Answer, Outcome};
-use crate::args::{UsageError, Verb, VerbCall};
+use crate::answer::Outcome;
+use crate::args::{Verb, VerbCall};
 use edits::TingClient;
 use std::path::Path;
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, TingError};
+use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
 
-/// A Ting that answers every part, or none.
-struct FakeTing {
-    answers: bool,
-}
+/// A Ting that answers no part.
+struct NoTing;
 
-impl TingClient for FakeTing {
+impl TingClient for NoTing {
     fn answers(&self, _part: Part) -> bool {
-        self.answers
+        false
     }
 
     fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
@@ -22,42 +20,36 @@ impl TingClient for FakeTing {
     fn changed(&self, _repo: &Path, _paths: &[&str]) -> Result<ChangedAnswer, TingError> {
         Err(TingError::NotAvailable)
     }
+
+    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
+        Err(TingError::NotAvailable)
+    }
 }
 
-fn unavailable(name: &str) -> Result<(Outcome, String), UsageError> {
-    Ok((
+fn unavailable(name: &str) -> (Outcome, String, usize) {
+    (
         Outcome::Unavailable,
         format!(
             "Code Chi Ting is not available, or does not answer what `{name}` needs, so it cannot find the symbol; \
              nothing was written."
         ),
-    ))
-}
-
-fn usage(message: &str) -> Result<(Outcome, String), UsageError> {
-    Err(UsageError { message: message.to_string() })
+        0,
+    )
 }
 
 #[test]
-fn answer_call_answers_symbol_verbs_by_ting_and_refuses_batch_and_undo() {
+fn answer_call_answers_symbol_verbs_unavailable_without_ting() {
     let rows = [
-        (Verb::Edit, false, unavailable("edit")),
-        (Verb::Rename, false, unavailable("rename")),
-        (Verb::Move, false, unavailable("move")),
-        (Verb::Inline, false, unavailable("inline")),
-        (Verb::Delete, false, unavailable("delete")),
-        (Verb::Edit, true, usage("`edit` is not in this build yet")),
-        (Verb::Rename, true, usage("`rename` is not in this build yet")),
-        (Verb::Move, true, usage("`move` is not in this build yet")),
-        (Verb::Inline, true, usage("`inline` is not in this build yet")),
-        (Verb::Delete, true, usage("`delete` is not in this build yet")),
-        (Verb::Batch, true, usage("`batch` is not in this build yet: it comes with the files crate's batch record")),
-        (Verb::Undo, false, usage("`undo` is not in this build yet: it comes with the files crate's batch record")),
+        (Verb::Edit, unavailable("edit")),
+        (Verb::Rename, unavailable("rename")),
+        (Verb::Move, unavailable("move")),
+        (Verb::Inline, unavailable("inline")),
+        (Verb::Delete, unavailable("delete")),
     ];
-    for (verb, answers, want) in rows {
+    for (verb, want) in rows {
         let call = VerbCall { verb, dry_run: false, args: serde_json::Map::new() };
-        let got = answer_call(&call, Path::new("/nowhere"), &FakeTing { answers })
-            .map(|answer: Answer| (answer.outcome, answer.reason.unwrap_or_default()));
-        assert_eq!(got, want, "{verb:?}, ting answers: {answers}");
+        let answer = answer_call(&call, Path::new("/nowhere"), &NoTing)
+            .unwrap_or_else(|error| panic!("{verb:?}: {error:?}"));
+        assert_eq!((answer.outcome, answer.reason.unwrap_or_default(), answer.recovered.len()), want, "{verb:?}");
     }
 }

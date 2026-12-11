@@ -30,7 +30,7 @@ fn tools_list_and_call() {
     assert_eq!(field(lines[2], "id"), "3");
     let tools = entries(field(field(lines[1], "result"), "tools"), '[', ']');
     let names: Vec<_> = tools.iter().map(|tool| field(tool, "name")).collect();
-    assert_eq!(names, ["\"xiu_edit\"", "\"xiu_edit_file\"", "\"xiu_write\"", "\"xiu_rename\"", "\"xiu_move\"", "\"xiu_inline\"", "\"xiu_delete\"", "\"xiu_stats\""]);
+    assert_eq!(names, ["\"xiu_edit\"", "\"xiu_edit_file\"", "\"xiu_write\"", "\"xiu_rename\"", "\"xiu_move\"", "\"xiu_inline\"", "\"xiu_delete\"", "\"xiu_batch\"", "\"xiu_undo\"", "\"xiu_stats\""]);
     for (name, params) in [
         ("\"xiu_edit\"", &["symbol", "old_source", "new_source", "base_hash"][..]),
         ("\"xiu_edit_file\"", &["path", "old_string", "new_string", "replace_all", "base_hash"][..]),
@@ -74,5 +74,8 @@ fn tools_list_and_call() {
     assert_eq!(field(repos[0], "repo"), format!("{:?}", scratch.repo.to_string_lossy()));
     assert_eq!(field(repos[0], "calls"), "1");
     assert_eq!(field(repos[0], "tokens_saved"), "0");
-    assert!(field(stats, "estimate").starts_with('"'));
+    assert_eq!(
+        field(stats, "estimate"),
+        "\"characters / 4 of each changed file the agent did not have to read (at most 8 files a call, each once per named session), less the answer's own size\""
+    );
 }

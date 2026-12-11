@@ -25,9 +25,6 @@ mod verb;
 mod verb_all;
 #[cfg(test)]
 mod verb_all_tests;
-mod verb_built;
-#[cfg(test)]
-mod verb_built_tests;
 mod verb_call;
 mod verb_cli_name;
 #[cfg(test)]

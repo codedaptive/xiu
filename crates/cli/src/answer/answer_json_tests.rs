@@ -11,7 +11,7 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         batch_id: None,
         reason: None,
         candidates: Vec::new(),
-        recovered: None,
+        recovered: Vec::new(),
         next: "n".to_string(),
         tokens_saved: 0,
     }
@@ -49,7 +49,10 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
         batch_id: Some("b1".to_string()),
         reason: Some("why".to_string()),
         candidates: vec!["a.rs::f".to_string(), "b.rs::f".to_string()],
-        recovered: Some(Recovered { batch_id: "old".to_string() }),
+        recovered: vec![
+            Recovered { batch_id: "old".to_string(), planned: false },
+            Recovered { batch_id: "older".to_string(), planned: true },
+        ],
         tokens_saved: 42,
         ..bare(Verb::EditFile, Outcome::Written)
     };
@@ -72,7 +75,10 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
                     {"path": "c.txt", "new_hash": "h2", "lines_changed": [1, 1], "eol": "crlf"}
                 ],
                 "batch_id": "b1", "reason": "why", "candidates": ["a.rs::f", "b.rs::f"],
-                "recovered": {"batch_id": "old", "action": "undone"},
+                "recovered": [
+                    {"batch_id": "old", "action": "undone"},
+                    {"batch_id": "older", "action": "would be undone"}
+                ],
                 "next": "n", "tokens_saved": 42
             }),
         ),

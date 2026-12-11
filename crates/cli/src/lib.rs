@@ -5,6 +5,7 @@
 
 mod answer;
 mod args;
+mod batch_verbs;
 mod exit;
 mod file_verbs;
 mod help;
@@ -14,6 +15,7 @@ mod savings;
 
 pub use answer::*;
 pub use args::*;
+pub use batch_verbs::*;
 pub use exit::*;
 pub use file_verbs::*;
 pub use help::*;

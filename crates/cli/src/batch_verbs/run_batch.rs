@@ -1,0 +1,65 @@
+use super::{check_item_paths, files_error_answer, notify_changed, plan_batch_items, BatchItemRequest, PlannedBatch};
+use crate::answer::{file_answer, Answer, Outcome};
+use crate::args::{Verb, VerbCall};
+use edits::TingClient;
+use files::BatchOutcome;
+use serde_json::Value;
+use std::path::Path;
+
+/// `batch` in the repository `repo`, on the call's items already read (`read_batch_items`): checks every item's
+/// paths, then plans every item, then has the files crate write them all as one, or under `--dry-run` check them
+/// against the disk. The batch id is the hash of the items' JSON; serde_json keeps object keys sorted, so the id
+/// does not depend on the order the caller gave them in. A repeat of a finished batch changes nothing and says so,
+/// with no files listed. After a real write Ting is told once of every path written; when it is not, the reason
+/// carries why and the next step says how to catch it up.
+pub fn run_batch(call: &VerbCall, requests: &[BatchItemRequest], repo: &Path, ting: &dyn TingClient) -> Answer {
+    let canonical = call.args.get("items").map(Value::to_string).unwrap_or_default().into_bytes();
+    let (planned, outcome) = match write_batch(call.dry_run, repo, &canonical, requests, ting) {
+        Ok(written) => written,
+        Err(answer) => return *answer,
+    };
+    let kind = if call.dry_run { Outcome::Planned } else { Outcome::Written };
+    let reason = if outcome.already_done { Some("already written; nothing changed".to_string()) } else { planned.note };
+    let mut answer = file_answer(Verb::Batch, kind, planned.files, reason);
+    answer.batch_id = Some(outcome.batch_id);
+    if call.dry_run || outcome.already_done {
+        return answer;
+    }
+    if let Some(note) = notify_changed(ting, repo, &planned.changed) {
+        answer.reason = Some(match answer.reason.take() {
+            Some(parse) => format!("{parse}; {note}"),
+            None => note,
+        });
+        answer.next = format!(
+            "run ccting changed {} once Code Chi Ting answers, or let its watcher catch up",
+            planned.changed.join(" ")
+        );
+    }
+    answer
+}
+
+/// Every item's paths are checked first, before any batch record is read. Then a repeat is recognised by asking
+/// the files crate about the batch id with no items: it reads only the batch's own record and the files it names,
+/// and the items could not be planned again anyway, since the first run changed the files they name. Anything else
+/// is planned, then written as one (only checked under `dry_run`).
+fn write_batch(
+    dry_run: bool,
+    repo: &Path,
+    canonical: &[u8],
+    requests: &[BatchItemRequest],
+    ting: &dyn TingClient,
+) -> Result<(PlannedBatch, BatchOutcome), Box<Answer>> {
+    let files_stop = |error| Box::new(files_error_answer(Verb::Batch, error));
+    let checked = check_item_paths(repo, requests)?;
+    let repeat = files::plan_batch(repo, canonical, &[]).map_err(files_stop)?;
+    if repeat.already_done {
+        return Ok((PlannedBatch::default(), repeat));
+    }
+    let planned = plan_batch_items(repo, checked, ting)?;
+    let written = if dry_run {
+        files::plan_batch(repo, canonical, &planned.items)
+    } else {
+        files::apply_batch(repo, canonical, &planned.items)
+    };
+    Ok((planned, written.map_err(files_stop)?))
+}

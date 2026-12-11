@@ -1,0 +1,313 @@
+use super::sha256;
+use super::support::{entries, field, Scratch};
+use serde_json::{json, Value};
+use std::fs;
+use std::process::Output;
+
+fn invoke(s: &Scratch, args: &[&str]) -> Output {
+    s.command().arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap()
+}
+
+fn answer(output: &Output, code: i32, outcome: &str, row: &str) -> String {
+    let text = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert_eq!(output.status.code(), Some(code), "{row}: stdout: {text}; stderr: {}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(field(&text, "outcome"), format!("\"{outcome}\""), "{row}: {text}");
+    text
+}
+
+fn good_items() -> String {
+    json!([
+        {"op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new"},
+        {"op":"move_file", "path":"b.txt", "destination":"moved/b.txt"},
+        {"op":"delete_file", "path":"c.txt"}
+    ]).to_string()
+}
+
+fn initial_files(s: &Scratch) {
+    for (path, text) in [("a.txt", "old\n"), ("b.txt", "bee\n"), ("c.txt", "see\n")] {
+        fs::write(s.repo.join(path), text).unwrap();
+    }
+}
+
+fn batch_id(text: &str) -> String {
+    let id = field(text, "batch_id").trim_matches('"');
+    assert!(id.len() == 64 && id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)), "batch_id: {id}");
+    id.to_string()
+}
+
+fn refused_path(row: &str) {
+    let s = Scratch::new();
+    initial_files(&s);
+    let outside = s.repo.parent().unwrap().join("outside.txt");
+    fs::write(&outside, "outside\n").unwrap();
+    let destination = s.repo.parent().unwrap().join("moved.txt");
+    let bad = match row {
+        "source_absolute" => json!({"op":"delete_file", "path":outside}),
+        "source_parent" => json!({"op":"delete_file", "path":"../outside.txt"}),
+        "destination_absolute" => json!({"op":"move_file", "path":"b.txt", "destination":destination}),
+        "destination_parent" => json!({"op":"move_file", "path":"b.txt", "destination":"../moved.txt"}),
+        #[cfg(unix)]
+        "destination_symlink" => {
+            let dir = s.repo.parent().unwrap().join("outside-dir");
+            fs::create_dir(&dir).unwrap();
+            std::os::unix::fs::symlink(&dir, s.repo.join("link")).unwrap();
+            json!({"op":"move_file", "path":"b.txt", "destination":"link/x.txt"})
+        }
+        #[cfg(unix)]
+        "delete_symlink" => {
+            std::os::unix::fs::symlink(&outside, s.repo.join("link-file")).unwrap();
+            json!({"op":"delete_file", "path":"link-file"})
+        }
+        _ => unreachable!(),
+    };
+    let items = json!([{ "op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new" }, bad]).to_string();
+    let output = invoke(&s, &["batch", "--items", &items]);
+    let text = answer(&output, 1, "refused", row);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert!(reason.starts_with("item 1: "), "{row}: {reason}");
+    let cause = if row.ends_with("absolute") { "absolute path" } else { "leads out of the repository" };
+    assert!(reason.contains(cause), "{row}: {reason}");
+    for (path, expected) in [("a.txt", "old\n"), ("b.txt", "bee\n"), ("c.txt", "see\n")] {
+        assert_eq!(fs::read(s.repo.join(path)).unwrap(), expected.as_bytes(), "{row}: {path}");
+    }
+    assert_eq!(fs::read(&outside).unwrap(), b"outside\n", "{row}: outside");
+    assert!(!destination.exists(), "{row}: outside destination");
+    assert!(!s.repo.join(".xiu/batches").exists(), "{row}: batch record");
+    #[cfg(unix)]
+    if row == "destination_symlink" {
+        assert_eq!(fs::read_dir(s.repo.parent().unwrap().join("outside-dir")).unwrap().count(), 0, "{row}");
+    }
+    #[cfg(unix)]
+    if row == "delete_symlink" {
+        assert!(fs::symlink_metadata(s.repo.join("link-file")).unwrap().file_type().is_symlink(), "{row}");
+    }
+}
+
+macro_rules! refused_rows {
+    ($($(#[$attr:meta])* $name:ident => $row:literal),* $(,)?) => {
+        $($(#[$attr])* #[test] fn $name() { refused_path($row); })*
+    };
+}
+refused_rows! {
+    batch_source_absolute => "source_absolute",
+    batch_source_parent => "source_parent",
+    batch_destination_absolute => "destination_absolute",
+    batch_destination_parent => "destination_parent",
+    #[cfg(unix)] batch_destination_symlink => "destination_symlink",
+    #[cfg(unix)] batch_delete_symlink => "delete_symlink",
+}
+
+#[test]
+fn batch_good_and_repeat() {
+    let s = Scratch::new();
+    initial_files(&s);
+    let items = good_items();
+    let first = answer(&invoke(&s, &["batch", "--items", &items]), 0, "written", "first");
+    let id = batch_id(&first);
+    let files = entries(field(&first, "files"), '[', ']');
+    assert_eq!(files.iter().map(|f| field(f, "path")).collect::<Vec<_>>(), ["\"a.txt\"", "\"b.txt\"", "\"moved/b.txt\"", "\"c.txt\""]);
+    let parsed: Vec<Value> = files.iter().map(|f| serde_json::from_str(f).unwrap()).collect();
+    assert!(parsed[1].get("new_hash").is_none_or(Value::is_null));
+    assert_eq!(parsed[2]["new_hash"], sha256::sha256_hex(b"bee\n"));
+    assert!(parsed[3].get("new_hash").is_none_or(Value::is_null));
+    assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"new\n");
+    assert!(!s.repo.join("b.txt").exists());
+    assert_eq!(fs::read(s.repo.join("moved/b.txt")).unwrap(), b"bee\n");
+    assert!(!s.repo.join("c.txt").exists());
+    let repeat = answer(&invoke(&s, &["batch", "--items", &items]), 0, "written", "repeat");
+    assert_eq!(batch_id(&repeat), id);
+    assert_eq!(field(&repeat, "reason"), "\"already written; nothing changed\"");
+    assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"new\n");
+    assert!(!s.repo.join("b.txt").exists());
+    assert_eq!(fs::read(s.repo.join("moved/b.txt")).unwrap(), b"bee\n");
+    assert!(!s.repo.join("c.txt").exists());
+}
+
+#[test]
+fn batch_edit_without_ting() {
+    let s = Scratch::new();
+    fs::write(s.repo.join("a.txt"), "old\n").unwrap();
+    fs::write(s.repo.join("lib.rs"), "fn f() {}\n").unwrap();
+    let items = json!([
+        {"op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new"},
+        {"op":"edit", "symbol":"lib.rs::f", "old_source":"fn f() {}", "new_source":"fn f() { }"}
+    ]).to_string();
+    answer(&invoke(&s, &["batch", "--items", &items]), 3, "unavailable", "no Ting");
+    assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"old\n");
+    assert_eq!(fs::read(s.repo.join("lib.rs")).unwrap(), b"fn f() {}\n");
+    assert!(!s.repo.join(".xiu/batches").exists());
+}
+
+#[test]
+fn batch_undo_and_repeat() {
+    let s = Scratch::new();
+    initial_files(&s);
+    let text = answer(&invoke(&s, &["batch", "--items", &good_items()]), 0, "written", "batch setup");
+    let id = batch_id(&text);
+    answer(&invoke(&s, &["undo", &id]), 0, "written", "undo");
+    for (path, expected) in [("a.txt", "old\n"), ("b.txt", "bee\n"), ("c.txt", "see\n")] {
+        assert_eq!(fs::read(s.repo.join(path)).unwrap(), expected.as_bytes(), "undo: {path}");
+    }
+    assert!(!s.repo.join("moved/b.txt").exists());
+    let repeat = answer(&invoke(&s, &["undo", &id]), 0, "written", "undo repeat");
+    assert_eq!(entries(field(&repeat, "files"), '[', ']'), Vec::<&str>::new());
+    assert_eq!(field(&repeat, "reason"), "\"nothing to undo: already undone\"");
+    assert_eq!(batch_id(&repeat), id);
+}
+
+#[test]
+fn batch_undo_unknown() {
+    let s = Scratch::new();
+    let id = "a".repeat(64);
+    let text = answer(&invoke(&s, &["undo", &id]), 1, "refused", "unknown undo");
+    assert!(!field(&text, "reason").contains(s.repo.to_str().unwrap()), "{text}");
+}
+
+fn pending(s: &Scratch, id: &str, path: &str, content: &str) {
+    fs::create_dir_all(s.repo.join(".xiu/batches")).unwrap();
+    fs::write(s.repo.join(path), content).unwrap();
+    let record = json!({"batch_id":id, "state":"pending", "files":[{
+        "op":"write", "path":path, "destination":null, "old_content":"6f6c640a",
+        "old_hash":sha256::sha256_hex(b"old\n"), "new_hash":sha256::sha256_hex(b"new\n")
+    }]});
+    fs::write(s.repo.join(format!(".xiu/batches/{id}.json")), record.to_string()).unwrap();
+}
+
+fn recovery(row: &str) {
+    let s = Scratch::new();
+    let first = "1".repeat(64);
+    let second = "2".repeat(64);
+    pending(&s, &first, "one.txt", if row == "conflict" { "other\n" } else { "new\n" });
+    if row != "conflict" { pending(&s, &second, "two.txt", "new\n"); }
+    let first_record = fs::read(s.repo.join(format!(".xiu/batches/{first}.json"))).unwrap();
+    let second_record = if row == "conflict" { None } else {
+        Some(fs::read(s.repo.join(format!(".xiu/batches/{second}.json"))).unwrap())
+    };
+    fs::write(s.repo.join("target.txt"), "old\n").unwrap();
+    let mut args = vec!["edit-file"];
+    if row == "dry_run" { args.push("--dry-run"); }
+    args.extend(["target.txt", "--old-string", "old", "--new-string", "new"]);
+    let output = invoke(&s, &args);
+    let text = answer(&output, if row == "conflict" { 1 } else { 0 },
+        match row { "dry_run" => "planned", "conflict" => "refused", _ => "written" }, row);
+    if row == "conflict" {
+        let reason = field(&text, "reason");
+        assert!(reason.contains(&format!(".xiu/batches/{first}.json")), "{row}: {text}");
+        assert!(!reason.contains(s.repo.to_str().unwrap()), "{row}: {text}");
+        assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"other\n", "{row}");
+        assert_eq!(fs::read(s.repo.join("target.txt")).unwrap(), b"old\n", "{row}");
+        assert_eq!(fs::read(s.repo.join(format!(".xiu/batches/{first}.json"))).unwrap(), first_record, "{row}: record");
+        return;
+    }
+    let recovered = entries(field(&text, "recovered"), '[', ']');
+    assert_eq!(recovered.len(), 2, "{row}: {text}");
+    for (id, path) in [(&first, "one.txt"), (&second, "two.txt")] {
+        let entry = recovered.iter().find(|entry| field(entry, "batch_id") == format!("\"{id}\"")).unwrap_or_else(|| panic!("{row}: missing {id}: {text}"));
+        assert_eq!(field(entry, "action"), if row == "dry_run" { "\"would be undone\"" } else { "\"undone\"" }, "{row}");
+        assert_eq!(fs::read(s.repo.join(path)).unwrap(), if row == "dry_run" { b"new\n" } else { b"old\n" }, "{row}: {path}");
+        assert_eq!(s.repo.join(format!(".xiu/batches/{id}.json")).exists(), row == "dry_run", "{row}: {id}");
+    }
+    if row == "dry_run" {
+        assert_eq!(fs::read(s.repo.join(format!(".xiu/batches/{first}.json"))).unwrap(), first_record, "{row}: first record");
+        assert_eq!(fs::read(s.repo.join(format!(".xiu/batches/{second}.json"))).unwrap(), second_record.unwrap(), "{row}: second record");
+    }
+    assert_eq!(fs::read(s.repo.join("target.txt")).unwrap(), if row == "dry_run" { b"old\n" } else { b"new\n" }, "{row}");
+}
+
+macro_rules! recovery_rows {
+    ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { recovery($row); })* };
+}
+recovery_rows! {
+    batch_recovery_writes => "write",
+    batch_recovery_dry_run => "dry_run",
+    batch_recovery_conflict => "conflict",
+}
+
+fn recovery_usage(row: &str) {
+    let s = Scratch::new();
+    let id = "1".repeat(64);
+    pending(&s, &id, "one.txt", "new\n");
+    let record = s.repo.join(format!(".xiu/batches/{id}.json"));
+    let before = fs::read(&record).unwrap();
+    fs::write(s.repo.join("target.txt"), "old\n").unwrap();
+    let items = json!([{"op":"move_file", "path":"one.txt"}]).to_string();
+    let args = match row {
+        "batch" => vec!["batch", "--items", &items],
+        _ => vec!["edit-file", "target.txt", "--old-string", "old", "--new-string", "new", "--base-hash", "absent"],
+    };
+    let output = invoke(&s, &args);
+    assert_eq!(output.status.code(), Some(2), "{row}: {output:?}");
+    assert!(output.stdout.is_empty(), "{row}: {output:?}");
+    assert_eq!(fs::read(&record).ok().as_deref(), Some(before.as_slice()), "{row}: record changed");
+    assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"new\n", "{row}");
+    let text = answer(&invoke(&s, &["edit-file", "target.txt", "--old-string", "old", "--new-string", "new"]), 0, "written", row);
+    let recovered = entries(field(&text, "recovered"), '[', ']');
+    assert_eq!(recovered.len(), 1, "{row}: {text}");
+    assert_eq!(field(recovered[0], "batch_id"), format!("\"{id}\""));
+    assert_eq!(field(recovered[0], "action"), "\"undone\"");
+    assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"old\n");
+}
+
+macro_rules! usage_rows {
+    ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { recovery_usage($row); })* };
+}
+usage_rows! {
+    recovery_usage_batch => "batch",
+    recovery_usage_edit_file => "edit-file",
+}
+
+#[test]
+fn refuses_paths_before_the_record() {
+    let s = Scratch::new();
+    fs::write(s.repo.join("a.txt"), "old\n").unwrap();
+    let items = json!([
+        {"op":"delete_file", "path":"a.txt"},
+        {"op":"delete_file", "path":"../outside.txt"}
+    ]).to_string();
+    let id = sha256::sha256_hex(items.as_bytes());
+    let record = s.repo.join(format!(".xiu/batches/{id}.json"));
+    fs::create_dir_all(record.parent().unwrap()).unwrap();
+    let bytes = json!({"batch_id":id, "state":"done", "files":[]}).to_string();
+    fs::write(&record, &bytes).unwrap();
+    let text = answer(&invoke(&s, &["batch", "--items", &items]), 1, "refused", "existing record");
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert!(reason.starts_with("item 1: ") && reason.contains("leads out of the repository"), "{text}");
+    assert_eq!(fs::read(&record).unwrap(), bytes.as_bytes());
+}
+
+#[cfg(unix)]
+fn recovery_tells_ting(with_ting: bool) {
+    let s = Scratch::new();
+    pending(&s, &"1".repeat(64), "one.txt", "new\n");
+    pending(&s, &"2".repeat(64), "two.txt", "new\n");
+    fs::write(s.repo.join("target.txt"), "old\n").unwrap();
+    let mut command = s.command();
+    if with_ting { s.fake_ting(&mut command, r#"{"parses":true}"#); }
+    let output = command.arg("--json").arg("--repo").arg(&s.repo)
+        .args(["edit-file", "target.txt", "--old-string", "old", "--new-string", "new"]).output().unwrap();
+    let text = answer(&output, 0, "written", "recovery notification");
+    if with_ting {
+        let log = fs::read_to_string(s.repo.parent().unwrap().join("ting-changed")).unwrap_or_default();
+        let lines: Vec<_> = log.lines().filter(|line| {
+            let args: Vec<_> = line.split_whitespace().collect();
+            args.contains(&"one.txt") && args.contains(&"two.txt")
+        }).collect();
+        assert_eq!(lines.len(), 1, "changed calls: {log:?}");
+    } else {
+        assert!(field(&text, "reason").contains("Code Chi Ting was not told of the change"), "{text}");
+        let next = field(&text, "next");
+        for token in ["ccting changed", "one.txt", "two.txt", "target.txt"] {
+            assert!(next.contains(token), "missing {token}: {text}");
+        }
+    }
+}
+
+#[cfg(unix)]
+macro_rules! ting_recovery_rows {
+    ($($name:ident => $with_ting:literal),* $(,)?) => { $(#[test] fn $name() { recovery_tells_ting($with_ting); })* };
+}
+#[cfg(unix)]
+ting_recovery_rows! {
+    recovery_tells_ting_available => true,
+    recovery_tells_ting_unavailable => false,
+}

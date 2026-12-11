@@ -1,7 +1,7 @@
 //! Acceptance item A7: a killed `batch` is recovered from its record (docs/spec/ACCEPT-xiu.md, Step 1).
 //!
-//! The kill is `XIU_TEST_STOP_AFTER=2`: the files crate's batch writer is to read it and exit after its second file
-//! write. That hook is the files lane's code; until it reads the variable, the preconditions below fail.
+//! The kill is `XIU_TEST_STOP_AFTER=2`: the files crate's batch writer reads it and exits after its second file
+//! write, leaving the batch's record pending. The next call must undo that batch and report it.
 
 use crate::support::{ccxiu, parse, sha256_hex, Item, Scratch};
 use std::fs;
@@ -56,17 +56,19 @@ fn a7_batch_kill_recovery() {
             wrong.push(format!("{path} not restored"));
         }
     }
-    // The next call's answer reports the recovery as `recovered: {batch_id, action}`, with the action "undone".
+    // The next call's answer lists the recovery as `recovered: [{batch_id, action}]`: one entry, the pending batch,
+    // with the action "undone".
     let answer = parse(next.stdout.trim()).ok();
-    let recovered = |key: &str| {
-        let value = answer.as_ref().and_then(|a| a.get("recovered")).and_then(|r| r.get(key));
-        value.and_then(|v| v.as_str()).map(str::to_string)
-    };
-    if recovered("batch_id").as_deref() != Some(pending.as_str()) {
-        wrong.push(format!("recovered.batch_id {:?} (want {pending})", recovered("batch_id")));
+    let entries = answer.as_ref().and_then(|a| a.get("recovered")).and_then(|r| r.as_array()).unwrap_or_default();
+    let field = |key: &str| entries.first().and_then(|e| e.get(key)).and_then(|v| v.as_str()).map(str::to_string);
+    if entries.len() != 1 {
+        wrong.push(format!("recovered has {} entries (want 1): {entries:?}", entries.len()));
     }
-    if recovered("action").as_deref() != Some("undone") {
-        wrong.push(format!("recovered.action {:?} (want undone)", recovered("action")));
+    if field("batch_id").as_deref() != Some(pending.as_str()) {
+        wrong.push(format!("recovered[0].batch_id {:?} (want {pending})", field("batch_id")));
+    }
+    if field("action").as_deref() != Some("undone") {
+        wrong.push(format!("recovered[0].action {:?} (want undone)", field("action")));
     }
     // The record is deleted once recovered; a missing folder counts as no record.
     let left = if batches.is_dir() { batch_records(&batches) } else { Vec::new() };

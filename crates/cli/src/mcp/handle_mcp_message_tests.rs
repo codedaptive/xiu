@@ -52,9 +52,9 @@ fn handle_mcp_message_answers_each_method() {
         (r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#.into(), Ok(answered("written", true)), result(json!(2), json!({}))),
         (r#"{"jsonrpc":"2.0","id":3,"method":"nope"}"#.into(), Ok(answered("written", true)), error(json!(3), -32601, "unknown method `nope`")),
         (
-            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"xiu_batch","arguments":{}}}"#.into(),
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"xiu_nope","arguments":{}}}"#.into(),
             Ok(answered("written", true)),
-            error(json!(4), -32602, "unknown tool `xiu_batch`"),
+            error(json!(4), -32602, "unknown tool `xiu_nope`"),
         ),
         (
             call(r#"{"symbol":"a.rs::f","new_name":"g"}"#),

@@ -11,7 +11,7 @@ fn unavailable() -> Answer {
         batch_id: None,
         reason: Some("why".to_string()),
         candidates: Vec::new(),
-        recovered: None,
+        recovered: Vec::new(),
         next: "retry".to_string(),
         tokens_saved: 0,
     }

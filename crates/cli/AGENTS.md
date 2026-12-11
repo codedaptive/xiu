@@ -1,8 +1,7 @@
 # cli: the zone guide
 
 The cli zone: the binary `ccxiu`. It reads the command line, runs the command, and prints the answer as text or JSON
-with a fixed exit code. It also serves `ccxiu serve --mcp`, counts and records the tokens-saved estimate, answers `ccxiu stats`, and reads `batch` and
-`undo`, which then exit 2 "not in this build yet".
+with a fixed exit code. It also serves `ccxiu serve --mcp`, counts and records the tokens-saved estimate, answers `ccxiu stats`, runs `batch` and `undo` on the files crate's batch writer, and recovers every pending batch before each command.
 
 It depends on `files`, `edits`, `ting` and `serde_json`. It does not depend on `refactor`, and the symbol
 commands (`edit`, `rename`, `move`, `inline`, `delete`) do not run yet. The rules are in `docs/spec/SPEC-xiu-surface.md`
@@ -15,8 +14,9 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
 - `src/args`: the shared flags, the command and its arguments (`Verb`, `Param`), the environment (`Settings`).
 - `src/answer`: the `Answer`, its `Outcome`, and its text and JSON forms.
 - `src/exit`: `ExitCode` and the one mapping from outcome to exit code.
-- `src/run`: `run_main`, which the binary calls: one command line in, one exit code out.
+- `src/run`: `run_main`, which the binary calls: one command line in, one exit code out; `check_call` holds the usage checks and `report_recovery` puts the recovery on the answer.
 - `src/file_verbs`: edit-file and write: the path check, then the edits crate's plan (with its parse check through Ting) and whole write, and the answer from them.
+- `src/batch_verbs`: `batch` and `undo` on the files crate's batch writer, and the recovery before each command.
 - `src/savings`: the tokens-saved count, the line switch, its config file, its log, and the `stats` sum.
 - `src/mcp`: the `serve --mcp` loop and its tool list.
 - `src/help`: the `--help`, `--describe` and `--version` text.

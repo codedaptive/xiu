@@ -36,11 +36,13 @@ case "$1" in
   --version) exit 0 ;;
   --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n\n'; exit 0 ;;
   parse-check) /bin/cat > "$TING_INPUT"; printf '%s\n' "$TING_ANSWER"; exit 0 ;;
+  changed) printf '%s\n' "$*" >> "$TING_CHANGED"; printf '%s\n' '{"accepted":[],"refused":[]}'; exit 0 ;;
   *) exit 1 ;;
 esac
 "##).unwrap();
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
-        command.env("PATH", bin).env("TING_ANSWER", answer).env("TING_INPUT", self.root.join("ting-input"));
+        command.env("PATH", bin).env("TING_ANSWER", answer).env("TING_INPUT", self.root.join("ting-input"))
+            .env("TING_CHANGED", self.root.join("ting-changed"));
     }
 
     pub fn command(&self) -> Command {

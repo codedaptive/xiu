@@ -2,7 +2,7 @@ use super::mcp_tools;
 use serde_json::json;
 
 #[test]
-fn mcp_tools_lists_the_built_commands_with_their_schemas() {
+fn mcp_tools_lists_every_command_with_its_schema() {
     let rows = [
         ("xiu_edit", &[("symbol", "string"), ("old_source", "string"), ("new_source", "string"), ("base_hash", "string")][..],
             &["symbol", "old_source", "new_source"][..]),
@@ -13,6 +13,8 @@ fn mcp_tools_lists_the_built_commands_with_their_schemas() {
         ("xiu_move", &[("symbol", "string"), ("target_path", "string")][..], &["symbol", "target_path"][..]),
         ("xiu_inline", &[("symbol", "string"), ("delete", "boolean")][..], &["symbol"][..]),
         ("xiu_delete", &[("symbol", "string"), ("cascade", "string"), ("allow_test_callers", "boolean")][..], &["symbol"][..]),
+        ("xiu_batch", &[("items", "array")][..], &["items"][..]),
+        ("xiu_undo", &[("batch_id", "string")][..], &["batch_id"][..]),
         ("xiu_stats", &[("since", "string")][..], &[][..]),
     ];
     let tools = mcp_tools();

@@ -1,10 +1,10 @@
 use crate::args::{Param, ParamKind, Verb};
 use serde_json::{json, Map, Value};
 
-/// The MCP tool list: one `xiu_` tool for each command this build runs, its input schema built from the command's
-/// params plus `dry_run`.
+/// The MCP tool list: one `xiu_` tool for each command, its input schema built from the command's params plus
+/// `dry_run`.
 pub fn mcp_tools() -> Value {
-    Verb::ALL.into_iter().filter(|verb| verb.is_built()).map(tool).collect()
+    Verb::ALL.into_iter().map(tool).collect()
 }
 
 fn tool(verb: Verb) -> Value {
