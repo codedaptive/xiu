@@ -1,5 +1,6 @@
-//! check_walls: no walls allow all; whole-component cover; "." the whole repo; climbing out, absolute and drive
-//! walls refused; the first outside path in input order refused with its reason; '\' a separator only on Windows.
+//! check_walls: no walls allow all; whole-component cover; "." the whole repo; climbing out and absolute paths
+//! refused; absolute and drive walls cover nothing; the first outside path in input order refused with its
+//! reason; '\' a separator only on Windows.
 
 use super::check_walls;
 use crate::FilesError;
@@ -15,7 +16,17 @@ fn check_walls_cases() {
     } else {
         Err(("crates\\files\\a.rs", "outside the zone walls: crates\\files\\a.rs"))
     };
-    let cases: [Case; 18] = [
+    let backslash_name = if cfg!(windows) {
+        Ok(())
+    } else {
+        Err(("crates/refactor\\x.rs", "outside the zone walls: crates/refactor\\x.rs"))
+    };
+    let backslash_wall = if cfg!(windows) {
+        Ok(())
+    } else {
+        Err(("crates/refactor/x.rs", "outside the zone walls: crates/refactor/x.rs"))
+    };
+    let cases: [Case; 30] = [
         ("unset", None, &["/etc/passwd", "../x"], Ok(())),
         ("empty", Some(""), &["/etc/passwd"], Ok(())),
         ("only colons", Some(":::"), &["../x"], Ok(())),
@@ -49,6 +60,43 @@ fn check_walls_cases() {
             Err(("docs/x.md", "outside the zone walls: docs/x.md")),
         ),
         ("backslash separator", Some("crates/files"), &["crates\\files\\a.rs"], backslash),
+        (
+            "dot dot leaves the wall",
+            Some("crates/refactor"),
+            &["crates/refactor/../files/x.rs"],
+            Err(("crates/refactor/../files/x.rs", "outside the zone walls: crates/refactor/../files/x.rs")),
+        ),
+        (
+            "absolute wall covers nothing",
+            Some("/crates"),
+            &["crates/x.rs"],
+            Err(("crates/x.rs", "outside the zone walls: crates/x.rs")),
+        ),
+        ("backslash drive path", Some("."), &["C:\\x"], Err(("C:\\x", "outside the zone walls: C:\\x"))),
+        ("lowercase drive slash path", Some("."), &["c:/x"], Err(("c:/x", "outside the zone walls: c:/x"))),
+        ("unc path", Some("."), &["\\\\server\\x"], Err(("\\\\server\\x", "outside the zone walls: \\\\server\\x"))),
+        (
+            "backslash drive wall covers nothing",
+            Some("C:\\crates"),
+            &["C/x.rs"],
+            Err(("C/x.rs", "outside the zone walls: C/x.rs")),
+        ),
+        (
+            "drive wall beside a real wall",
+            Some("crates/refactor:C:\\x"),
+            &["crates/refactor/a.rs", "C/x.rs"],
+            Err(("C/x.rs", "outside the zone walls: C/x.rs")),
+        ),
+        ("backslash in a name", Some("crates/refactor"), &["crates/refactor\\x.rs"], backslash_name),
+        ("backslash wall", Some("crates\\refactor"), &["crates/refactor/x.rs"], backslash_wall),
+        ("dot and repeated slashes", Some("./crates//refactor/"), &["./crates/refactor//./x.rs"], Ok(())),
+        ("no paths", Some("crates/refactor"), &[], Ok(())),
+        (
+            "empty segments, outside",
+            Some("::crates/refactor:"),
+            &["x.rs"],
+            Err(("x.rs", "outside the zone walls: x.rs")),
+        ),
     ];
     for (label, walls, paths, expected) in cases {
         let outcome = check_walls(walls, paths).map_err(|error| match error {
