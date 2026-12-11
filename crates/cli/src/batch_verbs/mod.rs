@@ -13,9 +13,6 @@ mod file_change_from_record_tests;
 mod files_error_answer;
 #[cfg(test)]
 mod files_error_answer_tests;
-mod notify_changed;
-#[cfg(test)]
-mod notify_changed_tests;
 mod plan_batch_items;
 mod planned_batch;
 mod read_batch_items;
@@ -31,7 +28,6 @@ pub use checked_item::CheckedItem;
 pub use checked_kind::CheckedKind;
 pub use file_change_from_record::file_change_from_record;
 pub use files_error_answer::files_error_answer;
-pub use notify_changed::notify_changed;
 pub use plan_batch_items::plan_batch_items;
 pub use planned_batch::PlannedBatch;
 pub use read_batch_items::read_batch_items;

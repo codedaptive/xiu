@@ -1,6 +1,5 @@
 use crate::answer::{Answer, Outcome, Recovered};
-use crate::batch_verbs::notify_changed;
-use edits::TingClient;
+use edits::{tell_ting, TingClient};
 use std::path::Path;
 
 /// Reports the recovery that ran before the command on `answer`: lists each batch in `recovered` (planned under
@@ -25,7 +24,8 @@ pub fn report_recovery(
         let parts: Vec<_> = path.iter().map(|part| part.to_string_lossy()).collect();
         push_once(&mut paths, parts.join("/"));
     }
-    let Some(note) = notify_changed(ting, repo, &paths) else {
+    let changed: Vec<&str> = paths.iter().map(String::as_str).collect();
+    let Some(note) = tell_ting(ting, repo, &changed) else {
         return;
     };
     answer.reason = Some(match answer.reason.take() {

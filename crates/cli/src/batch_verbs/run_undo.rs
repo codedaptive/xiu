@@ -1,7 +1,7 @@
-use super::{file_change_from_record, files_error_answer, notify_changed};
+use super::{file_change_from_record, files_error_answer};
 use crate::answer::{file_answer, Answer, FileChange, Outcome};
 use crate::args::{Verb, VerbCall};
-use edits::TingClient;
+use edits::{tell_ting, TingClient};
 use serde_json::Value;
 use std::path::Path;
 
@@ -26,7 +26,8 @@ pub fn run_undo(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Answer {
     if call.dry_run {
         return answer;
     }
-    if let Some(note) = notify_changed(ting, repo, &paths) {
+    let changed: Vec<&str> = paths.iter().map(String::as_str).collect();
+    if let Some(note) = tell_ting(ting, repo, &changed) {
         answer.reason = Some(note);
         answer.next =
             format!("run ccting changed {} once Code Chi Ting answers, or let its watcher catch up", paths.join(" "));
