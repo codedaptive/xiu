@@ -10,11 +10,11 @@ use std::path::Path;
 ///
 /// `walls` is the CODETEAM_ZONE_WALLS value from the caller. Write follows a final symlink and refuses a dangling
 /// one, as `write_atomic_within` does; Create answers Exists for any symlink at the path, as `create_atomic_within`
-/// does; Delete checks the link's own location, as `delete_file_within` does. The answers are the form's: Refused (outside the root or walls, under a dangling
-/// symlink or a file, or a folder at the path for Write and Delete), Exists for Create, Missing for Delete, and Disk
-/// on `root` when it cannot be canonicalised or on `path` when a link or its metadata cannot be read. For Write and
-/// Create a missing parent folder answers Ok, since they make it. The one answer it cannot predict is a disk failure during the
-/// write itself.
+/// does; Delete checks the link's own location, as `delete_file_within` does. The answers are the form's: Refused
+/// (outside the root or walls, under a dangling symlink or a file, or a folder at the path for Write and Delete),
+/// Exists for Create, Missing for Delete, and Disk on `root` when it cannot be canonicalised or on `path` when a link
+/// or its metadata cannot be read. For Write and Create a missing parent folder answers Ok, since they make it. The
+/// one answer it cannot predict is a disk failure during the write itself.
 pub fn check_target(root: &Path, walls: Option<&str>, path: &Path, op: TargetOp) -> Result<(), FilesError> {
     prepare_target(root, walls, path, op).map(drop)
 }
