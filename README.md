@@ -4,24 +4,25 @@
 
 # Code Chi Xiu
 
-### Change code by name.
+### Change a file without reading it first: `edit-file`, `write`, `batch` and `undo`.
 
-[First run](#first-run) · [What it needs and what it touches](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Status](#status) · [Contribute](#contribute)
+[First run](#first-run) · [Why not the harness's own edit](#why-not-the-harnesss-own-edit) · [What it needs and what it touches](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Status](#status) · [Contribute](#contribute)
 
-**Gamma: in active development. First release 12 December 2026; beta by 24 December 2026.**
+**Gamma: in active development. First release, v0.1.0-gamma1, on 12 December 2026; beta by 24 December 2026.**
 
 </div>
 
 To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
-its context on every later turn. Code Chi Xiu (`ccxiu`) takes the change and the file's last hash instead, writes
-the change whole or not at all, and returns the new hash so the next edit needs no read. The symbol commands change
-the references [Code Chi Ting](https://github.com/codedaptive/ting) verifies, list the places that only match by
-name without changing them, and refuse an ambiguous name or an incomplete answer.
+its context on every later turn. Code Chi Xiu (`ccxiu`) takes the change and the file's last hash instead, checks
+that a source file still parses, writes the change whole or not at all, and returns the new hash so the next edit
+needs no read. Editing, renaming, deleting, moving and inlining code by name, across files, is built next (see
+[What ships first](#what-ships-first)).
 
 ## First run
 
 There is no release to install until 12 December 2026, so today you build it from source on the `develop` branch,
-where the code is (a stable Rust toolchain):
+where the code is (a stable Rust toolchain). The parse check uses [Code Chi Ting](https://github.com/codedaptive/ting):
+install `ccting` and run `ccting init` once in your repository.
 
 ```sh
 git clone -b develop https://github.com/codedaptive/xiu
@@ -29,52 +30,64 @@ cd xiu
 cargo build -p cli --bins        # the binary is target/debug/ccxiu
 ```
 
-One real task: bump a version string without reading the file. This is the output of the build at commit `017aa3c`
-on macOS, in a fresh git repository with no Ting index (the repository's path is shortened to `<repo>`):
+One real task: bump a version string without reading the file. This is the output of the build at commit `63d9603`
+on macOS, in a fresh git repository indexed with `ccting init` (Code Chi Ting 0.1.0):
 
 ```text
-$ ccxiu edit-file app.toml --old-string "0.1.0" --new-string "0.2.0" --dry-run
+$ ccxiu edit-file src/lib.rs --old-string '"0.1.0"' --new-string '"0.2.0"' --dry-run
 edit-file: planned
-file app.toml 5824660dfdeab9bf3325439f7f04fa368f4472e3208a0738ed4a60c0bd8c0d4f
-reason: the parse check was not run: ccting failed (exit 1): ✗ no CodeGraph index at <repo> — run `ccting init` first
+file src/lib.rs d2458269255fcdf8f0eafe6438f32c7dd56d83b233c9c04d08256fad4e420f2f
 next: run it again without --dry-run to write it
 
-$ ccxiu edit-file app.toml --old-string "0.1.0" --new-string "0.2.0"
+$ ccxiu edit-file src/lib.rs --old-string '"0.1.0"' --new-string '"0.2.0"'
 edit-file: written
-file app.toml 5824660dfdeab9bf3325439f7f04fa368f4472e3208a0738ed4a60c0bd8c0d4f
-reason: the parse check was not run: ccting failed (exit 1): ✗ no CodeGraph index at <repo> — run `ccting init` first; Code Chi Ting was not told of the change: ccting failed (exit 1): ✗ no CodeGraph index at <repo> — run `ccting init` first
-next: run ccting changed app.toml once Code Chi Ting answers, or let its watcher catch up
+file src/lib.rs d2458269255fcdf8f0eafe6438f32c7dd56d83b233c9c04d08256fad4e420f2f
+next: pass new_hash as base_hash on your next change to this file
 
-$ ccxiu edit-file app.toml --old-string "demo" --new-string "demo2" --base-hash 0000…0000
+$ ccxiu edit-file src/lib.rs --old-string "VERSION" --new-string "V" --base-hash 0000…0000
 edit-file: stale
-reason: The file's hash is 5824660dfdeab9bf3325439f7f04fa368f4472e3208a0738ed4a60c0bd8c0d4f, not the base_hash 0000…0000 that was given.
+reason: The file's hash is d2458269255fcdf8f0eafe6438f32c7dd56d83b233c9c04d08256fad4e420f2f, not the base_hash 0000…0000 that was given.
 next: read the file again and pass its new hash as base_hash; nothing was written
 ```
 
-The first call writes nothing; the second writes the file and prints its new hash; the third is refused with exit 4
-because the hash it was given is not the file's, and nothing is written. Add `--json` for one JSON answer.
+The first call writes nothing and shows the hash the file would have; the second writes it and passes the parse
+check; the third is refused with exit 4, because the hash it was given is not the file's, and nothing is written. An
+edit that would leave the file unparseable is refused the same way (exit 1). Add `--json` for one JSON answer.
 
 To remove it, delete the `xiu` folder, and `~/.local/state/ccxiu` if you want its records gone too.
 
+## Why not the harness's own edit
+
+A harness's built-in edit tool makes the agent read the file first. Measured on a 415-line, 20,742-byte Rust file
+(`crates/cli/tests/surface/file_verbs.rs` from this repository at commit `bc0ea6d`, copied into a throwaway
+repository) for a one-line change, with the `ccxiu` built at commit `63d9603`:
+
+| | Bytes the agent takes in |
+|---|---|
+| Read the file, then the harness's edit | 20,742 for the read, then the edit's reply |
+| `ccxiu edit-file` with no read | 166, the whole answer |
+
+The edit request itself is the same size either way. With the returned hash, the next change to that file needs no
+read either.
+
 ## What it needs and what it touches
 
-- **Platforms tested:** macOS on Apple silicon. Windows has a test run on every acceptance pass and is not green
-  yet; Linux is not tested yet.
+- **Platforms:** tested on macOS; built for Linux and Windows. The Windows test run passes except two tests of
+  Code Chi Ting 0.1.0 itself on Windows, fixed in Ting 0.2.0; Linux is not tested yet.
 - **Required tools:** a stable Rust toolchain to build it. [Code Chi Ting](https://github.com/codedaptive/ting)
-  (`ccting` on the `PATH`) for `edit`, `rename`, `move`, `inline` and `delete`, and for the parse check;
-  `edit-file`, `write`, `batch` (without symbol edits), `undo` and `stats` work without it, and say in their
-  answer when the parse check was not run.
+  (`ccting` on the `PATH`) for the parse check, and later for the commands that work by name. Without it, `edit-file`,
+  `write`, `batch`, `undo` and `stats` still work and say in their answer that the parse check was not run.
 - **Files it writes:** only the files you name, inside the repository; each write is atomic. A batch keeps its undo
   record in `.xiu/batches/` in the repository, and writes `.xiu/.gitignore` (containing `*`) so git ignores the
   folder.
 - **Network use:** none. It runs `ccting` on the same machine.
-- **Local records it keeps:** one line per writing call in `~/.local/state/ccxiu/savings.jsonl` (an estimate of the
-  tokens saved, summed by `ccxiu stats`). Its settings, if you make any, are in `~/.config/ccxiu/config.toml`.
+- **Local records it keeps:** one line per call in `~/.local/state/ccxiu/savings.jsonl` (an estimate of the tokens
+  saved, summed by `ccxiu stats`). Its settings, if you make any, are in `~/.config/ccxiu/config.toml`.
 
 ## What ships first
 
-The 12 December 2026 release carries these commands. Their acceptance checks pass today, except the tokens-saved
-count that `stats` sums, which is being fixed (see [Status](#status)):
+The 12 December 2026 release, v0.1.0-gamma1, carries these commands, and all ten of their acceptance checks pass on
+macOS:
 
 | Command | What it does |
 |---|---|
@@ -88,34 +101,33 @@ count that `stats` sums, which is being fixed (see [Status](#status)):
 Every command takes `--dry-run`, which writes nothing and answers as a real run would. Exit codes: 0 done, 1 refused,
 2 the command could not be read, 3 Ting is not available, 4 stale, 5 the disk failed with nothing left half-written.
 
-**Built next, not in the first release:** `edit <symbol>` (one function or type by name), `rename`, `move`,
-`inline` and `delete --cascade`. Each changes only the references Ting verifies, lists name-only places
-without changing them, and refuses an ambiguous name or an incomplete answer.
+**Built next, not in the first release, in this order:** `edit <symbol>` (one function or type by name), `rename`,
+`delete --cascade`, `move` and `inline`. Each changes only the references Ting verifies, lists name-only places without changing them,
+and refuses an ambiguous name or an incomplete answer.
 
 ## Status
 
-On macOS at commit `017aa3c`, 9 of the 10 acceptance checks for the first release pass (edit chains, stale hashes,
-line endings, dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code); the tokens-saved
-count is being fixed. The Windows run is not green yet. The specification is in `docs/spec/`.
+On macOS at commit `63d9603`, all 10 acceptance checks for the first release pass: edit chains, stale hashes, line
+endings, dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code, and the tokens-saved
+records. On Windows the same suite passes except the two Ting tests named above. The specification is in
+`docs/spec/`.
 
-## Part of Code Chi, works with MOOT
+## Part of Code Chi
 
 Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agents:
 
-| Tool | What it does |
-|---|---|
-| [Code Chi Ting](https://github.com/codedaptive/ting) | Reads the code and graphs it |
-| [Code Chi Tao](https://github.com/codedaptive/tao) | Checks the code for lint against standards |
-| [Code Chi Jin](https://github.com/codedaptive/jin) | Proves the code via tests and receipts |
-| [Code Chi Wuji](https://github.com/codedaptive/wuji) | Keeps agents apart and lands their work in plain git |
-| **Code Chi Xiu** | Changes code by name |
-| [Code Chi Dan](https://github.com/codedaptive/dan) | Runs a standing team of agents |
-| [ccvcslib](https://github.com/codedaptive/ccvcslib) | The git library |
-| [MOOT](https://github.com/codedaptive/mootx01-ce) | The memory layer for coding agents |
+| Tool | Program | What it does |
+|---|---|---|
+| [Code Chi Ting](https://github.com/codedaptive/ting) | `ccting` | Reads the code and graphs it |
+| [Code Chi Tao](https://github.com/codedaptive/tao) | `cctao` | Checks the code for lint against standards |
+| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Skips tests that already passed on the same inputs, with a receipt for each run |
+| [Code Chi Wuji](https://github.com/codedaptive/wuji) | `ccwuji` | Keeps agents apart and lands their work in plain git |
+| **Code Chi Xiu** | `ccxiu` | Edits code across files, checked before it writes |
+| [Code Chi Dan](https://github.com/codedaptive/dan) | `codeteam2` (`ccdan` is coming) | Runs a standing team of agents |
+| [ccvcslib](https://github.com/codedaptive/ccvcslib) | a library | The git library |
+| [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
 
-Xiu needs Ting for its symbol commands; it needs nothing from the others. MOOT keeps what your agents learn from one
-session to the next. A MOOT-aware mode, in which Xiu files its edits, refusals and renames in MOOT, is specified and
-not built yet.
+Xiu needs Ting; Dan needs Wuji. Xiu's MOOT-aware mode, which files its edits and refusals in MOOT, is planned.
 
 ## Contribute
 
