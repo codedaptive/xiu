@@ -8,7 +8,12 @@ use std::path::Path;
 #[cfg(unix)]
 pub(crate) fn create_link(path: &Path, text: &Path) -> Result<(), FilesError> {
     std::os::unix::fs::symlink(text, path).map_err(|source| match source.kind() {
-        std::io::ErrorKind::AlreadyExists => FilesError::exists(path),
+        // Not following links, as prepare_target does: only a real folder sets the flag; a link to one, or an entry
+        // gone by now, is a plain Exists.
+        std::io::ErrorKind::AlreadyExists => match std::fs::symlink_metadata(path) {
+            Ok(metadata) if metadata.is_dir() => FilesError::exists_folder(path),
+            _ => FilesError::exists(path),
+        },
         _ => FilesError::Disk { path: path.to_path_buf(), action: "create the link", source },
     })
 }

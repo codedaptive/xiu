@@ -26,7 +26,7 @@ pub(crate) fn create_link_within(
     write_with_parents(root, walls, path, &missing, |target| {
         create_link(target, text).map_err(|err| match err {
             FilesError::Disk { action, source, .. } => FilesError::Disk { path: path.to_path_buf(), action, source },
-            FilesError::Exists { .. } => FilesError::exists(path),
+            FilesError::Exists { folder, .. } => FilesError::Exists { path: path.to_path_buf(), folder },
             FilesError::Refused { reason, .. } => FilesError::refused(path, reason),
             other => other,
         })

@@ -9,6 +9,8 @@ mod assert_answer_tests;
 mod check_target_tests;
 mod create_atomic_tests;
 mod create_atomic_within_tests;
+#[cfg(unix)]
+mod create_link_tests;
 mod current_hash_tests;
 mod delete_file_tests;
 mod delete_file_within_tests;
