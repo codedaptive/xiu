@@ -15,7 +15,7 @@ pub fn run_undo(call: &VerbCall, repo: &Path, ting: &dyn TingClient) -> Answer {
     let undone = if call.dry_run { files::plan_undo(repo, batch_id) } else { files::undo_batch(repo, batch_id) };
     let outcome = match undone {
         Ok(outcome) => outcome,
-        Err(error) => return files_error_answer(Verb::Undo, repo, error),
+        Err(error) => return files_error_answer(Verb::Undo, error),
     };
     let kind = if call.dry_run { Outcome::Planned } else { Outcome::Written };
     let files: Vec<FileChange> = outcome.files.iter().map(file_change_from_record).collect();

@@ -79,8 +79,7 @@ fn plan_item(
     planned: &mut PlannedBatch,
 ) -> Result<(), PlanStop> {
     let stop = |answer| PlanStop::Answer(Box::new(answer));
-    let current =
-        files::read_current(&item.target).map_err(|error| stop(files_error_answer(Verb::Batch, repo, error)))?;
+    let current = files::read_current(&item.target).map_err(|error| stop(files_error_answer(Verb::Batch, error)))?;
     let old_hash = |expected: Option<&String>| expected.cloned().or_else(|| current.as_deref().map(files::hash_bytes));
     let old_chars = current.as_deref().map_or(0, |bytes| {
         u64::try_from(String::from_utf8_lossy(bytes).chars().count()).unwrap_or(u64::MAX)

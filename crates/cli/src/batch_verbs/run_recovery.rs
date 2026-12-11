@@ -17,6 +17,6 @@ pub fn run_recovery(verb: Verb, repo: &Path, dry_run: bool) -> Result<Vec<Recove
             .into_iter()
             .map(|record: RecordRecovered| Recovered { batch_id: record.batch_id, planned: dry_run })
             .collect()),
-        Err(error) => Err(files_error_answer(verb, repo, error)),
+        Err(error) => Err(files_error_answer(verb, error)),
     }
 }

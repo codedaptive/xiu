@@ -61,7 +61,7 @@ fn write_batch(
     requests: &[BatchItemRequest],
     ting: &dyn TingClient,
 ) -> Result<(PlannedBatch, BatchOutcome), PlanStop> {
-    let files_stop = |error| PlanStop::Answer(Box::new(files_error_answer(Verb::Batch, repo, error)));
+    let files_stop = |error| PlanStop::Answer(Box::new(files_error_answer(Verb::Batch, error)));
     let repeat = files::plan_batch(repo, canonical, &[]).map_err(files_stop)?;
     if repeat.already_done {
         return Ok((PlannedBatch::default(), repeat));
