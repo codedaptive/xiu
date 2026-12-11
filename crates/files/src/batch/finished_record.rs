@@ -2,7 +2,7 @@
 //! path read where a fence lets it be read.
 
 use super::read_held_record;
-use crate::record::{current_hash, record_path, record_sides, BatchRecord, BatchState};
+use crate::record::{current_hash, record_path, record_sides, side_hash, BatchRecord, BatchState};
 use crate::walls::Fence;
 use crate::write::resolve_target::resolve_target;
 use crate::FilesError;
@@ -25,11 +25,11 @@ pub(crate) fn finished_record(
         return Ok(None);
     }
     for side in record_sides(&record)? {
-        let location = match fence {
-            Some(Fence { walls }) => resolve_target(root, walls, &side.path, true)?,
-            None => root.join(&side.path),
+        let found = match fence {
+            Some(Fence { walls }) if !side.link_hashed => current_hash(&resolve_target(root, walls, &side.path, true)?)?,
+            _ => side_hash(root, &side)?,
         };
-        if current_hash(&location)? != side.new_hash {
+        if found != side.new_hash {
             return Ok(None);
         }
     }

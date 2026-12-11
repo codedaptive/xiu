@@ -6,6 +6,7 @@ use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
 use crate::write::resolve_target::resolve_target;
+use crate::hash::link_hash;
 use crate::{hash_bytes, read_current, FilesError};
 use std::collections::HashSet;
 use std::io::ErrorKind;
@@ -69,13 +70,18 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
 }
 
 /// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash.
+/// A Delete or Move of a symlink reads the link's own target text instead and hashes that; the target is never read,
+/// so a dangling link counts as present. Missing is only for a Delete or Move with nothing at its path.
 fn record_file(root: &Path, change: &FileChange) -> Result<RecordFile, FilesError> {
-    let old_bytes = read_current(&root.join(&change.path))?;
-    let found = old_bytes.as_deref().map(hash_bytes);
+    let (old_bytes, link) = read_old(&root.join(&change.path), change.op)?;
+    let found = match &link {
+        Some(text) => Some(link_hash(text)),
+        None => old_bytes.as_deref().map(hash_bytes),
+    };
     if found != change.old_hash {
         return Err(FilesError::Stale { path: change.path.clone(), expected: change.old_hash.clone(), found });
     }
-    if old_bytes.is_none() && change.op != RecordOp::Write {
+    if old_bytes.is_none() && link.is_none() && change.op != RecordOp::Write {
         return Err(FilesError::Missing { path: change.path.clone() });
     }
     if let Some(destination) = &change.destination {
@@ -91,7 +97,19 @@ fn record_file(root: &Path, change: &FileChange) -> Result<RecordFile, FilesErro
         old_hash: change.old_hash.clone(),
         // A Move's record holds its source side, which is absent after the move.
         new_hash: if change.op == RecordOp::Move { None } else { change.new_hash.clone() },
+        link,
     })
+}
+
+/// What a path holds before the batch: its bytes (None: absent), or for a Delete or Move of a symlink its target
+/// text and no bytes. A Write reads through a link, since it writes through it.
+fn read_old(path: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
+    let is_link = std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_symlink());
+    if op == RecordOp::Write || !is_link {
+        return Ok((read_current(path)?, None));
+    }
+    let text = std::fs::read_link(path).map_err(|source| disk_read(path, source))?;
+    Ok((None, Some(text)))
 }
 
 /// A dangling symlink counts as existing: create_atomic would refuse it too.

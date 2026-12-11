@@ -14,6 +14,7 @@ mod record_sides;
 mod restore_record;
 mod restore_side;
 mod side;
+mod side_hash;
 mod to_hex;
 mod undo_steps;
 #[cfg(test)]
@@ -53,5 +54,6 @@ pub(crate) use record_sides::record_sides;
 pub(crate) use restore_record::restore_record;
 pub(crate) use restore_side::restore_side;
 pub(crate) use side::Side;
+pub(crate) use side_hash::side_hash;
 pub(crate) use to_hex::to_hex;
 pub(crate) use undo_steps::undo_steps;
