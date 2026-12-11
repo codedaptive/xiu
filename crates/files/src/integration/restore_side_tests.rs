@@ -21,7 +21,7 @@ fn restore_side_cases() {
     for (name, path, old_bytes, expected) in cases {
         let dir = ScratchDir::new();
         fs::write(dir.path().join("a.txt"), b"new\n").unwrap();
-        let side = Side { path: PathBuf::from(path), old_hash: None, new_hash: None, old_bytes: old_bytes.map(<[u8]>::to_vec) };
+        let side = Side { path: PathBuf::from(path), old_hash: None, new_hash: None, old_bytes: old_bytes.map(<[u8]>::to_vec), link: None, link_hashed: false };
         let target = dir.path().join(path);
         let outcome = match restore_side(dir.path(), None, &side) {
             Ok(()) => Ok(fs::read(&target).ok()),

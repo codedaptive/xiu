@@ -9,8 +9,8 @@ use std::path::Path;
 #[path = "read_current_tests.rs"]
 mod read_current_tests;
 
-/// The file's bytes as they are now, or `None` when it does not exist. Any other read failure is a disk error
-/// (exit 5).
+/// The file's bytes as they are now, or `None` when it does not exist. A symlink is followed: its target's bytes are
+/// read, and a dangling link reads as `None`. Any other read failure is a disk error (exit 5).
 pub fn read_current(path: &Path) -> Result<Option<Vec<u8>>, FilesError> {
     classify(path, std::fs::read(path))
 }

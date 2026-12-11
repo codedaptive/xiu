@@ -24,7 +24,7 @@ pub(crate) fn apply_fenced(
     let stop = stop_after(std::env::var("XIU_TEST_STOP_AFTER").ok().as_deref());
     for (written, (item, file)) in (1..).zip(items.iter().zip(&record.files)) {
         let old_bytes = file.old_content.as_deref().and_then(from_hex);
-        if let Err(error) = apply_item(root, fence, item, old_bytes.as_deref()) {
+        if let Err(error) = apply_item(root, fence, item, old_bytes.as_deref(), file.link.as_deref()) {
             roll_back(root, fence, &record);
             return Err(error);
         }

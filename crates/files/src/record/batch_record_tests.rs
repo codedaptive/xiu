@@ -16,6 +16,7 @@ fn batch_record_json() {
             old_content: Some("6f6c640a".to_string()),
             old_hash: Some("cc".to_string()),
             new_hash: None,
+            link: None,
         }],
     };
     let json = format!(
