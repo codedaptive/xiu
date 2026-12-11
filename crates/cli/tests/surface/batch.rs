@@ -745,9 +745,8 @@ fn leads_out(row: &str, dangling: bool, moving: bool, hashed: bool, dry_run: boo
     if dry_run { args.push("--dry-run"); }
     let text = answer(&invoke(&s, &args), 1, "refused", row);
     let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
-    assert!(reason.starts_with("item 0: "), "{row}: {reason}");
-    let cause = if dangling { "is under a dangling symlink" } else { "leads out of the repository" };
-    assert!(reason.contains(cause), "{row}: {reason}");
+    assert_eq!(reason, if dangling { "item 0: gone/x.txt: is under a dangling symlink: gone" }
+        else { "item 0: `a/b/x.txt` leads out of the repository." }, "{row}");
     assert_eq!(fs::read(s.repo.join("keep.txt")).unwrap(), b"keep\n", "{row}");
     assert!(!s.repo.join("moved.txt").exists(), "{row}");
     assert_eq!(fs::read_dir(outside).unwrap().count(), 0, "{row}");
@@ -816,6 +815,49 @@ resolver_swap_batch_rows! {
     resolver_swap_dangling_batch_edit_dry => (true, true),
     resolver_swap_leads_out_batch_edit => (false, false),
     resolver_swap_leads_out_batch_edit_dry => (false, true),
+}
+
+#[cfg(unix)]
+fn root_first_batch(op: &str, dry_run: bool) {
+    use std::os::unix::fs::symlink;
+    let s = Scratch::new();
+    let outside = s.repo.parent().unwrap().join("outside-dir");
+    fs::create_dir(&outside).unwrap();
+    symlink(outside.join("missing"), outside.join("gone")).unwrap();
+    symlink(&outside, s.repo.join("out")).unwrap();
+    let mut item = json!({"op":op, "path":"out/gone/x.txt"});
+    match op {
+        "edit_file" => { item["old_string"] = json!("old"); item["new_string"] = json!("new"); }
+        "move_file" => item["destination"] = json!("moved.txt"),
+        _ => {}
+    }
+    let items = json!([item]).to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let text = answer(&invoke(&s, &args), 1, "refused", op);
+    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    assert_eq!(reason, "item 0: `out/gone/x.txt` leads out of the repository.", "{op}");
+    let names: Vec<_> = fs::read_dir(&outside).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+    assert_eq!(names, ["gone"], "{op}");
+    assert!(!outside.join("missing").exists(), "{op}");
+    assert!(!s.repo.join("moved.txt").exists(), "{op}");
+    assert!(!s.repo.join(".xiu/batches").exists(), "{op}");
+}
+
+#[cfg(unix)]
+macro_rules! root_first_batch_rows {
+    ($($name:ident => ($op:literal, $dry:literal)),* $(,)?) => {
+        $(#[test] fn $name() { root_first_batch($op, $dry); })*
+    };
+}
+#[cfg(unix)]
+root_first_batch_rows! {
+    root_first_batch_edit => ("edit_file", false),
+    root_first_batch_edit_dry => ("edit_file", true),
+    root_first_batch_delete => ("delete_file", false),
+    root_first_batch_delete_dry => ("delete_file", true),
+    root_first_batch_move => ("move_file", false),
+    root_first_batch_move_dry => ("move_file", true),
 }
 
 #[cfg(unix)]

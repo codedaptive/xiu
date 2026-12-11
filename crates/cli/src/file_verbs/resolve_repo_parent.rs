@@ -5,12 +5,13 @@ use std::path::{Path, PathBuf};
 /// A path resolved in the repository `repo` up to its folder: the normalised relative path with forward slashes, for
 /// the answer and for Ting, and the absolute location (the parent folder's canonical path joined with the file name,
 /// with Windows' verbatim prefix removed). What is at that location, a link included, is not looked at. A folder that
-/// does not exist is let through when `files::resolve_path` places it inside the repository, the location then being
-/// the repository's canonical path joined with the relative path; the caller checks that path before reading it.
-/// Refused with a one-sentence reason when `normalise_repo_path` refuses the path, when the repository cannot be read,
-/// when the folder's canonical path is outside the repository's (a symlinked folder leading out), when its deepest
-/// existing folder lies outside the repository once the links on the way are followed (a folder link leading out), or
-/// when `resolve_path` refuses it for another reason (a dangling folder link), passing its reason through.
+/// does not exist is placed by `files::resolve_path` walking from the repository root; when it lies inside, the
+/// location is the repository's canonical path joined with the relative path, and the caller checks that path before
+/// reading it. Refused with a one-sentence reason when `normalise_repo_path` refuses the path, when the repository
+/// cannot be read, or when the folder leads out of the repository ("leads out of the repository"): an existing folder
+/// whose canonical path is outside, or a folder link on the walk whose text leads out, dangling beyond it or not. A
+/// looping, denied or dangling folder link answers files' own refusal ("<path>: <reason>"), passed through; any other
+/// error is its text with a full stop.
 pub fn resolve_repo_parent(repo: &Path, path: &str) -> Result<(String, PathBuf), String> {
     let relative = normalise_repo_path(path)?;
     let folder = relative.parent().unwrap_or(Path::new(""));
@@ -22,7 +23,7 @@ pub fn resolve_repo_parent(repo: &Path, path: &str) -> Result<(String, PathBuf),
             Err(error) if error.is_outside_root() => {
                 Err(format!("`{path}` leads out of the repository."))
             }
-            Err(FilesError::Refused { reason, .. }) => Err(format!("`{path}` {reason}.")),
+            Err(error @ FilesError::Refused { .. }) => Err(error.to_string()),
             Err(error) => Err(format!("{error}.")),
         };
     };
