@@ -12,7 +12,8 @@ use std::path::{Path, PathBuf};
 /// The parent folders `target` (resolve_target's answer for `path`) is missing, absolute and shallowest first:
 /// Refused "is under a file, not a folder" when a parent is a file or a symlink, and for Write and Create Refused
 /// when a folder they would make lies outside the walls. A parent that cannot be read for another reason is a Disk
-/// error. Every answer names `path`. Reads only; the batch runs it on every item before it writes a record.
+/// error. Every answer names `path`. Reads only; a fenced batch runs it on every item before it writes a record, and restore_record on every side
+/// before it touches one.
 pub(crate) fn check_parents(
     root: &Path,
     walls: Option<&str>,

@@ -38,8 +38,8 @@ pub(crate) fn apply_fenced(
 }
 
 /// Puts back what the batch wrote so far, then removes the empty folders its fenced writes made (`made`, in creation
-/// order) deepest first, then drops its record. If the restore fails, the record stays pending and the folders stay with
-/// it: the next call's recovery puts the files back but does not remove folders. The item's error is the one the
+/// order) deepest first, then drops its record. If the restore fails, the record stays pending and the folders stay
+/// with it: the next call's recovery puts the files back but does not remove folders. The item's error is the one the
 /// caller gets either way. Without a fence `made` is empty, so folders an unfenced batch made stay. With a fence the
 /// record is deleted held to the root, not the walls; without one it is deleted as given.
 fn roll_back(root: &Path, fence: Option<Fence<'_>>, record: &BatchRecord, made: &[PathBuf]) {
