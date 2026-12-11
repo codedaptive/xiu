@@ -1,4 +1,4 @@
-use super::target_refusal_rows_tests::{assert_answer, rows, snapshot, Answer, Entry, Fixture};
+use super::{answer_tests::Answer, assert_answer_tests::assert_answer, entry_tests::Entry, fixture_tests::Fixture, snapshot_tests::snapshot, target_refusal_rows_tests::rows};
 use crate::{write_atomic_within, TargetOp};
 use std::fs;
 use std::path::PathBuf;
@@ -10,13 +10,17 @@ fn write_atomic_within_outcomes() {
         let fixture = Fixture::new(&row);
         let before = snapshot(&fixture);
         let result = write_atomic_within(fixture.root.path(), row.walls, &fixture.path, b"new");
-        assert_answer(result, row.answers[0], false, &fixture.path, row.name, op);
+        assert_answer(row.name, op, row.answers[0], vec![(result, &fixture.path)]);
         if matches!(row.answers[0], Answer::Ok) {
             let location = fixture.root.path().join(&fixture.path);
             assert_eq!(fs::read(&location).unwrap(), b"new", "{} {op:?}: bytes", row.name);
             if let Some(Entry::Link(target)) = before.get(&(0, PathBuf::from(row.path))) {
                 assert!(fs::symlink_metadata(&location).unwrap().file_type().is_symlink(), "{} {op:?}: link removed", row.name);
                 assert_eq!(fs::read_link(&location).unwrap(), *target, "{} {op:?}: link target", row.name);
+            }
+            if row.name == "missing parent" {
+                assert!(fixture.root.path().join("in/a").is_dir(), "{}: first parent", row.name);
+                assert!(fixture.root.path().join("in/a/b").is_dir(), "{}: second parent", row.name);
             }
         } else {
             assert_eq!(snapshot(&fixture), before, "{} {op:?}: trees changed", row.name);

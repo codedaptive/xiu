@@ -1,4 +1,4 @@
-use super::target_refusal_rows_tests::{assert_answer, rows, snapshot, Answer, Fixture};
+use super::{assert_answer_tests::assert_answer, fixture_tests::Fixture, snapshot_tests::snapshot, target_refusal_rows_tests::rows};
 use crate::{check_target, create_atomic_within, delete_file_within, write_atomic_within, TargetOp};
 
 #[test]
@@ -7,10 +7,7 @@ fn check_target_outcomes() {
         for (index, op) in [TargetOp::Write, TargetOp::Create, TargetOp::Delete].into_iter().enumerate() {
             let fixture = Fixture::new(&row);
             let before = snapshot(&fixture);
-            let checked = assert_answer(
-                check_target(fixture.root.path(), row.walls, &fixture.path, op),
-                row.answers[index], true, &fixture.path, row.name, op,
-            );
+            let checked = check_target(fixture.root.path(), row.walls, &fixture.path, op);
             assert_eq!(snapshot(&fixture), before, "{} {op:?}: check changed a tree", row.name);
 
             let form = Fixture::new(&row);
@@ -19,10 +16,7 @@ fn check_target_outcomes() {
                 TargetOp::Create => create_atomic_within(form.root.path(), row.walls, &form.path, b"new"),
                 TargetOp::Delete => delete_file_within(form.root.path(), row.walls, &form.path),
             };
-            let actual = assert_answer(result, row.answers[index], false, &form.path, row.name, op);
-            if !matches!(row.answers[index], Answer::FormOnlyExists | Answer::FormOnlyMissing) {
-                assert_eq!(checked, actual, "{} {op:?}: check differs from form", row.name);
-            }
+            assert_answer(row.name, op, row.answers[index], vec![(checked, &fixture.path), (result, &form.path)]);
         }
     }
 }

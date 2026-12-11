@@ -1,4 +1,4 @@
-use super::target_refusal_rows_tests::{assert_answer, rows, snapshot, Answer, Fixture};
+use super::{answer_tests::Answer, assert_answer_tests::assert_answer, fixture_tests::Fixture, snapshot_tests::snapshot, target_refusal_rows_tests::rows};
 use crate::{delete_file_within, TargetOp};
 use std::fs;
 use std::path::PathBuf;
@@ -10,7 +10,7 @@ fn delete_file_within_outcomes() {
         let fixture = Fixture::new(&row);
         let mut before = snapshot(&fixture);
         let result = delete_file_within(fixture.root.path(), row.walls, &fixture.path);
-        assert_answer(result, row.answers[2], false, &fixture.path, row.name, op);
+        assert_answer(row.name, op, row.answers[2], vec![(result, &fixture.path)]);
         if matches!(row.answers[2], Answer::Ok) {
             let location = fixture.root.path().join(&fixture.path);
             assert!(fs::symlink_metadata(location).is_err(), "{} {op:?}: location remains", row.name);
