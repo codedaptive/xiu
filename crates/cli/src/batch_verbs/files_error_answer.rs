@@ -3,8 +3,8 @@ use crate::args::Verb;
 use files::FilesError;
 
 /// The answer for a files-crate error: a hash mismatch is stale (exit 4), a disk failure failed (exit 5), and an
-/// existing, missing or refused path refused (exit 1). The reason is the error's message; a walls refusal from
-/// `write` or `edit-file` names the absolute target.
+/// existing, missing or refused path refused (exit 1). A batch hands a missing path given an `expected_hash` here as
+/// stale. The reason is the error's message; a walls refusal from `write` or `edit-file` names the absolute target.
 pub fn files_error_answer(verb: Verb, error: FilesError) -> Answer {
     let outcome = match error {
         FilesError::Stale { .. } => Outcome::Stale,

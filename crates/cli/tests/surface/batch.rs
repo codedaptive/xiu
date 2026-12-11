@@ -87,6 +87,92 @@ refused_rows! {
     #[cfg(unix)] batch_destination_symlink => "destination_symlink",
 }
 
+/// A source or destination under a regular file, and a destination whose new folder would sit above the zone walls,
+/// are refused (exit 1) on a real run and a dry run alike, with nothing written and no batch record
+/// (SPEC-xiu-surface, Folders). The depth-two rows pin only the exit code, outcome and files: their reason text is
+/// owned by the files crate's parent check.
+fn refused_target(row: &str, dry_run: bool) {
+    let s = Scratch::new();
+    fs::write(s.repo.join("plain"), "plain\n").unwrap();
+    fs::write(s.repo.join("b.txt"), "bee\n").unwrap();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    fs::write(s.repo.join("inside/in.txt"), "in\n").unwrap();
+    let (item, cause) = match row {
+        "delete_under_file" => (json!({"op":"delete_file", "path":"plain/x.rs"}), Some("is under a file, not a folder")),
+        "edit_under_file" => (
+            json!({"op":"edit_file", "path":"plain/x.rs", "old_string":"a", "new_string":"b"}),
+            Some("is under a file, not a folder"),
+        ),
+        "move_under_file" => (
+            json!({"op":"move_file", "path":"plain/x.rs", "destination":"moved.rs"}),
+            Some("is under a file, not a folder"),
+        ),
+        "destination_under_file" => (
+            json!({"op":"move_file", "path":"b.txt", "destination":"plain/x.rs"}),
+            Some("is under a file, not a folder"),
+        ),
+        "delete_two_under_file" => (json!({"op":"delete_file", "path":"plain/sub/x.rs"}), None),
+        "edit_two_under_file" => (
+            json!({"op":"edit_file", "path":"plain/sub/x.rs", "old_string":"a", "new_string":"b"}),
+            None,
+        ),
+        "move_two_under_file" => (json!({"op":"move_file", "path":"plain/sub/x.rs", "destination":"moved.rs"}), None),
+        "destination_above_walls" => (
+            json!({"op":"move_file", "path":"inside/in.txt", "destination":"newdir/x.txt"}),
+            Some("outside the zone walls"),
+        ),
+        _ => unreachable!(),
+    };
+    let items = json!([item]).to_string();
+    let mut command = s.command();
+    if row == "destination_above_walls" { command.env("CODETEAM_ZONE_WALLS", "inside"); }
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let output = command.arg("--json").arg("--repo").arg(&s.repo).args(&args).output().unwrap();
+    let row = format!("{row} (dry run: {dry_run})");
+    let text = answer(&output, 1, "refused", &row);
+    let parsed: Value = serde_json::from_str(&text).unwrap();
+    assert!(parsed.get("files").and_then(Value::as_array).is_none_or(Vec::is_empty), "{row}: {text}");
+    if let Some(cause) = cause {
+        let reason = parsed["reason"].as_str().unwrap_or_default();
+        assert!(reason.contains(cause), "{row}: {reason}");
+    }
+    for (path, expected) in [("plain", "plain\n"), ("b.txt", "bee\n"), ("inside/in.txt", "in\n")] {
+        assert_eq!(fs::read(s.repo.join(path)).unwrap(), expected.as_bytes(), "{row}: {path}");
+    }
+    for absent in ["moved.rs", "newdir"] {
+        assert!(!s.repo.join(absent).exists(), "{row}: {absent}");
+    }
+    let records = s.repo.join(".xiu/batches");
+    if records.exists() {
+        assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{row}");
+    }
+}
+
+macro_rules! refused_target_rows {
+    ($($name:ident => ($row:literal, $dry_run:literal)),* $(,)?) => {
+        $(#[test] fn $name() { refused_target($row, $dry_run); })*
+    };
+}
+refused_target_rows! {
+    batch_delete_under_file => ("delete_under_file", false),
+    batch_delete_under_file_dry_run => ("delete_under_file", true),
+    batch_edit_under_file => ("edit_under_file", false),
+    batch_edit_under_file_dry_run => ("edit_under_file", true),
+    batch_move_under_file => ("move_under_file", false),
+    batch_move_under_file_dry_run => ("move_under_file", true),
+    batch_destination_under_file => ("destination_under_file", false),
+    batch_destination_under_file_dry_run => ("destination_under_file", true),
+    batch_delete_two_under_file => ("delete_two_under_file", false),
+    batch_delete_two_under_file_dry_run => ("delete_two_under_file", true),
+    batch_edit_two_under_file => ("edit_two_under_file", false),
+    batch_edit_two_under_file_dry_run => ("edit_two_under_file", true),
+    batch_move_two_under_file => ("move_two_under_file", false),
+    batch_move_two_under_file_dry_run => ("move_two_under_file", true),
+    batch_destination_above_walls => ("destination_above_walls", false),
+    batch_destination_above_walls_dry_run => ("destination_above_walls", true),
+}
+
 #[cfg(unix)]
 #[test]
 fn batch_delete_outward_link() {

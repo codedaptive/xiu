@@ -103,6 +103,25 @@ rows! {
     parent_path => Parent, absolute_path => Absolute, no_ting => NoTing,
 }
 
+/// `parts` joined onto the repository's canonical path as an answer shows it: without Windows' verbatim prefix.
+fn shown_path(repo: &std::path::Path, parts: &[&str]) -> String {
+    let target = parts.iter().fold(fs::canonicalize(repo).unwrap(), |path, part| path.join(part));
+    let target = target.display().to_string();
+    target.strip_prefix(r"\\?\").unwrap_or(&target).to_string()
+}
+
+/// The answer's reason is exactly `expected`: the parsed JSON field, or a whole `reason: ` line of the text answer,
+/// so a reason carrying more (a verbatim prefix in front of the path) fails.
+fn assert_reason(stdout: &str, json: bool, expected: &str) {
+    if json {
+        let reason: String = serde_json::from_str(field(stdout, "reason")).unwrap();
+        assert_eq!(reason, expected, "{stdout}");
+    } else {
+        let line = format!("reason: {expected}");
+        assert!(stdout.lines().any(|l| l == line), "{stdout}");
+    }
+}
+
 fn file_verbs_respect_zone_walls(verb: &str, path: &str, dry_run: bool, code: i32, outcome: &str) {
     for json in [true, false] {
         let s = Scratch::new();
@@ -122,17 +141,9 @@ fn file_verbs_respect_zone_walls(verb: &str, path: &str, dry_run: bool, code: i3
         check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if code == 1 {
-            // The answer shows the plain path: the canonical one without Windows' verbatim prefix.
-            let target = fs::canonicalize(&s.repo).unwrap().join("a.txt").display().to_string();
-            let shown = target.strip_prefix(r"\\?\").unwrap_or(&target);
-            let expected = format!("{shown}: outside the zone walls: a.txt");
-            if json {
-                let reason: String = serde_json::from_str(field(stdout, "reason")).unwrap();
-                assert_eq!(reason, expected, "{stdout}");
-                assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}");
-            } else {
-                assert!(stdout.contains(&expected), "{stdout}");
-            }
+            let expected = format!("{}: outside the zone walls: a.txt", shown_path(&s.repo, &["a.txt"]));
+            assert_reason(stdout, json, &expected);
+            if json { assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}"); }
         }
         assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
         assert_eq!(fs::read_to_string(s.repo.join("inside/in.txt")).unwrap(),
@@ -177,7 +188,10 @@ fn file_verbs_missing_parents(case: FolderCase, code: i32, outcome: &str, reason
         let output = command.arg("--repo").arg(&s.repo).args(args).output().unwrap();
         check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
-        if !reason.is_empty() {
+        if matches!(case, FolderCase::OutsideWalls) {
+            let shown = shown_path(&s.repo, &["missing", "a.txt"]);
+            assert_reason(stdout, json, &format!("{shown}: {reason}: missing/a.txt"));
+        } else if !reason.is_empty() {
             assert!(stdout.contains(reason), "{stdout}");
             if json { assert!(field(stdout, "reason").contains(reason), "{stdout}"); }
         }

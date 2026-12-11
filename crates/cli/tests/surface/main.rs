@@ -1,6 +1,7 @@
 mod batch;
 mod commit_planned;
 mod kept_records;
+mod missing_hash;
 #[path = "file_verbs.rs"]
 mod surface_file_verbs;
 #[path = "mcp.rs"]

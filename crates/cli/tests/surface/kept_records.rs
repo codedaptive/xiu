@@ -107,6 +107,22 @@ fn kept_overlap_refused_folder() {
 
 #[cfg(unix)]
 #[test]
+fn kept_overlap_refused_dangling() {
+    let s = setup();
+    std::os::unix::fs::symlink("../missing", s.repo.join("outside/dang")).unwrap();
+    let (id, bytes) = pending(&s, json!({"op":"delete", "path":"outside/dang", "destination":null,
+        "old_content":null, "old_hash":sha256::sha256_hex(b"link:../missing"),
+        "new_hash":null, "link":"../missing"}));
+    let output = invoke(&s, true, &["write", "outside/dang/a.txt", "--content", "other\n"]);
+    let value = answer(&output, 1, "refused");
+    assert_kept(&value, &id, "outside/dang", true);
+    assert!(!s.repo.join("outside/missing/a.txt").exists());
+    assert!(!s.repo.join("outside/dang/a.txt").exists());
+    assert_record(&s, &id, &bytes);
+}
+
+#[cfg(unix)]
+#[test]
 fn kept_undo_overlap_refused() {
     let s = setup();
     let done = batch(&s, "inside/a.txt");

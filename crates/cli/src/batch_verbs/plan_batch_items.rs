@@ -2,38 +2,51 @@ use super::{files_error_answer, CheckedItem, CheckedKind, PlannedBatch};
 use crate::answer::{file_answer, file_change_from_entry, Answer, FileChange};
 use crate::args::Verb;
 use edits::{plan_edit_file, LinesChanged, TingClient};
-use files::{BatchItem, FilesError};
+use files::{BatchItem, FilesError, TargetOp};
 use std::path::{Path, PathBuf};
 
 /// Plans every checked item of a batch in the repository `repo` on its file's current bytes, in order, writing
-/// nothing: an `edit_file` by `edits::plan_edit_file` (its parse check through `ting` included; its refusal names
-/// the item, `item <n>: `; through a symlink it reads the link's target), a move or delete against `expected_hash`
-/// or, when that is absent, the file's current hash. A move or delete of a symlink moves or deletes the link itself,
-/// so its hash is `files::link_hash` of the link's own target text and the target is never read (0 chars). A file or
-/// link that cannot be read is the batch's answer.
+/// nothing. Each item's path is checked first as the files form would check it (`files::check_target` with `walls`:
+/// an `edit_file` as a write, following a final link; a move or delete source at its own location), so a path under
+/// a file, or a folder at the path, is refused (exit 1) rather than failing its read. A move or delete source with
+/// nothing at its path is stale (exit 4) when the item gives `expected_hash` and refused as missing (exit 1) when it
+/// does not; that item answers for the batch, before any later item is planned. Then an `edit_file` is planned
+/// by `edits::plan_edit_file` (its parse check through `ting` included; its refusal names the item, `item <n>: `;
+/// through a symlink it reads the link's target), a move or delete against `expected_hash` or, when that is absent,
+/// the file's current hash. A move or delete of a symlink moves or deletes the link itself, so its hash is
+/// `files::link_hash` of the link's own target text and the target is never read (0 chars). A file or link that
+/// cannot be read is the batch's answer.
 pub fn plan_batch_items(
     repo: &Path,
+    walls: Option<&str>,
     checked: Vec<CheckedItem>,
     ting: &dyn TingClient,
 ) -> Result<PlannedBatch, Box<Answer>> {
     let mut planned = PlannedBatch::default();
     for (index, item) in checked.into_iter().enumerate() {
-        plan_item(repo, index, item, ting, &mut planned)?;
+        plan_item(repo, walls, index, item, ting, &mut planned)?;
     }
     Ok(planned)
 }
 
 fn plan_item(
     repo: &Path,
+    walls: Option<&str>,
     index: usize,
     item: CheckedItem,
     ting: &dyn TingClient,
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
     let disk = |error| Box::new(files_error_answer(Verb::Batch, error));
-    let link = match item.kind {
-        CheckedKind::EditFile(_) => None,
-        CheckedKind::Move { .. } | CheckedKind::Delete { .. } => link_text(&item.target).map_err(disk)?,
+    let op = match item.kind {
+        CheckedKind::EditFile(_) => TargetOp::Write,
+        CheckedKind::Move { .. } | CheckedKind::Delete { .. } => TargetOp::Delete,
+    };
+    files::check_target(repo, walls, Path::new(&item.path), op)
+        .map_err(|error| disk(missing_as_stale(error, &item.kind)))?;
+    let link = match op {
+        TargetOp::Delete => link_text(&item.target).map_err(disk)?,
+        TargetOp::Write | TargetOp::Create => None,
     };
     let current = match link {
         Some(_) => None,
@@ -80,6 +93,18 @@ fn plan_item(
         }
     }
     Ok(())
+}
+
+/// A move or delete source given `expected_hash` with nothing at its path is stale (exit 4), not missing: the file
+/// the caller saw is gone. Every other error, and a missing path given no hash, is passed on.
+fn missing_as_stale(error: FilesError, kind: &CheckedKind) -> FilesError {
+    match (error, kind) {
+        (
+            FilesError::Missing { path },
+            CheckedKind::Move { expected_hash: Some(hash), .. } | CheckedKind::Delete { expected_hash: Some(hash) },
+        ) => FilesError::Stale { path, expected: Some((*hash).clone()), found: None },
+        (error, _) => error,
+    }
 }
 
 /// The target text of the symlink at `target`, or `None` when the entry is not a symlink (a regular file, or a
