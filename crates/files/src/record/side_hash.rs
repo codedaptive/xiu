@@ -11,9 +11,9 @@ use std::path::Path;
 /// The one way a recorded side is observed. A side whose hashes are of file bytes is hashed through current_hash at
 /// its read location followed through a symlink: with a fence a link out of the root or walls, or a dangling one, is
 /// Refused before anything is read. A link-hashed side is looked at, at its own location, with symlink_metadata: a
-/// symlink gives the hash of its own target text, a dangling one included. Anything else there gives
-/// `not a link: <hash of its bytes>`, which is never 64 hex digits, so it can equal no link hash: a regular file whose
-/// bytes are the link's text is not taken for the link, and the side is Stale.
+/// symlink gives link_hash of its own target text, a dangling one included. A regular file there gives
+/// `not a link: <hash of its bytes>`, never a link hash, so even a file whose bytes equal the hashed link text
+/// ("link:" and the text) is Stale; a folder there is a Disk error.
 pub(crate) fn side_hash(root: &Path, fence: Option<Fence<'_>>, side: &Side) -> Result<Option<String>, FilesError> {
     if !side.link_hashed {
         return current_hash(&read_location(root, fence, &side.path, true)?);

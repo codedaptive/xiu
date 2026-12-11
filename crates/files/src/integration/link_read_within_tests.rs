@@ -1,6 +1,7 @@
 #![cfg(unix)]
 
 use super::scratch_dir_tests::ScratchDir;
+use crate::hash::link_hash;
 use crate::{apply_batch_within, hash_bytes, undo_batch_within, BatchItem, FilesError};
 use std::fs;
 use std::os::unix::fs::symlink;
@@ -23,7 +24,7 @@ fn apply_batch_within_outside_link_cases() {
             let secret = b"secret outside\n";
             fs::write(&target, secret).unwrap();
             symlink(&target, root.join("lnk")).unwrap();
-            let link_hash = hash_bytes(target.as_os_str().as_encoded_bytes());
+            let link_hash = link_hash(&target);
             let outside_hash = hash_bytes(secret);
             let old_hash = Some(if use_link_hash { link_hash.clone() } else { outside_hash.clone() });
             let item = if is_move {
@@ -70,12 +71,35 @@ fn apply_batch_within_outside_link_cases() {
 }
 
 #[test]
+fn apply_batch_within_file_given_link_hash() {
+    let dir = ScratchDir::new();
+    let root = dir.path();
+    let bytes = b"plain\n";
+    fs::write(root.join("f"), bytes).unwrap();
+    let expected = link_hash(Path::new("plain\n"));
+    let result = apply_batch_within(root, None, b"delete file", &[BatchItem::Delete {
+        path: "f".into(), old_hash: Some(expected.clone()),
+    }]);
+    match result {
+        Err(FilesError::Stale { path, expected: actual, found }) => {
+            assert_eq!(path, Path::new("f"));
+            assert_eq!(actual, Some(expected));
+            assert_eq!(found, Some(hash_bytes(bytes)));
+        }
+        other => panic!("expected Stale, got {other:?}"),
+    }
+    assert_eq!(fs::read(root.join("f")).unwrap(), bytes);
+    let records = root.join(".xiu/batches");
+    assert!(!records.exists() || fs::read_dir(records).unwrap().next().is_none());
+}
+
+#[test]
 fn undo_batch_within_link_replaced_by_file() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("target.txt"), b"target bytes").unwrap();
     symlink("target.txt", root.join("lnk")).unwrap();
-    let items = [BatchItem::Delete { path: "lnk".into(), old_hash: Some(hash_bytes(b"target.txt")) }];
+    let items = [BatchItem::Delete { path: "lnk".into(), old_hash: Some(link_hash(Path::new("target.txt"))) }];
     let outcome = apply_batch_within(root, None, b"delete link batch", &items).unwrap();
     fs::write(root.join("lnk"), b"target.txt").unwrap();
 
@@ -92,7 +116,7 @@ fn apply_batch_within_moved_link_replaced_by_file() {
     fs::write(root.join("target.txt"), b"target bytes").unwrap();
     symlink("target.txt", root.join("lnk")).unwrap();
     let items = [BatchItem::Move {
-        path: "lnk".into(), destination: "dest".into(), old_hash: Some(hash_bytes(b"target.txt")),
+        path: "lnk".into(), destination: "dest".into(), old_hash: Some(link_hash(Path::new("target.txt"))),
     }];
     let outcome = apply_batch_within(root, None, b"move link batch", &items).unwrap();
     assert!(!outcome.already_done);
