@@ -86,7 +86,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
   - delete the record when every file is written.
   - The batch id is the SHA-256 of the canonical item list, so a repeat of the same batch is recognised.
   - **Which failure answers.** A batch is checked in two passes, and the first failing item in the list answers. Nothing is written either way.
-    1. Before any item is planned, every item's paths are checked: against the root, the walls and any record left outside them (see "Paths, links and folders"). Each move's destination is checked too, and that Ting is there for `edit` items.
+    1. Before any item is planned, every item's paths are checked: against the root, the walls and any record left outside them (see "Paths, links and folders"). Each move's destination is checked too. Only when every item's paths have passed is Ting asked, if any item is an `edit`.
     2. Then the items are planned in order. In this pass a file can be stale, missing or under a file, or its old text not found.
 - **A run killed part-way** is finished or undone from its record on the next `ccxiu` call in that repository. That recovery is reported.
 - **`.xiu/`** is local and ignored by git. Deleting it loses only the undo records.
