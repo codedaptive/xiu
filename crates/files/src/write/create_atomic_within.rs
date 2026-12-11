@@ -6,7 +6,8 @@ use std::path::Path;
 
 /// Creates `path` (relative to `root`, or absolute) whole or not at all, never replacing a file that exists, and
 /// creates its missing parent folders inside the root and walls. Anything already at `path` answers Exists: a file, a
-/// folder, or a symlink, live, dangling or pointing out of the root or walls, since the link itself is there.
+/// folder (its folder flag set; not for a symlink to one), or a symlink, live, dangling or pointing out of the root or
+/// walls, since the link itself is there.
 ///
 /// `walls` is the CODETEAM_ZONE_WALLS value from the caller. Refused, with nothing written, when `path` lies outside
 /// the canonical root or the walls, a symlink in its parent folders is dangling or leads out of them, or a file is
