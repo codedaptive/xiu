@@ -9,9 +9,10 @@ use std::path::{Path, PathBuf};
 /// Refuses, naming `path`, when the shallowest of `missing` (the folders a write to `path` would make, shallowest
 /// first, as missing_folders gives them) lies outside the walls (a folder above a wall is outside it); every deeper
 /// one is under it, so one check covers them all. No folder missing is Ok. A folder not under the canonical root is
-/// Refused "outside the repository root" (naming `path`, relative to `root` or else to the canonical root when absolute under either), which cannot
-/// happen: both callers, check_parents and check_new_folders, take `missing` from a target resolve_target placed
-/// under the root. The Disk error on `root` is only for a `root` that cannot be canonicalised.
+/// Refused "outside the repository root" (naming `path`, relative to `root` or else to the canonical root when
+/// absolute under either), which cannot happen: both callers, check_parents and check_new_folders, take `missing`
+/// from a target resolve_target placed under the root. The Disk error on `root` is only for a `root` that cannot be
+/// canonicalised.
 pub(crate) fn check_missing_walls(
     root: &Path,
     walls: Option<&str>,
