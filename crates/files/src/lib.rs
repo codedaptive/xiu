@@ -25,4 +25,4 @@ pub use write::{
     check_new_folders, check_target, create_atomic_within, delete_file_within, resolve_path, write_atomic_within,
     TargetOp,
 };
-pub(crate) use write::{create_atomic, delete_file, write_atomic};
+pub(crate) use write::delete_file;

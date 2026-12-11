@@ -40,7 +40,5 @@ pub use delete_file_within::delete_file_within;
 pub use resolve_path::resolve_path;
 pub use target_op::TargetOp;
 pub use write_atomic_within::write_atomic_within;
-pub(crate) use create_atomic::create_atomic;
 pub(crate) use delete_file::delete_file;
-pub(crate) use write_atomic::write_atomic;
 pub(crate) use write_with_parents::write_with_parents;
