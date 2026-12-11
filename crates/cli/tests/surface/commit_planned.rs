@@ -33,6 +33,7 @@ struct Row {
     create: bool,
     on_disk: Option<&'static [u8]>,
     target: &'static str,
+    walls: Option<&'static str>,
     changed: Result<ChangedAnswer, TingError>,
     want_outcome: Outcome,
     want_files: Vec<&'static str>,
@@ -55,6 +56,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             create: false,
             on_disk: None,
             target: "a.txt",
+            walls: None,
             changed: TOLD,
             want_outcome: Outcome::Planned,
             want_files: vec!["a.txt"],
@@ -69,6 +71,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             create: false,
             on_disk: Some(b"old\n"),
             target: "a.txt",
+            walls: None,
             changed: TOLD,
             want_outcome: Outcome::Written,
             want_files: vec!["a.txt"],
@@ -83,6 +86,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             create: false,
             on_disk: None,
             target: "a.txt",
+            walls: None,
             changed: Err(TingError::NotAvailable),
             want_outcome: Outcome::Written,
             want_files: vec!["a.txt"],
@@ -98,10 +102,26 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             create: true,
             on_disk: Some(b"old\n"),
             target: "a.txt",
+            walls: None,
             changed: TOLD,
             want_outcome: Outcome::Refused,
             want_files: vec![],
             want_reason: "{target} already exists",
+            reason_is_prefix: false,
+            want_next: "fix what the reason names and run it again; nothing was written",
+            want_disk: Some(b"old\n"),
+        },
+        Row {
+            name: "target outside the walls",
+            dry_run: false,
+            create: false,
+            on_disk: Some(b"old\n"),
+            target: "a.txt",
+            walls: Some("inside"),
+            changed: TOLD,
+            want_outcome: Outcome::Refused,
+            want_files: vec![],
+            want_reason: "{target}: outside the zone walls: a.txt",
             reason_is_prefix: false,
             want_next: "fix what the reason names and run it again; nothing was written",
             want_disk: Some(b"old\n"),
@@ -112,6 +132,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             create: false,
             on_disk: None,
             target: "../outside.txt",
+            walls: None,
             changed: TOLD,
             want_outcome: Outcome::Refused,
             want_files: vec![],
@@ -126,6 +147,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             create: false,
             on_disk: None,
             target: "missing/a.txt",
+            walls: None,
             changed: TOLD,
             want_outcome: Outcome::Failed,
             want_files: vec![],
@@ -160,7 +182,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             note: Some("the parse check was not run".to_string()),
         };
         let ting = FakeTing { changed: row.changed };
-        let answer = commit_planned(Verb::Write, plan, row.dry_run, &repo, &target, &ting);
+        let answer = commit_planned(Verb::Write, plan, row.dry_run, &repo, row.walls, &target, &ting);
         let files: Vec<&str> = answer.files.iter().map(|file| file.path.as_str()).collect();
         let disk = fs::read(&target).ok();
         fs::remove_dir_all(&root).unwrap();
