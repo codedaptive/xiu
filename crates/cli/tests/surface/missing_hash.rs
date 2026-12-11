@@ -5,12 +5,12 @@ use std::fs;
 use std::process::Output;
 
 const HASH: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const UNDER_FILE: &str = "plain/sub/x.rs: is under a file, not a folder";
 
-fn answer(s: &Scratch, output: Output, code: i32, under_file: bool) {
-    let text = String::from_utf8_lossy(&output.stdout);
+fn answer(s: &Scratch, output: &Output, code: i32) -> String {
+    let text = String::from_utf8_lossy(&output.stdout).into_owned();
     assert_eq!(output.status.code(), Some(code), "stdout: {text}; stderr: {}", String::from_utf8_lossy(&output.stderr));
     assert_eq!(field(&text, "outcome"), if code == 4 { "\"stale\"" } else { "\"refused\"" }, "{text}");
-    if under_file { assert!(field(&text, "reason").contains("is under a file, not a folder"), "{text}"); }
     assert_eq!(fs::read(s.repo.join("plain")).unwrap(), b"plain\n");
     assert_eq!(sha256_hex(&fs::read(s.repo.join("existing.txt")).unwrap()), sha256_hex(b"existing\n"));
     for path in ["missing.txt", "other.txt", "moved.txt", "nofolder"] {
@@ -20,6 +20,7 @@ fn answer(s: &Scratch, output: Output, code: i32, under_file: bool) {
     if records.exists() {
         assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")));
     }
+    text
 }
 
 fn setup() -> Scratch {
@@ -36,7 +37,9 @@ fn batch_case(row: &str, dry_run: bool) {
         "move" => json!([{ "op":"move_file", "path":"missing.txt", "destination":"moved.txt", "expected_hash":HASH }]),
         "delete_no_hash" => json!([{ "op":"delete_file", "path":"missing.txt" }]),
         "move_no_hash" => json!([{ "op":"move_file", "path":"missing.txt", "destination":"moved.txt" }]),
-        "under_file" => json!([{ "op":"delete_file", "path":"plain/x.rs", "expected_hash":HASH }]),
+        "delete_under_file" => json!([{ "op":"delete_file", "path":"plain/sub/x.rs", "expected_hash":HASH }]),
+        "move_under_file" => json!([{ "op":"move_file", "path":"plain/sub/x.rs", "destination":"moved.txt", "expected_hash":HASH }]),
+        "edit_no_hash" => json!([{ "op":"edit_file", "path":"missing.txt", "old_string":"old", "new_string":"new" }]),
         "edit" => json!([{ "op":"edit_file", "path":"missing.txt", "old_string":"old", "new_string":"new", "base_hash":HASH }]),
         "delete_missing_folder" => json!([{ "op":"delete_file", "path":"nofolder/x.txt", "expected_hash":HASH }]),
         "move_missing_folder" => json!([{ "op":"move_file", "path":"nofolder/x.txt", "destination":"moved.txt", "expected_hash":HASH }]),
@@ -44,12 +47,28 @@ fn batch_case(row: &str, dry_run: bool) {
             { "op":"delete_file", "path":"missing.txt", "expected_hash":HASH },
             { "op":"delete_file", "path":"other.txt" }
         ]),
+        "stale_before_missing_folder" => json!([
+            { "op":"delete_file", "path":"missing.txt", "expected_hash":HASH },
+            { "op":"delete_file", "path":"nofolder/x.txt" }
+        ]),
         _ => unreachable!(),
     }.to_string();
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let output = s.command().arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
-    answer(&s, output, if row.ends_with("no_hash") || row == "under_file" { 1 } else { 4 }, row == "under_file");
+    let text = answer(&s, &output, expected_code(row));
+    if row.ends_with("under_file") {
+        assert_eq!(field(&text, "reason"), json!(UNDER_FILE).to_string(), "{text}");
+    }
+}
+
+/// The exit code each batch row answers: refused (1) for a path given no hash or one under a file, stale (4) for a
+/// missing path given a hash, including when a later item has neither a hash nor a folder.
+fn expected_code(row: &str) -> i32 {
+    match row {
+        "delete_no_hash" | "move_no_hash" | "edit_no_hash" | "delete_under_file" | "move_under_file" => 1,
+        _ => 4,
+    }
 }
 
 fn file_case(verb: &str, under_file: bool, dry_run: bool) {
@@ -62,7 +81,8 @@ fn file_case(verb: &str, under_file: bool, dry_run: bool) {
     };
     if dry_run { args.push("--dry-run"); }
     let output = s.command().arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
-    answer(&s, output, if under_file { 1 } else { 4 }, under_file);
+    let text = answer(&s, &output, if under_file { 1 } else { 4 });
+    if under_file { assert!(field(&text, "reason").contains("is under a file, not a folder"), "{text}"); }
 }
 
 macro_rules! batch_rows {
@@ -79,8 +99,12 @@ batch_rows! {
     missing_hash_batch_delete_no_hash_dry_run => ("delete_no_hash", true),
     missing_hash_batch_move_no_hash => ("move_no_hash", false),
     missing_hash_batch_move_no_hash_dry_run => ("move_no_hash", true),
-    missing_hash_batch_delete_under_file => ("under_file", false),
-    missing_hash_batch_delete_under_file_dry_run => ("under_file", true),
+    missing_hash_batch_delete_under_file => ("delete_under_file", false),
+    missing_hash_batch_delete_under_file_dry_run => ("delete_under_file", true),
+    missing_hash_batch_move_under_file => ("move_under_file", false),
+    missing_hash_batch_move_under_file_dry_run => ("move_under_file", true),
+    missing_hash_batch_edit_no_hash => ("edit_no_hash", false),
+    missing_hash_batch_edit_no_hash_dry_run => ("edit_no_hash", true),
     missing_hash_batch_edit => ("edit", false),
     missing_hash_batch_edit_dry_run => ("edit", true),
     missing_hash_batch_delete_missing_folder => ("delete_missing_folder", false),
@@ -89,6 +113,8 @@ batch_rows! {
     missing_hash_batch_move_missing_folder_dry_run => ("move_missing_folder", true),
     missing_hash_batch_first_item => ("first_item", false),
     missing_hash_batch_first_item_dry_run => ("first_item", true),
+    missing_hash_batch_stale_before_missing_folder => ("stale_before_missing_folder", false),
+    missing_hash_batch_stale_before_missing_folder_dry_run => ("stale_before_missing_folder", true),
 }
 
 macro_rules! file_rows {
