@@ -25,6 +25,7 @@ fn answer(outcome: Outcome) -> Answer {
         recovered: Vec::new(),
         next: "n".to_string(),
         tokens_saved: 7,
+        repeated: false,
     }
 }
 

@@ -40,7 +40,7 @@ required argument exit 2.
 `move_file {path, destination?, expected_hash?}` or `delete_file {path, expected_hash?}`.
 
 Environment: `CODECHI_REPO` (the repository when `--repo` is not given; the default is the current folder),
-`CODECHI_FORMAT` (`text` or `json`; any other value exits 2) and `CODECHI_NO_COLOR=1`. `CODETEAM_ZONE_WALLS`: the zone walls, passed to the files crate for `batch`, `undo` and recovery; unset or empty means no walls (the repository root still fences). `edit-file` and `write` do not pass the walls. A flag beats its variable. The
+`CODECHI_FORMAT` (`text` or `json`; any other value exits 2) and `CODECHI_NO_COLOR=1`. `CODETEAM_ZONE_WALLS`: the zone walls, passed to the files crate for `batch`, `undo`, recovery, `edit-file` and `write`; unset or empty means no walls (the repository root still fences). `edit-file` and `write` refuse a path whose name lies outside the walls before they read the file, on a dry run too: exit 1, `refused`, `files` empty, reason `<target>: outside the zone walls: <path>`. A link inside the walls that leads out is refused at the write only. A flag beats its variable. The
 repository must be a folder, or the command exits 2.
 
 ## The answer
@@ -84,7 +84,7 @@ An unreadable command line prints nothing on stdout. Stderr gets `ccxiu: <why>` 
 
 Paths are relative to the repository. A path is refused (exit 1) when it is empty, absolute, names the repository
 itself, leaves the repository with `..`, sits in a folder that does not exist or whose link leads outside, or is
-itself a link that leads outside or cannot be resolved.
+itself a link that leads outside or cannot be resolved, or, when `CODETEAM_ZONE_WALLS` is set, lies outside the walls (reason `<target>: outside the zone walls: <path>`; nothing written).
 
 The hash guard runs before anything is matched: a `base_hash` that differs, or is given for a missing file, is `stale`
 (exit 4). `base_hash absent` is for `write` only: on `edit-file` it exits 2, and on `write` over an existing file it
@@ -98,7 +98,7 @@ The edits crate sends the new content to Ting's parse check before any write, dr
 
 After a recovery that put files back, Ting is told once of the restored paths (not under `--dry-run`). If it is not told, `reason` says why, and the catch-up `run ccting changed <paths> …` is `next` on a written answer (restored paths, then the paths written) or follows the command's own `next` on any other answer. This holds on a recovery's stop answer too: Ting is told of the files put back before the stop.
 
-A write is atomic: `create` when `base_hash` is `absent`, replace otherwise. A path the files crate refuses (outside the repository) is `refused` (exit 1); a disk failure is `failed` (exit 5).
+A write is atomic and stays inside the repository and the zone walls: `create` when `base_hash` is `absent`, replace otherwise. A link at the target is written through, so it stays a link. A path the files crate refuses (outside the repository or outside the zone walls (by name, on a dry run too, before the file is read)) is `refused` (exit 1); a disk failure is `failed` (exit 5).
 
 ## Commands not yet run
 
@@ -111,7 +111,7 @@ exits 3 when `ting::answers` is false for its part, and exits 2 "not in this bui
 batch a killed run left half-done is undone (`recovered`), inside the zone walls when `CODETEAM_ZONE_WALLS` is set. A record recovery cannot undo stops the command with refused (exit 1), or failed (exit 5) on a disk failure, listing the batches undone before it.
 
 Every item's paths are checked before the batch record is read: a path that leads out is refused (exit 1) with
-`item <n>: `, even when a record of the batch exists. A `delete_file` item is checked at its own location only: a link there is removed as itself, and its target is not checked. A batch that touches a path outside the zone walls is refused (exit 1) by the files crate, with nothing written and no record. A repeat of a finished batch lists the files its record names. A batch `edit` item exits 2 "not in this build yet" when Ting
+`item <n>: `, even when a record of the batch exists. A `delete_file` item is checked at its own location only: a link there is removed as itself, and its target is not checked. A batch that touches a path outside the zone walls is refused (exit 1) by the files crate, with nothing written and no record. A repeat of a finished batch changes nothing and lists the files its record names; it saves nothing: it is logged with `"files":[]` and `"baseline_tokens":0`, and it uses up no session credit. A batch `edit` item exits 2 "not in this build yet" when Ting
 answers part A, and 3 when it does not.
 
 ## serve --mcp
@@ -133,15 +133,15 @@ The line, printed before `next:` in a text answer, is:
 
 N is grouped by commas. Tokens are characters / 4, rounded half up. N is the tokens of the changed files read whole, as
 they were before the write, less the tokens of the answer as printed without the count (under `--json`, without the
-`tokens_saved` key), and not below 0. A file the call created counts 0 but is still credited.
+`tokens_saved` key), and not below 0. A file the call created counts 0 but is still credited. A repeat of a finished batch changed nothing, so it counts 0.
 
 - The line is off by default. `CCXIU_TOKENS_SAVED` set to `1` or `0` decides first (any other value is ignored); else
   `savings_line = true|false` in `~/.config/ccxiu/config.toml`; else a plain `CODETEAM_SESSION` turns it on.
 - `tokens_saved` is in every JSON answer, whether the line is on or off.
 - Every call of a command that works in the repository (every exit but 2) is recorded, whether it wrote or not, when a
-  home folder is known. A call that wrote nothing (a refusal, a dry run, a stale or unavailable answer, a failure) is
+  home folder is known. A call that wrote nothing (a refusal, a dry run, a repeated batch, a stale or unavailable answer, a failure) is
   logged with `"files":[]` and `"baseline_tokens":0`, and counts 0. A call with no session, or one that is not plain,
-  is logged with `"session":""` and credits its changed files, at most 8. A named session credits each file once, by
+  is logged with `"session":""` and credits its changed files, at most 8, unless the call is a repeated batch. A named session credits each file once, by
   absolute path. A write whose files were all credited before in that session is also logged with `"files":[]` and
   `"baseline_tokens":0`, and counts 0. When the line is on, a call that counts 0 prints `saved ≈ 0`.
 - The config's only key is `savings_line`. Any other key, `state` included, means the file is ignored with one warning

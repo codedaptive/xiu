@@ -18,5 +18,6 @@ pub fn ting_unavailable(verb: Verb) -> Answer {
         recovered: Vec::new(),
         next: next_step(Outcome::Unavailable).to_string(),
         tokens_saved: 0,
+        repeated: false,
     }
 }

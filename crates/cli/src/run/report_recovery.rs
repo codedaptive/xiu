@@ -1,4 +1,4 @@
-use crate::answer::{Answer, Outcome, Recovered};
+use crate::answer::{ting_catch_up, Answer, Outcome, Recovered};
 use edits::{tell_ting, TingClient};
 use std::path::Path;
 
@@ -34,17 +34,13 @@ pub fn report_recovery(
     });
     // Only a written answer's next step is about Ting; any other outcome keeps its own step, so it goes first.
     if answer.outcome != Outcome::Written {
-        answer.next = format!("{}; {}", answer.next, catch_up(&paths));
+        answer.next = format!("{}; {}", answer.next, ting_catch_up(&paths));
         return;
     }
     for file in &answer.files {
         push_once(&mut paths, file.path.clone());
     }
-    answer.next = catch_up(&paths);
-}
-
-fn catch_up(paths: &[String]) -> String {
-    format!("run ccting changed {} once Code Chi Ting answers, or let its watcher catch up", paths.join(" "))
+    answer.next = ting_catch_up(&paths);
 }
 
 fn push_once(paths: &mut Vec<String>, path: String) {

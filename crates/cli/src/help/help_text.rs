@@ -28,7 +28,7 @@ environment:
 tokens saved:
   Every call whose command was read (every exit but 2) records one line in ~/.local/state/ccxiu/savings.jsonl: an
   estimate of the tokens saved against reading the changed files whole, at characters / 4. A call that wrote
-  nothing (a refusal, a dry run) records 0.
+  nothing (a refusal, a dry run, a repeated batch) records 0.
   The text answer prints `[ccxiu] saved ≈ N tokens (estimate)` only when the line is on; it is off by default.
   CCXIU_TOKENS_SAVED=1 or 0 decides; else savings_line = true or false in ~/.config/ccxiu/config.toml decides;
   else a CODETEAM_SESSION turns it on. tokens_saved is in the JSON answer either way.

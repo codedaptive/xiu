@@ -22,6 +22,7 @@ fn ok_is_true_for_written_and_planned_only() {
             recovered: Vec::new(),
             next: String::new(),
             tokens_saved: 0,
+            repeated: false,
         };
         assert_eq!(answer.ok(), ok, "{outcome:?}");
     }

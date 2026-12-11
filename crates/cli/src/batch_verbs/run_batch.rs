@@ -1,5 +1,5 @@
 use super::{check_item_paths, file_change_from_record, files_error_answer, plan_batch_items, BatchItemRequest, PlannedBatch};
-use crate::answer::{file_answer, Answer, Outcome};
+use crate::answer::{file_answer, ting_catch_up, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use edits::{tell_ting, TingClient};
 use files::BatchOutcome;
@@ -10,8 +10,9 @@ use std::path::Path;
 /// checks every item's paths, then plans every item, then has the files crate write them all as one, or under
 /// `--dry-run` check them against the disk. The batch id is the hash of the items' JSON; serde_json keeps object keys
 /// sorted, so the id does not depend on the order the caller gave them in. A repeat of a finished batch changes
-/// nothing and says so, listing the files its done record names. After a real write Ting is told once of every path
-/// written; when it is not, the reason carries why and the next step says how to catch it up.
+/// nothing and says so, listing the files its done record names; on a real run it is marked `repeated`, so it saves
+/// nothing. After a real write Ting is told once of every path written; when it is not, the reason carries why and
+/// the next step says how to catch it up.
 pub fn run_batch(
     call: &VerbCall,
     requests: &[BatchItemRequest],
@@ -28,7 +29,11 @@ pub fn run_batch(
     let reason = if outcome.already_done { Some("already written; nothing changed".to_string()) } else { planned.note };
     let mut answer = file_answer(Verb::Batch, kind, planned.files, reason);
     answer.batch_id = Some(outcome.batch_id);
-    if call.dry_run || outcome.already_done {
+    if call.dry_run {
+        return answer;
+    }
+    if outcome.already_done {
+        answer.repeated = true;
         return answer;
     }
     let changed: Vec<&str> = planned.changed.iter().map(String::as_str).collect();
@@ -37,10 +42,7 @@ pub fn run_batch(
             Some(parse) => format!("{parse}; {note}"),
             None => note,
         });
-        answer.next = format!(
-            "run ccting changed {} once Code Chi Ting answers, or let its watcher catch up",
-            planned.changed.join(" ")
-        );
+        answer.next = ting_catch_up(&planned.changed);
     }
     answer
 }

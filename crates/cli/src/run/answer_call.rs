@@ -21,8 +21,8 @@ pub fn answer_call(
     let checked = check_call(call, ting)?;
     let (records, stop) = run_recovery(call.verb, repo, walls, call.dry_run);
     let mut answer = stop.unwrap_or_else(|| match checked {
-        CheckedCall::EditFile(request) => run_edit_file(&request, repo, ting),
-        CheckedCall::Write(request) => run_write(&request, repo, ting),
+        CheckedCall::EditFile(request) => run_edit_file(&request, repo, walls, ting),
+        CheckedCall::Write(request) => run_write(&request, repo, walls, ting),
         CheckedCall::Batch(requests) => run_batch(call, &requests, repo, walls, ting),
         CheckedCall::Undo => run_undo(call, repo, walls, ting),
         CheckedCall::Unavailable => ting_unavailable(call.verb),

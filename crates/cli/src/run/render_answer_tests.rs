@@ -14,6 +14,7 @@ fn unavailable() -> Answer {
         recovered: Vec::new(),
         next: "retry".to_string(),
         tokens_saved: 0,
+        repeated: false,
     }
 }
 

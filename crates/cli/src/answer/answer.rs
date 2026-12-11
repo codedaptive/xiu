@@ -8,7 +8,7 @@ pub struct Answer {
     pub verb: Verb,
     /// What the command did.
     pub outcome: Outcome,
-    /// The files changed, or that would change on a dry run.
+    /// The files changed, or that would change on a dry run; a repeated batch lists the files its done record names.
     pub files: Vec<FileChange>,
     /// The batch record's id, when the change was written as a batch.
     pub batch_id: Option<String>,
@@ -24,4 +24,7 @@ pub struct Answer {
     pub next: String,
     /// The tokens this answer saved against reading the changed files.
     pub tokens_saved: u64,
+    /// True when a real run repeats a finished batch, which changed nothing (a dry run never sets it). Never
+    /// printed, in text or JSON; the savings count credits no files for it.
+    pub repeated: bool,
 }
