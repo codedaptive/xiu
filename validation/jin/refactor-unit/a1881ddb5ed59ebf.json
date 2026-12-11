@@ -35,16 +35,14 @@
     "level": "unit"
   },
   "code": {
-    "after": "c7dc020556d0d5d51de8dee1a9a05a9ac9f0d4f5c30ae4fc73363cc3ef6d3bd5",
-    "before": "c7dc020556d0d5d51de8dee1a9a05a9ac9f0d4f5c30ae4fc73363cc3ef6d3bd5",
+    "after": "db2f9aedd3742ac69a5f1e24a525232ba06eb09884ef85da3dd8910b70038103",
+    "before": "db2f9aedd3742ac69a5f1e24a525232ba06eb09884ef85da3dd8910b70038103",
     "clean": true,
-    "commit": "89133e6c9e4e021d777fb3caf66385e8caef3c7a",
+    "commit": "d6615555637c0d4b0fcf6ee25be43c5bed4a1301",
     "cover": "declared",
     "files": {
       "crates/refactor/Cargo.toml": "0c2c4f4970eff391cf9199a6cf03f8ef0b18bd51fccd0e2e591aa4af94d0f1c1",
-      "crates/refactor/INTERFACE.md": "0c53121614283320d8f4db721559b6f476ed963107d453034f41434627e4b0a8",
-      "crates/refactor/src/check_walls.rs": "78dbbde687b14dc690819fd7dde7985dbfc53f2e3e55599695178b9ea68c84fa",
-      "crates/refactor/src/check_walls_tests.rs": "86db982789642c09e0250c9d5d97e2b37448be484e1789648b4b2cfdd284cb71",
+      "crates/refactor/INTERFACE.md": "7159f2830d4ba43950802395c71613f5f01c4b9297ce69232ee2f79ec6e509ba",
       "crates/refactor/src/delete/caller.rs": "fbd944a17650af9c33214d67ad3caef62848c40b94207f4f31174790c5a89922",
       "crates/refactor/src/delete/caller_kind.rs": "28ad64c7d04e48da81d847b25b609d4dd278c3f3f61b91b50ad280d9ebfefed5",
       "crates/refactor/src/delete/cascade_chain.rs": "c082950a264a358e857b8cb54a675737840ccc549536d48434115bf84704a650",
@@ -126,7 +124,7 @@
       "crates/refactor/src/imports/target_refusal.rs": "d46a1aebf6e7330460094d419d62f328783a35d4e43c36d90bd90010146da277",
       "crates/refactor/src/imports/target_refusal_display.rs": "6c13d211f6039a7f5478c5aaf3cdb35aa9383f55f2063707130f811679975ea9",
       "crates/refactor/src/imports/target_refusal_display_tests.rs": "06a0675501a5fd3584eee38255ca66a4ef793cbd94944d4f559775e79fc47b96",
-      "crates/refactor/src/lib.rs": "a60b76e915a4e8590652dda2e38d08a60f67cf2feaf46b6d749428b6cda9af0a",
+      "crates/refactor/src/lib.rs": "d08d062731a134e6862b31aee2611e263ba0cde2b63c16cb484e328429c61625",
       "crates/refactor/src/line_of.rs": "4d5a8b6418c7586ec0e7c134d4bd4dd3702f70dda356ba538a418dfab6bc91c3",
       "crates/refactor/src/line_of_tests.rs": "a97a9b1184cb6238a15cd997340d6231817a9db866cee5f44c5ef24c0fb1737f",
       "crates/refactor/src/matches_whole_name.rs": "5b59f6113d8f26d4e0096cba49cd0b9c87e68be6736b293a8d0d959615200a66",
@@ -148,8 +146,7 @@
       "crates/refactor/src/rewrite_file.rs": "c2913d7ed0ff1b2ce293c846c7983758e29fa1fa128ae3f65e0a1395f7c46be8",
       "crates/refactor/src/rewrite_file_tests.rs": "4885ae5c3ee65fc605edb37a0c0a0698c70aaf2214a80f416881b84d0704332e",
       "crates/refactor/src/rewrite_plan.rs": "1029a7abf8ea02d6ed64c7e15a448bbd4157072cae10abac9f33eeea3190ca55",
-      "crates/refactor/src/rewrite_plan_tests.rs": "2e3f03f95981d20aa00608bd19beaf832907c42b2c8c4fe3ead8d86ae0596652",
-      "crates/refactor/src/walls_verdict.rs": "e2cae6fde0525a1dec724d947718be9a70f0cf4f6f0f90fa572ebe7412af5ce4"
+      "crates/refactor/src/rewrite_plan_tests.rs": "2e3f03f95981d20aa00608bd19beaf832907c42b2c8c4fe3ead8d86ae0596652"
     },
     "paths": [
       "crates/refactor"
@@ -161,10 +158,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "30d3e69751f91f3d",
+  "id": "a1881ddb5ed59ebf",
   "log": {
-    "chars": 2814,
-    "hash": "174f7a8042ea0c41971c0d0916c70469bb91c4a3314a8a7662afb1d32cd07ce3"
+    "chars": 2866,
+    "hash": "18fcfe11e959addf54e1d6231c4b1e9c35d9edf4c86ce789d9068f68d98ac0d2"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -174,7 +171,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "e017946d59381c6482d425e29e52265dcb1c23aa0d10031f4c06427360d38178",
+  "signature": "008496298ec8b199792444fc72d3fdbd7549148ce6d4e8dd8ba594e65bf4a19b",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -184,10 +181,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.4,
+    "cpu_seconds": 1.24,
     "load": null,
-    "started_ms": 1796950799901,
-    "wall_seconds": 3.900229917
+    "started_ms": 1796953782677,
+    "wall_seconds": 6.594600792
   },
   "tools": {}
 }
