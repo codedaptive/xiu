@@ -12,7 +12,7 @@ mod walls;
 mod write;
 
 pub use batch::{
-    apply_batch_within, done_changes, done_changes_within, plan_batch_within, plan_recovery_within, plan_undo_within,
+    apply_batch_within, done_changes_within, plan_batch_within, plan_recovery_within, plan_undo_within,
     recover_within, undo_batch_within, BatchItem, BatchOutcome, Kept, KeptOp, KeptSide, Recovered, RecoveryAction, RecoveryReport,
 };
 pub use eol::{detect_eol, to_eol, Eol};

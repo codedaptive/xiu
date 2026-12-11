@@ -9,17 +9,8 @@ use crate::write::resolve_target::resolve_target;
 use crate::FilesError;
 use std::path::{Path, PathBuf};
 
-/// The body recover_within and plan_recovery_within share; the records are read from `.xiu/batches` held to the root
-/// (batches_folder) and every file a record names is held to the root and walls. A record naming a path outside the
-/// walls whose every side resolves inside the root is kept whole (nothing restored, swept or deleted, its record file
-/// stays) and listed in `kept`, in file-name order; recovery goes on to the next record. A record with a side outside
-/// the root is not kept: recovery refuses it. Recovery stops at the first Refused or Disk error; records before it are
-/// already recovered (or planned). A record that fails to parse, or is a symlink, stops recovery before anything is
-/// undone, because pending_records reads every record first; off Unix every record holding a link that is not kept is
-/// planned first (check_links), and its first refusal stops recovery the same way, with `kept` already filled. The stop
-/// names its path relative to `root`.
 pub(crate) fn undo_pending(root: &Path, fence: Fence<'_>, dry_run: bool) -> RecoveryReport {
-    let records = match pending_records(root, fence) {
+    let records = match pending_records(root) {
         Ok(records) => records,
         Err(error) => {
             return RecoveryReport::new(Vec::new(), Vec::new(), Some(relative_error(root, error)))

@@ -7,6 +7,9 @@ pub(crate) mod check_missing_walls;
 mod check_new_folders;
 pub(crate) mod check_parents;
 mod check_target;
+pub(crate) mod climb_up;
+#[cfg(test)]
+mod climb_up_tests;
 mod create_atomic;
 pub(crate) mod create_atomic_made;
 pub(crate) mod create_atomic_with;

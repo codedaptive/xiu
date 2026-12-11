@@ -7,17 +7,12 @@ use crate::walls::Fence;
 use crate::FilesError;
 use std::path::Path;
 
-/// None when the batch has no record, its record is not done, or a path it changed holds something else now. The
-/// record is read through read_held_record: with a fence from `.xiu/batches` held to the root, a link out of it
-/// is Refused; without one at `record_path` as written. Each side is observed through side_hash with the fence, and
-/// a refusal, a file side's dangling link under a fence included, is returned; a link side that now
-/// holds a regular file matches nothing, so the batch is not a repeat.
 pub(crate) fn finished_record(
     root: &Path,
-    fence: Option<Fence<'_>>,
+    fence: Fence<'_>,
     batch_id: &str,
 ) -> Result<Option<BatchRecord>, FilesError> {
-    let Some(record) = read_held_record(root, fence, &record_path(root, batch_id)?)? else {
+    let Some(record) = read_held_record(root, &record_path(root, batch_id)?)? else {
         return Ok(None);
     };
     if record.state != BatchState::Done {
