@@ -12,7 +12,8 @@ use std::path::{Path, PathBuf};
 /// Refused "is under a file, not a folder" when a parent is a file or a symlink, checked first, and then for Write
 /// and Create Refused when a folder they would make lies outside the walls. A parent that cannot be read for another
 /// reason is a Disk error. A folder to make that is not under the canonical root is Refused "outside the repository
-/// root" (naming `path`, relative to `root` when absolute under it), which cannot happen: resolve_target placed the
+/// root" (naming `path`, relative to `root` or else to the
+/// canonical root when absolute under either), which cannot happen: resolve_target placed the
 /// target under the root. Every answer names `path`, except the Disk error on `root` when `root` cannot be
 /// canonicalised. Reads only; a fenced batch runs it on every item before it writes a record, and restore_record on
 /// every side before it touches one.
