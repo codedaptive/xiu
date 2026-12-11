@@ -38,10 +38,10 @@
     "level": "zone"
   },
   "code": {
-    "after": "ff3d2293ef1c6c88bdb3beca43a8217a8f028ed6625c993543347b090c17a3e0",
-    "before": "ff3d2293ef1c6c88bdb3beca43a8217a8f028ed6625c993543347b090c17a3e0",
+    "after": "2ab1168bf675481cd0e34c578b19dcb44c5281519fb44ad6563a67bca73b398b",
+    "before": "2ab1168bf675481cd0e34c578b19dcb44c5281519fb44ad6563a67bca73b398b",
     "clean": true,
-    "commit": "7257f350c9fd7f2b7da016b8089eb9036cb286e4",
+    "commit": "f84a91c20adfa6acfb57d7fb4a8192126e64adde",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -117,16 +117,15 @@
       "crates/cli/src/batch_verbs/batch_item_from_json.rs": "860168c571e98ce82737df6527f5442fa347b0010409d6faa23a1815fc02957a",
       "crates/cli/src/batch_verbs/batch_item_from_json_tests.rs": "c2541a0abe49f6c00e9d8771bef07e4ed097840c2c35be15b7b2c31f91f2867d",
       "crates/cli/src/batch_verbs/batch_item_request.rs": "aa50183e2a1480f4dc9190af18554ff7adb1e96190a00c2f90f6926cbf4a0061",
-      "crates/cli/src/batch_verbs/check_item_paths.rs": "d9f9ae237fdce2240270741785784e6f8ed74b0a9ae7d45a703416a20aaaff90",
+      "crates/cli/src/batch_verbs/check_item_paths.rs": "f152a2c9eb477d523d698d53940cf017aa2d00038ddafab18570aadfb99ea1b4",
       "crates/cli/src/batch_verbs/checked_item.rs": "1fdc500aa84c2eae700bf3549e5351d92b61863aa08ed1436fd124dbfc7dde43",
       "crates/cli/src/batch_verbs/checked_kind.rs": "6cc8eaf026432ae0e9b7f8d233ab86c27d5bfea94b99bf55a652338a2bef1ad9",
       "crates/cli/src/batch_verbs/file_change_from_record.rs": "85e69e49282a43b0ab3c084937502e6df084c4a6cb89d4b56770604e36b4efa6",
       "crates/cli/src/batch_verbs/file_change_from_record_tests.rs": "baab306c99cb759575b17dd605e139274cf5916d736a677320f96a5c96906596",
-      "crates/cli/src/batch_verbs/mod.rs": "c6f4fc10868122b9707ee5e58b113a9944378ddaca84d1642dacddaa917ce969",
+      "crates/cli/src/batch_verbs/mod.rs": "979addaca831cc176f3a446b66af79078c489f1c1e0f5cff974629c43d6b61bf",
       "crates/cli/src/batch_verbs/plan_batch_items.rs": "0cd3760dfbbda9ab3eafaa55d119f79f603d62f0ec69e628bd4067bfd49332ba",
       "crates/cli/src/batch_verbs/planned_batch.rs": "039c1d5d4cd96d579e2011d9124c26ef4f8c3a66f6bcfc4ba75b305e1df6a1f3",
       "crates/cli/src/batch_verbs/read_batch_items.rs": "6eb7f3f5e007529b1ce0ee83dfa3473ac88c0c219ec491be3df1ba776ecb159c",
-      "crates/cli/src/batch_verbs/resolve_destination.rs": "9630b9f3b4f480c80a4cd57eb80d8f61fcce590dc9a9f40aa7f4071fcd61a014",
       "crates/cli/src/batch_verbs/run_batch.rs": "ddeee7680cbc5af268ee15a0a1cc91bb1b12f0a21f0964cd45f41f75f83d86af",
       "crates/cli/src/batch_verbs/run_recovery.rs": "e6db98674178251332f0baae4e192ec263a7f9c546418662bc4f8b01f6a4bd7e",
       "crates/cli/src/batch_verbs/run_undo.rs": "ecbca6941589100184c2b7004cc816ab5efd514ca282b2cd9dad5e8712e53b6a",
@@ -255,7 +254,7 @@
       "crates/cli/tests/accept/support/scratch.rs": "125e1fffd2519f80c600afe0ad39861f630e71ac6acae480d17ca5a6c36c3573",
       "crates/cli/tests/accept/support/sha256.rs": "d39b1abe093d3e3da7a22a6b5b9a580fe1ad42ed0499d6fa830b83ae98c5565f",
       "crates/cli/tests/accept/support/snapshot.rs": "1c2a135c708aba1d9486098e3e96bd6d2232775f1bd181ff9fe95449dbacaf90",
-      "crates/cli/tests/surface/batch.rs": "18517d916ab12b82c0743601c10bd5aad9598e961714c05dd202e71af3910a4a",
+      "crates/cli/tests/surface/batch.rs": "82c2a153bd292682924d2ad384a8860ef2fb5b5bb4d31c7f68f7c4ecbfa27e13",
       "crates/cli/tests/surface/commit_planned.rs": "18436dd04c53d4897f137e860bc9f3f4792d7d01c0292be86c316cc9ca20df9e",
       "crates/cli/tests/surface/file_verbs.rs": "6db1d37eca2885b4e9953ae07a894b7db4d455c88b3fa2e462a1ddf65a69c7bd",
       "crates/cli/tests/surface/kept_records.rs": "368848fbeab451ae60b8a016fb55b871247ca4286e7d4c7ba66420ca45899bdc",
@@ -688,10 +687,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "02a734c43298a7fe",
+  "id": "d94f064abc0a5582",
   "log": {
-    "chars": 11885,
-    "hash": "a1e3e0434aa1866e56ab10d8a2955d663b015655bf427e785f9acdbe4f0b7d61"
+    "chars": 12497,
+    "hash": "1646f87c6e3761818950426a76425824983003f7dc145d2dbb54d3207bcaee0f"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -701,22 +700,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "c139ba5f3f58b6f5b0bb3ff089d34277f6ac56fb5eff1836690d3e8abf4d0823",
+  "signature": "fe27bb7af097ef24367dae14db7ac70c5aa43e00bf1698749e2e688cbe2c0ca6",
   "tests": {
-    "earlier_list": "748fea30023bca63",
+    "earlier_list": "b79c3ee3e6e23904",
     "failed": 0,
     "failures": [],
-    "list": "b79c3ee3e6e23904",
+    "list": "0e0a6826da406a08",
     "missing": [],
-    "passed": 228,
+    "passed": 238,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 10.47,
-    "cpu_seconds": 3.66,
+    "build_seconds": 10.5,
+    "cpu_seconds": 3.32,
     "load": null,
-    "started_ms": 1796997179517,
-    "wall_seconds": 17.766682416
+    "started_ms": 1796997459362,
+    "wall_seconds": 17.313751625
   },
   "tools": {
     "cargo": "1.100.1",
