@@ -1,9 +1,11 @@
 //! The library's tests that touch the disk: each works on real files in a scratch folder, so they run in the
 //! integration group, not the unit group.
 
+mod answer_tests;
 mod apply_batch_tests;
 mod apply_batch_within_tests;
 mod apply_item_tests;
+mod assert_answer_tests;
 mod check_target_tests;
 mod create_atomic_tests;
 mod create_atomic_within_tests;
@@ -12,7 +14,9 @@ mod delete_file_tests;
 mod delete_file_within_tests;
 mod done_changes_tests;
 mod done_record_tests;
+mod entry_tests;
 mod finished_record_within_tests;
+mod fixture_tests;
 mod hash_file_tests;
 mod link_read_within_tests;
 mod link_restore_within_tests;
@@ -32,7 +36,9 @@ mod recover_within_tests;
 mod restore_record_tests;
 mod restore_record_within_tests;
 mod restore_side_tests;
+mod row_tests;
 mod scratch_dir_tests;
+mod snapshot_tests;
 mod sweep_temps_tests;
 mod target_refusal_rows_tests;
 mod undo_batch_tests;
@@ -41,3 +47,4 @@ mod write_atomic_tests;
 mod write_atomic_within_tests;
 mod write_record_tests;
 mod write_temp_tests;
+mod write_with_parents_tests;
