@@ -14,6 +14,7 @@ mod done_changes_tests;
 mod done_record_tests;
 mod finished_record_within_tests;
 mod hash_file_tests;
+mod link_read_within_tests;
 mod link_restore_within_tests;
 mod pending_records_tests;
 mod plan_batch_tests;

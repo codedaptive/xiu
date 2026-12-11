@@ -15,8 +15,5 @@ pub(crate) fn create_link(path: &Path, text: &Path) -> Result<(), FilesError> {
 
 #[cfg(not(unix))]
 pub(crate) fn create_link(path: &Path, _text: &Path) -> Result<(), FilesError> {
-    Err(FilesError::Refused {
-        path: path.to_path_buf(),
-        reason: "cannot restore a link on this platform".to_string(),
-    })
+    Err(super::link_unsupported::link_unsupported(path))
 }

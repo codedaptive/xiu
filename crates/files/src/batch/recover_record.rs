@@ -60,7 +60,7 @@ pub(crate) fn recover_record(
 /// the root can never send the sweep outside it; the link's location is swept, and so is its target when it differs,
 /// since a write through a link puts its temp beside the target. A location with nothing there (a missing file, or a
 /// dangling link after an undo deleted its target) has no target to sweep; every other refusal is returned. Without
-/// `follow` (a record file that is a link) only the link's own location is swept: a restored link is never written
+/// `follow` (a record entry that is a link) only the link's own location is swept: a restored link is never written
 /// through, and its target may lie outside the root.
 fn sweep_locations(
     root: &Path,

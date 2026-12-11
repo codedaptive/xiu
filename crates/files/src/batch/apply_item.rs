@@ -3,6 +3,7 @@
 use super::BatchItem;
 use crate::walls::Fence;
 use crate::write::create_link::create_link;
+use crate::write::create_parent::create_parent;
 use crate::write::resolve_target::resolve_target;
 use crate::{create_atomic, create_atomic_within, delete_file, delete_file_within, write_atomic, write_atomic_within};
 use crate::FilesError;
@@ -53,15 +54,4 @@ pub(crate) fn apply_item(
         }
         BatchItem::Delete { path, .. } => delete(path),
     }
-}
-
-fn create_parent(path: &Path) -> Result<(), FilesError> {
-    let Some(parent) = path.parent() else {
-        return Ok(());
-    };
-    std::fs::create_dir_all(parent).map_err(|source| FilesError::Disk {
-        path: path.to_path_buf(),
-        action: "create the folder for",
-        source,
-    })
 }

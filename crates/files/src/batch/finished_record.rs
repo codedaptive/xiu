@@ -2,17 +2,16 @@
 //! path read where a fence lets it be read.
 
 use super::read_held_record;
-use crate::record::{current_hash, record_path, record_sides, side_hash, BatchRecord, BatchState};
+use crate::record::{record_path, record_sides, side_hash, BatchRecord, BatchState};
 use crate::walls::Fence;
-use crate::write::resolve_target::resolve_target;
 use crate::FilesError;
 use std::path::Path;
 
 /// None when the batch has no record, its record is not done, or a path it changed holds something else now. The
 /// record is read through read_held_record: with a fence from `.xiu/batches` held to the root, a link out of it
-/// is Refused; without one at `record_path` as written. With a fence each side is resolved through its link and
-/// held to the root and walls before it is hashed, and a refusal, a dangling link included, is returned; without
-/// one each side is hashed at its path as written.
+/// is Refused; without one at `record_path` as written. Each side is observed through side_hash with the fence, and
+/// a refusal, a file side's dangling link under a fence included, is returned; a link side that now
+/// holds a regular file matches nothing, so the batch is not a repeat.
 pub(crate) fn finished_record(
     root: &Path,
     fence: Option<Fence<'_>>,
@@ -25,11 +24,7 @@ pub(crate) fn finished_record(
         return Ok(None);
     }
     for side in record_sides(&record)? {
-        let found = match fence {
-            Some(Fence { walls }) if !side.link_hashed => current_hash(&resolve_target(root, walls, &side.path, true)?)?,
-            _ => side_hash(root, &side)?,
-        };
-        if found != side.new_hash {
+        if side_hash(root, fence, &side)? != side.new_hash {
             return Ok(None);
         }
     }
