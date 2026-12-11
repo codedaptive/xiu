@@ -38,15 +38,15 @@
     "level": "zone"
   },
   "code": {
-    "after": "22af60ee60ebebb3f234536252b823432d2afeb3166dbcfcbad0cdb420f49e7e",
-    "before": "22af60ee60ebebb3f234536252b823432d2afeb3166dbcfcbad0cdb420f49e7e",
+    "after": "7db5a7c59d7d1aa63dac2141c66330dbc2e262bd65249c9b8385cd1bdfa0b9de",
+    "before": "7db5a7c59d7d1aa63dac2141c66330dbc2e262bd65249c9b8385cd1bdfa0b9de",
     "clean": true,
-    "commit": "388c440f53f8ac76f730aa7f8280c7e01a9f3430",
+    "commit": "7aa613351aaf2a4e84b2ab760c48500931e9e09c",
     "cover": "declared",
     "files": {
       "crates/files/AGENTS.md": "a43c4e13601a9ccecc18adb144c1ec311a720944222895a04507b0cd033d9278",
       "crates/files/Cargo.toml": "078fbaa82b5f88be189c3ff0d535ffc018c3dff8a9a871cacd8513e05f93d2d9",
-      "crates/files/INTERFACE.md": "5bd3e9cf3b8f521dbb92b005a632b6c0c75a36b4919473610740c13bba541319",
+      "crates/files/INTERFACE.md": "39d0b8478f722ae5111a3b9466ef968bfa68badb1b8baca1ddccdd9c86702c92",
       "crates/files/src/batch/apply_batch_within.rs": "23affeea479cab17360a506c7c76e378c3e92c8982f455e820d026a41f01c170",
       "crates/files/src/batch/apply_fenced.rs": "3b5338010cd94246946a8b480848787127f9d9431291c3c0a8b7e53eecab44f7",
       "crates/files/src/batch/apply_item.rs": "cf8b74a4d29d13c54846bcff5b8ac87854e29658a7b32fc6175c99a0eab492f0",
@@ -162,7 +162,7 @@
       "crates/files/src/integration/recover_record_tests.rs": "4fc5778ad50b36a9034707fb108e03efdbe93930b00bcb9858d04a6f3b5cdf5e",
       "crates/files/src/integration/recover_within_tests.rs": "8007545f03f90efa957693b454e11101e1b2b3d893bcdf05e72640f29821306f",
       "crates/files/src/integration/recovery_fixture_tests.rs": "c2fadd7181a7409137b10f7d94fdf71353782f3182cc76cfd17c69295620265d",
-      "crates/files/src/integration/resolve_path_tests.rs": "f58c11783bf796a526bfca5b8b21467564bdca5418699a286f93a5b3dcad9b82",
+      "crates/files/src/integration/resolve_path_tests.rs": "6067007f6a121a56d1a1c4852ef050a158ee495b354f23db0b0d1ae5dac7b45d",
       "crates/files/src/integration/restore_record_tests.rs": "b930bfb7a42174054b4df4ca58990902e48d9889cd966c5a72187a12f878a0c4",
       "crates/files/src/integration/restore_record_within_tests.rs": "9fcc47f1a566189f4465d13e9e4b4bfcfd032624bce2b6b4529434849bb38416",
       "crates/files/src/integration/restore_side_tests.rs": "568c14539a0e088739b230c1b2bedd725abc9cb346aaff820ae5b9c42b457e88",
@@ -171,7 +171,7 @@
       "crates/files/src/integration/scratch_dir_tests.rs": "e893d45f1acbe174b9931462cc2e53bcae4348b3a39203f9544f4841122ceb00",
       "crates/files/src/integration/snapshot_tests.rs": "34b5b1e721720848e1423a64390d93bd864d931653c0bfd8f1cb1cc0eafdc48d",
       "crates/files/src/integration/sweep_temps_tests.rs": "4ac30ef0a5c992ccca89142ea2a35c1ae0cc9eca8db5105232db537ad19e2e98",
-      "crates/files/src/integration/target_refusal_rows_tests.rs": "33cf114b4dc4d28d1fbf281e67fd8a19bb73d7abbee84eab09cecb5497f71e86",
+      "crates/files/src/integration/target_refusal_rows_tests.rs": "dcf6d54e257bd124e6ea823347e4a273c503f0ef50b27484c88c6870dab981ad",
       "crates/files/src/integration/undo_batch_within_tests.rs": "2eceda4dd3a2f0ab58bef63c0cb133d710b77056371108f615423d3b90c7c5df",
       "crates/files/src/integration/write_atomic_tests.rs": "ef8b101e52b57dc0fbecce28518061a897172bd189ff8d1388048837337c45ad",
       "crates/files/src/integration/write_atomic_within_tests.rs": "723e4f9fb7375d95cd24dc1044fa7ac0d85ef80764f38f3cbe77146866cc8fd5",
@@ -230,7 +230,7 @@
       "crates/files/src/write/found_at.rs": "400746f24523fb1190ea2a7f24808cce37d2d2fef8c749ea92cbe1ec881c8d0d",
       "crates/files/src/write/link_text_location.rs": "bababcab2e86aa2a2f07d7b4aac2e1bc282c7f8bd89979d62d96fd8315959b68",
       "crates/files/src/write/link_unsupported.rs": "b9d23083299c251512ef94a583cd546824f5d78b4541c2f702dc473e1d1cfaa8",
-      "crates/files/src/write/locate.rs": "1e1b6f8272a4105c3b48cd4a1867fe0fad6890e0d7fe836d8f56dd23d302de71",
+      "crates/files/src/write/locate.rs": "b80dd84817a5474dc7446ade8337f832bf628dd381dbf46aaadf300242e5bbec",
       "crates/files/src/write/missing_folders.rs": "f5d99b8205a2269644430ae40b6e8e7ae4666216287fdf7b6eeaaa2a83cb727b",
       "crates/files/src/write/mod.rs": "e8677d2c926097ac95bf6a8fd9f576a87366ef3ccb82b62dffb2a878abb24768",
       "crates/files/src/write/outside_root.rs": "77e29540e454305a3def3a783c8fb173e32ee6ceda328710a46c0c9c1627a90d",
@@ -238,7 +238,7 @@
       "crates/files/src/write/prepare_target.rs": "1cfb403a47d58c49e98c428484de34336380a7d4b81cf3e7dbbcfcc712c7a4d4",
       "crates/files/src/write/read_location.rs": "acc97a73ecbbc97534581a95bdb0200ab93da4c9e6ff5139bace6fd7ee6e00d7",
       "crates/files/src/write/resolve_path.rs": "7008091921a569383ba05025a5d1f20adcb981f7ae28cddeafe15a9a0906c102",
-      "crates/files/src/write/resolve_target.rs": "911eb5351ed1c9e03a0b57563a981c8140469fdba4725dbb25ecf51fd4c54e87",
+      "crates/files/src/write/resolve_target.rs": "5c811ed501a98ee094370184bd123999904d8c56d651bc7a97b7c21ce4a1e4fb",
       "crates/files/src/write/target_op.rs": "c1bb96f8a7d269e624a22a22400ae03415cdfe6f9be29f2269d0622afa9681bc",
       "crates/files/src/write/under_a_file.rs": "2d5364fdfb8b279aa614264a912b25555795a55578bf1991cbc1be2986f7778d",
       "crates/files/src/write/write_atomic.rs": "1a575ab491ee2ccad2e4df5145ed14fd2e0d8f21a03645dc269abcc579de0df1",
@@ -270,10 +270,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "639f85ae163bb666",
+  "id": "d5cab53ff6eaf213",
   "log": {
     "chars": 7856,
-    "hash": "2b97c4358299d9acc9167fcb8012e7d1fa6fd0b10fe37263a4a5149b17b14bca"
+    "hash": "81be00fdc3dddbe5c014380745e997f6b39cb4d37c81c0dd0e282afdf995ebbb"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -283,7 +283,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "70447ed82f2f9f540af320cecf7aadbd00d41adbb9b864dbe7337e2de9611d22",
+  "signature": "36ab9b2616160816add2caf4adb5953b167d6efb2427d63c72bc492045e56f70",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -293,10 +293,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 6.37,
+    "cpu_seconds": 6.0,
     "load": null,
-    "started_ms": 1796994995689,
-    "wall_seconds": 46.521647042
+    "started_ms": 1796997710952,
+    "wall_seconds": 24.269056958
   },
   "tools": {}
 }

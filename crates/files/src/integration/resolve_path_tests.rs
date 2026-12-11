@@ -68,7 +68,7 @@ fn resolve_path_climbs_out_of_root() {
     symlink(root.join("in/nowhere"), scratch.path().join("gone")).unwrap();
     let outside = scratch.path().join("gone/x");
     let rows = [
-        ("climbs out early", Path::new("../nope/../gone/x").to_path_buf(), "outside the repository root: ../nope/../gone/x".to_string()),
+        ("leaves the root early", Path::new("../nope/../gone/x").to_path_buf(), "outside the repository root: ../nope/../gone/x".to_string()),
         ("absolute path under neither root spelling, dangling link outside", outside.clone(), format!("outside the repository root: {}", outside.display())),
     ];
     for (row, path, expected) in rows {

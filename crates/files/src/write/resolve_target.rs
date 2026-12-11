@@ -19,8 +19,9 @@ use std::path::{Path, PathBuf};
 /// canonical root, else "is a dangling symlink". Without `follow` the link's own location is returned.
 ///
 /// Every refusal names `path` as the caller gave it; an outside-the-root reason names `path` too, relative to `root`
-/// or else to the canonical root when it is absolute under either, never the resolved location. A path a reason shows
-/// is written with "/" separators unless it climbs or is absolute. A root that cannot be canonicalised is a Disk
+/// or else to the canonical root when it is absolute under either, never the resolved location. A dangling parent
+/// link is named as the caller spelled it, relative to the root. A path a reason shows is written with "/" separators
+/// unless it climbs or is absolute. A root that cannot be canonicalised is a Disk
 /// error on the root; a link whose text cannot be read, a parent link or with `follow` the final one, is a Disk error
 /// on `path`.
 pub(crate) fn resolve_target(

@@ -25,6 +25,8 @@ pub(super) fn rows() -> Vec<Row> {
         #[cfg(unix)]
         Row { name: "parent link loop", setup: |root, _| { symlink(root.join("in/b"), root.join("in/a")).unwrap(); symlink(root.join("in/a"), root.join("in/b")).unwrap(); }, path: "in/a/new", absolute: false, walls: None, answers: [RefusedExact("is under a dangling symlink: in/a"); 3] },
         #[cfg(unix)]
+        Row { name: "dangling link under folder alias", setup: |root, _| { fs::create_dir(root.join("d")).unwrap(); symlink(root.join("d/missing"), root.join("d/gone")).unwrap(); symlink(root.join("d"), root.join("a")).unwrap(); }, path: "a/gone/x.txt", absolute: false, walls: None, answers: [RefusedExact("is under a dangling symlink: a/gone"); 3] },
+        #[cfg(unix)]
         Row { name: "outward link then dangling beyond", setup: |root, outside| { symlink(outside, root.join("in/away")).unwrap(); symlink(outside.join("nowhere"), outside.join("gone")).unwrap(); }, path: "in/away/gone/x.txt", absolute: false, walls: None, answers: [LeadsOut("outside the repository root: in/away/gone/x.txt"); 3] },
         #[cfg(unix)]
         Row { name: "dangling link text leads out", setup: |root, outside| { symlink(outside.join("nowhere"), root.join("in/gone")).unwrap(); }, path: "in/gone/new", absolute: false, walls: None, answers: [LeadsOut("outside the repository root: in/gone/new"); 3] },

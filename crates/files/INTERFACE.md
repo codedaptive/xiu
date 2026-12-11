@@ -57,17 +57,18 @@ the first that settles the answer. A folder link that leads outside the root is 
 and nothing beyond it is looked at; a ".." that climbs out of the root is refused the same way, and so is a dangling
 link met while the path is outside the root. A folder link that does not resolve (missing, looping or denied) is judged
 by its own text, read and not followed: text leading outside the root is refused as outside the root; any other text is
-`Refused` "is under a dangling symlink: <link>", the link named relative to the canonical root. A file among the parent
-folders is `Refused` ("is under a file, not a folder"), and a ".." after a file or after a folder that does not exist
-yet is refused as climbing out of its folder. Folders that do not exist yet are taken as written. An absolute path is
-accepted under either spelling of the root, as given or canonical. A location outside the walls, when walls are given,
-is `Refused` (exit 1) before anything is written, created or removed. `write_atomic_within`, which follows a link at the
-path, also refuses a link target outside the root or the walls, and refuses a dangling link at the path: as outside the
-root when its text leads outside the root, else as "is a dangling symlink". `delete_file_within` answers `Refused`, not
-`Missing`, for those. `write_atomic_within` and `create_atomic_within` refuse a missing parent folder that lies outside
-the walls (a folder above a wall) before making any folder. `delete_file_within` walls-checks the link's own path. A
-refusal for a path outside the root names it relative to the root, or else to the canonical root, when it is absolute
-under either. `Disk` (exit 5) is left for a real disk failure.
+`Refused` "is under a dangling symlink: <link>", the link named as the caller spelled it, relative to the root (`a/gone`
+for `a/gone/x.txt` with `a -> d`); "." is dropped. A file among the parent folders is `Refused` ("is under a file, not a
+folder"), and a ".." after a file or after a folder that does not exist yet is refused as climbing out of its folder.
+Folders that do not exist yet are taken as written. An absolute path is accepted under either spelling of the root, as
+given or canonical. A location outside the walls, when walls are given, is `Refused` (exit 1) before anything is
+written, created or removed. `write_atomic_within`, which follows a link at the path, also refuses a link target outside
+the root or the walls, and refuses a dangling link at the path: as outside the root when its text leads outside the
+root, else as "is a dangling symlink". `delete_file_within` answers `Refused`, not `Missing`, for those.
+`write_atomic_within` and `create_atomic_within` refuse a missing parent folder that lies outside the walls (a folder
+above a wall) before making any folder. `delete_file_within` walls-checks the link's own path. A refusal for a path
+outside the root names it relative to the root, or else to the canonical root, when it is absolute under either. `Disk`
+(exit 5) is left for a real disk failure.
 
 `check_target(root, walls, path, op)` answers exactly as the `_within` form `op` names would before it writes (`Write`
 is `write_atomic_within`, `Create` is `create_atomic_within`, `Delete` is `delete_file_within`), and writes, creates and
