@@ -1,11 +1,12 @@
 //! plan_recovery: what recover would undo, checked against the disk, with nothing written or deleted.
 
-use super::{recover_all, relative_error, Recovered};
+use super::{plan_recovery_report, Recovered};
 use crate::FilesError;
 use std::path::Path;
 
-/// An error names its path relative to `root`.
-/// Deprecated: use plan_recovery_within; removed once edits, cli and refactor have moved.
+/// Deprecated: use plan_recovery_within, which holds every path to the root and walls and keeps the records planned
+/// before the stop; removed once edits, cli and refactor have moved. An error names its path relative to `root`.
 pub fn plan_recovery(root: &Path) -> Result<Vec<Recovered>, FilesError> {
-    recover_all(root, None, true).map_err(|error| relative_error(root, error))
+    let report = plan_recovery_report(root);
+    report.stopped.map_or(Ok(report.recovered), Err)
 }
