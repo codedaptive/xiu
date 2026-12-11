@@ -274,8 +274,9 @@ Display is "PATH already exists" when `folder` is false and "PATH already exists
 
 `FilesError::is_outside_root(&self) -> bool` is true for a `Refused` whose reason starts with
 `outside the repository root: ` (the reason the `_within` forms, `check_target` and `resolve_path` give for a path
-outside the root, followed by the path relative to the root when it is absolute under it, with "/" separators), and
-false for every other error, including every other `Refused`.
+outside the root, followed by the path relative to the root when it is absolute under it, else as given; either way
+with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an absolute path outside
+the root keeps its "\" separators)), and false for every other error, including every other `Refused`.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
 the path in the reason (its Display names the path). `Stale` is a file whose hash is not the one given (exit 4); `None`

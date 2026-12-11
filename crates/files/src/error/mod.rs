@@ -19,10 +19,11 @@ mod files_error_source;
 mod files_error_source_tests;
 #[cfg(test)]
 mod files_error_tests;
+mod outside_root;
 mod slash_path;
 #[cfg(test)]
 mod slash_path_tests;
 
 pub use files_error::FilesError;
-pub(crate) use files_error_is_outside_root::OUTSIDE_ROOT;
+pub(crate) use outside_root::OUTSIDE_ROOT;
 pub(crate) use slash_path::slash_path;

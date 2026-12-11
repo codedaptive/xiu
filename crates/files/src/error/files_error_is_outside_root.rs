@@ -1,9 +1,7 @@
 //! FilesError::is_outside_root: whether a Refused reason starts with the outside-root prefix.
 
+use super::outside_root::OUTSIDE_ROOT;
 use super::FilesError;
-
-/// The prefix of the reason outside_root builds; is_outside_root reads it.
-pub(crate) const OUTSIDE_ROOT: &str = "outside the repository root: ";
 
 impl FilesError {
     /// True for a Refused whose reason starts with "outside the repository root: ", false for every other error.
