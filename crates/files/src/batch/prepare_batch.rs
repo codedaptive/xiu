@@ -5,7 +5,10 @@ use super::{finished_record, BatchItem, BatchOutcome};
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
+use crate::write::link_unsupported::link_unsupported;
+use crate::write::read_location::read_location;
 use crate::write::resolve_target::resolve_target;
+use crate::hash::link_hash;
 use crate::{hash_bytes, read_current, FilesError};
 use std::collections::HashSet;
 use std::io::ErrorKind;
@@ -13,7 +16,8 @@ use std::path::{Path, PathBuf};
 
 /// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
 /// checked before the disk is read, so a refused path reads nothing. With a fence every path is also resolved
-/// against the root and walls before any record or file is read; the first refusal wins.
+/// against the root and walls before any record or file is read, and the repeat check reads each recorded side only
+/// after resolving it against the root and walls; the first refusal wins.
 pub(crate) fn prepare_batch(
     root: &Path,
     fence: Option<Fence<'_>>,
@@ -32,7 +36,7 @@ pub(crate) fn prepare_batch(
         return Ok((record, BatchOutcome { batch_id, files: changes, already_done: true }));
     }
     refuse_named_twice(&changes)?;
-    let files = changes.iter().map(|change| record_file(root, change)).collect::<Result<_, _>>()?;
+    let files = changes.iter().map(|change| record_file(root, fence, change)).collect::<Result<_, _>>()?;
     let record = BatchRecord { batch_id: batch_id.clone(), state: BatchState::Pending, files };
     Ok((record, BatchOutcome { batch_id, files: changes, already_done: false }))
 }
@@ -49,11 +53,13 @@ fn item_change(item: &BatchItem) -> FileChange {
     FileChange { op, path: path.clone(), destination, old_hash: old_hash.clone(), new_hash }
 }
 
-/// A written path and a Move's destination are followed through a symlink to the file they would reach; a Move's
-/// source and a Delete's path are removed themselves, so only their own location is checked.
+/// A written path is followed through a symlink to the file it would reach; a Move's source and a Delete's path are
+/// removed themselves, so only their own location is checked. A Move destination is checked at its own location,
+/// never followed: nothing is written through it, since record_file answers Exists for any path already there (a
+/// symlink included) and a moved link is made at that location.
 fn resolve_change(root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
     resolve_target(root, walls, &change.path, change.op == RecordOp::Write)?;
-    change.destination.iter().try_for_each(|destination| resolve_target(root, walls, destination, true).map(drop))
+    change.destination.iter().try_for_each(|destination| resolve_target(root, walls, destination, false).map(drop))
 }
 
 fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
@@ -67,19 +73,31 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
     Ok(())
 }
 
-/// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash.
-fn record_file(root: &Path, change: &FileChange) -> Result<RecordFile, FilesError> {
-    let old_bytes = read_current(&root.join(&change.path))?;
-    let found = old_bytes.as_deref().map(hash_bytes);
+/// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash;
+/// a Write reads them at read_location followed through a symlink, a Delete or Move at the path's own location.
+/// A Delete or Move of a symlink reads the link's own target text instead and gives it to link_hash; the target is
+/// never read, so a dangling link counts as present. Off Unix such an item is Refused: its batch could not make the
+/// link again to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with
+/// nothing at its path.
+fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Result<RecordFile, FilesError> {
+    let location = read_location(root, fence, &change.path, change.op == RecordOp::Write)?;
+    let (old_bytes, link) = read_old(&location, change.op)?;
+    if cfg!(not(unix)) && link.is_some() {
+        return Err(link_unsupported(&change.path));
+    }
+    let found = match &link {
+        Some(text) => Some(link_hash(text)),
+        None => old_bytes.as_deref().map(hash_bytes),
+    };
     if found != change.old_hash {
         return Err(FilesError::Stale { path: change.path.clone(), expected: change.old_hash.clone(), found });
     }
-    if old_bytes.is_none() && change.op != RecordOp::Write {
+    if old_bytes.is_none() && link.is_none() && change.op != RecordOp::Write {
         return Err(FilesError::Missing { path: change.path.clone() });
     }
     if let Some(destination) = &change.destination {
         if exists(&root.join(destination))? {
-            return Err(FilesError::Exists { path: destination.clone() });
+            return Err(FilesError::exists(destination.clone()));
         }
     }
     Ok(RecordFile {
@@ -90,7 +108,19 @@ fn record_file(root: &Path, change: &FileChange) -> Result<RecordFile, FilesErro
         old_hash: change.old_hash.clone(),
         // A Move's record holds its source side, which is absent after the move.
         new_hash: if change.op == RecordOp::Move { None } else { change.new_hash.clone() },
+        link,
     })
+}
+
+/// What a path holds before the batch: its bytes (None: absent), or for a Delete or Move of a symlink its target
+/// text and no bytes. A Write reads through a link, since it writes through it.
+fn read_old(path: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
+    let is_link = std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_symlink());
+    if op == RecordOp::Write || !is_link {
+        return Ok((read_current(path)?, None));
+    }
+    let text = std::fs::read_link(path).map_err(|source| disk_read(path, source))?;
+    Ok((None, Some(text)))
 }
 
 /// A dangling symlink counts as existing: create_atomic would refuse it too.

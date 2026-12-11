@@ -14,14 +14,15 @@ mod write;
 pub use batch::{
     apply_batch, apply_batch_within, done_changes, plan_batch, plan_batch_within, plan_recovery, plan_recovery_report,
     plan_recovery_within, plan_undo, plan_undo_within, recover, recover_report, recover_within, undo_batch,
-    undo_batch_within, BatchItem, BatchOutcome, Recovered, RecoveryAction, RecoveryReport,
+    undo_batch_within, BatchItem, BatchOutcome, Kept, Recovered, RecoveryAction, RecoveryReport,
 };
 pub use eol::{detect_eol, to_eol, Eol};
 pub use error::FilesError;
-pub use hash::{hash_bytes, hash_file};
+pub use hash::{hash_bytes, hash_file, link_hash};
 pub use read::read_current;
 pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 pub use walls::check_walls;
 pub use write::{
-    create_atomic, create_atomic_within, delete_file, delete_file_within, write_atomic, write_atomic_within,
+    check_target, create_atomic, create_atomic_within, delete_file, delete_file_within, write_atomic,
+    write_atomic_within, TargetOp,
 };

@@ -2,6 +2,9 @@
 //! paths in.
 
 mod files_error;
+mod files_error_exists;
+#[cfg(test)]
+mod files_error_exists_tests;
 mod files_error_source;
 #[cfg(test)]
 mod files_error_source_tests;

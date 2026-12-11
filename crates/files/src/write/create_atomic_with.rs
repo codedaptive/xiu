@@ -19,7 +19,7 @@ pub(crate) fn create_atomic_with(
     // removed is left under its .xiu-tmp- name. When the link failed, the link error is the one worth reporting.
     let _ = remove(&temp);
     linked.map_err(|source| match source.kind() {
-        ErrorKind::AlreadyExists => FilesError::Exists { path: path.to_path_buf() },
+        ErrorKind::AlreadyExists => FilesError::exists(path),
         _ => FilesError::Disk { path: path.to_path_buf(), action: "create", source },
     })
 }

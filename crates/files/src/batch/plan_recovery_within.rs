@@ -1,5 +1,5 @@
-//! plan_recovery_within: what recover_within would undo and where it would stop, checked against the root, the walls
-//! and the disk, with nothing written or deleted.
+//! plan_recovery_within: what recover_within would undo, what it would keep whole and where it would stop, checked
+//! against the root, the walls and the disk, with nothing written or deleted.
 
 use super::{undo_pending, RecoveryReport};
 use crate::walls::Fence;

@@ -37,7 +37,7 @@ pub(crate) fn recover_record(
         let mut locations = Vec::new();
         for file in &record.files {
             for path in iter::once(&file.path).chain(&file.destination) {
-                locations.extend(sweep_locations(root, fence, path)?);
+                locations.extend(sweep_locations(root, fence, path, file.link.is_none())?);
             }
         }
         for location in &locations {
@@ -59,13 +59,20 @@ pub(crate) fn recover_record(
 /// path as written. With one, the path is resolved and held to the root and walls first, so a parent symlink out of
 /// the root can never send the sweep outside it; the link's location is swept, and so is its target when it differs,
 /// since a write through a link puts its temp beside the target. A location with nothing there (a missing file, or a
-/// dangling link after an undo deleted its target) has no target to sweep; every other refusal is returned.
-fn sweep_locations(root: &Path, fence: Option<Fence<'_>>, path: &Path) -> Result<Vec<PathBuf>, FilesError> {
+/// dangling link after an undo deleted its target) has no target to sweep; every other refusal is returned. Without
+/// `follow` (a record entry that is a link) only the link's own location is swept: a restored link is never written
+/// through, and its target may lie outside the root.
+fn sweep_locations(
+    root: &Path,
+    fence: Option<Fence<'_>>,
+    path: &Path,
+    follow: bool,
+) -> Result<Vec<PathBuf>, FilesError> {
     let Some(Fence { walls }) = fence else {
         return Ok(vec![root.join(path)]);
     };
     let location = resolve_target(root, walls, path, false)?;
-    if std::fs::metadata(&location).is_err_and(|error| error.kind() == ErrorKind::NotFound) {
+    if !follow || std::fs::metadata(&location).is_err_and(|error| error.kind() == ErrorKind::NotFound) {
         return Ok(vec![location]);
     }
     let target = resolve_target(root, walls, path, true)?;

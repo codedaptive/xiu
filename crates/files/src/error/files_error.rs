@@ -7,7 +7,7 @@ use std::path::PathBuf;
 pub enum FilesError {
     /// The disk or file system failed; the cli maps it to exit 5. `action` is a verb phrase such as "write".
     Disk { path: PathBuf, action: &'static str, source: std::io::Error },
-    /// create_atomic: the target already exists; nothing was written.
+    /// Something was already at a path a create or a batch move was to fill; what was there is left as it was.
     Exists { path: PathBuf },
     /// The path does not exist.
     Missing { path: PathBuf },

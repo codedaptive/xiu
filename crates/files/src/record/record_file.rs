@@ -17,4 +17,9 @@ pub struct RecordFile {
     pub old_hash: Option<String>,
     /// None: the path is absent after (a delete, or a move's source).
     pub new_hash: Option<String>,
+    /// The link's target text as readlink gives it; Some only for a Delete or Move of a symlink, whose old_hash is
+    /// then link_hash of this text and whose new_hash is None. Left out of the JSON when None, so a regular file's
+    /// record is unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<PathBuf>,
 }

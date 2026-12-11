@@ -29,7 +29,7 @@ fn apply_item_cases() {
     for (name, item, old_bytes, expected, end) in cases {
         let dir = ScratchDir::new();
         fs::write(dir.path().join("a.txt"), "old\n").unwrap();
-        let outcome = apply_item(dir.path(), None, &item, old_bytes).map_err(|error| match error {
+        let outcome = apply_item(dir.path(), None, &item, old_bytes, None).map_err(|error| match error {
             FilesError::Exists { path } => format!("exists {}", path.strip_prefix(dir.path()).unwrap().display()),
             FilesError::Missing { path } => format!("missing {}", path.strip_prefix(dir.path()).unwrap().display()),
             other => format!("{other:?}"),

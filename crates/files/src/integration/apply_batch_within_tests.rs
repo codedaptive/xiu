@@ -23,6 +23,9 @@ fn apply_batch_within_cases() {
         #[cfg(unix)]
         "write through link outside root",
         "move destination outside walls",
+        "move destination folder above walls",
+        #[cfg(unix)]
+        "link move destination folder above walls",
     ];
     let mut failed = Vec::new();
     for name in cases {
@@ -81,6 +84,23 @@ fn apply_batch_within_cases() {
                         path: "in/source".into(), destination: "out/x".into(), old_hash: Some(OLD.into()),
                     }])
                 }
+                "move destination folder above walls" => {
+                    fs::create_dir(root.join("src")).unwrap();
+                    fs::write(root.join("src/a"), b"old\n").unwrap();
+                    (Some("in/x/y:src"), vec![BatchItem::Move {
+                        path: "src/a".into(), destination: "in/x/y/b".into(), old_hash: Some(OLD.into()),
+                    }])
+                }
+                #[cfg(unix)]
+                "link move destination folder above walls" => {
+                    fs::create_dir(root.join("src")).unwrap();
+                    fs::write(outside.path().join("target"), b"secret\n").unwrap();
+                    symlink(outside.path().join("target"), root.join("src/lnk")).unwrap();
+                    (Some("in/x/y:src"), vec![BatchItem::Move {
+                        path: "src/lnk".into(), destination: "in/x/y/b".into(),
+                        old_hash: Some(crate::link_hash(&outside.path().join("target"))),
+                    }])
+                }
                 _ => unreachable!(),
             };
             #[cfg(unix)]
@@ -94,6 +114,13 @@ fn apply_batch_within_cases() {
                 "two writes across walls" | "move destination outside walls" => match outcome {
                     Err(FilesError::Refused { path, reason }) => {
                         assert_eq!(path, PathBuf::from("out/x"), "{name}");
+                        assert!(reason.starts_with("outside the zone walls: "), "{name}: {reason}");
+                    }
+                    other => panic!("{name}: expected Refused, got {other:?}"),
+                },
+                "move destination folder above walls" | "link move destination folder above walls" => match outcome {
+                    Err(FilesError::Refused { path, reason }) => {
+                        assert_eq!(path, PathBuf::from("in/x/y/b"), "{name}");
                         assert!(reason.starts_with("outside the zone walls: "), "{name}: {reason}");
                     }
                     other => panic!("{name}: expected Refused, got {other:?}"),
@@ -122,6 +149,22 @@ fn apply_batch_within_cases() {
                 "move destination outside walls" => {
                     assert_eq!(fs::read(root.join("in/source")).unwrap(), b"old\n", "{name}");
                     assert!(!root.join("out/x").exists(), "{name}");
+                }
+                "move destination folder above walls" | "link move destination folder above walls" => {
+                    if name == "move destination folder above walls" {
+                        assert_eq!(fs::read(root.join("src/a")).unwrap(), b"old\n", "{name}");
+                    }
+                    #[cfg(unix)]
+                    if name == "link move destination folder above walls" {
+                        let link = root.join("src/lnk");
+                        assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "{name}");
+                        assert_eq!(fs::read_link(link).unwrap(), outside.path().join("target"), "{name}");
+                        assert_eq!(fs::read(outside.path().join("target")).unwrap(), b"secret\n", "{name}");
+                    }
+                    assert!(fs::symlink_metadata(root.join("in/x")).is_err(), "{name}");
+                    let batches = root.join(".xiu/batches");
+                    assert!(!batches.exists() || fs::read_dir(batches).unwrap()
+                        .all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{name}");
                 }
                 ".xiu outside walls" => {
                     assert_eq!(fs::read(root.join("in/x")).unwrap(), b"new\n", "{name}");
