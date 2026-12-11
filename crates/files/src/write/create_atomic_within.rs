@@ -1,9 +1,6 @@
 //! create_atomic_within: create a new repository file whole or not at all, inside the root and walls.
 
-use super::create_atomic::create_atomic;
-use super::prepare_target::prepare_target;
-use super::target_op::TargetOp;
-use super::write_with_parents;
+use super::create_atomic_made::create_atomic_made;
 use crate::FilesError;
 use std::path::Path;
 
@@ -16,12 +13,5 @@ use std::path::Path;
 /// among its parents. A failed call removes only the folders it made. Every error names
 /// `path`, except a Disk error on a `root` that cannot be canonicalised.
 pub fn create_atomic_within(root: &Path, walls: Option<&str>, path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
-    let (_, missing) = prepare_target(root, walls, path, TargetOp::Create)?;
-    write_with_parents(root, walls, path, &missing, |target| {
-        create_atomic(target, bytes).map_err(|err| match err {
-            FilesError::Disk { action, source, .. } => FilesError::Disk { path: path.to_path_buf(), action, source },
-            FilesError::Exists { .. } => FilesError::exists(path),
-            other => other,
-        })
-    })
+    create_atomic_made(root, walls, path, bytes).map(drop)
 }

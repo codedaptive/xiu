@@ -36,6 +36,7 @@ mod recover_within_tests;
 mod restore_record_tests;
 mod restore_record_within_tests;
 mod restore_side_tests;
+mod roll_back_folders_tests;
 mod row_tests;
 mod scratch_dir_tests;
 mod snapshot_tests;

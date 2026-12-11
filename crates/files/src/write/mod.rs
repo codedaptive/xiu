@@ -2,8 +2,10 @@
 //! `_within` forms first resolve a symlink, check the root, the zone walls and what is at the path, and, for Write
 //! and Create, make missing parent folders; `check_target` gives the answer they would give without writing.
 
+pub(crate) mod check_parents;
 mod check_target;
 mod create_atomic;
+pub(crate) mod create_atomic_made;
 pub(crate) mod create_atomic_with;
 mod create_atomic_within;
 pub(crate) mod create_link;
@@ -12,11 +14,12 @@ pub(crate) mod create_parent;
 mod delete_file;
 mod delete_file_within;
 pub(crate) mod link_unsupported;
-mod prepare_target;
+pub(crate) mod prepare_target;
 pub(crate) mod read_location;
 pub(crate) mod resolve_target;
 mod target_op;
 mod write_atomic;
+pub(crate) mod write_atomic_made;
 mod write_atomic_within;
 pub(crate) mod write_temp;
 mod write_with_parents;

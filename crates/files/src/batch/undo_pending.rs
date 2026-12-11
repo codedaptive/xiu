@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 /// The body recover_report, plan_recovery_report and their `_within` forms share; with a fence the records are read
 /// from `.xiu/batches` held to the root (batches_folder) and every file a record names is held to the root and walls.
 /// Under a fence, a record naming a path outside the walls whose every side resolves inside the root is kept whole
-/// (nothing restored, swept or deleted, its record file stays) and listed in `kept`, in record order; recovery goes
+/// (nothing restored, swept or deleted, its record file stays) and listed in `kept`, in file-name order; recovery goes
 /// on to the next record. A record with a side outside the root is not kept: recovery refuses it. Recovery stops at
 /// the first Refused or Disk error; records before it are already recovered (or planned). A record that fails to
 /// parse, or is a symlink under a fence, stops recovery before anything is undone, because pending_records reads

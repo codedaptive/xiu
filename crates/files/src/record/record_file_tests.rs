@@ -18,6 +18,7 @@ fn record_file_json() {
                 link: Some(PathBuf::from("../out.txt")),
             },
             r#"{"op":"delete","path":"link","destination":null,"old_content":null,"old_hash":"aa","new_hash":null,"link":"../out.txt"}"#,
+            true,
         ),
         (
             "write",
@@ -31,6 +32,7 @@ fn record_file_json() {
                 link: None,
             },
             r#"{"op":"write","path":"a.txt","destination":null,"old_content":"6f6c640a","old_hash":"aa","new_hash":"bb"}"#,
+            false,
         ),
         (
             "move",
@@ -44,10 +46,11 @@ fn record_file_json() {
                 link: None,
             },
             r#"{"op":"move","path":"src/a.rs","destination":"src/b.rs","old_content":"","old_hash":"aa","new_hash":null}"#,
+            false,
         ),
     ];
-    for (name, file, json) in cases {
-        if name == "delete link" {
+    for (name, file, json, compare_as_value) in cases {
+        if compare_as_value {
             assert_eq!(serde_json::to_value(&file).unwrap(), serde_json::from_str::<serde_json::Value>(json).unwrap(), "{name}");
         } else {
             assert_eq!(serde_json::to_string(&file).unwrap(), json, "{name}");

@@ -5,7 +5,8 @@ use super::hash_bytes;
 use std::path::Path;
 
 /// The hash a caller passes as old_hash to delete or move a symlink, given its target text as read_link gives it.
-/// The "link:" prefix keeps it apart from the hash of a file holding the same text.
+/// It is the hash of the bytes "link:" and the text, so a regular file holding exactly those bytes has the same hash;
+/// which one a path is comes from lstat, not from the hash.
 pub fn link_hash(text: &Path) -> String {
     hash_bytes(&[b"link:".as_slice(), text.as_os_str().as_encoded_bytes()].concat())
 }

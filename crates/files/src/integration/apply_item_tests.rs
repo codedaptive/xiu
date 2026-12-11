@@ -29,7 +29,8 @@ fn apply_item_cases() {
     for (name, item, old_bytes, expected, end) in cases {
         let dir = ScratchDir::new();
         fs::write(dir.path().join("a.txt"), "old\n").unwrap();
-        let outcome = apply_item(dir.path(), None, &item, old_bytes, None).map_err(|error| match error {
+        let mut made = Vec::new();
+        let outcome = apply_item(dir.path(), None, &item, old_bytes, None, &mut made).map_err(|error| match error {
             FilesError::Exists { path } => format!("exists {}", path.strip_prefix(dir.path()).unwrap().display()),
             FilesError::Missing { path } => format!("missing {}", path.strip_prefix(dir.path()).unwrap().display()),
             other => format!("{other:?}"),
@@ -37,5 +38,6 @@ fn apply_item_cases() {
         assert_eq!(outcome, expected.map_err(str::to_string), "{name}");
         let found: Vec<_> = FILES.iter().map(|path| fs::read_to_string(dir.path().join(path)).ok()).collect();
         assert_eq!(found, end.map(|text| text.map(str::to_string)), "{name}: files after");
+        assert!(made.is_empty(), "{name}: unfenced made {made:?}");
     }
 }

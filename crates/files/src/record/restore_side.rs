@@ -18,7 +18,7 @@ pub(crate) fn restore_side(root: &Path, fence: Option<Fence<'_>>, side: &Side) -
     let path = root.join(&side.path);
     if let Some(link) = &side.link {
         return match fence {
-            Some(Fence { walls }) => create_link_within(root, walls, &side.path, link),
+            Some(Fence { walls }) => create_link_within(root, walls, &side.path, link).map(drop),
             None => create_parent(&path).and_then(|()| create_link(&path, link)),
         };
     }

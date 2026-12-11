@@ -1,23 +1,26 @@
-//! prepare_batch: refuse a path check_batch_path refuses, or with a fence one outside the root or walls, then
-//! recognise a repeat, or check every item against the disk and build the batch's pending record.
+//! prepare_batch: refuse a path check_batch_path refuses, or with a fence one outside the root or walls, under a
+//! file, or needing a folder above the walls, then recognise a repeat, or check every item against the disk and build
+//! the batch's pending record.
 
 use super::{finished_record, BatchItem, BatchOutcome};
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
 use crate::write::link_unsupported::link_unsupported;
+use crate::write::check_parents::check_parents;
 use crate::write::read_location::read_location;
 use crate::write::resolve_target::resolve_target;
 use crate::hash::link_hash;
-use crate::{hash_bytes, read_current, FilesError};
+use crate::{hash_bytes, read_current, FilesError, TargetOp};
 use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 /// Reads only: nothing is written, so a Stale, Missing, Exists or Refused leaves the disk as it was. Every path is
 /// checked before the disk is read, so a refused path reads nothing. With a fence every path is also resolved
-/// against the root and walls before any record or file is read, and the repeat check reads each recorded side only
-/// after resolving it against the root and walls; the first refusal wins.
+/// against the root and walls, and its parents checked as apply's forms check them, before any record or file is
+/// read, so a path under a file or a folder above the walls is Refused here as apply would refuse it. The repeat
+/// check reads each recorded side only after resolving it against the root and walls; the first refusal wins.
 pub(crate) fn prepare_batch(
     root: &Path,
     fence: Option<Fence<'_>>,
@@ -56,10 +59,18 @@ fn item_change(item: &BatchItem) -> FileChange {
 /// A written path is followed through a symlink to the file it would reach; a Move's source and a Delete's path are
 /// removed themselves, so only their own location is checked. A Move destination is checked at its own location,
 /// never followed: nothing is written through it, since record_file answers Exists for any path already there (a
-/// symlink included) and a moved link is made at that location.
+/// symlink included) and a moved link is made at that location. Each resolved location's parents are then checked
+/// as apply's forms check them: a parent that is a file is Refused, and for a Write or a Move destination a folder
+/// it would make above the walls is Refused. Only the parents are checked here, so what is at each path is still
+/// answered by record_file.
 fn resolve_change(root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
-    resolve_target(root, walls, &change.path, change.op == RecordOp::Write)?;
-    change.destination.iter().try_for_each(|destination| resolve_target(root, walls, destination, false).map(drop))
+    let (follow, op) = if change.op == RecordOp::Write { (true, TargetOp::Write) } else { (false, TargetOp::Delete) };
+    let target = resolve_target(root, walls, &change.path, follow)?;
+    check_parents(root, walls, &change.path, &target, op)?;
+    change.destination.iter().try_for_each(|destination| {
+        let target = resolve_target(root, walls, destination, false)?;
+        check_parents(root, walls, destination, &target, TargetOp::Create).map(drop)
+    })
 }
 
 fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
@@ -75,8 +86,10 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
 
 /// The path's bytes are read once and hashed, so the record keeps exactly the bytes that matched the caller's hash;
 /// a Write reads them at read_location followed through a symlink, a Delete or Move at the path's own location.
-/// A Delete or Move of a symlink reads the link's own target text instead and gives it to link_hash; the target is
-/// never read, so a dangling link counts as present. Off Unix such an item is Refused: its batch could not make the
+/// lstat decides what is there: a Delete or Move of a symlink reads the link's own target text instead and gives it
+/// to link_hash; the target is never read, so a dangling link counts as present. A regular file is hashed by its
+/// bytes, so one whose bytes match old_hash, "link:" and a text included, is that file; no match is Stale.
+/// Off Unix a symlink item is Refused: its batch could not make the
 /// link again to roll back or undo, and nothing has been written yet. Missing is only for a Delete or Move with
 /// nothing at its path.
 fn record_file(root: &Path, fence: Option<Fence<'_>>, change: &FileChange) -> Result<RecordFile, FilesError> {

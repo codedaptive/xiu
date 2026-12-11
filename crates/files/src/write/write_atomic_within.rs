@@ -1,9 +1,6 @@
 //! write_atomic_within: write a repository file whole or not at all, through a symlink, inside the root and walls.
 
-use super::prepare_target::prepare_target;
-use super::target_op::TargetOp;
-use super::write_atomic::write_atomic;
-use super::write_with_parents;
+use super::write_atomic_made::write_atomic_made;
 use crate::FilesError;
 use std::path::Path;
 
@@ -16,11 +13,5 @@ use std::path::Path;
 /// dangling, a folder is at the path, or a file is among its parents. A failed call removes only the folders it made.
 /// Every error names `path`, except a Disk error on a `root` that cannot be canonicalised.
 pub fn write_atomic_within(root: &Path, walls: Option<&str>, path: &Path, bytes: &[u8]) -> Result<(), FilesError> {
-    let (_, missing) = prepare_target(root, walls, path, TargetOp::Write)?;
-    write_with_parents(root, walls, path, &missing, |target| {
-        write_atomic(target, bytes).map_err(|err| match err {
-            FilesError::Disk { action, source, .. } => FilesError::Disk { path: path.to_path_buf(), action, source },
-            other => other,
-        })
-    })
+    write_atomic_made(root, walls, path, bytes).map(drop)
 }
