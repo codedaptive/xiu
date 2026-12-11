@@ -8,6 +8,7 @@ batch::batch_outside_the_walls
 batch::batch_recovery_conflict
 batch::batch_recovery_dry_run
 batch::batch_recovery_writes
+batch::batch_repeat_credits_nothing
 batch::batch_source_absolute
 batch::batch_source_parent
 batch::batch_undo_and_repeat
@@ -31,6 +32,7 @@ savings::older_key
 savings::planned
 savings::refused
 savings::repeat_in_session
+savings::repeated_batch
 savings::rotation
 savings::same_file_new_session
 savings::sessionless_repeat
@@ -71,6 +73,10 @@ surface_file_verbs::stale_hash
 surface_file_verbs::symlink_dangling
 surface_file_verbs::symlink_file_outside
 surface_file_verbs::symlink_outside
+surface_file_verbs::walls_edit_inside
+surface_file_verbs::walls_edit_outside
+surface_file_verbs::walls_write_inside
+surface_file_verbs::walls_write_outside
 surface_file_verbs::write_parse_errors
 surface_file_verbs::write_parse_unsupported
 surface_file_verbs::written_savings
