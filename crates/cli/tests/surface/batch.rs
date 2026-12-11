@@ -87,10 +87,10 @@ refused_rows! {
     #[cfg(unix)] batch_destination_symlink => "destination_symlink",
 }
 
-/// A source or destination under a regular file, and a destination outside the zone walls,
-/// are refused (exit 1) on a real run and a dry run alike, with nothing written and no batch record
-/// (SPEC-xiu-surface, Folders). The depth-two rows pin only the exit code, outcome and files: their reason text is
-/// owned by the files crate's parent check.
+/// A source or destination under a regular file, and a destination outside the zone walls, are refused (exit 1) on a
+/// real run and a dry run alike, with nothing written and no batch record (SPEC-xiu-surface, Paths, links and
+/// folders). The depth-two rows pin only the exit code, outcome and files: their reason text is owned by the files
+/// crate's parent check.
 fn refused_target(row: &str, dry_run: bool) {
     let s = Scratch::new();
     fs::write(s.repo.join("plain"), "plain\n").unwrap();

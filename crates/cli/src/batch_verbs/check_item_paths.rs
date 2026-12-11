@@ -1,4 +1,7 @@
-use super::{destination_folders_above_walls, files_error_answer, resolve_destination, BatchItemRequest, CheckedItem, CheckedKind};
+use super::{
+    destination_folders_above_walls, files_error_answer, resolve_destination, BatchItemRequest, CheckedItem,
+    CheckedKind,
+};
 use crate::answer::{file_answer, ting_unavailable, Answer, Outcome};
 use crate::args::Verb;
 use crate::file_verbs::{resolve_repo_parent, resolve_repo_path};
@@ -14,11 +17,11 @@ use ting::Part;
 /// following a final link for an `edit_file` only; it only stats), then against the `kept` records recovery left
 /// whole (`kept_overlap`, refused by `kept_refusal`); for a move, then its destination the same way
 /// (`resolve_destination`, walls without following, kept), then the shallowest folder the move would make against
-/// the walls (`destination_folders_above_walls`), while a parent that is a file is answered in pass 2. A source whose missing folder would sit inside the
-/// repository passes, so pass 2 (`plan_batch_items`) answers it in item order: stale given an `expected_hash`,
-/// missing without one. `edit` items name no paths and are skipped; once every item has passed, the first one is
-/// refused as not in this build yet while `ting` answers part A, and answers unavailable while it does not. The first
-/// refusal is the batch's answer, its reason naming the item (`item <n>: `, 0-based).
+/// the walls (`destination_folders_above_walls`), while a parent that is a file is answered in pass 2. A source whose
+/// missing folder would sit inside the repository passes, so pass 2 (`plan_batch_items`) answers it in item order:
+/// stale given an `expected_hash`, missing without one. `edit` items name no paths and are skipped; once every item
+/// has passed, the first one is refused as not in this build yet while `ting` answers part A, and answers unavailable
+/// while it does not. The first refusal is the batch's answer, its reason naming the item (`item <n>: `, 0-based).
 pub fn check_item_paths<'a>(
     repo: &Path,
     walls: Option<&str>,
