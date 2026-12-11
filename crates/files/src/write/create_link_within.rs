@@ -5,7 +5,7 @@ use super::prepare_target::prepare_target;
 use super::target_op::TargetOp;
 use super::write_with_parents;
 use crate::FilesError;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Makes a symlink at `path` (relative to `root`, or absolute) whose target text is `text`, and creates its missing
 /// parent folders inside the root and walls. The link is made at its own location; its text is written as given and
@@ -14,9 +14,14 @@ use std::path::Path;
 ///
 /// Refused, with nothing made, when `path` lies outside the canonical root or the walls, a folder it would make lies
 /// outside the walls, a symlink in its parent folders is dangling or leads out of them, or a file is among its
-/// parents. A failed call removes only the folders it made. Every error names `path`, except a Disk error on a `root`
-/// that cannot be canonicalised.
-pub(crate) fn create_link_within(root: &Path, walls: Option<&str>, path: &Path, text: &Path) -> Result<(), FilesError> {
+/// parents. A failed call removes only the folders it made; a call that succeeds answers them (absolute, shallowest
+/// first). Every error names `path`, except a Disk error on a `root` that cannot be canonicalised.
+pub(crate) fn create_link_within(
+    root: &Path,
+    walls: Option<&str>,
+    path: &Path,
+    text: &Path,
+) -> Result<Vec<PathBuf>, FilesError> {
     let (_, missing) = prepare_target(root, walls, path, TargetOp::Create)?;
     write_with_parents(root, walls, path, &missing, |target| {
         create_link(target, text).map_err(|err| match err {

@@ -37,7 +37,7 @@ fn write_with_parents_outcomes() {
         });
         match name {
             "write succeeds" => {
-                assert!(result.is_ok(), "{name}: {result:?}");
+                assert_eq!(result.ok(), Some(vec![root.join("in/a"), root.join("in/a/b")]), "{name}: made");
                 assert!(called, "{name}: write not called");
                 assert_eq!(fs::read(root.join(path)).unwrap(), b"new", "{name}");
             }
