@@ -45,7 +45,8 @@ fn recover_within_refuses_pending_write_at_leaf_link_out_of_root() {
     fs::write(&temp, b"outside").unwrap();
     symlink(&victim, &link).unwrap();
 
-    // A skipped side's escaping leaf link must not reach the sweep or be undone.
+    // An escaping leaf link is refused by the observe step before undo_steps can skip it, so nothing is swept or
+    // undone.
     let report = recover_within(root, None);
     assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
     match report.stopped {

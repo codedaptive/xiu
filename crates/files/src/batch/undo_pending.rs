@@ -1,5 +1,6 @@
-//! undo_pending: undo, or with dry_run plan, every pending batch record in order, keeping whole those that name paths
-//! outside the walls, until the first one that stops.
+//! undo_pending: undo, or with dry_run plan, every pending batch record in order, until the first one that stops.
+//! Under walls a record is kept whole only when it names a path outside the walls and every path it names resolves
+//! inside the root; a record with a path outside the root, or an unreadable one, is Refused.
 
 use super::{outside_walls, pending_records, recover_record, relative_error, Kept, RecoveryReport};
 use crate::record::{record_sides, BatchRecord};
