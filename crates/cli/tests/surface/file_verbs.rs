@@ -486,6 +486,41 @@ savings_baseline_rows! {
     savings_create => (None, "0"),
 }
 
+fn dotdot_file(verb: &str, dry_run: bool, json: bool) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("a")).unwrap();
+    fs::write(s.repo.join("b.rs"), "old\n").unwrap();
+    let mut args = if verb == "write" {
+        vec![verb, "a/../b.rs", "--content", "new\n"]
+    } else {
+        vec![verb, "a/../b.rs", "--old-string", "old", "--new-string", "new"]
+    };
+    if dry_run { args.push("--dry-run"); }
+    let mut command = s.command();
+    if json { command.arg("--json"); }
+    let output = command.arg("--repo").arg(fs::canonicalize(&s.repo).unwrap()).args(args).output().unwrap();
+    check(&output, 1, Some("refused"), json);
+    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json,
+        "`a/../b.rs` has a `..` part; give the path from the repository root without one.");
+    assert_eq!(fs::read(s.repo.join("b.rs")).unwrap(), b"old\n");
+}
+
+macro_rules! dotdot_file_rows {
+    ($($name:ident => ($verb:literal, $dry:literal, $json:literal)),* $(,)?) => {
+        $(#[test] fn $name() { dotdot_file($verb, $dry, $json); })*
+    };
+}
+dotdot_file_rows! {
+    dotdot_write_text => ("write", false, false),
+    dotdot_write_json => ("write", false, true),
+    dotdot_write_dry_text => ("write", true, false),
+    dotdot_write_dry_json => ("write", true, true),
+    dotdot_edit_text => ("edit-file", false, false),
+    dotdot_edit_json => ("edit-file", false, true),
+    dotdot_edit_dry_text => ("edit-file", true, false),
+    dotdot_edit_dry_json => ("edit-file", true, true),
+}
+
 #[test]
 fn written_savings() {
     for json in [true, false] {

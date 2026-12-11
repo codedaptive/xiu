@@ -978,3 +978,37 @@ ting_recovery_rows! {
     recovery_tells_ting_available => true,
     recovery_tells_ting_unavailable => false,
 }
+
+fn batch_dotdot(dry_run: bool, json_output: bool) {
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("a")).unwrap();
+    fs::write(s.repo.join("b.rs"), "old\n").unwrap();
+    let items = json!([{"op":"edit_file", "path":"a/../b.rs", "old_string":"old", "new_string":"new"}]).to_string();
+    let mut args = vec!["batch", "--items", &items];
+    if dry_run { args.push("--dry-run"); }
+    let mut command = s.command();
+    if json_output { command.arg("--json"); }
+    let output = command.arg("--repo").arg(fs::canonicalize(&s.repo).unwrap()).args(args).output().unwrap();
+    let stdout = std::str::from_utf8(&output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(1), "stdout: {stdout}\nstderr: {}", String::from_utf8_lossy(&output.stderr));
+    let reason = "item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.";
+    if json_output {
+        assert_eq!(field(stdout, "outcome"), "\"refused\"");
+        assert_eq!(serde_json::from_str::<String>(field(stdout, "reason")).unwrap(), reason);
+    } else {
+        assert!(stdout.lines().any(|line| line == format!("reason: {reason}")), "{stdout}");
+    }
+    assert_eq!(fs::read(s.repo.join("b.rs")).unwrap(), b"old\n");
+}
+
+macro_rules! batch_dotdot_rows {
+    ($($name:ident => ($dry:literal, $json:literal)),* $(,)?) => {
+        $(#[test] fn $name() { batch_dotdot($dry, $json); })*
+    };
+}
+batch_dotdot_rows! {
+    batch_dotdot_text => (false, false),
+    batch_dotdot_json => (false, true),
+    batch_dotdot_dry_text => (true, false),
+    batch_dotdot_dry_json => (true, true),
+}
