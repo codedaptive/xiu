@@ -3,15 +3,20 @@ use super::inline_body::InlineBody;
 use super::language::Language;
 use super::read_body::read_body;
 use super::rewrite_inline_file::rewrite_inline_file;
-use super::{InlineRefusal, InlineRequest, InlineRewrite, InlineVerdict};
+use super::{InlineRefusal, InlineRefusalKind, InlineRequest, InlineRewrite, InlineVerdict};
 use crate::line_of::line_of;
 
 pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, InlineRefusal> {
-    let refuse = |reason| InlineRefusal { path: None, line: None, reason };
     let language = match request.language.as_str() {
         "rust" => Language::Rust,
         "python" => Language::Python,
-        other => return Err(refuse(format!("not supported for {other} yet"))),
+        other => return Err(InlineRefusal {
+            kind: InlineRefusalKind::UnsupportedLanguage, path: None, line: None,
+            reason: format!("not supported for {other} yet"),
+        }),
+    };
+    let refuse = |reason| InlineRefusal {
+        kind: InlineRefusalKind::Refused, path: Some(request.definition_path.clone()), line: None, reason,
     };
     let name = &request.name;
     let (body, params) = match &request.verdict {
@@ -24,17 +29,14 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
     free_identifiers(text, language)
         .map_err(|f| refuse(format!("the body of `{name}` cannot be read safely: {f}")))?;
     if request.delete.is_some() && !request.files.iter().any(|file| file.path == request.definition_path) {
-        return Err(InlineRefusal {
-            path: Some(request.definition_path.clone()),
-            line: None,
-            reason: format!("the definition file {} was not given", request.definition_path),
-        });
+        return Err(refuse(format!("the definition file {} was not given", request.definition_path)));
     }
     if request.delete.is_some() {
         for file in &request.files {
             if let Some(call) = file.calls.iter().filter(|call| !call.verified).min_by_key(|call| call.start_byte) {
                 let line = line_of(&file.content, call.start_byte);
                 return Err(InlineRefusal {
+                    kind: InlineRefusalKind::Refused,
                     path: Some(file.path.clone()),
                     line: Some(line),
                     reason: format!("the call at {} line {line} is unverified, so `{name}` cannot be deleted", file.path),

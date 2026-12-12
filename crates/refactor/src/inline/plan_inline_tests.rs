@@ -1,6 +1,6 @@
 use super::{
-    plan_inline, CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalReason,
-    InlineRequest, InlineRewrite, InlineVerdict,
+    plan_inline, CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
+    InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict,
 };
 
 type Answer = Result<Vec<InlineRewrite>, InlineRefusal>;
@@ -36,7 +36,9 @@ fn ok(content: &str, lines: &[usize]) -> Answer {
 }
 
 fn refused(line: Option<usize>, reason: &str) -> Answer {
-    Err(InlineRefusal { path: line.map(|_| "a.rs".into()), line, reason: reason.into() })
+    Err(InlineRefusal {
+        kind: InlineRefusalKind::Refused, path: Some("a.rs".into()), line, reason: reason.into(),
+    })
 }
 
 #[test]
@@ -80,7 +82,14 @@ fn plan_inline_rows() {
         ("statement as value", log("let y = log(x);"),
             refused(Some(1), "the body of `log` is a statement and the call at a.rs line 1 uses its value")),
         ("explicit return", request("dbl", "return a * 2;", &["a"], "x = dbl(y);"), ok("x = (y * 2);", &[1])),
-        ("language", InlineRequest { language: "go".into(), ..base.clone() }, refused(None, "not supported for go yet")),
+        ("language", InlineRequest { language: "go".into(), ..base.clone() }, Err(InlineRefusal {
+            kind: InlineRefusalKind::UnsupportedLanguage, path: None, line: None,
+            reason: "not supported for go yet".into(),
+        })),
+        ("empty body", request("add", "", &[], "add();"),
+            refused(None, "the body of `add` is not one expression: an empty body")),
+        ("format capture", request("log", "println!(\"{x}\");", &[], "log();"),
+            refused(None, "the body of `log` cannot be read safely: a format string")),
         ("verdict", InlineRequest {
             verdict: InlineVerdict::Refused { reason: InlineRefusalReason::Captures }, ..base.clone()
         }, refused(None, "Ting refuses to inline `add`: captures")),
@@ -95,7 +104,7 @@ fn plan_inline_rows() {
         ("nested", add("add(1, add(2,3));"),
             refused(Some(1), "the call at a.rs line 1 cannot be read safely: another call of `add`")),
         ("unverified delete in another file", elsewhere, Err(InlineRefusal {
-            path: Some("b.rs".into()), line: Some(2),
+            kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(2),
             reason: "the call at b.rs line 2 is unverified, so `add` cannot be deleted".into(),
         })),
         ("different scope", InlineRequest { definition_path: "b.rs".into(), ..outside.clone() },

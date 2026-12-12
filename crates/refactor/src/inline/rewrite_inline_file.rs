@@ -30,7 +30,9 @@ pub(super) fn rewrite_inline_file(
     };
     let mut before = Vec::new();
     let mut after = Vec::new();
-    let refuse = |line, reason| InlineRefusal { path: Some(file.path.clone()), line: Some(line), reason };
+    let refuse = |line, reason| InlineRefusal {
+        kind: super::InlineRefusalKind::Refused, path: Some(file.path.clone()), line: Some(line), reason,
+    };
     for call in calls {
         let line = line_of(&file.content, call.start_byte);
         let site = format!("{} line {line}", file.path);

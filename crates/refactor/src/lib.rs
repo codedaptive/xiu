@@ -29,8 +29,8 @@ pub use imports::{
     TargetRefusal, import_edits, plan_target_file, python_import_edits, rust_import_edits,
 };
 pub use inline::{
-    CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalReason, InlineRequest,
-    InlineRewrite, InlineVerdict, plan_inline,
+    CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
+    InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict, plan_inline,
 };
 pub use place::Place;
 pub use place_kind::PlaceKind;
