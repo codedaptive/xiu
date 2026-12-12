@@ -192,3 +192,97 @@ fn kept_overlap_refused_inside_side() {
     assert_eq!(fs::read(s.repo.join("inside/a.txt")).unwrap(), b"old\n");
     assert_record(&s, &id, &bytes);
 }
+
+#[cfg(unix)]
+fn kept_edit_row(batch: bool, row: &str, dry_run: bool) {
+    use super::edit::{found, BEFORE, NEW, OLD};
+    use std::os::unix::fs::PermissionsExt;
+
+    let s = setup();
+    let file = s.repo.join("inside/a.txt");
+    let contents = if row == "stale" { format!("{BEFORE}extra\n") } else { BEFORE.to_owned() };
+    fs::write(&file, &contents).unwrap();
+    let (id, bytes) = pending(&s, json!([
+        {"op":"write", "path":"outside/out.txt", "destination":null,
+         "old_content":"6f6c640a", "old_hash":sha256::sha256_hex(b"old\n"), "new_hash":sha256::sha256_hex(b"new\n")},
+        {"op":"write", "path":"inside/a.txt", "destination":null,
+         "old_content":"6f6c640a", "old_hash":sha256::sha256_hex(b"old\n"), "new_hash":sha256::sha256_hex(b"new\n")}
+    ]));
+    let mut symbol: Value = serde_json::from_str(&found()).unwrap();
+    symbol["id"] = json!("inside/a.txt::f");
+    symbol["file"] = json!("inside/a.txt");
+    let symbol = match row {
+        "ambiguous" => json!({"candidates":[
+            {"id":"inside/a.txt::f", "name":"f", "kind":"function", "file":"inside/a.txt", "start_line":2, "end_line":2, "start_byte":10, "end_byte":23, "hash":"unused"},
+            {"id":"other.rs::f", "name":"f", "kind":"function", "file":"other.rs", "start_line":9, "end_line":9, "start_byte":0, "end_byte":13, "hash":"unused"}
+        ]}),
+        "not_found" => json!({"not_found":"f was not found."}),
+        _ => symbol,
+    };
+    let name = if row == "ambiguous" || row == "not_found" { "f" } else { "inside/a.txt::f" };
+    let old = if row == "old_source" { "not in the file" } else { OLD };
+    let parse = if row == "parse" {
+        r#"{"parses":false,"errors":[{"line":7,"col":4,"message":"syntax error"}]}"#
+    } else { r#"{"parses":true}"# };
+    if row == "unreadable" {
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::read(&file).is_ok() {
+            fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+            panic!("cannot prove the file is never read: a mode-000 file is readable here (running as root)");
+        }
+    }
+    let mut command = s.command();
+    s.fake_ting(&mut command, parse);
+    command.env("CODETEAM_ZONE_WALLS", "inside").env("TING_SYMBOL", symbol.to_string()).arg("--json");
+    if batch {
+        let items = json!([{"op":"edit", "symbol":name, "old_source":old, "new_source":NEW}]).to_string();
+        command.args(["batch", "--items", &items]);
+    } else {
+        command.args(["edit", name, "--old-source", old, "--new-source", NEW]);
+    }
+    if dry_run { command.arg("--dry-run"); }
+    let output = command.output().unwrap();
+    if row == "unreadable" { fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap(); }
+    assert_eq!(fs::read(&file).unwrap(), contents.as_bytes());
+    assert_record(&s, &id, &bytes);
+    let value = answer(&output, 1, "refused");
+    let reason = value["reason"].as_str().unwrap();
+    if row == "ambiguous" || row == "not_found" {
+        let expected = if row == "ambiguous" { "f names 2 symbols, so nothing was changed." } else { "f was not found." };
+        assert_eq!(reason, if batch { format!("item 0: {expected}") } else { expected.to_owned() });
+    } else {
+        assert_kept(&value, &id, &["outside/out.txt"], true);
+        assert!(reason.contains("overlaps batch "), "{value}");
+        assert!(reason.starts_with(if batch { "item 0: " } else { "`inside/a.txt` overlaps batch" }), "{value}");
+    }
+}
+
+#[cfg(unix)]
+macro_rules! kept_edit_rows {
+    ($($name:ident => ($batch:literal, $row:literal, $dry:literal)),* $(,)?) => {
+        $(#[test] fn $name() { kept_edit_row($batch, $row, $dry); })*
+    };
+}
+#[cfg(unix)]
+kept_edit_rows! {
+    kept_edit_stale => (false, "stale", false),
+    kept_edit_stale_dry => (false, "stale", true),
+    kept_edit_old_source => (false, "old_source", false),
+    kept_edit_old_source_dry => (false, "old_source", true),
+    kept_edit_parse => (false, "parse", false),
+    kept_edit_parse_dry => (false, "parse", true),
+    kept_edit_unreadable => (false, "unreadable", false),
+    kept_edit_unreadable_dry => (false, "unreadable", true),
+    kept_batch_edit_stale => (true, "stale", false),
+    kept_batch_edit_stale_dry => (true, "stale", true),
+    kept_batch_edit_old_source => (true, "old_source", false),
+    kept_batch_edit_old_source_dry => (true, "old_source", true),
+    kept_batch_edit_parse => (true, "parse", false),
+    kept_batch_edit_parse_dry => (true, "parse", true),
+    kept_batch_edit_unreadable => (true, "unreadable", false),
+    kept_batch_edit_unreadable_dry => (true, "unreadable", true),
+    kept_edit_ambiguous => (false, "ambiguous", false),
+    kept_edit_not_found => (false, "not_found", false),
+    kept_batch_edit_ambiguous => (true, "ambiguous", false),
+    kept_batch_edit_not_found => (true, "not_found", false),
+}
