@@ -38,7 +38,7 @@ pub(super) fn remove_member(
     let chars = text.chars().count().try_into().unwrap_or(u64::MAX);
     let line = start.min(removed.content.split_inclusive(|b| *b == b'\n').count());
     let changed = LinesChanged((line > 0).then_some((line, line)));
-    let write = (path.clone(), hash, chars, removed.content, changed, files::detect_eol(&text));
+    let write = (path.clone(), Some(hash), chars, removed.content, changed, files::detect_eol(&text));
     let canonical = symbol_canonical(verb, &member.id, &call.args);
     let answer = write_symbol_batch(verb, &canonical, vec![write], dry_run, answers.repo, walls, ting)?;
     hashes.retain(|f| f.file != *path);

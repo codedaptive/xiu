@@ -6,22 +6,27 @@ use edits::TingClient;
 
 pub fn check_call(call: &VerbCall, ting: &dyn TingClient) -> Result<CheckedCall, UsageError> {
     let usage = |error: serde_json::Error| UsageError { message: error.to_string() };
+    if call.verb.ting_parts().iter().any(|&part| !ting.answers(part)) {
+        return Ok(CheckedCall::Unavailable);
+    }
     match call.verb {
         Verb::EditFile => serde_json::from_value(request_json(call)).map(CheckedCall::EditFile).map_err(usage),
         Verb::Write => serde_json::from_value(request_json(call)).map(CheckedCall::Write).map_err(usage),
         Verb::Batch => read_batch_items(call).map(CheckedCall::Batch),
         Verb::Undo => Ok(CheckedCall::Undo),
-        verb => match verb.ting_part() {
-            Some(part) if !ting.answers(part) => Ok(CheckedCall::Unavailable),
-            _ if verb == Verb::Edit => serde_json::from_value(request_json(call)).map(CheckedCall::Edit).map_err(usage),
-            _ if verb == Verb::Rename => Ok(CheckedCall::Rename(crate::symbol_verbs::RenameRequest {
-                symbol: call.args["symbol"].as_str().unwrap_or_default().to_owned(),
-                new_name: call.args["new_name"].as_str().unwrap_or_default().to_owned(),
-                dry_run: call.dry_run,
-            })),
-            _ if verb == Verb::Delete => Ok(CheckedCall::Delete(delete_request(call))),
-            _ => Err(UsageError { message: format!("`{}` is not in this build yet", verb.cli_name()) }),
-        },
+        Verb::Edit => serde_json::from_value(request_json(call)).map(CheckedCall::Edit).map_err(usage),
+        Verb::Rename => Ok(CheckedCall::Rename(crate::symbol_verbs::RenameRequest {
+            symbol: call.args["symbol"].as_str().unwrap_or_default().to_owned(),
+            new_name: call.args["new_name"].as_str().unwrap_or_default().to_owned(),
+            dry_run: call.dry_run,
+        })),
+        Verb::Move => Ok(CheckedCall::Move(crate::symbol_verbs::MoveRequest {
+            symbol: call.args["symbol"].as_str().unwrap_or_default().to_owned(),
+            target_path: call.args["target_path"].as_str().unwrap_or_default().to_owned(),
+            dry_run: call.dry_run,
+        })),
+        Verb::Delete => Ok(CheckedCall::Delete(delete_request(call))),
+        verb => Err(UsageError { message: format!("`{}` is not in this build yet", verb.cli_name()) }),
     }
 }
 

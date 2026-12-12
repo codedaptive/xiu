@@ -5,6 +5,7 @@ use edits::{EditFileRequest, WriteRequest};
 pub enum CheckedCall {
     Edit(edits::EditSymbolRequest),
     Rename(crate::symbol_verbs::RenameRequest),
+    Move(crate::symbol_verbs::MoveRequest),
     Delete(crate::symbol_verbs::DeleteRequest),
     EditFile(EditFileRequest),
     Write(WriteRequest),

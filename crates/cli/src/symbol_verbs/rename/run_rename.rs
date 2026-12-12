@@ -38,7 +38,7 @@ pub fn run_rename(
             let lines = &rewrite.lines_changed;
             let changed = LinesChanged(lines.first().copied().zip(lines.last().copied()));
             let eol = files::detect_eol(&String::from_utf8_lossy(&file.content));
-            writes.push((file.path, hash, chars, rewrite.content, changed, eol));
+            writes.push((file.path, Some(hash), chars, rewrite.content, changed, eol));
         }
         let canonical = symbol_canonical(verb, id, &call.args);
         let mut answer = write_symbol_batch(verb, &canonical, writes, request.dry_run, repo, walls, ting)?;
