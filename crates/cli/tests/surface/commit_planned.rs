@@ -33,14 +33,12 @@ struct Row {
     dry_run: bool,
     create: bool,
     on_disk: Option<&'static [u8]>,
-    /// A file sits where the target's parent folder would be.
     parent_file: bool,
     target: &'static str,
     walls: Option<&'static str>,
     changed: Result<ChangedAnswer, TingError>,
     want_outcome: Outcome,
     want_files: Vec<&'static str>,
-    /// `{target}` stands for the target's full path.
     want_reason: &'static str,
     want_next: &'static str,
     want_disk: Option<&'static [u8]>,
@@ -138,7 +136,7 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             changed: TOLD,
             want_outcome: Outcome::Refused,
             want_files: vec![],
-            want_reason: "{target}: outside the repository root: {target}",
+            want_reason: "../outside.txt: outside the repository root: ../outside.txt",
             want_next: "fix what the reason names and run it again; nothing was written",
             want_disk: None,
         },
@@ -201,14 +199,13 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             note: Some("the parse check was not run".to_string()),
         };
         let ting = FakeTing { changed: row.changed };
-        let answer = commit_planned(Verb::Write, plan, row.dry_run, &repo, row.walls, &target, &ting);
+        let answer = commit_planned(Verb::Write, plan, row.dry_run, &repo, row.walls, &ting);
         let files: Vec<&str> = answer.files.iter().map(|file| file.path.as_str()).collect();
         let disk = fs::read(&target).ok();
         fs::remove_dir_all(&root).unwrap();
         assert_eq!(answer.outcome, row.want_outcome, "{}", row.name);
         assert_eq!(files, row.want_files, "{}", row.name);
-        let want_reason = row.want_reason.replace("{target}", &target.display().to_string());
-        assert_eq!(answer.reason.unwrap_or_default(), want_reason, "{}", row.name);
+        assert_eq!(answer.reason.unwrap_or_default(), row.want_reason, "{}", row.name);
         assert_eq!(answer.next, row.want_next, "{}", row.name);
         assert_eq!(disk.as_deref(), row.want_disk, "{}", row.name);
     }
