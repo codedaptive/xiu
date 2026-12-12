@@ -1,8 +1,10 @@
+#[cfg(unix)]
 use super::edit::{found, BEFORE, NEW, OLD};
 use super::support::{entries, field, Scratch};
 use std::io::Write;
 use std::process::Stdio;
 
+#[cfg(unix)]
 #[test]
 fn tools_call_edit() {
     let scratch = Scratch::new();

@@ -53,7 +53,7 @@ fn edit_row(row: &str) {
             assert_eq!(reason, "f names 2 symbols, so nothing was changed.");
         } else if row == "parse" {
             let reason = answer["reason"].as_str().unwrap();
-            assert!(reason.contains("line 7, column 4"), "{reason}");
+            assert_eq!(reason, "lib.rs would not parse: line 7, column 4 (column counted from 0 in UTF-16 units): syntax error");
         } else {
             assert_eq!(answer["files"][0]["path"], "lib.rs");
             if row == "write" { assert_eq!(answer["files"][0]["new_hash"], files::hash_bytes(AFTER.as_bytes())); }
