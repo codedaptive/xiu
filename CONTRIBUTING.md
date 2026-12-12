@@ -36,7 +36,7 @@ Tests that need Ting run against the installed `ccting` in a throwaway repositor
 ## How the code is written
 
 - The specification is in `docs/spec/`; `docs/spec/CHARTER-xiu.md` wins where any file disagrees.
-- One crate per area under `crates/`; a crate's public surface is described in its `INTERFACE.md`.
+- One crate per area under `crates/`; Ting generates the public surface from code. See the zone promises in `docs/spec/SPEC-xiu-surface.md`: [files](docs/spec/SPEC-xiu-surface.md#zone-promises-files), [edits](docs/spec/SPEC-xiu-surface.md#zone-promises-edits), [refactor](docs/spec/SPEC-xiu-surface.md#zone-promises-refactor), [ting](docs/spec/SPEC-xiu-surface.md#zone-promises-ting), [cli](docs/spec/SPEC-xiu-surface.md#zone-promises-cli).
 - Small files: one public symbol per file, named after it, at most 150 lines, with its tests in a sibling
   `<name>_tests.rs`.
 - `tao.toml` names the code rules `cctao check` applies.

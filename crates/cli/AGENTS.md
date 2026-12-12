@@ -5,7 +5,7 @@ with a fixed exit code. It also serves `ccxiu serve --mcp`, counts and records t
 
 It depends on `files`, `edits`, `ting` and `serde_json`. It does not depend on `refactor`, and the symbol
 commands (`edit`, `rename`, `move`, `inline`, `delete`) do not run yet. The rules are in `docs/spec/SPEC-xiu-surface.md`
-and `docs/spec/CLI-SPEC-codechi.md`. What the binary offers is in `crates/cli/INTERFACE.md`.
+and `docs/spec/CLI-SPEC-codechi.md`. See [Zone promises: cli](../../docs/spec/SPEC-xiu-surface.md#zone-promises-cli).
 
 Every product file in `src/` holds one public symbol, and has a sibling `<name>_tests.rs` where it has pure behaviour.
 

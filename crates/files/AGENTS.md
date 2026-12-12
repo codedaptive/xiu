@@ -13,7 +13,7 @@ Atomic writes go through `write_temp`: a temp file in the target's folder, flush
 The write and batch surface is the `_within` forms, which take root and walls from the caller, plus `done_changes`,
 which stays unfenced until cli moves to `done_changes_within`.
 
-Its public API is in `crates/files/INTERFACE.md`.
+See [Zone promises: files](../../docs/spec/SPEC-xiu-surface.md#zone-promises-files).
 
 ## Tests
 

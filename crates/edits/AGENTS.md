@@ -24,7 +24,7 @@ only declare a type or a trait have none.
 Test-only support files (`fake_ting*.rs`, each declared `#[cfg(test)]` in `lib.rs`) are not product files and have no
 sibling `_tests.rs`.
 
-The crate's rules are in `crates/edits/SPEC.md`. Its public API is in `crates/edits/INTERFACE.md`.
+The crate's rules are in `crates/edits/SPEC.md`. See [Zone promises: edits](../../docs/spec/SPEC-xiu-surface.md#zone-promises-edits).
 
 ## Tests
 
