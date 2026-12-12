@@ -1,5 +1,3 @@
-//! classify on a read's bytes, a missing file and any other read failure.
-
 use super::classify;
 use crate::FilesError;
 use std::io::{self, ErrorKind};

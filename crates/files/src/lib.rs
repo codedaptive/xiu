@@ -18,7 +18,7 @@ pub use batch::{
 pub use eol::{detect_eol, to_eol, Eol};
 pub use error::FilesError;
 pub use hash::{hash_bytes, hash_file, link_hash};
-pub use read::read_current;
+pub use read::{read_current, read_current_at};
 pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 pub use walls::check_walls;
 pub use write::{
