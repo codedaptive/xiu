@@ -14,7 +14,7 @@ fn lock(path: &Path) {
     use std::os::unix::fs::PermissionsExt;
     fs::set_permissions(path, fs::Permissions::from_mode(0o000)).unwrap();
     match fs::read(path) {
-        Ok(_) => eprintln!("running as root: the never-read proof is skipped"),
+        Ok(_) => eprintln!("running as root: the permission lock does not hold, so the never-read rows check only the outcome"),
         Err(error) => assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied),
     }
 }
