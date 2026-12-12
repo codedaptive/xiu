@@ -1,7 +1,6 @@
 use super::{kept_overlap, kept_refusal};
-use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
+use crate::answer::{files_error_answer, Answer};
 use crate::args::Verb;
-use crate::file_verbs::leads_out_reason;
 use std::path::Path;
 
 pub fn check_edit_target(
@@ -11,12 +10,8 @@ pub fn check_edit_target(
     kept: &[files::Kept],
     path: &str,
 ) -> Result<(), Box<Answer>> {
-    if let Err(error) = files::check_target(repo, walls, Path::new(path), files::TargetOp::Write) {
-        if error.is_outside_root() {
-            return Err(Box::new(file_answer(verb, Outcome::Refused, Vec::new(), Some(leads_out_reason(path)))));
-        }
-        return Err(Box::new(files_error_answer(verb, error)));
-    }
+    files::check_target(repo, walls, Path::new(path), files::TargetOp::Write)
+        .map_err(|error| Box::new(files_error_answer(verb, error)))?;
     if let Some((record, overlap)) = kept_overlap(repo, &[path.to_owned()], kept) {
         return Err(Box::new(kept_refusal(verb, record, &overlap)));
     }

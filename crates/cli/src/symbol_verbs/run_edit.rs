@@ -12,12 +12,15 @@ pub fn run_edit(
     kept: &[files::Kept],
     ting: &dyn TingClient,
 ) -> Answer {
-    let plan = match edits::plan_edit_symbol_within(repo, walls, request, ting) {
-        Ok(plan) => plan,
+    let resolved = match edits::resolve_edit_symbol(repo, request, ting) {
+        Ok(resolved) => resolved,
         Err(refusal) => return edit_refusal_answer(Verb::Edit, refusal),
     };
-    if let Err(answer) = check_edit_target(Verb::Edit, repo, walls, kept, &plan.entry.path) {
+    if let Err(answer) = check_edit_target(Verb::Edit, repo, walls, kept, resolved.path()) {
         return *answer;
     }
-    commit_planned(Verb::Edit, plan, request.dry_run, repo, walls, ting)
+    match edits::plan_resolved_edit_symbol(repo, walls, request, &resolved, ting) {
+        Ok(plan) => commit_planned(Verb::Edit, plan, request.dry_run, repo, walls, ting),
+        Err(refusal) => edit_refusal_answer(Verb::Edit, refusal),
+    }
 }
