@@ -4,7 +4,8 @@
 - Decided by: Bob, through creator (#467, #469, #471), as a requirement for every Code Chi tool. Four blind
   reviewers, in two rounds, called the line's "tell the user" text a dealbreaker. Bob's order: "Off by default. It
   prints only when switched on: a setting in the tool's own config, or a public environment variable named for the
-  tool"; "Remove every instruction to the agent"; "the line is a plain output string"; "the report goes in the tool's
+  tool ... CODETEAM_SESSION keeps switching it on for our teams so nothing changes for them" (creator #466);
+  "Remove every instruction to the agent"; "the line is a plain output string"; "the report goes in the tool's
   'stats' command"; "the tool always records the tokens-saved estimate for every call, on or off"; "the toggle ...
   controls only whether the savings line is printed in the output". He also wrote: "Xiu prints no line yet: build it
   this way from the start." Designer-Xiu wrote the details below while Bob is away. They are on his review list, and

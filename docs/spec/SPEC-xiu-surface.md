@@ -23,6 +23,8 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 
 **Every command takes `--dry-run`** (MCP: `dry_run: true`). It writes nothing and returns the same answer as a real run, with each change planned.
 
+**`install` and `uninstall` are CLI only.** They have no MCP tool and touch no repository, so they take no `--repo` and record no tokens saved. Their `--dry-run` lists what would be placed, wired or removed and changes nothing. Their contract is in "Install".
+
 **The paths a call will write** are its `path` and `target_path` arguments, plus every path in `items[]`. codeteam-jj's zone guard reads these from the MCP call before it runs. For `rename`, `move`, `inline` and `delete`, the paths are known only after Ting answers. So in a session where `CODETEAM_ZONE_WALLS` is set, Xiu itself refuses any write outside those walls (exit 1, the same text the zone guard prints) before writing anything.
 
 ## Answer
@@ -35,6 +37,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 
 - `new_hash` is in every written file's entry, so the next call can pass it as `base_hash` without reading again.
 - `reason` is filled on every refusal, in one plain sentence that names the cause.
+- `candidates`, on a refusal for an ambiguous name (any command that takes a symbol, and batch `edit` items), lists each match as `{"id","file","start_line"}`, in Ting's order. The text prints one line for each: `candidate: <id> (<file>:<start_line>)`. Ids can repeat, so the line tells them apart.
 - `next` is the next step, as in the other tools.
 - The text output ends with `next: <step>`.
 - When the tokens-saved line is switched on, it is printed just before that last line (see "Tokens saved"). `tokens_saved` is in the JSON answer either way.
@@ -52,6 +55,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
   A call that wrote nothing (a refusal, a dry run) records 0. Recording does not depend on the switch below. At 16 MiB the log becomes `savings.jsonl.1`, replacing the older one. A failure to write the record is silent and never changes the answer or the exit code.
 - **The estimate.** Characters / 4, rounded half up. The baseline is each changed file's size before the write: the read the agent did not make.
   - A file the call created counts 0.
+  - `undo` credits 0, and so does every file that recovery restores: the agent asked for neither read.
   - At most 8 files are credited a call.
   - Within a named session, each file is credited once.
   - The estimate is the baseline less the answer's own size, and never below 0.
@@ -172,3 +176,29 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
   It runs after the answer is written and the exit code chosen. All the filings of one call share a 5-second limit, past which the program is killed. Any failure is silent: a missing program, a non-zero exit or a timeout produces no line, no retry and no queue.
 - **Unchanged without MOOT.** With the mode off, or `mootx01` not on the `PATH`, Xiu looks for no program, spends no time and says nothing. With both, the answer, `--json`, the exit code and the files written are exactly as they would be with the mode off.
 - **Where it lives.** In the cli crate, which alone knows when a call is over. It adds no crate dependency.
+
+## Install
+
+`ccxiu install [--target claude,codex,grok] [-y] [--dry-run]` and `ccxiu uninstall [--dry-run]`, as the other Code Chi tools install. The harness wiring comes from ccvcslib's `codechi-install` crate; Xiu writes none of its own.
+
+- **The binary.** Install places the running `ccxiu` as `~/.local/bin/ccxiu` (Windows: `%USERPROFILE%\.local\bin\ccxiu.exe`), with no root, no link and no second name. Run from a package-manager prefix (`/opt/homebrew`, `/usr/local`), it places nothing and goes on to the harnesses.
+- **The harnesses.** Install offers each harness it finds on this machine, one at a time, and changes nothing for a harness without a yes:
+  - Claude Code;
+  - Codex;
+  - Grok Build. Its CLI and its desktop app both read `~/.grok`, so one yes covers both.
+
+  It never offers Cursor and never writes `~/.cursor`.
+- **What a yes writes.** For each harness:
+  - an MCP server named `ccxiu` that runs `ccxiu serve --mcp`, added through the harness's own command where it has one. For Grok Build that is `grok mcp add ccxiu -- ccxiu serve --mcp`, a stdio server written to `~/.grok/config.toml` at the default user scope;
+  - Xiu's skill, which tells an agent when to reach for Xiu. Its text is compiled into the binary, and it goes where the harness reads user skills (Grok Build: `~/.grok/skills/ccxiu/`).
+- **How the harnesses are chosen.** `--target` names the harnesses to wire and asks nothing. `-y` wires every harness found and asks nothing. With neither, and no terminal to ask at, install wires no harness, and its `next:` line names `--target`.
+- **The record.** Install records each file it placed and each MCP entry it added in `~/.local/state/ccxiu/install.json`.
+  - A file at a path install would write that the record does not name is kept, with a line `kept <path>: it was not placed by ccxiu install`, and the run still exits 0.
+  - An MCP entry named `ccxiu` that the record does not name is kept the same way.
+- **Safe to repeat.** A second install with the same answers changes nothing and says so.
+- **Uninstall** removes each MCP entry the record names, through the harness's own command where it has one (`grok mcp remove ccxiu`). It then removes each file the record names, and the record last. It removes nothing else: the tokens-saved record, the config and every kept path stay. The running binary is the last file removed.
+- **Exit codes.**
+  - 0: done, kept paths included.
+  - 1: a folder on the way to a path install writes is a link or is not a folder; nothing is placed.
+  - 2: the arguments could not be read, an unknown `--target` name (`cursor` among them) included.
+  - 5: a write, a removal or a harness's own command failed. `next` names the step that failed. Steps already done stay done and stay in the record, so running the command again finishes the job.
