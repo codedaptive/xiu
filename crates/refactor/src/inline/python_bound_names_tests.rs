@@ -1,0 +1,25 @@
+use super::python_bound_names::python_bound_names;
+
+#[test]
+fn python_bindings() {
+    for (text, expected) in [
+        ("[i * x for i in range(3)]", Ok(vec!["i"])),
+        ("def g(a, b=1, *c, **d):\n    y = a\n    return f(y)\n", Ok(vec!["a", "b", "c", "d", "y"])),
+        ("STEP = 1\nimport os\ndef inc(a):\n    return a + STEP\n", Ok(vec!["a"])),
+        ("lambda self, x=f(a, b): x", Ok(vec!["self", "x"])),
+        ("with open(path) as file:", Ok(vec!["file"])),
+        ("except Exception as e:", Ok(vec!["e"])),
+        ("if (result := f()):", Ok(vec!["result"])),
+        ("    import numpy as np", Ok(vec!["np"])),
+        ("    import a.b, c\n    from pkg import (x as y, z)", Ok(vec!["a", "c", "y", "z"])),
+        ("    def g(x: T = y):\n        class C(Base): pass", Ok(vec!["g", "x", "C"])),
+        ("    x: T = 0\n    y += 1\n    x = y", Ok(vec!["x", "y"])),
+        ("'for z in'", Ok(vec![])),
+        ("    # x = 1", Ok(vec![])),
+        ("    a == b", Ok(vec![])),
+        ("'unclosed", Err("an unclosed string")),
+    ] {
+        assert_eq!(python_bound_names(text), expected.map(|v| v.into_iter().map(String::from).collect())
+            .map_err(String::from), "{text}");
+    }
+}
