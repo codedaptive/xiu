@@ -40,10 +40,10 @@
     "level": "integration"
   },
   "code": {
-    "after": "2e35477dfb03bd3d2fabc50b4b7639494d0aaf9363f399ef579ccc469f450db4",
-    "before": "2e35477dfb03bd3d2fabc50b4b7639494d0aaf9363f399ef579ccc469f450db4",
+    "after": "5dfa2f661a47a8ef7ae24c2e12e90b0b99d2707e695c15a54fecf2a3b1635f14",
+    "before": "5dfa2f661a47a8ef7ae24c2e12e90b0b99d2707e695c15a54fecf2a3b1635f14",
     "clean": true,
-    "commit": "0d3cc4f574f350a93f3d1fb0df104cb94870b937",
+    "commit": "98b4892484b65af63f8230916a591b0c53d5b6bc",
     "cover": "declared",
     "files": {
       "Cargo.lock": "2300a76d73bc471255b2fec67fc5de5195ccccd0288360e54710e4f2d0b3084f",
@@ -127,7 +127,7 @@
       "crates/files/src/batch/batch_item.rs": "bfe1d2ea718637d23db991f45fb4c9ffbf8207adffc84fb9daa2995cf8b37e6e",
       "crates/files/src/batch/batch_outcome.rs": "1d909f7cc4393d8dccf414511d153082e712bf0bff4d99fd6d34965110401feb",
       "crates/files/src/batch/batches_folder.rs": "f16168606c47b60527a07d0c783dd100096c142d048796ca5c0ddaf2cfae4c35",
-      "crates/files/src/batch/done_changes_within.rs": "f2c73fa18f9c8bd7a28c484fa7c35bbe4302bfbbad899f0f34dd736776265454",
+      "crates/files/src/batch/done_changes_within.rs": "797f809342132f6f99395605767a3f96324258628a8fa10def025351160e7c89",
       "crates/files/src/batch/done_record.rs": "819cf7c5547dd8fab76c412720b6257c1eeb37516980102114176e77796b6e0f",
       "crates/files/src/batch/file_changes.rs": "ffb6f0d222366f4721187ca86eba31e38fb71866db4cc66a92100fd44bbfe95d",
       "crates/files/src/batch/file_changes_tests.rs": "715609a7747f71c3a8acc7cb98c8631a5c815d2e17d1322a4080de4d4be936ee",
@@ -149,7 +149,7 @@
       "crates/files/src/batch/plan_batch_within.rs": "78dd263b56a102c8bad75bc4eb34d7098e55af716b4714c42c8e5cdf4bdbe91a",
       "crates/files/src/batch/plan_recovery_within.rs": "f44a10f5221c87413371d41ae9dda7c7c4c452987dd5c110696149cdfe0ba00b",
       "crates/files/src/batch/plan_undo_within.rs": "4517f9810afd8f58a45a5c14b5aa58473606127c6cbfd28249f46a89a2ad7b4b",
-      "crates/files/src/batch/prepare_batch.rs": "a4c678261cb5e310226b0bc8720c2cc9ed567cf648696e7555c5463f91cd5160",
+      "crates/files/src/batch/prepare_batch.rs": "743606165381e43bd2c9b1d084c27f2ef4e03d0aad8b2ac6a83356b212e82849",
       "crates/files/src/batch/read_held_record.rs": "b76de3019e030a4d90b1dce55140db1871422e7af1b7f93ad64a944425967477",
       "crates/files/src/batch/recover_record.rs": "be17ff7334f6fb4998b5a4085b9935a46dc4df5c50fcad658dcbedcc1d039e7c",
       "crates/files/src/batch/recover_within.rs": "9845f643aa78392add454d836dfef4bcc917738934d67f7654b0cb8cfdf2f4a2",
@@ -278,7 +278,7 @@
       "crates/files/src/record/restore_record.rs": "6da2d06539700efa4dbc69f829758a44cb304f8043d8e62adce6491947b430ef",
       "crates/files/src/record/restore_side.rs": "9d963cdeec8fdd2c4fafdac8abb7fc6c82f0b7b5a1ad0566b58abd8d54d3eab5",
       "crates/files/src/record/side.rs": "6fa7f87534c03cc78cb09117ef5b349312891824dda6c87706ddb39f33e59020",
-      "crates/files/src/record/side_hash.rs": "ca71df0c4a2c3a895e4eeba63c3ce69fd0f976183e9d42f871108032342b8455",
+      "crates/files/src/record/side_hash.rs": "80743ec3041142e0e5ad15e4ffdd758deaabeb9634bde01b2753ca197f68eaa2",
       "crates/files/src/record/to_hex.rs": "55b65bff998b82f05dc104c83da9f52a7c5b2c51fc352b6b752329118d683bd1",
       "crates/files/src/record/to_hex_tests.rs": "d760c444fe9aa355a9afb0824a4cbdff29ffd6964a17e03900876a1c2b2ce557",
       "crates/files/src/record/undo_steps.rs": "23033824b3680d8baafb2849fb36a17cc7727a6fc481a986053c48c7f8944511",
@@ -306,11 +306,10 @@
       "crates/files/src/write/link_unsupported.rs": "b9d23083299c251512ef94a583cd546824f5d78b4541c2f702dc473e1d1cfaa8",
       "crates/files/src/write/locate.rs": "782400cf0d1602fc64719c0942065eb3d2dd0013d6aa5cb7e5dd268178dc2e42",
       "crates/files/src/write/missing_folders.rs": "f5d99b8205a2269644430ae40b6e8e7ae4666216287fdf7b6eeaaa2a83cb727b",
-      "crates/files/src/write/mod.rs": "208cf57cffb622328283a8bcbde0c640e6a6681aac3e1c7f4a174d7611042f45",
+      "crates/files/src/write/mod.rs": "e5a870f9f8ddd3ce4b5441281fc96a685dea25aef728539499cde89868ce9eab",
       "crates/files/src/write/outside_root.rs": "77e29540e454305a3def3a783c8fb173e32ee6ceda328710a46c0c9c1627a90d",
       "crates/files/src/write/outside_root_tests.rs": "da8e9f6e548596bc733d1a0f06329a7435510ae007dabe2226e89c400bb021b6",
       "crates/files/src/write/prepare_target.rs": "1cfb403a47d58c49e98c428484de34336380a7d4b81cf3e7dbbcfcc712c7a4d4",
-      "crates/files/src/write/read_location.rs": "16f7d6258c10b5592d4b342feb7d095434e9a27a4784e11721e41a5e07771233",
       "crates/files/src/write/resolve_path.rs": "7008091921a569383ba05025a5d1f20adcb981f7ae28cddeafe15a9a0906c102",
       "crates/files/src/write/resolve_target.rs": "5c811ed501a98ee094370184bd123999904d8c56d651bc7a97b7c21ce4a1e4fb",
       "crates/files/src/write/target_op.rs": "c1bb96f8a7d269e624a22a22400ae03415cdfe6f9be29f2269d0622afa9681bc",
@@ -477,20 +476,20 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "e5550e727a36ae7c",
+  "id": "26e64e40bb44d5bb",
   "log": {
-    "chars": 1236,
-    "hash": "344b2bb86d56e668a5074928fd93e7dbbae109828da0b532446423e161888246"
+    "chars": 748,
+    "hash": "347ed47dbcc65ae10e7bd132eca19ca75f2dc83af240740c03d306961f0d7f58"
   },
   "machine": "33874ca7ef37",
   "outcome": {
-    "exit_code": null,
-    "reason": "no output and almost no CPU for a whole hang window",
-    "verdict": "hung"
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "0c48eec4f93bd93477938575a3c7587e47e8a8670fd60c2384cfe6813966b46a",
+  "signature": "9f8549c544d33cf37f08dab49e3f13618ae9a6778c900d088557ad552fb35457",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -500,10 +499,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.84,
+    "cpu_seconds": 0.47,
     "load": null,
-    "started_ms": 1797031620009,
-    "wall_seconds": 670.478621125
+    "started_ms": 1797038359346,
+    "wall_seconds": 312.469060292
   },
   "tools": {}
 }
