@@ -13,7 +13,9 @@ pub struct TingIndex {
 impl TingIndex {
     pub fn init(scratch: Scratch) -> TingIndex {
         let index = TingIndex { scratch: Some(scratch) };
-        let out = Command::new("ccting").args(["init", "-y"]).arg(index.repo()).output().expect("run ccting init");
+        let mut command = Command::new("ccting");
+        super::scratch_env::scratch_env(&mut command, index.home());
+        let out = command.args(["init", "-y"]).arg(index.repo()).output().expect("run ccting init");
         assert!(out.status.success(), "ccting init: {}", String::from_utf8_lossy(&out.stderr));
         index
     }
@@ -32,7 +34,9 @@ impl Drop for TingIndex {
         let Some(scratch) = self.scratch.take() else { return };
         let repo = scratch.repo();
         let mut problems = super::stop_scratch_server::stop_scratch_server(scratch.home());
-        match Command::new("ccting").args(["uninit", "-f"]).arg(repo).output() {
+        let mut command = Command::new("ccting");
+        super::scratch_env::scratch_env(&mut command, scratch.home());
+        match command.args(["uninit", "-f"]).arg(repo).output() {
             Err(e) => problems.push(format!("run ccting uninit: {e}")),
             Ok(out) if !out.status.success() => {
                 problems.push(format!("ccting uninit {}: {}", out.status, String::from_utf8_lossy(&out.stderr)));
@@ -41,7 +45,7 @@ impl Drop for TingIndex {
         }
         check_folders(repo, "after uninit", &mut problems);
         let lsof = check_handles(repo, &mut problems);
-        check_registration(repo, &mut problems);
+        check_registration(repo, scratch.home(), &mut problems);
         check_folders(repo, "after project list", &mut problems);
         if problems.is_empty() {
             return;
@@ -92,8 +96,10 @@ fn check_handles(repo: &Path, problems: &mut Vec<String>) -> String {
     text
 }
 
-fn check_registration(repo: &Path, problems: &mut Vec<String>) {
-    match Command::new("ccting").args(["project", "list"]).output() {
+fn check_registration(repo: &Path, home: &Path, problems: &mut Vec<String>) {
+    let mut command = Command::new("ccting");
+    super::scratch_env::scratch_env(&mut command, home);
+    match command.args(["project", "list"]).output() {
         Err(e) => problems.push(format!("run ccting project list: {e}")),
         Ok(out) if !out.status.success() => {
             problems.push(format!("ccting project list {}: {}", out.status, String::from_utf8_lossy(&out.stderr)));

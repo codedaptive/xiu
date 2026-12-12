@@ -5,6 +5,9 @@ mod edit;
 #[cfg(unix)]
 mod rename;
 #[cfg(unix)]
+#[path = "move.rs"]
+mod move_tests;
+#[cfg(unix)]
 mod delete;
 mod kept_records;
 mod missing_hash;
