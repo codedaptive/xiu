@@ -113,6 +113,12 @@ commit_planned::commit_planned_answers_dry_runs_writes_and_failed_writes
 delete::delete_allow_test_callers
 delete::delete_apply
 delete::delete_call
+delete::delete_dry
+delete::delete_dry_kept
+delete::delete_dry_parse
+delete::delete_dry_stale
+delete::delete_dry_stopped
+delete::delete_dry_walls
 delete::delete_file_use
 delete::delete_incomplete
 delete::delete_kept

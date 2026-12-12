@@ -6,14 +6,13 @@ use serde_json::{json, Value};
 use std::path::Path;
 use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
 
-/// A Ting that answers every part, or none.
 struct FakeTing {
-    answers: bool,
+    answers: &'static [Part],
 }
 
 impl TingClient for FakeTing {
-    fn answers(&self, _part: Part) -> bool {
-        self.answers
+    fn answers(&self, part: Part) -> bool {
+        self.answers.contains(&part)
     }
 
     fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
@@ -120,7 +119,14 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
                 symbol: "f".into(), new_name: "g".into(), dry_run: true,
             })),
         ),
-        ("move, Ting answers", call(Verb::Move, false, json!({})), true, usage("`move` is not in this build yet")),
+        (
+            "move, Ting answers",
+            call(Verb::Move, true, json!({"symbol":"lib.rs::f", "target_path":"src/util.rs"})),
+            true,
+            Ok(CheckedCall::Move(crate::symbol_verbs::MoveRequest {
+                symbol: "lib.rs::f".into(), target_path: "src/util.rs".into(), dry_run: true,
+            })),
+        ),
         ("inline, Ting answers", call(Verb::Inline, false, json!({})), true, usage("`inline` is not in this build yet")),
         (
             "delete, Ting answers", call(Verb::Delete, false, json!({"symbol":"f"})), true,
@@ -143,7 +149,16 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
         ),
     ];
     for (row, call, answers, want) in rows {
+        let answers: &[Part] = if answers { &[Part::A, Part::B, Part::C] } else { &[] };
         let got = check_call(&call, &FakeTing { answers }).map_err(|error| error.message);
         assert_eq!(got, want, "{row}");
+    }
+}
+
+#[test]
+fn move_requires_both_parts() {
+    let request = call(Verb::Move, false, json!({"symbol":"f", "target_path":"util.rs"}));
+    for answers in [&[Part::B], &[Part::C]] {
+        assert_eq!(check_call(&request, &FakeTing { answers }), Ok(CheckedCall::Unavailable), "{answers:?}");
     }
 }

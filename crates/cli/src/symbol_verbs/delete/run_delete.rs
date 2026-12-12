@@ -1,4 +1,4 @@
-use super::{remove_member, DeleteRequest, TingReachAnswers};
+use super::{remove_member, DeleteRequest, DryView, TingReachAnswers};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::kept::check_edit_target;
@@ -30,13 +30,12 @@ pub fn run_delete(
     let answers = TingReachAnswers {
         repo, ting: part_b, members: vec![root].into(), files: vec![file].into(), problem: Default::default(),
     };
-    let mode = match (request.cascade, request.dry_run) {
-        (CascadeMode::Apply, true) => CascadeMode::Preview,
-        (mode, _) => mode,
-    };
+    let mode = request.cascade;
+    let view = DryView { answers: &answers, removed: request.dry_run.then(Default::default) };
+    let mut planned = request.dry_run.then(Default::default);
     let mut answer = file_answer(verb, Outcome::Planned, vec![], None);
     let mut pending = Vec::new();
-    let result = delete_cascade(&place.id, mode, request.allow_test_callers, &answers, |id| {
+    let result = delete_cascade(&place.id, mode, request.allow_test_callers, &view, |id| {
         if let Some(problem) = answers.problem.get() {
             return Err(problem.clone());
         }
@@ -45,7 +44,10 @@ pub fn run_delete(
                 check_edit_target(verb, repo, walls, kept, &member.file)?;
             }
         }
-        let step = remove_member(&answers, id, call, request.dry_run, walls, ting)?;
+        let step = remove_member(&answers, id, call, planned.as_mut(), walls, ting)?;
+        if let Some(removed) = &view.removed {
+            removed.borrow_mut().push(id.to_owned());
+        }
         super::merge_member(&mut answer, step, &mut pending);
         answer.removed.push(id.to_owned());
         Ok(())
@@ -58,7 +60,7 @@ pub fn run_delete(
         answer.chain = answers.members.into_inner().into_iter().map(|member| member.id).collect();
     }
     let failed = result.is_err();
-    let mut answer = super::delete_answer(answer, result, request.dry_run);
+    let mut answer = super::delete_answer(answer, result);
     if failed && !pending.is_empty() {
         answer.next = format!("{}; {}", answer.next, crate::answer::ting_catch_up(&pending));
     }

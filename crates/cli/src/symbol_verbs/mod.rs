@@ -9,9 +9,14 @@ pub use fake_ting::FakeTing;
 mod fake_ting_client;
 #[cfg(test)]
 mod fake_ting_part_b;
+#[cfg(test)]
+mod fake_ting_part_c;
 mod part_b_ting;
 pub use part_b_ting::PartBTing;
 mod live_part_b_ting;
+mod part_c_ting;
+pub use part_c_ting::PartCTing;
+mod live_part_c_ting;
 mod incomplete_reason;
 pub use incomplete_reason::incomplete_reason;
 mod lookup_refusal;
@@ -26,6 +31,8 @@ mod write_symbol_batch;
 pub use write_symbol_batch::write_symbol_batch;
 mod delete;
 pub use delete::{DeleteRequest, run_delete};
+mod r#move;
+pub use r#move::{MoveRequest, run_move};
 mod rename;
 pub use rename::{RenameRequest, run_rename};
 #[cfg(test)]
@@ -38,3 +45,7 @@ mod resolve_symbol_place_tests;
 mod parse_note_tests;
 #[cfg(test)]
 mod symbol_canonical_tests;
+mod source_language;
+pub use source_language::source_language;
+#[cfg(test)]
+mod source_language_tests;

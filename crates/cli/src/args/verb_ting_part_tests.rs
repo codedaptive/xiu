@@ -2,20 +2,20 @@ use super::Verb;
 use ting::Part;
 
 #[test]
-fn ting_part_follows_the_needs_ting_column() {
-    let rows = [
-        (Verb::Edit, Some(Part::A)),
-        (Verb::EditFile, None),
-        (Verb::Write, None),
-        (Verb::Rename, Some(Part::B)),
-        (Verb::Move, Some(Part::C)),
-        (Verb::Inline, Some(Part::C)),
-        (Verb::Delete, Some(Part::B)),
-        (Verb::Batch, None),
-        (Verb::Undo, None),
-        (Verb::Stats, None),
+fn ting_parts_follows_the_needs_ting_column() {
+    let rows: &[(Verb, &[Part])] = &[
+        (Verb::Edit, &[Part::A]),
+        (Verb::EditFile, &[]),
+        (Verb::Write, &[]),
+        (Verb::Rename, &[Part::B]),
+        (Verb::Move, &[Part::B, Part::C]),
+        (Verb::Inline, &[Part::C]),
+        (Verb::Delete, &[Part::B]),
+        (Verb::Batch, &[]),
+        (Verb::Undo, &[]),
+        (Verb::Stats, &[]),
     ];
-    for (verb, part) in rows {
-        assert_eq!(verb.ting_part(), part, "{verb:?}");
+    for &(verb, parts) in rows {
+        assert_eq!(verb.ting_parts(), parts, "{verb:?}");
     }
 }
