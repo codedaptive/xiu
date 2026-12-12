@@ -1,6 +1,6 @@
 use super::{answer_text, Answer, FileChange, Kept, Outcome, Recovered};
 use crate::args::Verb;
-use edits::LinesChanged;
+use edits::{Candidate, LinesChanged};
 use files::Eol;
 
 fn bare(verb: Verb, outcome: Outcome) -> Answer {
@@ -42,7 +42,10 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
         ],
         batch_id: Some("b1".to_string()),
         reason: Some("why".to_string()),
-        candidates: vec!["a.rs::f".to_string(), "b.rs::f".to_string()],
+        candidates: vec![
+            Candidate { id: "a.rs::f".into(), file: "a.rs".into(), start_line: 19 },
+            Candidate { id: "a.rs::f".into(), file: "a.rs".into(), start_line: 3 },
+        ],
         recovered: vec![
             Recovered { batch_id: "old".to_string(), planned: false },
             Recovered { batch_id: "older".to_string(), planned: true },
@@ -56,8 +59,8 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
         (
             full,
             Some("[ccxiu] saved"),
-            "move: written\nfile a/x.rs h1\nfile b.rs\nbatch_id: b1\nreason: why\ncandidate: a.rs::f\n\
-             candidate: b.rs::f\nrecovered: batch old undone\nrecovered: batch older would be undone\n\
+            "move: written\nfile a/x.rs h1\nfile b.rs\nbatch_id: b1\nreason: why\ncandidate: a.rs::f (a.rs:19)\n\
+             candidate: a.rs::f (a.rs:3)\nrecovered: batch old undone\nrecovered: batch older would be undone\n\
              kept: batch far outside the walls: other/y.rs z.md\n[ccxiu] saved\nnext: do this\n",
         ),
     ];
