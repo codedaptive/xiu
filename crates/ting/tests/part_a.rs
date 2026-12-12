@@ -4,9 +4,26 @@ use ting::{changed, parse_check, symbol, symbols_in, ParseCheckAnswer, SymbolAns
 
 #[path = "support/remove_repo.rs"]
 mod remove_repo;
+#[path = "support/scratch_state.rs"]
+mod scratch_state;
+
+fn plain_path(text: &str) -> String {
+    let plain = match text.strip_prefix(r"\\?\UNC\") {
+        Some(rest) => format!(r"\\{rest}"),
+        None => text.strip_prefix(r"\\?\").unwrap_or(text).to_owned(),
+    };
+    let mut chars = plain.chars();
+    match (chars.next(), chars.next()) {
+        (Some(drive), Some(':')) if drive.is_ascii_alphabetic() => {
+            format!("{}{}", drive.to_ascii_uppercase(), &plain[1..])
+        }
+        _ => plain,
+    }
+}
 
 #[test]
 fn part_a_real_ccting() {
+    let state = scratch_state::ScratchState::new();
     let repo = std::env::temp_dir().join(format!(
         "ting-part-a-{}-{}",
         std::process::id(),
@@ -61,6 +78,7 @@ fn part_a_real_ccting() {
             (child_symbol, child_changed, absolute_repo)))
     })();
     remove_repo::remove_repo(&repo);
+    drop(state);
     let ((found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification),
         (relative_found, missing_repo, position),
         (child_symbol, child_changed, absolute_repo)) =
@@ -119,12 +137,12 @@ fn part_a_real_ccting() {
         })),
         ("child symbol walk-up", std::panic::catch_unwind(|| {
             assert!(matches!(&child_symbol, Err(TingError::OutsideRepo { index })
-                if index == &absolute_repo.to_string_lossy()),
+                if plain_path(index) == plain_path(&absolute_repo.to_string_lossy())),
                 "child symbol should refuse the parent index: {child_symbol:?}");
         })),
         ("child changed walk-up", std::panic::catch_unwind(|| {
             assert!(matches!(&child_changed, Err(TingError::OutsideRepo { index })
-                if index == &absolute_repo.to_string_lossy()),
+                if plain_path(index) == plain_path(&absolute_repo.to_string_lossy())),
                 "child changed should refuse the parent index: {child_changed:?}");
         })),
         ("syntax position", std::panic::catch_unwind(|| {

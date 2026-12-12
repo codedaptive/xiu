@@ -3,11 +3,17 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 mod remove_repo;
+mod scratch_state;
+use scratch_state::ScratchState;
 
-pub struct Repo(pub PathBuf);
+pub struct Repo(
+    pub PathBuf,
+    #[expect(dead_code, reason = "holds the private server through repository cleanup")] ScratchState,
+);
 
 impl Repo {
     pub fn new() -> Self {
+        let state = ScratchState::new();
         #[cfg(unix)]
         let base = PathBuf::from("/tmp");
         #[cfg(not(unix))]
@@ -18,7 +24,7 @@ impl Repo {
             SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
         ));
         std::fs::create_dir(&path).unwrap();
-        let repo = Self(path);
+        let repo = Self(path, state);
         std::fs::create_dir_all(repo.0.join("src/deep")).unwrap();
         std::fs::create_dir(repo.0.join("pkg")).unwrap();
         for (file, contents) in [

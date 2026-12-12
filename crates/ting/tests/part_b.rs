@@ -5,18 +5,25 @@ use ting::{orphaned_by, reachable, references, FileHash, Lookup, PlaceKind, Reac
 
 #[path = "support/remove_repo.rs"]
 mod remove_repo;
+#[path = "support/scratch_state.rs"]
+mod scratch_state;
+use scratch_state::ScratchState;
 
-struct Repo(PathBuf);
+struct Repo(
+    PathBuf,
+    #[expect(dead_code, reason = "holds the private server through repository cleanup")] ScratchState,
+);
 
 impl Repo {
     fn new() -> Self {
+        let state = ScratchState::new();
         let path = std::env::temp_dir().join(format!(
             "ting-part-b-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
         ));
         std::fs::create_dir(&path).unwrap();
-        let repo = Self(path);
+        let repo = Self(path, state);
         std::fs::create_dir(repo.0.join("src")).unwrap();
         std::fs::write(
             repo.0.join("Cargo.toml"),

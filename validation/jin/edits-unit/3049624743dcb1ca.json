@@ -40,19 +40,19 @@
     "level": "unit"
   },
   "code": {
-    "after": "3682745da9f98463571a26066a2a2705147a2dd6a3b962fe640bd2e74beef518",
-    "before": "3682745da9f98463571a26066a2a2705147a2dd6a3b962fe640bd2e74beef518",
-    "clean": false,
-    "commit": "f2f77ab495431ff03bf6434fcce776c52bc5ee70",
+    "after": "fb0e3fa6f6f94ed51a808b02ee44e4bf3dc1ea54c85094dba2f722b9d03191f5",
+    "before": "fb0e3fa6f6f94ed51a808b02ee44e4bf3dc1ea54c85094dba2f722b9d03191f5",
+    "clean": true,
+    "commit": "717ff29a98161e9802604f55e71ddfd2f6218275",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "233f53371268277dd9d5a90742ace9bd0834d1ed4c11f2593c703b8a60a23e75",
-      "Cargo.lock": "2300a76d73bc471255b2fec67fc5de5195ccccd0288360e54710e4f2d0b3084f",
+      "Cargo.lock": "853cd0a10b3d6547bbff150faefda85991132951667cbedfb9aa19fb7227e59f",
       "Cargo.toml": "d642c230795c168d810644e923409dbc8865fc3fc3c6a1c0e35a3d85abbda545",
       "LICENSE": "1e5095872f51c28911017b5d5eee0f599eb8b0dcf848868422531da48e366230",
       "Makefile": "63e40a1c3b7520b70540cf202d71fbb875681c192a358e63320d064be174c53a",
-      "crates/edits/AGENTS.md": "cfb98f4aa522649954ca6e11be25a5a30573236f95517022159bf8af5eb96efe",
+      "crates/edits/AGENTS.md": "0d949441d49d135f6a031cd7608375b8b154dbad84ac5ce01c479410f62f6396",
       "crates/edits/Cargo.toml": "f11ade6618196003b035b55101e68c6bffda5deab6260f64b30396621a405c53",
       "crates/edits/src/applied.rs": "d93b071fd49152a31d6655fca43147f46c77b50b0c7647d2837bd51577bea04a",
       "crates/edits/src/apply_within.rs": "3f1a19be15cf98e0ffd132857d4b1cfd758c1043a5d7b025b0374f66f15d82fa",
@@ -461,11 +461,12 @@
       "crates/ting/src/wait_error.rs": "da0facb88e21f0670759b8c5b7226b3377710f3fd0e4ff3c2a5a7ffc06351f91",
       "crates/ting/src/wait_error_tests.rs": "33849ca528fc95441e2382c48368911e163663bedd43bbcd17ff8334ae4d981f",
       "crates/ting/tests/availability.rs": "5eab3267ce149e05248136251ff206c460b2c4fae43e53e945c7c4557b8c3777",
-      "crates/ting/tests/part_a.rs": "2eccdc7ba9f7f38f6feb63f13122887b1ae92138964557f7b34c875c75e64fd7",
-      "crates/ting/tests/part_b.rs": "0e25bcdb0d80c8a9ec18a8c7b74e2120acc24a1544698f9c2339ebe7ac3ee6b3",
+      "crates/ting/tests/part_a.rs": "6b2ec3cf0fe84aefc112fcccc134dd934d232fa4491e73fc643a3f595f4f6d4c",
+      "crates/ting/tests/part_b.rs": "cc790489a37a1071cbd2a6bdf84f07e4695af98210d86a732b9f2861dc1a4417",
       "crates/ting/tests/part_c.rs": "c1f25e3311f40acf38ca307b3c8fc35c64ec4e420add3bb42ea9d2603295aa4c",
-      "crates/ting/tests/support/mod.rs": "cc7c3f109dd04c386e1be2a085910556cdeec2e18e8b311ea480d910edce6261",
+      "crates/ting/tests/support/mod.rs": "36f33fed521524ca17150479f4be341004062a8e42983777048ff5a71bc8158e",
       "crates/ting/tests/support/remove_repo.rs": "cc794217b65519a8a71fab9d2d044838e938f3b4be36753fa15a64493f4c06ad",
+      "crates/ting/tests/support/scratch_state.rs": "c0b767e0953954ccf5ce4f622758281ffd129ad27a24f97b1c13c793830140c4",
       "install.ps1": "56ad9156e3b61d3acf5f3a0f1891bbd530c97cbcf75250d6f9cc9ce554931370",
       "install.sh": "427fcf39ecaff7cd075129c0b9510d9883ccd2a388d5f71808abff944badb5a3",
       "llms.txt": "f669a77c84f5bf79ce8095492f4c96c85c390b138e63407c421d6978c0d774c3",
@@ -479,12 +480,12 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "a15c7311fb62d53c",
+  "id": "3049624743dcb1ca",
   "log": {
-    "chars": 2176,
-    "hash": "ff0be90aa953c6f56f44d44ab7f6bf51d417c3be8b6492bb3677c2739dee102d"
+    "chars": 2168,
+    "hash": "f48a6d5ffb67ebedc5446119a1b7d2c0bd7a378a6157ba20f0cb4cde73f3cfde"
   },
-  "machine": "0d331ebc6d0e",
+  "machine": "33874ca7ef37",
   "outcome": {
     "exit_code": 0,
     "reason": "",
@@ -492,7 +493,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "ef555eafc13f32f583fa20fc68226c8f5ced655a477307d43e3d544ab97b9512",
+  "signature": "5323c4dca9f6d45c5f23f8e88376863abb66c063ee17831300b404112476991f",
   "tests": {
     "earlier_list": "dc712dfe321b95bd",
     "failed": 0,
@@ -503,11 +504,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 8.78,
-    "cpu_seconds": 1.01,
+    "build_seconds": 8.37,
+    "cpu_seconds": 1.06,
     "load": null,
-    "started_ms": 1797058659090,
-    "wall_seconds": 15.180426875
+    "started_ms": 1797100038809,
+    "wall_seconds": 13.62503525
   },
   "tools": {
     "cargo": "1.100.1",
