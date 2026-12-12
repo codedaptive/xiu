@@ -9,6 +9,7 @@ use super::language::Language;
 use super::match_line_endings::match_line_endings;
 use super::read_call::read_call;
 use super::shadowed_name::shadowed_name;
+use super::side_effects_reason::side_effects_reason;
 use super::substitute::substitute;
 use super::{CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRewrite};
 use crate::line_of::line_of;
@@ -92,7 +93,7 @@ fn verified_call(
     site: &str,
 ) -> Result<Option<CallText>, String> {
     if call.side_effects {
-        return Err(format!("the call at {site} has side effects in its arguments"));
+        return Err(side_effects_reason(site));
     }
     if !call.verified {
         return Ok(None);

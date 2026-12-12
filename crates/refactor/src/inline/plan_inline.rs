@@ -4,8 +4,25 @@ use super::language::Language;
 use super::place_dependent_name::place_dependent_name;
 use super::read_body::read_body;
 use super::rewrite_inline_file::rewrite_inline_file;
-use super::{InlineRefusal, InlineRefusalKind, InlineRequest, InlineRewrite, InlineVerdict};
+use super::side_effects_reason::side_effects_reason;
+use super::{InlineRefusal, InlineRefusalKind, InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict};
 use crate::line_of::line_of;
+
+fn side_effect_refusal(request: &InlineRequest, reason: &InlineRefusalReason) -> Option<InlineRefusal> {
+    if *reason != InlineRefusalReason::SideEffectArg {
+        return None;
+    }
+    request.files.iter().find_map(|file| {
+        let call = file.calls.iter().filter(|call| call.side_effects).min_by_key(|call| call.start_byte)?;
+        let line = line_of(&file.content, call.start_byte);
+        Some(InlineRefusal {
+            kind: InlineRefusalKind::Refused,
+            path: Some(file.path.clone()),
+            line: Some(line),
+            reason: side_effects_reason(&format!("{} line {line}", file.path)),
+        })
+    })
+}
 
 pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, InlineRefusal> {
     let language = match request.language.as_str() {
@@ -21,7 +38,8 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
     };
     let name = &request.name;
     let (body, params) = match &request.verdict {
-        InlineVerdict::Refused { reason } => return Err(refuse(format!("Ting refuses to inline `{name}`: {reason}"))),
+        InlineVerdict::Refused { reason } => return Err(side_effect_refusal(request, reason)
+            .unwrap_or_else(|| refuse(format!("Ting refuses to inline `{name}`: {reason}")))),
         InlineVerdict::Inlinable { body, params } => (body, params),
     };
     let body = read_body(body, language)

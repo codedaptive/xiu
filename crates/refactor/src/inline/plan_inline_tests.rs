@@ -41,6 +41,13 @@ fn plan_inline_rows() {
     python.definition_path = "b.py".into();
     let mut effects = add("\nadd(x(), 2);");
     effects.files[0].calls[0].side_effects = true;
+    let verdict = InlineVerdict::Refused { reason: InlineRefusalReason::SideEffectArg };
+    let mut ordered = InlineRequest { verdict: verdict.clone(), ..effects.clone() };
+    ordered.files.insert(0, InlineFile {
+        path: "b.rs".into(), content: b"add(1,2);\nadd(x(),2);\nadd(y(),3);".to_vec(),
+        calls: vec![CallPlace { side_effects: true, ..call(22) }, call(0),
+            CallPlace { side_effects: true, verified: false, ..call(10) }],
+    });
     let mut mismatch = base.clone();
     mismatch.files[0].calls[0] = call(0);
     let outside = request("inc", "a + STEP", &["a"], "x = inc(y);");
@@ -110,6 +117,14 @@ fn plan_inline_rows() {
         ("verdict", InlineRequest {
             verdict: InlineVerdict::Refused { reason: InlineRefusalReason::Captures }, ..base.clone()
         }, refused(None, "Ting refuses to inline `add`: captures")),
+        ("flagged verdict", InlineRequest { verdict: verdict.clone(), ..effects.clone() },
+            refused(Some(2), "the call at a.rs line 2 has side effects in its arguments")),
+        ("first flagged call in file order", ordered, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(2),
+            reason: "the call at b.rs line 2 has side effects in its arguments".into(),
+        })),
+        ("verdict without flagged call", InlineRequest { verdict, ..base },
+            refused(None, "Ting refuses to inline `add`: side-effect-arg")),
         ("effects", effects, refused(Some(2), "the call at a.rs line 2 has side effects in its arguments")),
         ("name", mismatch, refused(Some(1), "the call at a.rs line 1 is not `add`")),
         ("method", add("p.add(1,2);"), refused(Some(1), "the call at a.rs line 1 is a method call, which is not supported yet")),

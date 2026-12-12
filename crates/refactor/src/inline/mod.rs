@@ -33,6 +33,7 @@ mod rust_stop;
 mod scan_args;
 mod scan_bound_names;
 mod shadowed_name;
+mod side_effects_reason;
 mod skip_literal;
 mod substitute;
 
