@@ -576,7 +576,8 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 
 ### Inline
 
-The caller (cli) passes Ting's C3 answer, each calling file's bytes and the language. The caller maps each call
+The caller (cli) passes Ting's C3 answer, each calling file's bytes and the language (see "A file's language" in
+"Zone promises: cli"). The caller maps each call
 site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
@@ -867,6 +868,14 @@ in [Writing](#writing), lines 92–94.
   For link sources see lines 107–110. Their default old hash is `link_hash` and `old_chars` is zero.
 - A finished repeat lists the record's files without changes or session credit.
 
+### A file's language
+
+No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan_target_file` and C1 each take one.
+cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py` and `.pyi` are
+`python`. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
+asking Ting anything more. `<language>` is the name Ting's language table gives that extension (`go`, `typescript`),
+or the extension itself when the table has none. The table serves this text only.
+
 ### Rename and delete
 
 - **An incomplete answer.** A part B answer with `complete: false` is refused (exit 1), the reason naming Ting's
@@ -895,6 +904,13 @@ in [Writing](#writing), lines 92–94.
   reports reached, it stops (refactor's `Stopped`). That is the cascade's end, not a refusal: it exits 0, the answer
   names the member and its callers, and `removed` lists what went. A failure part-way (stale, disk) answers with its
   own code. Members already removed stay removed and are listed in `removed`.
+- **`--cascade apply --dry-run`** runs the same checked steps and writes nothing. Ting has not seen the planned
+  removals, so for each member after the root, B2's callers that are earlier members of the chain are taken as
+  removed. A member left with no other caller is not reached. Any other caller, a test-only caller without
+  `allow_test_callers`, `from_outside` or name-only places stop it as in a real run (exit 0). The answer has the
+  real run's `removed`, `files` and `batch_id`s. Each file's `old_hash` is the hash of its planned bytes before that
+  member. Where a caller lies inside a removed member but Ting names it by its own id, the dry run stops and a real
+  run might not: a dry run may stop earlier, never later.
 
 ### Move
 
