@@ -38,26 +38,36 @@ fn reachable_preserves_test_exceptions_but_not_for_file_level_uses() {
 #[test]
 fn reachable_blocks_name_only_uses_and_refuses_mixed_reasons() {
     let name = json!({"kind":"name-only","detail":"d"});
-    for (reasons, mixed) in [
-        (vec![name.clone()], false),
-        (vec![name, json!({"kind":"dynamic","detail":"calls"})], true),
+    let uses = json!([{"file":"other.py","line":2,"col":11,"end_col":15,"kind":"use","verified":false}]);
+    for (reasons, places, expected) in [
+        (vec![name.clone()], Some(uses.clone()), None),
+        (vec![name.clone()], Some(json!([])), Some(Outcome::Refused)),
+        (vec![name.clone()], None, Some(Outcome::Unavailable)),
+        (vec![name, json!({"kind":"dynamic","detail":"calls"})], Some(uses), Some(Outcome::Refused)),
     ] {
         let mut ting = FakeTing::default();
         let answer = serde_json::from_value(json!({
             "id":"root","reached":false,"from_outside":false,"by":[],"files":[],
             "completeness":{"complete":false,"reasons":reasons}
         })).unwrap();
-        let refs = serde_json::from_value(json!({
-            "id":"root","files":[],"completeness":{"complete":false,"reasons":reasons},
-            "places":[{"file":"other.py","line":2,"col":11,"end_col":15,"kind":"use","verified":false}]
-        })).unwrap();
         ting.reachable.insert("root".into(), Ok(Lookup::Answered(answer)));
-        ting.references.insert("root".into(), Ok(Lookup::Answered(refs)));
+        if let Some(places) = &places {
+            let refs = serde_json::from_value(json!({
+                "id":"root","files":[],"completeness":{"complete":false,"reasons":reasons},"places":places
+            })).unwrap();
+            ting.references.insert("root".into(), Ok(Lookup::Answered(refs)));
+        }
         let answers = adapter(&ting);
         let reach = answers.reachable("root");
         assert!(matches!(decide_delete(&reach, true), Decision::Refused(_)), "{reasons:?}");
-        if mixed {
-            assert_eq!(answers.problem.get().unwrap().outcome, Outcome::Refused);
+        if let Some(outcome) = expected {
+            let problem = answers.problem.get().unwrap();
+            assert_eq!(problem.outcome, outcome, "{reasons:?} {places:?}");
+            assert!(reach.from_outside && reach.by.is_empty());
+            assert!(answers.unverified.borrow().is_empty());
+            if outcome == Outcome::Refused {
+                assert!(problem.reason.as_deref().unwrap().contains("name-only"));
+            }
             continue;
         }
         assert!(answers.problem.get().is_none());

@@ -1,8 +1,9 @@
-use super::{read_rename_files, unverified_places, RenameRequest};
+use super::{read_rename_files, RenameRequest};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::symbol_verbs::{
-    incomplete_reason, lookup_refusal, name_only_alone, resolve_symbol_place, symbol_canonical, write_symbol_batch, PartBTing,
+    incomplete_reason, lookup_refusal, name_only_alone, resolve_symbol_place, symbol_canonical,
+    unverified_places, write_symbol_batch, PartBTing,
 };
 use edits::{LinesChanged, TingClient};
 use std::path::Path;

@@ -1,6 +1,6 @@
 use crate::answer::{file_answer, Answer, Outcome, Unverified};
 use crate::args::Verb;
-use crate::symbol_verbs::{incomplete_reason, lookup_refusal, name_only_alone, rename::unverified_places, PartBTing};
+use crate::symbol_verbs::{incomplete_reason, lookup_refusal, name_only_alone, unverified_places, PartBTing};
 use refactor::{Caller, CallerKind, ReachAnswers, Reachability};
 use std::cell::{OnceCell, RefCell};
 use std::path::Path;
@@ -58,16 +58,23 @@ impl ReachAnswers for TingReachAnswers<'_> {
         }).collect();
         let name_only = name_only_alone(&answer.completeness);
         if name_only {
-            let places = match self.ting.references(self.repo, id) {
-                Ok(Lookup::Answered(refs)) => unverified_places(&refs),
-                _ => vec![],
+            let refs = match lookup_refusal(Verb::Delete, id, self.ting.references(self.repo, id)) {
+                Ok(refs) => refs,
+                Err(failure) => {
+                    let _ = self.problem.set(failure);
+                    return Reachability { from_outside: true, ..Default::default() };
+                }
             };
-            let (file, line) = match places.first() {
-                Some(place) => (place.file.clone(), place.line),
-                None => (answer.completeness.reasons[0].detail.clone(), 0),
+            let places = unverified_places(&refs);
+            let Some(place) = places.first() else {
+                let reason = incomplete_reason(&answer.completeness);
+                let _ = self.problem.set(Box::new(file_answer(Verb::Delete, Outcome::Refused, vec![], reason)));
+                return Reachability { from_outside: true, ..Default::default() };
             };
+            by.push(Caller {
+                id: "a name-only use".into(), file: place.file.clone(), line: place.line, kind: CallerKind::Reference,
+            });
             self.unverified.borrow_mut().extend(places);
-            by.push(Caller { id: "a name-only use".into(), file, line, kind: CallerKind::Reference });
         }
         Reachability { reached: answer.reached || name_only, from_outside: answer.from_outside, by }
     }
