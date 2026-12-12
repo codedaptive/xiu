@@ -14,7 +14,7 @@ pub(super) fn read_call(
     if !matches_whole_name(content, call.start_byte, call.end_byte, name) {
         return Err(format!("is not `{name}`"));
     }
-    if content[..call.start_byte].trim_ascii_end().ends_with(b".") {
+    if method_dot(&content[..call.start_byte], language) {
         return Err("is a method call, which is not supported yet".into());
     }
     let start = match language {
@@ -33,6 +33,51 @@ pub(super) fn read_call(
         Language::Python => matches!(after, None | Some(b'\n' | b'\r' | b'#')) && python_statement(before),
     };
     Ok(CallText { start, end, args, statement })
+}
+
+fn method_dot(bytes: &[u8], language: Language) -> bool {
+    let mut at = 0;
+    let mut dot = false;
+    while at < bytes.len() {
+        match (language, &bytes[at..]) {
+            (Language::Rust, [b'/', b'/', ..]) | (Language::Python, [b'#', ..]) => {
+                at += bytes[at..].iter().take_while(|b| **b != b'\n').count();
+                continue;
+            }
+            (Language::Rust, [b'/', b'*', ..]) => {
+                at = block_end(bytes, at + 2);
+                continue;
+            }
+            _ => {}
+        }
+        match skip_literal(bytes, at, language) {
+            Ok(Some(end)) => at = end,
+            Err(()) => break,
+            Ok(None) => {
+                if !bytes[at].is_ascii_whitespace() {
+                    dot = bytes[at] == b'.' && !bytes[..at].ends_with(b".");
+                }
+                at += 1;
+            }
+        }
+    }
+    dot
+}
+
+fn block_end(bytes: &[u8], mut at: usize) -> usize {
+    let mut depth = 1;
+    while at < bytes.len() && depth > 0 {
+        match &bytes[at..] {
+            [b'/', b'*', ..] => depth += 1,
+            [b'*', b'/', ..] => depth -= 1,
+            _ => {
+                at += 1;
+                continue;
+            }
+        }
+        at += 2;
+    }
+    at
 }
 
 fn python_statement(before: &[u8]) -> bool {

@@ -7,6 +7,7 @@ pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Ran
     let bytes = text.as_bytes();
     let mut names = Vec::new();
     let mut groups = Vec::new();
+    let mut headers = Vec::new();
     let mut at = 0;
     while at < bytes.len() {
         if let Some(end) = skip_literal(bytes, at, language).map_err(|_| "an unclosed string")? {
@@ -18,6 +19,9 @@ pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Ran
         }
         if identifier_byte(bytes[at]) {
             let end = token_end(bytes, at);
+            if &bytes[at..end] == b"if" {
+                headers.push(groups.len());
+            }
             if free(text, at, end, language, &groups)? {
                 names.push(at..end);
             }
@@ -28,16 +32,27 @@ pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Ran
             (Language::Rust, [b'/', b'/' | b'*', ..]) | (Language::Python, [b'#', ..]) => {
                 return Err("a comment".into());
             }
-            (Language::Rust, [b'{', ..]) => groups.push(struct_name(&bytes[..at])),
-            (_, [b'(' | b'[' | b'{', ..]) => groups.push(false),
-            (_, [b')' | b']' | b'}', ..]) => {
-                groups.pop();
-            }
-            _ => {}
+            _ => bracket(&bytes[..=at], language, &mut groups, &mut headers),
         }
         at += 1;
     }
     Ok(names)
+}
+
+fn bracket(bytes: &[u8], language: Language, groups: &mut Vec<bool>, headers: &mut Vec<usize>) {
+    let in_header = headers.last() == Some(&groups.len());
+    let byte = bytes[bytes.len() - 1];
+    if in_header && matches!(byte, b'{' | b'}' | b';' | b',' | b')' | b']') {
+        headers.pop();
+    }
+    match byte {
+        b'{' => groups.push(language == Language::Rust && !in_header && struct_name(&bytes[..bytes.len() - 1])),
+        b'(' | b'[' => groups.push(false),
+        b')' | b']' | b'}' => {
+            groups.pop();
+        }
+        _ => {}
+    }
 }
 
 fn identifier_byte(b: u8) -> bool {
@@ -54,7 +69,25 @@ fn token_end(bytes: &[u8], at: usize) -> usize {
 }
 
 fn struct_name(prefix: &[u8]) -> bool {
-    prefix.trim_ascii_end().iter().rev().take_while(|b| identifier_byte(**b))
+    let mut name = prefix.trim_ascii_end();
+    if name.ends_with(b">") {
+        let mut depth = 0;
+        for (at, byte) in name.iter().enumerate().rev() {
+            match byte {
+                b'>' => depth += 1,
+                b'<' if depth == 1 => {
+                    name = name[..at].trim_ascii_end();
+                    if name.ends_with(b"::") {
+                        return true;
+                    }
+                    break;
+                }
+                b'<' => depth -= 1,
+                _ => {}
+            }
+        }
+    }
+    name.iter().rev().take_while(|b| identifier_byte(**b))
         .last().is_some_and(u8::is_ascii_uppercase)
 }
 

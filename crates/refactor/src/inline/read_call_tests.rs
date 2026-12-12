@@ -23,7 +23,21 @@ fn read_call_rows() {
         let expected = CallText { start, end, args: vec![], statement };
         assert_eq!(read_call(input.as_bytes(), call, "f", language), Ok(expected), "{label}");
     }
-    for (language, input) in [(Rust, "x.\nf(1)"), (Python, "(x.\nf(1))")] {
+    for (label, language, input, start, end, arg, statement) in [
+        ("range", Rust, "x = 0..f(1)", 7, 11, 9..10, false),
+        ("rust comment", Rust, "// Double it.\nf(x);", 14, 18, 16..17, false),
+        ("python comment", Python, "# Log it.\nf(x)", 10, 14, 12..13, true),
+    ] {
+        let call = CallPlace { start_byte: start, end_byte: start + 1, verified: true, side_effects: false };
+        let expected = CallText { start, end, args: vec![arg], statement };
+        assert_eq!(read_call(input.as_bytes(), call, "f", language), Ok(expected), "{label}");
+    }
+    for (language, input) in [
+        (Rust, "x.\nf(1)"),
+        (Rust, "x. /* a /* b */ c */ f(1)"),
+        (Rust, "\"//\".f(1)"),
+        (Python, "(x.\nf(1))"),
+    ] {
         let at = input.find('f').unwrap();
         let call = CallPlace { start_byte: at, end_byte: at + 1, verified: true, side_effects: false };
         assert_eq!(

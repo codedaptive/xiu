@@ -10,6 +10,7 @@ fn substitute_rows() {
         ("macro not inequality", Rust, "v !(v) && v != 0", "x", "v !(x) && x != 0"),
         ("keyword", Python, "f(v=v)", "x", "f(v=x)"),
         ("range", Rust, "0..v", "x", "0..x"),
+        ("integer range start", Rust, "v..10", "5", "5..10"),
         ("label", Rust, "P { v: v }", "x", "P { v: x }"),
         ("integer method", Python, "v.bit_length()", "5", "(5).bit_length()"),
         ("integer receiver", Rust, "v .pow(2)", "5", "(5) .pow(2)"),
