@@ -213,8 +213,13 @@ are `link:` and that text has the same hash.
 
 ### Reads
 
-`read_current` gives the file's bytes as they are now. A missing path gives `None`; any other read failure, a folder
-for one, is `Disk` with action "read".
+`read_current_at(root, path)` gives the bytes of `root` joined with `path` as they are now, or `None` when nothing is
+there. A link is followed, and one whose target is gone reads `None`. A `path` that is empty, absolute, names the root
+itself or has a `..` part is `Refused`, as in [Paths as given](#paths-links-and-folders) (line 103), and nothing is read. Any other read
+failure, a folder for one, is `Disk` with action "read", naming `path` as the caller gave it, never the joined
+absolute path. It does not check the root or the walls: a caller does that first (line 104).
+
+`read_current(path)` is the same read on an absolute path, with its errors naming that path.
 
 ### Writes
 
@@ -303,11 +308,10 @@ stays `pending` and the next recovery restores the files but removes no folders.
 are all still at their new hashes writes nothing and gives `already_done: true`. In the `_within` forms the repeat
 check reads each recorded file through its symlink, after holding it to the root and walls: a link out of the root or
 walls, or a dangling link, is `Refused` before that file is read, and nothing is written; a side recorded as a
-link is looked at, never followed, so a dangling one counts as present. `done_changes` reads
-each file as written. `plan_batch_within` and `apply_batch_within` answer a repeat with the caller's items' changes.
-`done_changes` lists the done record's changes (a Move as source then destination), or `None`.
+link is looked at, never followed, so a dangling one counts as present.
+`plan_batch_within` and `apply_batch_within` answer a repeat with the caller's items' changes.
 
-`done_changes_within` answers like `done_changes`: the done record's changes in record order (a
+`done_changes_within` returns the done record's changes in record order (a
 Move as source then destination), or `None` when there is no done record or a file no longer holds what the batch left.
 The record is read from `.xiu/batches` held to the root. Every file it names is resolved against the root, then the
 walls, before any is read or hashed: a file side through its symlink, a link side at its own location. A path outside
@@ -375,7 +379,7 @@ one, refuses the batch, undo, plan or recovery (exit 1), and nothing is created,
 record file that is itself a symlink is refused, never followed, and stops recovery before anything is undone.
 
 Error paths: every path in an error that a batch, undo or recovery function returns (the `_within` and `plan_*_within`
-forms too), that a report's `stopped` holds, or that `done_changes` or `done_changes_within` returns is relative to
+forms too), that a report's `stopped` holds, or that `done_changes_within` returns is relative to
 `root`, written with `/` separators on every platform, including `Disk`, an item that fails while writing, and a record
 that is unknown or does not parse (`.xiu/batches/<id>.json`). A record refused for its content (bad hex, a stray
 destination) names the path of the file entry in it. A path outside `root` is given as it is.
@@ -504,8 +508,10 @@ are in the file's own line endings. Refused when the span is outside the text (`
 boundaries or does not start on `start_line` (`SpanMismatch`), or its text differs from `old_source`
 (`OldSourceNotFound`). It does no I/O.
 
-`plan_edit_symbol` resolves the symbol through Ting (A1), reads its file, checks `base_hash` and then Ting's hash against the file, and
-plans the splice in the file's own line endings, parse-checked. It writes nothing; `apply_within` writes. The rules are in
+`plan_edit_symbol_within` resolves the symbol through Ting (A1), then resolves its file against the root and the optional
+walls, following links, before reading it or asking for a parse check. `plan_edit_symbol` uses the same steps without
+walls. The planner checks `base_hash` and then Ting's hash against the file, and plans the splice in the file's own line
+endings, parse-checked. It writes nothing; `apply_within` writes. The rules are in
 `crates/edits/SPEC.md`, section Planning an `edit`.
 
 Why `plan_edit_symbol` wrote nothing. `Answer`: `outcome` is `Refused` (exit 1), `Stale` (exit 4) or `Unavailable`
@@ -712,7 +718,8 @@ For kept records JSON gives the batch id and repo-relative paths with `/`. See l
 For path checks and dry runs see lines 103–119. Before reading, cli uses `check_target` on the resolved target,
 following a final link for replacement. `write` with `absent` uses create instead. A wall refusal leaves `files`
 empty and gives `<target>: outside the zone walls: <path>`. A dangling folder link inside the root gives
-`<target>: is under a dangling symlink: <link>`, with the link as written.
+`<target>: is under a dangling symlink: <link>`, with the link as written. In these answers, `<target>` is the
+repository-relative target path, as it is for an existing path, a path under a file, or a disk error.
 
 `edit-file` requires an existing UTF-8 file. A missing parent counts as a missing file (line 110).
 The hash guard runs before matching. See [Zone promises: edits](#zone-promises-edits) for `absent` and line 97
@@ -725,9 +732,13 @@ joins the parse and notification notes with `; `. The next step is
 `run ccting changed <path> once Code Chi Ting answers, or let its watcher catch up`.
 
 `edit` (line 13) asks Ting for the symbol (A1). An ambiguous name is refused with its `candidates` (line 40, exit 1).
-The symbol's file is checked against the root, then the walls (line 104), before it is read, and against kept
-records (lines 120–124) before anything is written. The edit is then planned and written as `edit-file`'s is:
-hash, old text, parse check and Ting told. `edit` exits 3 when Ting does not answer A.
+The symbol's file is checked against the root, then the walls (line 104), then kept records (lines 120–124),
+all before it is read, as for a batch `edit` item. The edit is then planned and written as `edit-file`'s is:
+hash, old text, parse check and Ting told. `edit` exits 3 when Ting does not answer A. The first refusal that
+applies answers, in this order, for `edit` and a batch `edit` item alike:
+1. Ting's answer: not found, ambiguous, or Ting's index stale;
+2. the root, then the walls, then kept records;
+3. what the read shows: a stale hash, old source not found, or a parse error.
 
 The symbol commands on lines 16–19 exit 3 when Ting does not answer their part. When it does, they
 exit 2 with "not in this build yet".

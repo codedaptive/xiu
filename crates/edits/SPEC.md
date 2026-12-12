@@ -82,7 +82,8 @@ argument error.
 
 ## Planning an `edit`
 
-`plan_edit_symbol(repo, request, ting)` returns a `PlannedWrite` and writes nothing, or an `EditSymbolRefusal`.
+`plan_edit_symbol_within(repo, walls, request, ting)` returns a `PlannedWrite` and writes nothing, or an
+`EditSymbolRefusal`. `plan_edit_symbol(repo, request, ting)` does the same with no walls.
 
 - **Ting's answer (A1).** It asks `TingClient::symbol` for `request.symbol`. A found symbol goes on. Any other answer
   is an `EditSymbolRefusal::Answer`:
@@ -98,8 +99,10 @@ argument error.
 - **A candidate** is `Candidate { id, file, start_line }`: the symbol's id, its file and the line it starts on, so two
   candidates with the same id can be told apart. `candidates` is empty in every other refusal. The crate does not
   render a candidate; the cli does.
-- **The file** is read with `files::read_current` from the symbol's file under `repo`. A read failure is
-  `EditSymbolRefusal::Disk`.
+- **The file.** Before reading or parse-checking, the symbol's path is resolved against `repo`, then the optional walls,
+  following links. A path refusal, including a dangling link, is an `EditSymbolRefusal::Answer` with outcome refused;
+  other resolution errors are `Disk`. The resolved file is read with `files::read_current`; a read failure is
+  `EditSymbolRefusal::Disk`, with a disk error naming the repository-relative symbol path.
 - **The hash checks, in order.** First the caller's `base_hash` against the file's hash (the table in The hash guard;
   `absent` never reaches it). Then, if the file is missing, stale. Then Ting's hash for the symbol against the file's
   hash: a difference is stale. A file that is not UTF-8 text is refused.
