@@ -44,8 +44,10 @@ fn item(tokens: &[Token], explicit: &mut [bool], i: usize) {
     match word {
         "use" => {
             let end = stop(tokens, start, depth, &[";"]);
+            let open = tokens[..i].iter().rposition(|t| *t == ("{", depth.wrapping_sub(1)));
+            let in_mod = open.is_some_and(|k| k >= 2 && tokens[k - 2].0 == "mod");
             if matches!(&tokens[start..end], [("self", _), ("::", _), ("*", _)])
-                || (depth > 0 && matches!(&tokens[start..end], [("super", _), ("::", _), ("*", _)])) {
+                || (in_mod && matches!(&tokens[start..end], [("super", _), ("::", _), ("*", _)])) {
                 return;
             }
             for j in start..end {

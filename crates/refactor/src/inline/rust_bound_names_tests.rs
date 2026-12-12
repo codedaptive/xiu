@@ -30,6 +30,8 @@ fn rust_bindings() {
         ("fn g() { enum Color { Red } }", Ok(vec!["Color"])),
         ("fn g() { fn inner(n: i32) {} }", Ok(vec!["inner", "n"])),
         ("fn g() { use other::*; }", Ok(vec!["*"])),
+        ("fn g() { use super::*; }", Ok(vec!["*"])),
+        ("pub mod t { use super::*; }", Ok(vec![])),
         ("fn g() { use crate::x::STEP; }", Ok(vec!["STEP"])),
         ("fn g() { use a::{b, c as d}; }", Ok(vec!["b", "d"])),
         ("const STEP: i32 = 1;", Ok(vec![])),
