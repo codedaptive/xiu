@@ -34,6 +34,10 @@ fn delete_row(row: &str) {
     let s = Scratch::new();
     let mut command = s.command();
     setup(&s, &mut command);
+    let kept = (row == "kept").then(|| {
+        command.env("CODETEAM_ZONE_WALLS", "inside:outside");
+        super::rename::pending_overlap(&s, "inside/mid.py")
+    });
     match row {
         "call" => { command.env("TING_REACHABLE", reached(Some("caller.py::caller"), "call")); }
         "tests" | "allow_tests" => { command.env("TING_REACHABLE", reached(Some("caller.py::test_root"), "test")); }
@@ -45,7 +49,7 @@ fn delete_row(row: &str) {
     }
     command.args(["--json", "delete", ROOT]);
     if row == "preview" { command.args(["--cascade", "preview"]); }
-    if row == "apply" || row == "stopped" || row == "walls" { command.args(["--cascade", "apply"]); }
+    if matches!(row, "apply" | "stopped" | "walls" | "kept") { command.args(["--cascade", "apply"]); }
     if row == "allow_tests" || row == "file_use" { command.arg("--allow-test-callers"); }
     let out = command.output().unwrap();
     let code = if ["off", "preview", "apply", "allow_tests", "stopped"].contains(&row) { 0 } else { 1 };
@@ -60,6 +64,11 @@ fn delete_row(row: &str) {
         "call" => assert!(answer["reason"].as_str().unwrap().contains("caller.py::caller at caller.py:7")),
         "tests" => assert!(answer["reason"].as_str().unwrap().contains("caller.py::test_root")),
         "file_use" => assert!(answer["reason"].as_str().unwrap().contains("caller.py:7")),
+        "kept" => {
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains(&kept.unwrap()) && reason.contains("inside/mid.py"), "{answer}");
+            assert_eq!(answer["kept"][0]["paths"], json!(["held.txt"]));
+        }
         "walls" => {
             let reason = answer["reason"].as_str().unwrap();
             assert!(reason.contains("outside/leaf.py") && reason.contains("walls"), "{reason}");
@@ -83,5 +92,5 @@ macro_rules! delete_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[tes
 delete_rows! {
     delete_off => "off", delete_call => "call", delete_test_callers => "tests", delete_allow_test_callers => "allow_tests",
     delete_file_use => "file_use", delete_preview => "preview", delete_apply => "apply", delete_stopped => "stopped",
-    delete_walls => "walls", delete_incomplete => "incomplete",
+    delete_walls => "walls", delete_kept => "kept", delete_incomplete => "incomplete",
 }

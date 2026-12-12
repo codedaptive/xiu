@@ -25,11 +25,27 @@ pub(super) fn setup(s: &Scratch, command: &mut std::process::Command) {
         "completeness":{"complete":true,"reasons":[]}}).to_string());
 }
 
+pub(super) fn pending_overlap(s: &Scratch, target: &str) -> String {
+    let id = "1".repeat(64);
+    let path = s.repo.join(format!(".xiu/batches/{id}.json"));
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let writes = ["held.txt", target].map(|file| json!({
+        "op":"write", "path":file, "destination":null, "old_content":"6f6c640a",
+        "old_hash":files::hash_bytes(b"old\n"), "new_hash":files::hash_bytes(b"new\n")
+    }));
+    fs::write(path, json!({"batch_id":id,"state":"pending","files":writes}).to_string()).unwrap();
+    id
+}
+
 fn rename_row(row: &str) {
     use std::os::unix::fs::PermissionsExt;
     let s = Scratch::new();
     let mut command = s.command();
     setup(&s, &mut command);
+    let kept = (row == "kept").then(|| {
+        command.env("CODETEAM_ZONE_WALLS", "inside:uses.py");
+        pending_overlap(&s, "inside/def.py")
+    });
     match row {
         "incomplete" => { command.env("TING_REFERENCES", json!({"id":ID,"places":[],"files":[],"completeness":{"complete":false,"reasons":[{"kind":"unresolved","detail":"unknown call"}]}}).to_string()); }
         "not_found" => { command.env("TING_REFERENCES", r#"{"not_found":"no references for target"}"#); }
@@ -52,6 +68,7 @@ fn rename_row(row: &str) {
         assert!(text.lines().last().unwrap().starts_with("next: "), "{text}");
     } else {
         let answer: Value = serde_json::from_str(&text).unwrap();
+
         let outcome = match row { "write" => "written", "dry" => "planned", "stale" | "hash" => "stale", _ => "refused" };
         assert_eq!(answer["outcome"], outcome, "{answer}");
         match row {
@@ -59,6 +76,11 @@ fn rename_row(row: &str) {
             "incomplete" => { let reason = answer["reason"].as_str().unwrap(); assert!(reason.contains("unresolved") && reason.contains("unknown call")); }
             "not_found" => assert!(answer["reason"].as_str().unwrap().contains("no references for target")),
             "stale" => assert!(answer["reason"].as_str().unwrap().contains("uses.py")),
+            "kept" => {
+                let reason = answer["reason"].as_str().unwrap();
+                assert!(reason.contains(&kept.unwrap()) && reason.contains("inside/def.py"), "{answer}");
+                assert_eq!(answer["kept"][0]["paths"], json!(["held.txt"]));
+            }
             "walls" => {
                 let reason = answer["reason"].as_str().unwrap();
                 assert!(reason.contains("uses.py") && reason.contains("walls"), "{reason}");
@@ -82,5 +104,5 @@ macro_rules! rename_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[tes
 rename_rows! {
     rename_write => "write", rename_text => "text", rename_dry_run => "dry",
     rename_incomplete => "incomplete", rename_not_found => "not_found", rename_stale => "stale",
-    rename_hash => "hash", rename_walls => "walls", rename_ambiguous => "ambiguous",
+    rename_hash => "hash", rename_walls => "walls", rename_kept => "kept", rename_ambiguous => "ambiguous",
 }

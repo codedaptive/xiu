@@ -35,6 +35,7 @@ pub fn run_delete(
         (mode, _) => mode,
     };
     let mut answer = file_answer(verb, Outcome::Planned, vec![], None);
+    let mut pending = Vec::new();
     let result = delete_cascade(&place.id, mode, request.allow_test_callers, &answers, |id| {
         if let Some(problem) = answers.problem.get() {
             return Err(problem.clone());
@@ -44,16 +45,9 @@ pub fn run_delete(
                 check_edit_target(verb, repo, walls, kept, &member.file)?;
             }
         }
-        let mut step = remove_member(&answers, answer.removed.len(), call, request.dry_run, walls, ting)?;
-        step.removed = std::mem::take(&mut answer.removed);
-        step.removed.push(id.to_owned());
-        answer.files.append(&mut step.files);
-        step.files = std::mem::take(&mut answer.files);
-        step.reason = match (answer.reason.take(), step.reason) {
-            (Some(previous), Some(note)) => Some(format!("{previous}; {note}")),
-            (previous, note) => previous.or(note),
-        };
-        answer = step;
+        let step = remove_member(&answers, id, call, request.dry_run, walls, ting)?;
+        super::merge_member(&mut answer, step, &mut pending);
+        answer.removed.push(id.to_owned());
         Ok(())
     });
     let result = match answers.problem.into_inner() {
@@ -63,5 +57,10 @@ pub fn run_delete(
     if mode == CascadeMode::Apply {
         answer.chain = answers.members.into_inner().into_iter().map(|member| member.id).collect();
     }
-    super::delete_answer(answer, result, request.dry_run)
+    let failed = result.is_err();
+    let mut answer = super::delete_answer(answer, result, request.dry_run);
+    if failed && !pending.is_empty() {
+        answer.next = format!("{}; {}", answer.next, crate::answer::ting_catch_up(&pending));
+    }
+    answer
 }

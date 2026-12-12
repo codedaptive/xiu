@@ -3,6 +3,10 @@ use delete_answer::delete_answer;
 #[cfg(test)]
 mod delete_answer_tests;
 mod delete_request;
+mod merge_member;
+use merge_member::merge_member;
+#[cfg(test)]
+mod merge_member_tests;
 mod remove_member;
 mod run_delete;
 mod ting_reach_answers;

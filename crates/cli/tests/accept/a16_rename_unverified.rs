@@ -29,11 +29,6 @@ fn a16_rename_unverified_refactor_b() {
     match complete {
         Some(Json::Bool(true)) => {
             assert_eq!(rename.code, 0, "{}", rename.describe());
-            let places = answer.get("unverified").and_then(Json::as_array).expect("unverified array");
-            assert_eq!(places.len(), 1, "{}", rename.describe());
-            assert_eq!(places[0].get("file").and_then(Json::as_str), Some("other.py"));
-            assert_eq!(places[0].get("line").and_then(Json::as_i64), Some(2));
-            assert_eq!(places[0].get("column").and_then(Json::as_i64), Some(11));
             assert_eq!(s.read("sample.py"), b"def Fetch():\n    return 1\n");
         }
         Some(Json::Bool(false)) => {
@@ -44,5 +39,10 @@ fn a16_rename_unverified_refactor_b() {
         }
         _ => panic!("references missing completeness: {refs:?}"),
     }
+    let places = answer.get("unverified").and_then(Json::as_array).expect("unverified array");
+    assert_eq!(places.len(), 1, "{}", rename.describe());
+    assert_eq!(places[0].get("file").and_then(Json::as_str), Some("other.py"));
+    assert_eq!(places[0].get("line").and_then(Json::as_i64), Some(2));
+    assert_eq!(places[0].get("column").and_then(Json::as_i64), Some(11));
     assert_eq!(s.read("other.py"), caller);
 }
