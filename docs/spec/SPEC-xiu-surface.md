@@ -574,6 +574,49 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 `remove_symbol_lines` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns the removed range with the resulting content.
 `EmptyRange`, `OutsideFile` (start at 0 or end past the last line) and `NameNotInRange` each display one sentence.
 
+### Inline
+
+The caller (cli) passes Ting's C3 answer, each calling file's bytes and the language. The caller maps each call
+site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
+function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
+and why. It is exit 1 unless said otherwise.
+
+- **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
+  that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs
+  (exit table, A23). A symbol that is not a function (C3 `Unsupported` with an id) is refused.
+- **Ting's verdict.** `Refused` is refused with Ting's reason as Ting gives it (`Drop` order or `finally` under
+  defer, spawn, captures, multi-return). A call site with `side_effects` is refused, naming its file and line. A
+  parameter with no single name (a Rust pattern) is refused. A method called on a receiver (`x.f(a)`, `self.f(a)`) is
+  refused in this build.
+- **The body** is one expression or one statement (CHARTER, "What it does" 5):
+  - an expression: a Rust tail expression, or `return <expr>`, with or without `;`, in either language, which counts
+    as `<expr>`;
+  - a statement: one expression statement, `<expr>;` in Rust or an expression line in Python, whose value is
+    discarded.
+
+  Anything else is refused as not one statement or expression: a `let`, an assignment, a loop, several statements.
+- **The call's arguments** run from the `(` after the name to its matching `)`, across lines if need be. They split at
+  top-level commas, outside brackets and outside string and character literals. A comment, a macro or an unbalanced
+  form among them is refused, and so is an argument holding another call of the same function.
+- **Matching arguments to parameters.** The counts must match. Python keyword arguments map to parameters by name. An
+  unknown keyword, `*args`, `**kwargs` and an omitted parameter that has a default are refused.
+- **Substitution.** Each parameter in the body is replaced by its argument's text. An argument that is not atomic is
+  put in parentheses. Atomic means an identifier, a literal, a call, or a field or index chain.
+- **Where the call stands.**
+  - A call whose value is used takes an expression body, in parentheses unless it is atomic. A statement body there is
+    refused, since it has no value.
+  - A call used as a statement takes either kind. The call's text is replaced by the body's expression, with its
+    `return` and `;` taken off, so the call's own `;` ends it.
+- **Names the body uses.** At a call site in a file other than the definition's, the body may name only its
+  parameters, literals, keywords and the language's built-in names (Rust's prelude, Python's builtins). Anything else
+  is refused in this build, naming the first such name, since the calling file may not import it. A name after `.`
+  does not count, and nor does a path from `crate::`, `std::`, `core::` or `alloc::`.
+- **Unverified call sites** are listed in `unverified` and never changed, as for rename.
+- **`delete`.** The caller passes the definition's start and end lines from A1. They are removed as
+  `remove_symbol_lines` removes lines, once every call is inlined. If an unverified call site is listed, `delete` is
+  refused, since the definition would still be called.
+- **Line endings.** A body over several lines is written with the calling file's own line endings.
+
 ### Import writers
 
 `import_edits` dispatches `rust` and `python`. Any other language is refused with `ImportRefusal::UnsupportedLanguage`, displayed `not supported for <language> yet`. `crates` is read by the Rust writer only.
@@ -676,6 +719,8 @@ from refused paths with their reasons.
 B lookups keep every ambiguous candidate as in [Answer](#answer), line 40. `NotCaughtUp` gives guidance
 and completeness instead of an answer when the index has not caught up. The caller refuses with exit 3.
 With several ids, `orphaned_by` takes the first that matches none or several as the whole answer (`NotFound` or `Ambiguous`). A `NotFound` message quotes the id that failed; an `Ambiguous` answer does not name it, so ask each id on its own to find which.
+
+B1's `col` and `end_col`, and a C3 call site's, count UTF-16 units from 0, as A3's columns do; lines count from 1.
 
 For file hashes see line 7. A deleted file has no hash. `stale` means the index for that file is behind disk.
 `references` leaves out the places of a stale file; `reachable` and `orphaned_by` keep the entries of a stale file. A file-level use has no caller id.
@@ -798,6 +843,27 @@ in [Writing](#writing), lines 92–94.
   anything. Even a dangling or outward destination link gives `<dest> already exists` in pass two.
   For link sources see lines 107–110. Their default old hash is `link_hash` and `old_chars` is zero.
 - A finished repeat lists the record's files without changes or session credit.
+
+### Rename and delete
+
+- **An incomplete answer.** A part B answer with `complete: false` is refused (exit 1), the reason naming Ting's
+  reasons as Ting typed them. Unverified places are not this: Ting saw them, and they are listed (A16).
+- **No such symbol.** A part B `NotFound` is refused (exit 1) with Ting's message, and nothing is written.
+- **Answer keys.**
+  - `unverified` lists `{file, line, column}` for each place left untouched, the line from 1 and the column from 0 in
+    UTF-16 units, as Ting gives them.
+  - `chain` lists the ids `--cascade preview` or `apply` found, root first.
+  - `removed` lists the ids removed, in order.
+- **A caller with no id**, a use at file level, blocks a delete like any caller, named `<file>:<line>`.
+- **Before the first write,** every file the call will change is checked against the root, the walls and kept
+  records. For a cascade, that is every file of the chain.
+- **Batch ids.** A `rename` or `delete` is recorded under the SHA-256 of its canonical `{verb, symbol, args}`. Each
+  step of `--cascade apply` is its own change: it is recorded as the `delete` of that member, with its own record and
+  its own A4.
+- **Where a cascade stops.** `--cascade apply` asks B2 again before each member after the root. At a member B2 still
+  reports reached, it stops (refactor's `Stopped`). That is the cascade's end, not a refusal: it exits 0, the answer
+  names the member and its callers, and `removed` lists what went. A failure part-way (stale, disk) answers with its
+  own code. Members already removed stay removed and are listed in `removed`.
 
 ### Serve over MCP
 
