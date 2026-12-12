@@ -27,6 +27,9 @@ mod read_body;
 mod read_call;
 mod rewrite_inline_file;
 mod rust_bound_names;
+mod rust_candidate;
+mod rust_item;
+mod rust_stop;
 mod scan_args;
 mod scan_bound_names;
 mod shadowed_name;
@@ -77,6 +80,12 @@ mod read_call_tests;
 mod rewrite_inline_file_tests;
 #[cfg(test)]
 mod rust_bound_names_tests;
+#[cfg(test)]
+mod rust_candidate_tests;
+#[cfg(test)]
+mod rust_item_tests;
+#[cfg(test)]
+mod rust_stop_tests;
 #[cfg(test)]
 mod scan_args_tests;
 #[cfg(test)]
