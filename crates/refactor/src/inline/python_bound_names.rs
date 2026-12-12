@@ -3,18 +3,18 @@ use super::scan_bound_names::scan;
 
 type Token<'a> = (&'a str, usize);
 
-pub(super) fn python_bound_names(text: &str) -> Result<Vec<String>, String> {
-    scan(text, Language::Python, bindings)
+pub(super) fn python_bound_names(text: &str, module_items: bool) -> Result<Vec<String>, String> {
+    scan(text, Language::Python, module_items, bindings)
 }
 
-fn bindings(tokens: &[Token], bound: &mut [bool], _: &mut [bool]) {
+fn bindings(module_items: bool, tokens: &[Token], bound: &mut [bool], _: &mut [bool]) {
     let mut start = 0;
     for line in tokens.split(|t| t.0 == "\n") {
-        let mut local = line.first() == Some(&(" ", 0));
+        let mut local = module_items || line.first() == Some(&(" ", 0));
         for part in line.split(|t| *t == (";", 0)) {
             let marks = &mut bound[start..start + part.len()];
             expressions(part, marks);
-            let body = suite(part, marks);
+            let body = suite(part, marks, local);
             local |= body > 0;
             if local {
                 statement(&part[body..], &mut marks[body..]);
@@ -50,7 +50,10 @@ fn expressions(tokens: &[Token], bound: &mut [bool]) {
                 }
             }
             "with" | "except" => alias = true,
-            "as" if alias && start < tokens.len() => bound[start] = true,
+            "as" if alias => {
+                let end = (start..tokens.len()).find(|&j| matches!(tokens[j], ("," | ":", 0))).unwrap_or(tokens.len());
+                bound[start..end].fill(true);
+            }
             ":=" if i > 0 => bound[i - 1] = true,
             _ => {}
         }
@@ -80,12 +83,12 @@ fn parameters(tokens: &[Token], bound: &mut [bool], start: usize, depth: usize, 
     }
 }
 
-fn suite(tokens: &[Token], bound: &mut [bool]) -> usize {
+fn suite(tokens: &[Token], bound: &mut [bool], local: bool) -> usize {
     let first = usize::from(tokens.first() == Some(&(" ", 0)));
     let Some(&(head, _)) = tokens.get(first) else { return 0 };
     let Some(colon) = tokens.iter().position(|t| *t == (":", 0)) else { return 0 };
     let declaration = first + usize::from(head == "async");
-    if first > 0 && matches!(tokens.get(declaration), Some(("def" | "class", _))) && declaration + 1 < colon {
+    if local && matches!(tokens.get(declaration), Some(("def" | "class", _))) && declaration + 1 < colon {
         bound[declaration + 1] = true;
     }
     if head == "case" {
@@ -109,6 +112,7 @@ fn statement(tokens: &[Token], bound: &mut [bool]) {
         match word {
             "import" => return imports(&tokens[i + 1..], &mut bound[i + 1..]),
             "lambda" => break,
+            ":" if i > 0 => bound[i - 1] = true,
             "=" => {
                 for j in start..i {
                     if tokens[j] == (":", 0) {

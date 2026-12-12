@@ -9,7 +9,7 @@ pub(super) fn shadowed_name(
     file_binds: &[String],
     language: Language,
 ) -> Result<Option<String>, String> {
-    let local = bound_names(body, language)?;
+    let local = bound_names(body, language, false)?;
     for span in free_identifiers(body, language)? {
         let tail = body[span.end..].trim_start();
         if language == Language::Rust && tail.starts_with('!') && !tail.starts_with("!=") {

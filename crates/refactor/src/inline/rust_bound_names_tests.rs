@@ -3,6 +3,15 @@ use super::rust_bound_names::rust_bound_names;
 #[test]
 fn rust_bindings() {
     for (text, expected) in [
+        ("const STEP: i32 = 1;", vec!["STEP"]),
+        ("use my::Vec;", vec!["Vec"]),
+        ("struct Option;", vec!["Option"]),
+        ("fn drop() {}", vec!["drop"]),
+    ] {
+        assert_eq!(rust_bound_names(text, true).unwrap(), expected, "{text}");
+        assert_eq!(rust_bound_names(text, false), Ok(vec![]), "{text}");
+    }
+    for (text, expected) in [
         ("let f = &|STEP| 1;", Ok(vec!["f", "STEP"])),
         ("let f = &mut |STEP| 1;", Ok(vec!["f", "STEP"])),
         ("let f = async |STEP| 1;", Ok(vec!["f", "STEP"])),
@@ -34,7 +43,7 @@ fn rust_bindings() {
         ("if let Some(mut é) = x { let é: Foo = y; }", Ok(vec!["é"])),
         ("\"let a = b;", Err("an unclosed string")),
     ] {
-        assert_eq!(rust_bound_names(text), expected.map(|v| v.into_iter().map(String::from).collect())
+        assert_eq!(rust_bound_names(text, false), expected.map(|v| v.into_iter().map(String::from).collect())
             .map_err(String::from), "{text}");
     }
 }

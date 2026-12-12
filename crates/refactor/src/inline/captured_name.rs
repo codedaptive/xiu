@@ -3,7 +3,7 @@ use super::free_identifiers::free_identifiers;
 use super::language::Language;
 
 pub(super) fn captured_name(body: &str, args: &[String], language: Language) -> Result<Option<String>, String> {
-    let local = bound_names(body, language)?;
+    let local = bound_names(body, language, false)?;
     if local.is_empty() {
         return Ok(None);
     }

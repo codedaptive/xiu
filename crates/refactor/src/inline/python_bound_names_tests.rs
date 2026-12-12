@@ -3,6 +3,17 @@ use super::python_bound_names::python_bound_names;
 #[test]
 fn python_bindings() {
     for (text, expected) in [
+        ("max = 10", vec!["max"]),
+        ("from m import max", vec!["max"]),
+        ("def max(): pass", vec!["max"]),
+        ("class C: pass", vec!["C"]),
+    ] {
+        assert_eq!(python_bound_names(text, true).unwrap(), expected, "{text}");
+        assert_eq!(python_bound_names(text, false), Ok(vec![]), "{text}");
+    }
+    for (text, expected) in [
+        ("with f() as (x, y):", Ok(vec!["x", "y"])),
+        ("    x: T", Ok(vec!["x"])),
         ("def g(): STEP = 2", Ok(vec!["STEP"])),
         ("def g(y: int): x = 1; STEP = 2; return inc(y)", Ok(vec!["y", "x", "STEP"])),
         ("class C: STEP = 2", Ok(vec!["STEP"])),
@@ -28,7 +39,7 @@ fn python_bindings() {
         ("    a == b", Ok(vec![])),
         ("'unclosed", Err("an unclosed string")),
     ] {
-        assert_eq!(python_bound_names(text), expected.map(|v| v.into_iter().map(String::from).collect())
+        assert_eq!(python_bound_names(text, false), expected.map(|v| v.into_iter().map(String::from).collect())
             .map_err(String::from), "{text}");
     }
 }

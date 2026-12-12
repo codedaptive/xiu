@@ -7,6 +7,6 @@ fn dispatches_by_language() {
         ("let x = 1; let x = 2;", Language::Rust, vec!["x"]),
         ("lambda x: x + y", Language::Python, vec!["x"]),
     ] {
-        assert_eq!(bound_names(text, language).unwrap(), expected, "{text}");
+        assert_eq!(bound_names(text, language, false).unwrap(), expected, "{text}");
     }
 }

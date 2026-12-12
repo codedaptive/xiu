@@ -37,7 +37,7 @@ pub(super) fn rewrite_inline_file(
     };
     let binds = std::cell::LazyCell::new(|| {
         std::str::from_utf8(&file.content).map_err(|_| String::from("invalid UTF-8"))
-            .and_then(|text| bound_names(text, language))
+            .and_then(|text| bound_names(text, language, !is_definition_file))
     });
     for call in calls {
         let line = line_of(&file.content, call.start_byte);

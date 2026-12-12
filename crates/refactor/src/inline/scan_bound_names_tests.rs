@@ -8,7 +8,7 @@ fn scan_rows() {
         (Python, "'text' + obj.x + name # hidden", Ok(vec!["obj", "name"])),
         (Python, "'open", Err("an unclosed string".to_owned())),
     ] {
-        let result = scan(input, language, |_, marks, _| marks.fill(true));
+        let result = scan(input, language, false, |_, _, marks, _| marks.fill(true));
         assert_eq!(result, expected.map(|ids| ids.into_iter().map(str::to_owned).collect()), "{input}");
     }
 }

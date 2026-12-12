@@ -2,13 +2,13 @@ use super::language::Language;
 use super::skip_literal::skip_literal;
 use std::collections::HashSet;
 
-type MarkBindings = fn(&[(&str, usize)], &mut [bool], &mut [bool]);
+type MarkBindings = fn(bool, &[(&str, usize)], &mut [bool], &mut [bool]);
 
-pub(super) fn scan(text: &str, language: Language, mark: MarkBindings) -> Result<Vec<String>, String> {
+pub(super) fn scan(text: &str, language: Language, module_items: bool, mark: MarkBindings) -> Result<Vec<String>, String> {
     let tokens = tokenize(text, language)?;
     let mut bound = vec![false; tokens.len()];
     let mut explicit = vec![false; tokens.len()];
-    mark(&tokens, &mut bound, &mut explicit);
+    mark(module_items, &tokens, &mut bound, &mut explicit);
     let mut seen = HashSet::new();
     let mut names = Vec::new();
     for (i, &(name, _)) in tokens.iter().enumerate() {

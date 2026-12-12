@@ -4,14 +4,14 @@ use super::scan_bound_names::scan;
 
 type Token<'a> = (&'a str, usize);
 
-pub(super) fn rust_bound_names(text: &str) -> Result<Vec<String>, String> {
-    scan(text, Language::Rust, bindings)
+pub(super) fn rust_bound_names(text: &str, module_items: bool) -> Result<Vec<String>, String> {
+    scan(text, Language::Rust, module_items, bindings)
 }
 
-fn bindings(tokens: &[Token], bound: &mut [bool], explicit: &mut [bool]) {
+fn bindings(module_items: bool, tokens: &[Token], bound: &mut [bool], explicit: &mut [bool]) {
     for (i, &(word, depth)) in tokens.iter().enumerate() {
         let start = i + 1;
-        if depth > 0 {
+        if module_items || depth > 0 {
             item(tokens, explicit, i);
         }
         match word {
