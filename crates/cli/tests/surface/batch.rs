@@ -37,6 +37,55 @@ fn batch_edit_symbol_with_edit_file() {
     assert_eq!(fs::read_to_string(s.repo.join("lib.rs")).unwrap(), AFTER);
 }
 
+#[cfg(unix)]
+fn batch_edit_outside_walls_unreadable(dry_run: bool) {
+    use super::edit::{found, BEFORE, NEW, OLD};
+    use std::os::unix::fs::PermissionsExt;
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    fs::write(s.repo.join("inside/a.txt"), b"old\n").unwrap();
+    let file = s.repo.join("lib.rs");
+    fs::write(&file, BEFORE).unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read(&file).is_ok() {
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        eprintln!("skipped: the unreadable file is readable anyway (running as root)");
+        return;
+    }
+    let items = json!([
+        {"op":"edit_file", "path":"inside/a.txt", "old_string":"old", "new_string":"new"},
+        {"op":"edit", "symbol":"lib.rs::f", "old_source":OLD, "new_source":NEW}
+    ]).to_string();
+    let mut command = s.command();
+    s.fake_ting(&mut command, r#"{"parses":true}"#);
+    command.env("CODETEAM_ZONE_WALLS", "inside").env("TING_SYMBOL", found());
+    command.args(["--json", "batch", "--items", &items]);
+    if dry_run { command.arg("--dry-run"); }
+    let output = command.output().unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+    let text = answer(&output, 1, "refused", "batch edit outside walls");
+    let result: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(result["reason"], "item 1: lib.rs: outside the zone walls: lib.rs");
+    assert_eq!(fs::read(&file).unwrap(), BEFORE.as_bytes());
+    assert_eq!(fs::read(s.repo.join("inside/a.txt")).unwrap(), b"old\n");
+    let records = s.repo.join(".xiu/batches");
+    if records.exists() {
+        assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")));
+    }
+}
+
+#[cfg(unix)]
+macro_rules! batch_edit_outside_walls_rows {
+    ($($name:ident => $dry_run:literal),* $(,)?) => {
+        $(#[test] fn $name() { batch_edit_outside_walls_unreadable($dry_run); })*
+    };
+}
+#[cfg(unix)]
+batch_edit_outside_walls_rows! {
+    batch_edit_outside_walls_unreadable_write => false,
+    batch_edit_outside_walls_unreadable_dry_run => true,
+}
+
 fn good_items() -> String {
     json!([
         {"op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new"},

@@ -72,3 +72,43 @@ edit_rows! {
     edit_ambiguous_text => "ambiguous_text",
     edit_parse_failure => "parse",
 }
+
+#[cfg(unix)]
+fn edit_outside_walls_unreadable(dry_run: bool) {
+    use std::os::unix::fs::PermissionsExt;
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    let file = s.repo.join("lib.rs");
+    fs::write(&file, BEFORE).unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read(&file).is_ok() {
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        eprintln!("skipped: the unreadable file is readable anyway (running as root)");
+        return;
+    }
+    let mut command = s.command();
+    s.fake_ting(&mut command, r#"{"parses":true}"#);
+    command.env("CODETEAM_ZONE_WALLS", "inside").env("TING_SYMBOL", found());
+    command.args(["--json", "edit", "lib.rs::f", "--old-source", OLD, "--new-source", NEW]);
+    if dry_run { command.arg("--dry-run"); }
+    let output = command.output().unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(1), "stdout: {text}; stderr: {}", String::from_utf8_lossy(&output.stderr));
+    let answer: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(answer["outcome"], "refused");
+    assert_eq!(answer["reason"], "lib.rs: outside the zone walls: lib.rs");
+    assert_eq!(fs::read(&file).unwrap(), BEFORE.as_bytes());
+}
+
+#[cfg(unix)]
+macro_rules! edit_outside_walls_rows {
+    ($($name:ident => $dry_run:literal),* $(,)?) => {
+        $(#[test] fn $name() { edit_outside_walls_unreadable($dry_run); })*
+    };
+}
+#[cfg(unix)]
+edit_outside_walls_rows! {
+    edit_outside_walls_unreadable_write => false,
+    edit_outside_walls_unreadable_dry_run => true,
+}
