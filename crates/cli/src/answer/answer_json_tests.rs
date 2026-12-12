@@ -1,6 +1,6 @@
 use super::{answer_json, Answer, FileChange, Kept, Outcome, Recovered};
 use crate::args::Verb;
-use edits::LinesChanged;
+use edits::{Candidate, LinesChanged};
 use files::Eol;
 use serde_json::json;
 
@@ -51,7 +51,10 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
         ],
         batch_id: Some("b1".to_string()),
         reason: Some("why".to_string()),
-        candidates: vec!["a.rs::f".to_string(), "b.rs::f".to_string()],
+        candidates: vec![
+            Candidate { id: "a.rs::f".into(), file: "a.rs".into(), start_line: 19 },
+            Candidate { id: "a.rs::f".into(), file: "a.rs".into(), start_line: 3 },
+        ],
         recovered: vec![
             Recovered { batch_id: "old".to_string(), planned: false },
             Recovered { batch_id: "older".to_string(), planned: true },
@@ -79,7 +82,11 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
                     {"path": "b.rs", "lines_changed": []},
                     {"path": "c.txt", "new_hash": "h2", "lines_changed": [1, 1], "eol": "crlf"}
                 ],
-                "batch_id": "b1", "reason": "why", "candidates": ["a.rs::f", "b.rs::f"],
+                "batch_id": "b1", "reason": "why",
+                "candidates": [
+                    {"id": "a.rs::f", "file": "a.rs", "start_line": 19},
+                    {"id": "a.rs::f", "file": "a.rs", "start_line": 3}
+                ],
                 "recovered": [
                     {"batch_id": "old", "action": "undone"},
                     {"batch_id": "older", "action": "would be undone"}

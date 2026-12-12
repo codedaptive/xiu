@@ -49,13 +49,6 @@ pub fn run_batch(
     answer
 }
 
-/// Every item's paths are checked first (pass 1: root, walls and `kept`, then Ting for `edit` items), before any
-/// batch record is read. Then a repeat is recognised by asking the files crate about the batch id with no items: it
-/// reads only the batch's own record and the files it names, and the items could not be planned again anyway, since
-/// the first run changed the files they name. A repeat's files are the done record's changes
-/// (`files::done_changes_within`), every path the record names held to the root and the walls.
-/// Anything else is planned in item order (pass 2: what is at each target checked within `walls` before it is read),
-/// then written as one (only checked under `dry_run`).
 fn write_batch(
     dry_run: bool,
     repo: &Path,
@@ -73,7 +66,7 @@ fn write_batch(
         let files = done.iter().map(file_change_from_record).collect();
         return Ok((PlannedBatch { files, ..PlannedBatch::default() }, repeat));
     }
-    let planned = plan_batch_items(repo, walls, checked, ting)?;
+    let planned = plan_batch_items(repo, walls, kept, checked, ting)?;
     let written = if dry_run {
         files::plan_batch_within(repo, walls, canonical, &planned.items)
     } else {

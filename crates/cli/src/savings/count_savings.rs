@@ -9,22 +9,8 @@ use super::{
     utc_timestamp, Savings, SavingsConfig,
 };
 use crate::answer::{Answer, Outcome};
+use crate::args::Verb;
 
-/// Counts the tokens an answer saved against reading the files it changed, and logs the count.
-///
-/// Every call is counted and logged, one line each; returns the numbers and whether the line is switched on
-/// (`line_switched_on`). Only a written answer that is not `repeated` credits files: an answer that wrote nothing
-/// (a dry run, a refusal, a repeated batch, a stale or unavailable answer, a failure) logs no files and a baseline
-/// of 0, so it saves 0. The session is a plain
-/// `CODETEAM_SESSION`, else empty. Within a named session each changed file is credited once, keyed by its absolute
-/// path, as found in the lines of `savings.jsonl.1` and `savings.jsonl`; with an empty session the log is not read
-/// and every changed file is credited (at most 8 a call). A call whose changed files were all credited before is
-/// still counted and logged, with no files and a baseline of 0, so it saves 0. The baseline is each credited file's
-/// size before the write (its `old_chars`); no changed file is read. A file the call created (no `old_hash`) counts
-/// 0 but is still credited. A config file that is there but cannot be read or parsed is reported through `warn` and
-/// leaves `savings_line` unset. The log is never written through a link found at its path beforehand (see
-/// `append_savings_log` for the open), is rolled over to one older file at 16 MiB, and a failure to write it is
-/// silent.
 pub fn count_savings(
     answer: &Answer,
     output_chars: u64,
@@ -36,7 +22,7 @@ pub fn count_savings(
     let session_value = env("CODETEAM_SESSION");
     let plain = plain_session(session_value.as_deref());
     let session = plain.unwrap_or_default();
-    let candidates: Vec<String> = if answer.outcome == Outcome::Written && !answer.repeated {
+    let candidates: Vec<String> = if answer.outcome == Outcome::Written && !answer.repeated && answer.verb != Verb::Undo {
         answer.files.iter().map(|file| repo.join(&file.path).to_string_lossy().into_owned()).collect()
     } else {
         Vec::new()

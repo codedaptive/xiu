@@ -42,6 +42,13 @@ fn usage(message: &str) -> Result<CheckedCall, String> {
 fn check_call_reads_every_command_or_names_the_usage_error() {
     let edit_file = json!({"path":"a.txt", "old_string":"old", "new_string":"new"});
     let edit_item = json!({"items":[{"op":"edit", "symbol":"lib.rs::f", "old_source":"a", "new_source":"b"}]});
+    let batch_edit = BatchItemRequest::Edit(edits::EditSymbolRequest {
+        symbol: "lib.rs::f".into(),
+        old_source: "a".into(),
+        new_source: "b".into(),
+        base_hash: None,
+        dry_run: false,
+    });
     let rows = [
         (
             "edit-file read, dry_run carried",
@@ -74,9 +81,9 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
             "batch edit item, Ting answers",
             call(Verb::Batch, false, edit_item.clone()),
             true,
-            Ok(CheckedCall::Batch(vec![BatchItemRequest::Edit])),
+            Ok(CheckedCall::Batch(vec![batch_edit.clone()])),
         ),
-        ("batch edit item, no Ting", call(Verb::Batch, false, edit_item), false, Ok(CheckedCall::Batch(vec![BatchItemRequest::Edit]))),
+        ("batch edit item, no Ting", call(Verb::Batch, false, edit_item), false, Ok(CheckedCall::Batch(vec![batch_edit]))),
         (
             "batch read",
             call(Verb::Batch, false, json!({"items":[{"op":"delete_file", "path":"a.txt"}]})),
@@ -89,7 +96,24 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
         ("move, no Ting", call(Verb::Move, false, json!({})), false, Ok(CheckedCall::Unavailable)),
         ("inline, no Ting", call(Verb::Inline, false, json!({})), false, Ok(CheckedCall::Unavailable)),
         ("delete, no Ting", call(Verb::Delete, false, json!({})), false, Ok(CheckedCall::Unavailable)),
-        ("edit, Ting answers", call(Verb::Edit, false, json!({})), true, usage("`edit` is not in this build yet")),
+        (
+            "edit, Ting answers",
+            call(Verb::Edit, true, json!({"symbol":"lib.rs::f", "old_source":"a", "new_source":"b"})),
+            true,
+            Ok(CheckedCall::Edit(edits::EditSymbolRequest {
+                symbol: "lib.rs::f".into(),
+                old_source: "a".into(),
+                new_source: "b".into(),
+                base_hash: None,
+                dry_run: true,
+            })),
+        ),
+        (
+            "edit base_hash absent",
+            call(Verb::Edit, false, json!({"symbol":"f", "old_source":"a", "new_source":"b", "base_hash":"absent"})),
+            true,
+            usage("base_hash absent is only for write; this command takes the file's hash"),
+        ),
         ("rename, Ting answers", call(Verb::Rename, false, json!({})), true, usage("`rename` is not in this build yet")),
         ("move, Ting answers", call(Verb::Move, false, json!({})), true, usage("`move` is not in this build yet")),
         ("inline, Ting answers", call(Verb::Inline, false, json!({})), true, usage("`inline` is not in this build yet")),

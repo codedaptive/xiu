@@ -1,6 +1,34 @@
+#[cfg(unix)]
+use super::edit::{found, BEFORE, NEW, OLD};
 use super::support::{entries, field, Scratch};
 use std::io::Write;
 use std::process::Stdio;
+
+#[cfg(unix)]
+#[test]
+fn tools_call_edit() {
+    let scratch = Scratch::new();
+    std::fs::write(scratch.repo.join("lib.rs"), BEFORE).unwrap();
+    let mut command = scratch.command();
+    scratch.fake_ting(&mut command, r#"{"parses":true}"#);
+    let mut child = command.env("TING_SYMBOL", found())
+        .arg("--repo").arg(&scratch.repo).args(["serve", "--mcp"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().unwrap();
+    let mut input = child.stdin.take().unwrap();
+    writeln!(input, "{}", serde_json::json!({"jsonrpc":"2.0", "id":1, "method":"initialize", "params":{"protocolVersion":"2025-06-18", "capabilities":{}, "clientInfo":{"name":"test", "version":"1"}}})).unwrap();
+    writeln!(input, "{}", serde_json::json!({"jsonrpc":"2.0", "method":"notifications/initialized"})).unwrap();
+    writeln!(input, "{}", serde_json::json!({"jsonrpc":"2.0", "id":2, "method":"tools/call", "params":{"name":"xiu_edit", "arguments":{"symbol":"lib.rs::f", "old_source":OLD, "new_source":NEW}}})).unwrap();
+    drop(input);
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let replies: Vec<serde_json::Value> = std::str::from_utf8(&output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    let answer = &replies.iter().find(|reply| reply["id"] == 2).unwrap()["result"]["structuredContent"];
+    assert_eq!(answer["outcome"], "written");
+    assert_eq!(answer["files"][0]["path"], "lib.rs");
+    assert_eq!(std::fs::read(scratch.repo.join("lib.rs")).unwrap(), b"// before\npub fn f() { 1; }\n\npub fn g() {}\n");
+}
 
 #[test]
 fn tools_list_and_call() {

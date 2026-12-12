@@ -1,5 +1,7 @@
 mod batch;
 mod commit_planned;
+#[cfg(unix)]
+mod edit;
 mod kept_records;
 mod missing_hash;
 #[path = "file_verbs.rs"]
