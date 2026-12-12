@@ -298,7 +298,11 @@ For the batch id see line 91. `already_done` is true when nothing needed changin
 - a path whose hash is not `old_hash` is `Stale`;
 - a Move or Delete of an absent path is `Stale`, or `Missing` when its `old_hash` is `None`;
 - a Move onto an existing path is `Exists`;
+- a Write onto a folder is `Refused` with `is a folder`;
 - a path named twice in the batch is `Refused`.
+
+A disk failure reading an item's old content or checking a Move destination names the item's path or destination as
+given, rather than the resolved location.
 
 It then writes the record `.xiu/batches/<batch_id>.json` as `pending` (`.xiu/.gitignore` holds `*`), writes each item
 atomically, and sets the record to `done`. The done record is kept as the undo receipt. When an item fails,
@@ -454,14 +458,27 @@ Both `edit-file` and `edit` reject `absent` on input with a message that it is o
 
 `Stale` answers with exit 4 and `Refused` with exit 1.
 
-For `check_base_hash`, `current_hash` is `None` when the file is missing. The decisions are in the table in `crates/edits/SPEC.md`, section
-The hash guard.
+`check_base_hash` treats a hash as opaque text, without checking that it is hex. `current_hash` is `None` when the
+file is missing. The decisions are:
+
+| `base_hash` | File | Decision |
+|---|---|---|
+| none | any | proceed |
+| matching hash | exists | proceed |
+| differing hash | exists | stale (4) |
+| hash | missing | stale (4) |
+| `absent` | missing | proceed |
+| `absent` | exists | refused (1) |
+
+Each refusal or stale decision carries a one-sentence reason.
 
 ### Reading, planning and applying a file change
 
 `plan_edit_file` and `plan_write` work out the change on the bytes `files::read_current` returned (`current`) and write nothing. `path` is the
-repo-relative path as the answer names it. They check the hash guard first, then follow [Writing](#writing), lines 97–98. When the check was not run, its note goes in `PlannedWrite.note`. The rules are in `crates/edits/SPEC.md`,
-section Reading, planning and applying.
+repo-relative path as the answer names it. They check the hash guard first, then follow [Writing](#writing), lines 97–98.
+`plan_edit_file` refuses a missing or non-UTF-8 file. `plan_write` over a non-UTF-8 file or a file with no line break
+writes the content as given. Both put text in the file's own line ending and parse-check the new bytes, including on dry
+runs. When the check was not run, its note goes in `PlannedWrite.note`.
 
 `PlannedWrite` is a change worked out and not yet written: the `FileEntry` for the file, the whole new bytes, whether the write must
 create the file (`write` with base_hash `absent`), and the parse check's note when the check was not run. `old_chars`
@@ -511,8 +528,16 @@ boundaries or does not start on `start_line` (`SpanMismatch`), or its text diffe
 `plan_edit_symbol_within` resolves the symbol through Ting (A1), then resolves its file against the root and the optional
 walls, following links, before reading it or asking for a parse check. `plan_edit_symbol` uses the same steps without
 walls. The planner checks `base_hash` and then Ting's hash against the file, and plans the splice in the file's own line
-endings, parse-checked. It writes nothing; `apply_within` writes. The rules are in
-`crates/edits/SPEC.md`, section Planning an `edit`.
+endings, parse-checked. It writes nothing; `apply_within` writes.
+
+A path refusal, including a dangling link, is an `Answer` with outcome refused; other resolution errors are `Disk`.
+The resolved file is read with `files::read_current`; a disk read error names the repository-relative symbol path.
+After the caller's hash check, a missing file or a mismatch with Ting's hash is stale; non-UTF-8 text is refused.
+The parse check's line is 1-based and its column is counted from 0 in UTF-16 units.
+
+Ting's A1 answers map as follows: an ambiguous name is refused with a count and candidates in Ting's order, including
+duplicate ids; not found is refused with Ting's message; an index behind the file is stale; `OutsideRepo` is refused;
+other Ting errors are unavailable. Candidates have `id`, `file` and `start_line`.
 
 Why `plan_edit_symbol` wrote nothing. `Answer`: `outcome` is `Refused` (exit 1), `Stale` (exit 4) or `Unavailable`
 (exit 3), `reason` is the one-sentence reason, and `candidates` lists the symbols a name matched when it matched more
