@@ -76,7 +76,7 @@ fn run_command(
         return usage(stderr, &format!("unknown command `{word}`"));
     };
     let mut answer = match read_verb_args(verb, &line.rest)
-        .and_then(|call| answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing))
+        .and_then(|call| answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing))
     {
         Ok(answer) => answer,
         Err(error) => return usage(stderr, &error.message),
@@ -102,7 +102,7 @@ fn serve(
             let since = call.args.get("since").and_then(Value::as_str);
             return read_savings_stats(env, now_secs, since).map_err(|message| UsageError { message });
         }
-        let mut answer = answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing)?;
+        let mut answer = answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing)?;
         settle_savings(&mut answer, true, &settings.repo, env, now_secs, &mut warn);
         Ok(answer_json(&answer))
     };

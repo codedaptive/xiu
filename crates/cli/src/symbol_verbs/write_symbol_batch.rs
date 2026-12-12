@@ -5,7 +5,7 @@ use edits::{tell_ting, LinesChanged, TingClient};
 use files::{BatchItem, Eol};
 use std::path::Path;
 
-type Write = (String, String, u64, Vec<u8>, LinesChanged, Eol);
+type Write = (String, Option<String>, u64, Vec<u8>, LinesChanged, Eol);
 
 pub fn write_symbol_batch(
     verb: Verb,
@@ -22,10 +22,10 @@ pub fn write_symbol_batch(
     for (path, hash, old_chars, bytes, lines_changed, eol) in writes {
         notes.extend(super::parse_note(verb, ting, repo, &path, &bytes)?);
         changes.push(FileChange {
-            path: path.clone(), old_hash: Some(hash.clone()), old_chars, lines_changed,
+            path: path.clone(), old_hash: hash.clone(), old_chars, lines_changed,
             new_hash: Some(files::hash_bytes(&bytes)), eol: Some(eol),
         });
-        items.push(BatchItem::Write { path: path.into(), old_hash: Some(hash), bytes });
+        items.push(BatchItem::Write { path: path.into(), old_hash: hash, bytes });
     }
     let stop = |e| Box::new(files_error_answer(verb, e));
     let outcome = if dry_run {

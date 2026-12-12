@@ -11,7 +11,7 @@ pub fn call_paths(checked: &CheckedCall, undo: Option<&files::BatchOutcome>) -> 
             .flat_map(|file| std::iter::once(&file.path).chain(&file.destination))
             .map(|path| slashed_path(path))
             .collect(),
-        CheckedCall::Edit(_) | CheckedCall::Rename(_) | CheckedCall::Delete(_)
+        CheckedCall::Edit(_) | CheckedCall::Rename(_) | CheckedCall::Move(_) | CheckedCall::Delete(_)
         | CheckedCall::Batch(_) | CheckedCall::Unavailable => Vec::new(),
     }
 }
