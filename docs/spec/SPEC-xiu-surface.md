@@ -597,6 +597,9 @@ the language gate below, `Refused` for everything else.
     discarded.
 
   Anything else is refused as not one statement or expression: a `let`, an assignment, a loop, several statements.
+  A body holding a form that binds a name is refused in this build, though it is one expression: a closure, a
+  `match`, an `if let`, a lambda, a comprehension or a walrus (`:=`). Inlining one would need the substitution to
+  skip the names it binds.
 - **The call's arguments** run from the `(` after the name to its matching `)`, across lines if need be. They split at
   top-level commas, outside brackets and outside string and character literals. A comment, a macro or an unbalanced
   form among them is refused, and so is an argument holding another call of the same function.
@@ -627,8 +630,8 @@ the language gate below, `Refused` for everything else.
   - a name the body reads, other than its parameters, that the calling code binds where the call stands (a local, a
     parameter of the calling function, a closure, lambda or loop variable) is refused, since the body would read the
     caller's;
-  - an argument naming something the body binds itself (a closure or lambda parameter, a comprehension or loop
-    variable, a pattern) is refused, since the body would capture it.
+  - an argument naming something the body binds itself is refused, since the body would capture it. While binding
+    forms are refused (see "The body"), this holds only for what a nested function body binds.
 
   Where refactor cannot tell, it refuses.
 - **Unverified call sites** are listed in `unverified` and never changed, as for rename.
@@ -836,7 +839,9 @@ applies answers, in this order, for `edit` and a batch `edit` item alike:
 `rename` and `delete` use Ting's part B and the refactor crate; their answers and batch records are described under
 [Rename and delete](#rename-and-delete). They exit 3 when Ting does not answer the part they need.
 
-`move` and `inline` exit 3 when Ting does not answer their part. When it does, they exit 2 with "not in this build yet".
+`move` uses Ting's parts B and C and the refactor crate; its answer and batch record are described under
+[Move](#move). It exits 3 when Ting does not answer a part it needs. `inline` exits 3 when Ting does not answer
+its part; when it does, `inline` exits 2 with "not in this build yet".
 
 ### Batch, undo and recovery
 
@@ -944,13 +949,19 @@ Ting is told of each path (A4).
   - a target that already binds the symbol's name, by a declaration (A2) or an import (C2);
   - a verified use written with a path, such as `a::b::name` or `m.name`: this build rewrites imports, not paths;
   - a name the moved text uses that is a top-level item of the source file (A2), other than the symbol itself;
+  - a target whose extension is another language than the source's (see "A file's language"), checked after A1
+    and before Ting is asked anything more;
   - in Rust, a symbol that is not `pub` or `pub(crate)` and has a place outside the target file, since the move
-    would hide it from that place;
+    would hide it from that place. A name-only place counts;
   - a header line with a relative path (`super::`, `self::` or a leading `::`, or Python's `from .`);
   - a header line that binds a name the existing target already binds to something else
-    (`a different item of the same name`).
+    (`a different item of the same name`), or that binds only part of what the target already imports from it, since
+    the target would then bind a name twice;
+  - a glob import at the top level of the source file, since the moved text may use a name it brings in. An indented
+    glob, such as one inside `mod tests`, is not read.
 - **Exit codes.**
-  - `ImportRefusal` and `TargetRefusal` answer exit 1 with their `Display` text.
+  - `ImportRefusal` and `TargetRefusal` answer exit 1 with `<path>: <Display text>`, the path naming the file the
+    refusal came from.
   - Any `UnsupportedLanguage` refusal, and C1's `Unsupported`, answer exit 3 (A23).
   - A C1 or C2 `NotFound` answers exit 1 with Ting's message.
   - A per-file stale answer answers exit 4 (see "Answers" in "Zone promises: ting").
