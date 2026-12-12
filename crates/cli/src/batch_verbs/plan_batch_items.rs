@@ -39,10 +39,10 @@ fn plan_item(
                 answer.reason = answer.reason.take().map(|reason| format!("item {index}: {reason}"));
                 answer
             };
-            let plan = edits::plan_edit_symbol_within(repo, walls, request, ting)
-                .map_err(|refusal| named(Box::new(edit_refusal_answer(Verb::Batch, refusal))))?;
-            check_edit_target(Verb::Batch, repo, walls, kept, &plan.entry.path).map_err(named)?;
-            plan
+            let refused = |refusal| named(Box::new(edit_refusal_answer(Verb::Batch, refusal)));
+            let resolved = edits::resolve_edit_symbol(repo, request, ting).map_err(refused)?;
+            check_edit_target(Verb::Batch, repo, walls, kept, resolved.path()).map_err(named)?;
+            edits::plan_resolved_edit_symbol(repo, walls, request, &resolved, ting).map_err(refused)?
         }
         CheckedKind::EditFile(request) => {
             files::check_target(repo, walls, Path::new(&path), TargetOp::Write).map_err(disk)?;
