@@ -20,3 +20,7 @@ mod a7_batch_kill_recovery;
 mod a8_undo;
 mod a9_exit_codes;
 mod a9_tokens_saved;
+mod a10_edit_symbol;
+mod a11_edit_parse_failure;
+mod a12_edit_ambiguous;
+mod a13_ting_after_edit;

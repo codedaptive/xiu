@@ -71,11 +71,18 @@ impl Scratch {
 }
 
 impl Drop for Scratch {
-    // An item may make a folder read-only to force a write failure; removal needs write permission on every
-    // folder, so it is given back first. Errors are ignored: cleanup must not turn a result into a panic.
     fn drop(&mut self) {
+        let problems = super::stop_scratch_server::stop_scratch_server(&self.home);
         make_writable(&self.base);
         let _ = fs::remove_dir_all(&self.base);
+        if problems.is_empty() {
+            return;
+        }
+        let message = format!("Scratch teardown failed for {}:\n{}", self.base.display(), problems.join("\n"));
+        eprintln!("{message}");
+        if !std::thread::panicking() {
+            panic!("{message}");
+        }
     }
 }
 

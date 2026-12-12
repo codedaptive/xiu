@@ -11,8 +11,11 @@ mod json_parser;
 mod parse;
 mod run;
 mod scratch;
+mod scratch_env;
 mod sha256;
 mod snapshot;
+mod stop_scratch_server;
+mod ting_index;
 
 pub use call::Call;
 pub use ccxiu::ccxiu;
@@ -24,3 +27,4 @@ pub use run::Run;
 pub use scratch::Scratch;
 pub use sha256::sha256_hex;
 pub use snapshot::snapshot;
+pub use ting_index::TingIndex;
