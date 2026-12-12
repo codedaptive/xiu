@@ -1,6 +1,3 @@
-//! The report line for one acceptance item: held for the length of the item's test, it writes the verdict when
-//! dropped, so a panicking item still reports FAIL.
-
 use super::binary::binary;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -9,19 +6,33 @@ use std::path::Path;
 pub struct Item {
     id: &'static str,
     title: &'static str,
+    ting: bool,
 }
 
 impl Item {
     pub fn new(id: &'static str, title: &'static str) -> Item {
-        Item { id, title }
+        Item { id, title, ting: false }
+    }
+
+    pub fn with_ting(id: &'static str, title: &'static str) -> Item {
+        Item { id, title, ting: true }
+    }
+
+    pub fn runs(&self) -> bool {
+        binary().is_some() && (!self.ting || ting_on_path())
     }
 }
 
+fn ting_on_path() -> bool {
+    let Some(path) = std::env::var_os("PATH") else { return false };
+    std::env::split_paths(&path).any(|dir| {
+        dir.join("ccting").is_file() || (cfg!(windows) && dir.join("ccting.exe").is_file())
+    })
+}
+
 impl Drop for Item {
-    // With ACCEPT_REPORT unset or empty nothing is written. Write errors are ignored: a report that cannot be
-    // written must not panic during an unwind, which would abort and hide the test's own result.
     fn drop(&mut self) {
-        let verdict = if binary().is_none() {
+        let verdict = if !self.runs() {
             "not run"
         } else if std::thread::panicking() {
             "FAIL"

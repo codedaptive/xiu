@@ -64,21 +64,11 @@ impl<'a> Call<'a> {
 
         let mut cmd = Command::new(bin);
         cmd.args(&argv).current_dir(self.scratch.repo());
-        // Zone walls would refuse scratch writes; a session switches the savings line on, but recording happens either way.
-        // Remove the line switch and batch stop hook as well as the session's Code Chi variables.
         for key in ["CODETEAM_SESSION", "CCXIU_TOKENS_SAVED", "CODETEAM_ZONE_WALLS", "CODECHI_REPO", "CODECHI_FORMAT", "XIU_TEST_STOP_AFTER"] {
             cmd.env_remove(key);
         }
-        // Never the user's real configuration or state: home and the XDG folders point into the scratch home.
-        let home = self.scratch.home();
-        for key in ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"] {
-            cmd.env(key, home);
-        }
-        cmd.env("XDG_CONFIG_HOME", home.join(".config"))
-            .env("XDG_STATE_HOME", home.join(".local/state"))
-            .env("XDG_DATA_HOME", home.join(".local/share"))
-            .env("XDG_CACHE_HOME", home.join(".cache"))
-            .env("CODECHI_NO_COLOR", "1");
+        super::scratch_env::scratch_env(&mut cmd, self.scratch.home());
+        cmd.env("CODECHI_NO_COLOR", "1");
         cmd.envs(self.env);
 
         let out = cmd.output().unwrap_or_else(|e| panic!("run {bin}: {e}"));
