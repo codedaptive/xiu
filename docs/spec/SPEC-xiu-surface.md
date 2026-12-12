@@ -207,8 +207,8 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
 
 ### Hash
 
-For `hash_bytes` see line 7. `hash_file` hashes what `read_current` returns; a missing path is
-`Missing`. `link_hash` is the hash a caller passes as `old_hash` to delete or move a symlink: see [Paths, links and folders](#paths-links-and-folders), line 107. No prefix is added to file hashes, so a regular file whose bytes
+For `hash_bytes` see line 7. `hash_file(path)` hashes the bytes at `path` as they are now, a link followed. Nothing
+there, a link whose target is gone included, is `Missing`; any other read failure is `Disk` with action "read". `link_hash` is the hash a caller passes as `old_hash` to delete or move a symlink: see [Paths, links and folders](#paths-links-and-folders), line 107. No prefix is added to file hashes, so a regular file whose bytes
 are `link:` and that text has the same hash.
 
 ### Reads
@@ -217,9 +217,8 @@ are `link:` and that text has the same hash.
 there. A link is followed, and one whose target is gone reads `None`. A `path` that is empty, absolute, names the root
 itself or has a `..` part is `Refused`, as in [Paths as given](#paths-links-and-folders) (line 103), and nothing is read. Any other read
 failure, a folder for one, is `Disk` with action "read", naming `path` as the caller gave it, never the joined
-absolute path. It does not check the root or the walls: a caller does that first (line 104).
-
-`read_current(path)` is the same read on an absolute path, with its errors naming that path.
+absolute path. It does not check the root or the walls: a caller does that first (line 104). It is the only read
+files offers another zone.
 
 ### Writes
 
@@ -444,7 +443,7 @@ or record is left unchanged, and records recovery undid before the refusal stay 
 are clamped to the text. An empty text gives `LinesChanged(None)`.
 
 `FileEntry` is one file's entry in the answer's `files` (the answer itself is cli's). Every key is always in the JSON; `None` is null.
-The type does not force `new_hash` to be set; `plan_edit_file`, `plan_write` and `plan_edit_symbol` set it in the entry
+The type does not force `new_hash` to be set; `plan_edit_file`, `plan_write` and the symbol-edit planners set it in the entry
 they plan.
 
 ### Requests
@@ -474,7 +473,7 @@ Each refusal or stale decision carries a one-sentence reason.
 
 ### Reading, planning and applying a file change
 
-`plan_edit_file` and `plan_write` work out the change on the bytes `files::read_current` returned (`current`) and write nothing. `path` is the
+`plan_edit_file` and `plan_write` work out the change on the bytes `files::read_current_at` returned (`current`) and write nothing. `path` is the
 repo-relative path as the answer names it. They check the hash guard first, then follow [Writing](#writing), lines 97–98.
 `plan_edit_file` refuses a missing or non-UTF-8 file. `plan_write` over a non-UTF-8 file or a file with no line break
 writes the content as given. Both put text in the file's own line ending and parse-check the new bytes, including on dry
@@ -525,13 +524,15 @@ are in the file's own line endings. Refused when the span is outside the text (`
 boundaries or does not start on `start_line` (`SpanMismatch`), or its text differs from `old_source`
 (`OldSourceNotFound`). It does no I/O.
 
-`plan_edit_symbol_within` resolves the symbol through Ting (A1), then resolves its file against the root and the optional
-walls, following links, before reading it or asking for a parse check. `plan_edit_symbol` uses the same steps without
-walls. The planner checks `base_hash` and then Ting's hash against the file, and plans the splice in the file's own line
-endings, parse-checked. It writes nothing; `apply_within` writes.
+`resolve_edit_symbol` asks Ting for the symbol (A1) without reading its file. It returns a `ResolvedEdit` whose
+`path()` gives the symbol's file path. A caller can use that path to check kept records before planning.
+`plan_resolved_edit_symbol` resolves the file against the root and optional walls, following links, then reads it and
+plans the splice. `plan_edit_symbol_within` runs those two steps in order. The planner checks `base_hash` and then
+Ting's hash against the file, and plans the splice in the file's own line endings, parse-checked. It writes nothing;
+`apply_within` writes.
 
 A path refusal, including a dangling link, is an `Answer` with outcome refused; other resolution errors are `Disk`.
-The resolved file is read with `files::read_current`; a disk read error names the repository-relative symbol path.
+The file is read with `files::read_current_at`; a disk read error names the repository-relative symbol path.
 After the caller's hash check, a missing file or a mismatch with Ting's hash is stale; non-UTF-8 text is refused.
 The parse check's line is 1-based and its column is counted from 0 in UTF-16 units.
 
@@ -539,7 +540,7 @@ Ting's A1 answers map as follows: an ambiguous name is refused with a count and 
 duplicate ids; not found is refused with Ting's message; an index behind the file is stale; `OutsideRepo` is refused;
 other Ting errors are unavailable. Candidates have `id`, `file` and `start_line`.
 
-Why `plan_edit_symbol` wrote nothing. `Answer`: `outcome` is `Refused` (exit 1), `Stale` (exit 4) or `Unavailable`
+Why a symbol-edit planner wrote nothing. `Answer`: `outcome` is `Refused` (exit 1), `Stale` (exit 4) or `Unavailable`
 (exit 3), `reason` is the one-sentence reason, and `candidates` lists the symbols a name matched when it matched more
 than one (else it is empty). `Disk`: the file could not be read (exit 5). A `Candidate` is one matched symbol with where
 it starts; it has no `Display`. The cli renders it as in line 40.
