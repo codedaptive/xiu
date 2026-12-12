@@ -158,6 +158,16 @@ fn delete_dry_row(row: &str) {
             assert_eq!(answer["files"][2]["path"], "outside/leaf.py");
             assert!(answer["batch_id"].as_str().is_some_and(|id| !id.is_empty()));
             assert!(!answer["next"].as_str().unwrap().contains("ting catch-up"));
+            fs::remove_file(answers.join(format!("reachable-{}", SHARED_MID.replace(['/', ':'], "_")))).unwrap();
+            let mut real = s.command();
+            real.envs(command.get_envs().filter_map(|(key, value)| value.map(|value| (key, value))));
+            let real = real.args(["--json", "delete", ROOT, "--cascade", "apply"]).output().unwrap();
+            assert_eq!(real.status.code(), Some(0), "{} {}", String::from_utf8_lossy(&real.stdout), String::from_utf8_lossy(&real.stderr));
+            let real: Value = serde_json::from_slice(&real.stdout).unwrap();
+            assert_eq!(real["outcome"], "written");
+            for field in ["chain", "removed", "files", "batch_id", "reason"] {
+                assert_eq!(answer[field], real[field], "{field}");
+            }
         }
         "dry_stopped" => {
             assert_eq!(answer["removed"], json!([ROOT]));
@@ -166,10 +176,14 @@ fn delete_dry_row(row: &str) {
             assert!(reason.contains("caller.py::caller"));
         }
         "dry_walls" => {
+            assert_eq!(answer["files"], json!([]));
+            assert_eq!(answer["removed"], Value::Null);
             let reason = answer["reason"].as_str().unwrap();
             assert!(reason.contains("outside/leaf.py") && reason.contains("walls"), "{reason}");
         }
         "dry_kept" => {
+            assert_eq!(answer["files"], json!([]));
+            assert_eq!(answer["removed"], Value::Null);
             let reason = answer["reason"].as_str().unwrap();
             assert!(reason.contains(&kept.unwrap()) && reason.contains("inside/mid.py"), "{answer}");
             assert_eq!(answer["kept"][0]["paths"], json!(["held.txt"]));
