@@ -91,7 +91,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
   - The batch id is the SHA-256 of the canonical item list, so a repeat of the same batch is recognised.
   - **Which failure answers.** A batch is checked in two passes, and the first failing item in the list answers. Nothing is written either way.
     1. Before any item is planned, every item's paths are checked: against the root, the walls and any record left outside them (see "Paths, links and folders"). Each move's destination is checked too. Only when every item's paths have passed is Ting asked, if any item is an `edit`.
-    2. Then the items are planned in order. In this pass a file can be stale, missing or under a file, or its old text not found.
+    2. Then the items are planned in order. In this pass a file can be stale, missing or under a file, or its old text not found. An `edit` item's file is known only from Ting's answer, so its root, walls and kept-record checks are made here, before it is read.
 - **A run killed part-way** is finished or undone from its record on the next `ccxiu` call in that repository. That recovery is reported.
 - **`.xiu/`** is local and ignored by git. Deleting it loses only the undo records.
 - **Line endings:** text given with LF matches a CRLF file, and the reverse. What is written uses the file's own endings.
@@ -724,7 +724,12 @@ and `reason` explains the skipped check. Another folder's index is refused. If n
 joins the parse and notification notes with `; `. The next step is
 `run ccting changed <path> once Code Chi Ting answers, or let its watcher catch up`.
 
-The symbol commands on lines 13 and 16–19 exit 3 when Ting does not answer their part. When it does, they
+`edit` (line 13) asks Ting for the symbol (A1). An ambiguous name is refused with its `candidates` (line 40, exit 1).
+The symbol's file is checked against the root, then the walls (line 104), before it is read, and against kept
+records (lines 120–124) before anything is written. The edit is then planned and written as `edit-file`'s is:
+hash, old text, parse check and Ting told. `edit` exits 3 when Ting does not answer A.
+
+The symbol commands on lines 16–19 exit 3 when Ting does not answer their part. When it does, they
 exit 2 with "not in this build yet".
 
 ### Batch, undo and recovery
@@ -747,8 +752,10 @@ in [Writing](#writing), lines 92–94.
   Otherwise a `..` gives ``<path> has a `..` part; give the path from the repository root without one.``
   A dangling folder link whose text stays inside gives `<path>: is under a dangling symlink: <link>`.
   These checks apply with or without a hash.
-- `edit` items name no path. After path checks, the first such item is refused with its item prefix and
-  "not in this build yet" (1) when Ting answers A. Otherwise the batch is unavailable (3).
+- `edit` items name no path, so the first pass has none of theirs to check; when Ting does not answer A, the
+  batch is unavailable (3). In the second pass each `edit` item is planned in its place, as `edit` is: its file,
+  known from Ting's answer, is checked against the root, then the walls, before it is read, and against kept
+  records. Its refusals take the `item <n>: ` prefix, and an ambiguous name lists its `candidates` (1).
 - Planning follows the repeat check. Refusals name the path without the item prefix. A source or `edit_file`
   target under a file or at a folder is refused before reading it. No record is made. A move never replaces
   anything. Even a dangling or outward destination link gives `<dest> already exists` in pass two.
