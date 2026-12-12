@@ -1,8 +1,8 @@
 use super::{inline_error, unverified_calls};
 use crate::answer::{Answer, Outcome, Unverified};
 use crate::args::Verb;
-use crate::symbol_verbs::{incomplete_reason, lookup_refusal};
-use ting::{InlineCheckAnswer, InlineCheckLookup, ReasonKind, TingError};
+use crate::symbol_verbs::{incomplete_reason, lookup_refusal, name_only_alone};
+use ting::{InlineCheckAnswer, InlineCheckLookup, TingError};
 
 pub(super) fn inline_ting_answer(
     id: &str,
@@ -27,8 +27,7 @@ pub(super) fn inline_ting_answer(
         return Err(inline_error(Outcome::Stale, format!("{}: stale index", entry.file)));
     }
     if let Some(status) = &answer.completeness {
-        let reasons = &status.reasons;
-        if !reasons.is_empty() && reasons.iter().all(|r| r.kind == ReasonKind::NameOnly) {
+        if name_only_alone(status) {
             return Ok(answer);
         }
         if let Some(reason) = incomplete_reason(status) {
