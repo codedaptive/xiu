@@ -2,7 +2,7 @@ use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::Verb;
 use refactor::CascadeOutcome;
 
-pub(super) fn delete_answer(mut answer: Answer, result: Result<CascadeOutcome, Box<Answer>>, dry_run: bool) -> Answer {
+pub(super) fn delete_answer(mut answer: Answer, result: Result<CascadeOutcome, Box<Answer>>) -> Answer {
     match result {
         Err(mut failure) => {
             if let Some(note) = answer.reason {
@@ -28,9 +28,7 @@ pub(super) fn delete_answer(mut answer: Answer, result: Result<CascadeOutcome, B
                 None => stop,
             });
         }
-        Ok(CascadeOutcome::Removed { removed }) => {
-            answer.removed = if dry_run { vec![] } else { removed };
-        }
+        Ok(CascadeOutcome::Removed { removed }) => answer.removed = removed,
     }
     answer
 }
