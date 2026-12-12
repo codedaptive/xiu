@@ -88,6 +88,107 @@ fn delete_row(row: &str) {
     }
 }
 
+fn delete_dry_row(row: &str) {
+    const ROOT_SOURCE: &str = "def root():\n    pass\n";
+    const MID_SOURCE: &str = "def mid():\n    pass\n";
+    const SHARED_MID: &str = "inside/root.py::mid";
+    let s = Scratch::new();
+    let mut command = s.command();
+    setup(&s, &mut command);
+    let answers = s.repo.join("answers");
+    let root_content = if row == "dry" { format!("{ROOT_SOURCE}{MID_SOURCE}") } else { ROOT_SOURCE.to_string() };
+    if row == "dry" {
+        fs::write(s.repo.join("inside/root.py"), &root_content).unwrap();
+        let symbol = json!({"id":ROOT,"name":"root","kind":"function","file":"inside/root.py",
+            "start_line":1,"end_line":2,"start_byte":0,"end_byte":ROOT_SOURCE.len(),
+            "hash":files::hash_bytes(root_content.as_bytes()),"source":ROOT_SOURCE});
+        fs::write(answers.join(format!("symbol-{}", ROOT.replace(['/', ':'], "_"))), symbol.to_string()).unwrap();
+        command.env("TING_ORPHANED_BY", json!({"ids":[ROOT],"orphaned":[
+            {"id":SHARED_MID,"name":"mid","kind":"function","file":"inside/root.py","start_line":3,"end_line":4},
+            {"id":LEAF,"name":"leaf","kind":"function","file":"outside/leaf.py","start_line":1,"end_line":2}],
+            "files":[],"completeness":{"complete":true}}).to_string());
+        fs::write(answers.join(format!("reachable-{}", SHARED_MID.replace(['/', ':'], "_"))), reached(Some(ROOT), "call")).unwrap();
+    }
+    if row == "dry_stopped" {
+        fs::write(answers.join(format!("reachable-{}", MID.replace(['/', ':'], "_"))), reached(Some("caller.py::caller"), "call")).unwrap();
+    }
+    if row == "dry_walls" { command.env("CODETEAM_ZONE_WALLS", "inside"); }
+    let kept = (row == "dry_kept").then(|| {
+        command.env("CODETEAM_ZONE_WALLS", "inside:outside");
+        super::rename::pending_overlap(&s, "inside/mid.py")
+    });
+    if row == "dry_stale" {
+        command.env("TING_ORPHANED_BY", json!({"ids":[ROOT],"orphaned":[
+            {"id":MID,"name":"mid","kind":"function","file":"inside/mid.py","start_line":1,"end_line":2},
+            {"id":LEAF,"name":"leaf","kind":"function","file":"outside/leaf.py","start_line":1,"end_line":2}],
+            "files":[{"file":"inside/mid.py","hash":files::hash_bytes(MID_SOURCE.as_bytes()),"stale":true}],
+            "completeness":{"complete":true}}).to_string());
+    }
+    if row == "dry_parse" {
+        command.env("TING_ANSWER", json!({"parses":false,"errors":[{"line":1,"col":0,"message":"syntax error"}]}).to_string());
+    }
+    let batch_record = kept.as_ref().map(|id| s.repo.join(format!(".xiu/batches/{id}.json")));
+    let record_before = batch_record.as_ref().map(|path| fs::read(path).unwrap());
+    let out = command.args(["--json", "delete", ROOT, "--cascade", "apply", "--dry-run"]).output().unwrap();
+    for (file, content) in [("inside/root.py", root_content.as_str()), ("inside/mid.py", MID_SOURCE), ("outside/leaf.py", "def leaf():\n    pass\n")] {
+        assert_eq!(fs::read_to_string(s.repo.join(file)).unwrap(), content);
+    }
+    assert!(!s.repo.join("changed.log").exists());
+    let batches = s.repo.join(".xiu/batches");
+    if let Some(path) = batch_record {
+        assert_eq!(fs::read(path).unwrap(), record_before.unwrap());
+        assert_eq!(fs::read_dir(batches).unwrap().count(), 1);
+    } else {
+        assert!(!batches.exists() || fs::read_dir(batches).unwrap().next().is_none());
+    }
+    let code = match row { "dry" | "dry_stopped" => 0, "dry_stale" => 4, _ => 1 };
+    assert_eq!(out.status.code(), Some(code), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(answer["outcome"], match row { "dry" | "dry_stopped" => "planned", "dry_stale" => "stale", _ => "refused" });
+    match row {
+        "dry" => {
+            assert_eq!(answer["chain"], json!([ROOT, SHARED_MID, LEAF]));
+            assert_eq!(answer["removed"], json!([ROOT, SHARED_MID, LEAF]));
+            assert_eq!(answer["files"].as_array().unwrap().len(), 3);
+            assert_eq!(answer["files"][0]["path"], "inside/root.py");
+            assert_eq!(answer["files"][0]["old_hash"], files::hash_bytes(root_content.as_bytes()));
+            assert_eq!(answer["files"][1]["path"], "inside/root.py");
+            assert_eq!(answer["files"][1]["old_hash"], files::hash_bytes(MID_SOURCE.as_bytes()));
+            assert_eq!(answer["files"][1]["new_hash"], files::hash_bytes(b""));
+            assert_eq!(answer["files"][2]["path"], "outside/leaf.py");
+            assert!(answer["batch_id"].as_str().is_some_and(|id| !id.is_empty()));
+            assert!(!answer["next"].as_str().unwrap().contains("ting catch-up"));
+        }
+        "dry_stopped" => {
+            assert_eq!(answer["removed"], json!([ROOT]));
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.starts_with(&format!("the cascade stopped at {MID}")));
+            assert!(reason.contains("caller.py::caller"));
+        }
+        "dry_walls" => {
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains("outside/leaf.py") && reason.contains("walls"), "{reason}");
+        }
+        "dry_kept" => {
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains(&kept.unwrap()) && reason.contains("inside/mid.py"), "{answer}");
+            assert_eq!(answer["kept"][0]["paths"], json!(["held.txt"]));
+        }
+        "dry_stale" => {
+            assert_eq!(answer["removed"], json!([ROOT]));
+            assert!(answer["reason"].as_str().unwrap().contains("inside/mid.py"));
+        }
+        "dry_parse" => assert!(answer["reason"].as_str().unwrap().contains("would not parse")),
+        _ => unreachable!(),
+    }
+}
+
+macro_rules! delete_dry_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { delete_dry_row($row); })* }; }
+delete_dry_rows! {
+    delete_dry => "dry", delete_dry_stopped => "dry_stopped", delete_dry_walls => "dry_walls",
+    delete_dry_kept => "dry_kept", delete_dry_stale => "dry_stale", delete_dry_parse => "dry_parse",
+}
+
 macro_rules! delete_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { delete_row($row); })* }; }
 delete_rows! {
     delete_off => "off", delete_call => "call", delete_test_callers => "tests", delete_allow_test_callers => "allow_tests",
