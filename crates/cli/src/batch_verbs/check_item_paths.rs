@@ -7,22 +7,6 @@ use edits::TingClient;
 use std::path::{Path, PathBuf};
 use ting::Part;
 
-/// Pass 1 of a batch in the repository `repo`: every item's paths checked in item order, before any item is planned
-/// or any batch record is read. For each item: its path against the root (an `edit_file` path through
-/// `resolve_repo_path`; a move's source and a delete's path through `resolve_repo_parent`, since the files crate moves
-/// or deletes a link at the path as itself, never its target), then against the zone `walls` (`files::resolve_path`,
-/// following a final link for an `edit_file` only; it only stats), then against the `kept` records recovery left
-/// whole (`kept_overlap`, refused by `kept_refusal`). For a move, its destination is then normalised by text
-/// (`normalise_repo_path`, no link followed), checked against the root and the walls without following a link at it
-/// (`files::resolve_path`: a dangling folder link above it is judged by its text, and a destination leading out is
-/// answered "`<dest>` leads out of the repository."), against the kept records, and then the shallowest folder the
-/// move would make against the walls (`files::check_new_folders`). A link at the destination is answered in pass 2
-/// as already existing, a parent that is a file is answered in pass 2, and a parent that cannot be read is a disk
-/// error (`failed`, exit 5) here. A source whose missing folder would sit inside the repository
-/// passes, so pass 2 (`plan_batch_items`) answers it in item order: stale given an `expected_hash`, missing without
-/// one. `edit` items name no paths and are skipped; once every item has passed, the first one is refused as not in
-/// this build yet while `ting` answers part A, and answers unavailable while it does not. The first refusal is the
-/// batch's answer, its reason naming the item (`item <n>: `, 0-based).
 pub fn check_item_paths<'a>(
     repo: &Path,
     walls: Option<&str>,
@@ -31,36 +15,25 @@ pub fn check_item_paths<'a>(
     ting: &dyn TingClient,
 ) -> Result<Vec<CheckedItem<'a>>, Box<Answer>> {
     let mut checked = Vec::new();
-    let mut first_edit = None;
     for (index, request) in requests.iter().enumerate() {
         let named = |mut answer: Box<Answer>| {
             answer.reason = answer.reason.take().map(|reason| format!("item {index}: {reason}"));
             answer
         };
-        match check_item(repo, walls, kept, request).map_err(named)? {
-            Some(item) => checked.push(item),
-            None => {
-                first_edit.get_or_insert(index);
-            }
-        }
+        checked.push(check_item(repo, walls, kept, request).map_err(named)?);
     }
-    match first_edit {
-        None => Ok(checked),
-        Some(index) if ting.answers(Part::A) => {
-            let reason = format!("item {index}: `edit` items in a batch are not in this build yet");
-            Err(Box::new(file_answer(Verb::Batch, Outcome::Refused, Vec::new(), Some(reason))))
-        }
-        Some(_) => Err(Box::new(ting_unavailable(Verb::Batch))),
+    if checked.iter().any(|item| matches!(item.kind, CheckedKind::Edit(_))) && !ting.answers(Part::A) {
+        return Err(Box::new(ting_unavailable(Verb::Batch)));
     }
+    Ok(checked)
 }
 
-/// One item's paths checked, or None for an `edit` item; a refusal's reason does not name the item yet.
 fn check_item<'a>(
     repo: &Path,
     walls: Option<&str>,
     kept: &[files::Kept],
     request: &'a BatchItemRequest,
-) -> Result<Option<CheckedItem<'a>>, Box<Answer>> {
+) -> Result<CheckedItem<'a>, Box<Answer>> {
     let refuse = |reason: String| Box::new(file_answer(Verb::Batch, Outcome::Refused, Vec::new(), Some(reason)));
     let source = |given: &str, resolved: Result<(String, PathBuf), String>, follow: bool| {
         let (relative, target) = resolved.map_err(refuse)?;
@@ -68,7 +41,7 @@ fn check_item<'a>(
         Ok::<_, Box<Answer>>((relative, target))
     };
     let ((path, target), kind) = match request {
-        BatchItemRequest::Edit => return Ok(None),
+        BatchItemRequest::Edit(request) => ((String::new(), PathBuf::new()), CheckedKind::Edit(request)),
         BatchItemRequest::EditFile(request) => {
             (source(&request.path, resolve_repo_path(repo, &request.path), true)?, CheckedKind::EditFile(request))
         }
@@ -85,7 +58,7 @@ fn check_item<'a>(
             (from, CheckedKind::Delete { expected_hash: expected_hash.as_ref() })
         }
     };
-    Ok(Some(CheckedItem { path, target, kind }))
+    Ok(CheckedItem { path, target, kind })
 }
 
 /// One path of an item, `given` as the caller wrote it and `relative` as normalised, checked against the walls and
