@@ -208,3 +208,42 @@ edit_symbol_cases! {
     #[cfg(unix)]
     edit_symbol_link_out_of_root: LinkOutOfRoot,
 }
+
+fn check_resolve_edit_symbol(directory: bool) {
+    let dir = ScratchDir::new();
+    fs::create_dir(dir.0.join("src")).unwrap();
+    if directory {
+        fs::create_dir(dir.0.join("src/a.rs")).unwrap();
+    }
+    let ting = FakeTing {
+        answer: SymbolAnswer::Found(FoundSymbol {
+            place: SymbolPlace {
+                id: "src/a.rs::a".into(), name: "a".into(), kind: "function".into(),
+                file: "src/a.rs".into(), start_line: 1, end_line: 3,
+                start_byte: 0, end_byte: 18, hash: files::hash_bytes(DISK),
+            },
+            source: "fn a() {\r\n    1\r\n}".into(),
+        }),
+        calls: RefCell::new(vec![]),
+        parse_checks: Cell::new(0),
+    };
+    let request = EditSymbolRequest {
+        symbol: "src/a.rs::a".into(), old_source: "fn a() {\n    1\n}".into(),
+        new_source: "fn a() {\n    2\n}".into(), base_hash: None, dry_run: false,
+    };
+    let resolved = edits::resolve_edit_symbol(&dir.0, &request, &ting).unwrap();
+    assert_eq!(resolved.path(), "src/a.rs");
+    assert_eq!(ting.parse_checks.get(), 0);
+    assert!(ting.calls.borrow().is_empty());
+}
+
+macro_rules! resolve_edit_symbol_cases {
+    ($($name:ident: $directory:expr),+ $(,)?) => {
+        $(#[test] fn $name() { check_resolve_edit_symbol($directory); })+
+    };
+}
+
+resolve_edit_symbol_cases! {
+    resolve_edit_symbol_directory: true,
+    resolve_edit_symbol_absent: false,
+}
