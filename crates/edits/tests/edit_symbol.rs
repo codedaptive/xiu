@@ -1,9 +1,9 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use edits::{apply_within, plan_edit_symbol, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
+use edits::{apply_within, plan_edit_symbol, plan_edit_symbol_within, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
 use ting::{ChangedAnswer, FoundSymbol, ParseCheckAnswer, Part, SymbolAnswer, SymbolPlace, TingError};
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
@@ -32,6 +32,7 @@ impl Drop for ScratchDir {
 struct FakeTing {
     answer: SymbolAnswer,
     calls: RefCell<Vec<Vec<String>>>,
+    parse_checks: Cell<u32>,
 }
 
 impl TingClient for FakeTing {
@@ -44,6 +45,7 @@ impl TingClient for FakeTing {
     }
 
     fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+        self.parse_checks.set(self.parse_checks.get() + 1);
         Ok(ParseCheckAnswer::Parses)
     }
 
@@ -55,16 +57,27 @@ impl TingClient for FakeTing {
 }
 
 #[derive(Clone, Copy)]
-enum Case { RoundTrip, Stale, Directory }
+enum Case { RoundTrip, Stale, Directory, OutsideWalls, #[cfg(unix)] LinkOutOfRoot }
 
 fn check_edit_symbol(case: Case) {
     let dir = ScratchDir::new();
+    #[cfg(unix)]
+    let outside = ScratchDir::new();
+    #[cfg(unix)]
+    if matches!(case, Case::LinkOutOfRoot) {
+        fs::write(outside.0.join("a.rs"), DISK).unwrap();
+        std::os::unix::fs::symlink(&outside.0, dir.0.join("src")).unwrap();
+    } else {
+        fs::create_dir(dir.0.join("src")).unwrap();
+    }
+    #[cfg(not(unix))]
     fs::create_dir(dir.0.join("src")).unwrap();
     let target = dir.0.join("src/a.rs");
-    if matches!(case, Case::Directory) {
-        fs::create_dir(&target).unwrap();
-    } else {
-        fs::write(&target, DISK).unwrap();
+    match case {
+        Case::Directory => fs::create_dir(&target).unwrap(),
+        #[cfg(unix)]
+        Case::LinkOutOfRoot => (),
+        _ => fs::write(&target, DISK).unwrap(),
     }
     let disk_hash = files::hash_bytes(DISK);
     let ting_hash = if matches!(case, Case::Stale) { files::hash_bytes(b"old") } else { disk_hash.clone() };
@@ -78,12 +91,23 @@ fn check_edit_symbol(case: Case) {
             source: "fn a() {\r\n    1\r\n}".into(),
         }),
         calls: RefCell::new(vec![]),
+        parse_checks: Cell::new(0),
     };
     let request = EditSymbolRequest {
         symbol: "src/a.rs::a".into(), old_source: "fn a() {\n    1\n}".into(),
         new_source: "fn a() {\n    2\n}".into(), base_hash: None, dry_run: false,
     };
-    let result = plan_edit_symbol(&dir.0, &request, &ting);
+    let walls = match case {
+        Case::OutsideWalls => Some("docs"),
+        #[cfg(unix)]
+        Case::LinkOutOfRoot => Some("docs"),
+        _ => None,
+    };
+    let result = if matches!(case, Case::RoundTrip) {
+        plan_edit_symbol(&dir.0, &request, &ting)
+    } else {
+        plan_edit_symbol_within(&dir.0, walls, &request, &ting)
+    };
     match case {
         Case::RoundTrip => {
             let plan = result.unwrap();
@@ -103,14 +127,47 @@ fn check_edit_symbol(case: Case) {
             }
             assert_eq!(fs::read(&target).unwrap(), DISK);
             assert!(ting.calls.borrow().is_empty());
+            assert_eq!(ting.parse_checks.get(), 0);
         }
-        Case::Directory => assert!(matches!(result, Err(EditSymbolRefusal::Disk(_)))),
+        Case::Directory => match result {
+            Err(EditSymbolRefusal::Disk(files::FilesError::Disk { path, .. })) => {
+                assert_eq!(path, PathBuf::from("src/a.rs"));
+            }
+            other => panic!("expected disk error, got {other:?}"),
+        },
+        #[cfg(unix)]
+        Case::LinkOutOfRoot => {
+            match result {
+                Err(EditSymbolRefusal::Answer { outcome, reason, candidates }) => {
+                    assert_eq!(outcome, Outcome::Refused);
+                    assert_eq!(reason, "src/a.rs: outside the repository root: src/a.rs");
+                    assert!(candidates.is_empty());
+                }
+                other => panic!("expected outside-root refusal, got {other:?}"),
+            }
+            assert_eq!(fs::read(&target).unwrap(), DISK);
+            assert_eq!(ting.parse_checks.get(), 0);
+            assert!(ting.calls.borrow().is_empty());
+        }
+        Case::OutsideWalls => {
+            match result {
+                Err(EditSymbolRefusal::Answer { outcome, reason, candidates }) => {
+                    assert_eq!(outcome, Outcome::Refused);
+                    assert_eq!(reason, "src/a.rs: outside the zone walls: src/a.rs");
+                    assert!(candidates.is_empty());
+                }
+                other => panic!("expected outside-walls refusal, got {other:?}"),
+            }
+            assert_eq!(fs::read(&target).unwrap(), DISK);
+            assert_eq!(ting.parse_checks.get(), 0);
+            assert!(ting.calls.borrow().is_empty());
+        }
     }
 }
 
 macro_rules! edit_symbol_cases {
-    ($($name:ident: $case:ident),+ $(,)?) => {
-        $(#[test] fn $name() { check_edit_symbol(Case::$case); })+
+    ($($(#[$attr:meta])* $name:ident: $case:ident),+ $(,)?) => {
+        $($(#[$attr])* #[test] fn $name() { check_edit_symbol(Case::$case); })+
     };
 }
 
@@ -118,4 +175,7 @@ edit_symbol_cases! {
     edit_symbol_crlf_round_trip: RoundTrip,
     edit_symbol_ting_hash_behind_disk: Stale,
     edit_symbol_unreadable_file: Directory,
+    edit_symbol_outside_walls: OutsideWalls,
+    #[cfg(unix)]
+    edit_symbol_link_out_of_root: LinkOutOfRoot,
 }
