@@ -1,8 +1,3 @@
-//! Code Chi Xiu command line: the ccxiu binary's library.
-//!
-//! Each module is a folder of one-symbol files; its `mod.rs` re-exports them and this file re-exports each module's
-//! public symbols, so callers write `cli::Answer`, `cli::Verb` and so on.
-
 mod answer;
 mod args;
 mod batch_verbs;
@@ -13,6 +8,7 @@ mod kept;
 mod mcp;
 mod run;
 mod savings;
+mod symbol_verbs;
 
 pub use answer::*;
 pub use args::*;
@@ -24,3 +20,4 @@ pub use kept::*;
 pub use mcp::*;
 pub use run::*;
 pub use savings::*;
+pub use symbol_verbs::*;
