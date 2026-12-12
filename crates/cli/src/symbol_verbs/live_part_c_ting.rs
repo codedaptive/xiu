@@ -7,6 +7,10 @@ impl PartCTing for edits::LiveTing {
         ting::module_path(repo, file, language)
     }
 
+    fn inline_check(&self, repo: &Path, id_or_name: &str) -> Result<ting::InlineCheckLookup, TingError> {
+        ting::inline_check(repo, id_or_name)
+    }
+
     fn imports(&self, repo: &Path, file: &str) -> Result<ImportsAnswer, TingError> {
         ting::imports(repo, file)
     }

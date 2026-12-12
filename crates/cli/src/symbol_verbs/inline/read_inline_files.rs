@@ -1,0 +1,49 @@
+use super::{call_place, inline_error};
+use crate::answer::{files_error_answer, Answer, Outcome};
+use crate::args::Verb;
+use crate::kept::check_edit_target;
+use refactor::InlineFile;
+use std::collections::{BTreeMap, HashMap};
+use std::path::Path;
+use ting::{CallSite, InlineCheckAnswer, SymbolPlace};
+
+pub(super) fn read_inline_files(
+    repo: &Path,
+    walls: Option<&str>,
+    kept: &[files::Kept],
+    place: &SymbolPlace,
+    answer: &InlineCheckAnswer,
+    delete: bool,
+) -> Result<(Vec<InlineFile>, Vec<String>), Box<Answer>> {
+    let mut targets: BTreeMap<&str, Vec<&CallSite>> = BTreeMap::new();
+    for site in &answer.call_sites {
+        targets.entry(&site.file).or_default().push(site);
+    }
+    if delete {
+        targets.entry(&place.file).or_default();
+    }
+    for path in targets.keys() {
+        check_edit_target(Verb::Inline, repo, walls, kept, path)?;
+    }
+    let mut expected: HashMap<_, _> = answer.files.iter().map(|f| (f.file.as_str(), f.hash.as_ref())).collect();
+    expected.entry(&place.file).or_insert(Some(&place.hash));
+    let mut inputs = Vec::new();
+    let mut hashes = Vec::new();
+    for path in targets.keys().copied() {
+        let stale = || inline_error(Outcome::Stale, format!("{path}: stale hash"));
+        let hash = expected.get(path).copied().flatten().ok_or_else(stale)?;
+        let content = files::read_current_at(repo, Path::new(path))
+            .map_err(|e| Box::new(files_error_answer(Verb::Inline, e)))?.ok_or_else(stale)?;
+        if files::hash_bytes(&content) != *hash {
+            return Err(stale());
+        }
+        hashes.push(hash.clone());
+        inputs.push(InlineFile { path: path.into(), content, calls: vec![] });
+    }
+    for file in &mut inputs {
+        for site in &targets[file.path.as_str()] {
+            file.calls.push(call_place(&file.content, site)?);
+        }
+    }
+    Ok((inputs, hashes))
+}

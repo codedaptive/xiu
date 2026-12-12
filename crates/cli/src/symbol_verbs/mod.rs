@@ -39,6 +39,8 @@ mod write_symbol_batch;
 pub use write_symbol_batch::write_symbol_batch;
 mod delete;
 pub use delete::{DeleteRequest, run_delete};
+mod inline;
+pub use inline::{InlineRequest, run_inline};
 mod r#move;
 pub use r#move::{MoveRequest, run_move};
 mod rename;

@@ -7,6 +7,10 @@ impl PartCTing for FakeTing {
         self.module_paths.get(&(file.into(), language.into())).cloned().unwrap_or(Err(TingError::NotAvailable))
     }
 
+    fn inline_check(&self, _repo: &Path, id_or_name: &str) -> Result<ting::InlineCheckLookup, TingError> {
+        self.inline_checks.get(id_or_name).cloned().unwrap_or(Err(TingError::NotAvailable))
+    }
+
     fn imports(&self, _repo: &Path, file: &str) -> Result<ImportsAnswer, TingError> {
         self.imports.get(file).cloned().unwrap_or(Err(TingError::NotAvailable))
     }

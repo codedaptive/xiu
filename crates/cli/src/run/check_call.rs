@@ -25,6 +25,11 @@ pub fn check_call(call: &VerbCall, ting: &dyn TingClient) -> Result<CheckedCall,
             target_path: call.args["target_path"].as_str().unwrap_or_default().to_owned(),
             dry_run: call.dry_run,
         })),
+        Verb::Inline => Ok(CheckedCall::Inline(crate::symbol_verbs::InlineRequest {
+            symbol: call.args["symbol"].as_str().unwrap_or_default().to_owned(),
+            delete: call.args.get("delete").and_then(serde_json::Value::as_bool).unwrap_or(false),
+            dry_run: call.dry_run,
+        })),
         Verb::Delete => Ok(CheckedCall::Delete(delete_request(call))),
         verb => Err(UsageError { message: format!("`{}` is not in this build yet", verb.cli_name()) }),
     }
