@@ -303,11 +303,10 @@ stays `pending` and the next recovery restores the files but removes no folders.
 are all still at their new hashes writes nothing and gives `already_done: true`. In the `_within` forms the repeat
 check reads each recorded file through its symlink, after holding it to the root and walls: a link out of the root or
 walls, or a dangling link, is `Refused` before that file is read, and nothing is written; a side recorded as a
-link is looked at, never followed, so a dangling one counts as present. `done_changes` reads
-each file as written. `plan_batch_within` and `apply_batch_within` answer a repeat with the caller's items' changes.
-`done_changes` lists the done record's changes (a Move as source then destination), or `None`.
+link is looked at, never followed, so a dangling one counts as present.
+`plan_batch_within` and `apply_batch_within` answer a repeat with the caller's items' changes.
 
-`done_changes_within` answers like `done_changes`: the done record's changes in record order (a
+`done_changes_within` returns the done record's changes in record order (a
 Move as source then destination), or `None` when there is no done record or a file no longer holds what the batch left.
 The record is read from `.xiu/batches` held to the root. Every file it names is resolved against the root, then the
 walls, before any is read or hashed: a file side through its symlink, a link side at its own location. A path outside
@@ -375,7 +374,7 @@ one, refuses the batch, undo, plan or recovery (exit 1), and nothing is created,
 record file that is itself a symlink is refused, never followed, and stops recovery before anything is undone.
 
 Error paths: every path in an error that a batch, undo or recovery function returns (the `_within` and `plan_*_within`
-forms too), that a report's `stopped` holds, or that `done_changes` or `done_changes_within` returns is relative to
+forms too), that a report's `stopped` holds, or that `done_changes_within` returns is relative to
 `root`, written with `/` separators on every platform, including `Disk`, an item that fails while writing, and a record
 that is unknown or does not parse (`.xiu/batches/<id>.json`). A record refused for its content (bad hex, a stray
 destination) names the path of the file entry in it. A path outside `root` is given as it is.
