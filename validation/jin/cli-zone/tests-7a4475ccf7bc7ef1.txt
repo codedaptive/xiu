@@ -180,6 +180,7 @@ savings::stats_tie_order
 savings::switch_off
 savings::symlink_log
 savings::ten_files
+savings::undo
 savings::unreadable_config
 surface_file_verbs::absent_existing
 surface_file_verbs::absent_new
@@ -247,6 +248,7 @@ surface_file_verbs::walls_write_outside_dry_run
 surface_file_verbs::write_parse_errors
 surface_file_verbs::write_parse_unsupported
 surface_file_verbs::written_savings
+surface_mcp::tools_call_edit
 surface_mcp::tools_list_and_call
 surface_shared_flags::describe
 surface_shared_flags::help
