@@ -114,10 +114,33 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
             true,
             usage("base_hash absent is only for write; this command takes the file's hash"),
         ),
-        ("rename, Ting answers", call(Verb::Rename, false, json!({})), true, usage("`rename` is not in this build yet")),
+        (
+            "rename, Ting answers", call(Verb::Rename, true, json!({"symbol":"f","new_name":"g"})), true,
+            Ok(CheckedCall::Rename(crate::symbol_verbs::RenameRequest {
+                symbol: "f".into(), new_name: "g".into(), dry_run: true,
+            })),
+        ),
         ("move, Ting answers", call(Verb::Move, false, json!({})), true, usage("`move` is not in this build yet")),
         ("inline, Ting answers", call(Verb::Inline, false, json!({})), true, usage("`inline` is not in this build yet")),
-        ("delete, Ting answers", call(Verb::Delete, false, json!({})), true, usage("`delete` is not in this build yet")),
+        (
+            "delete, Ting answers", call(Verb::Delete, false, json!({"symbol":"f"})), true,
+            Ok(CheckedCall::Delete(crate::symbol_verbs::DeleteRequest {
+                symbol: "f".into(), cascade: refactor::CascadeMode::Off, allow_test_callers: false, dry_run: false,
+            })),
+        ),
+        (
+            "delete, dry run with test callers",
+            call(Verb::Delete, true, json!({"symbol":"f","cascade":"apply","allow_test_callers":true})), true,
+            Ok(CheckedCall::Delete(crate::symbol_verbs::DeleteRequest {
+                symbol: "f".into(), cascade: refactor::CascadeMode::Apply, allow_test_callers: true, dry_run: true,
+            })),
+        ),
+        (
+            "delete, preview", call(Verb::Delete, false, json!({"symbol":"f","cascade":"preview"})), true,
+            Ok(CheckedCall::Delete(crate::symbol_verbs::DeleteRequest {
+                symbol: "f".into(), cascade: refactor::CascadeMode::Preview, allow_test_callers: false, dry_run: false,
+            })),
+        ),
     ];
     for (row, call, answers, want) in rows {
         let got = check_call(&call, &FakeTing { answers }).map_err(|error| error.message);
