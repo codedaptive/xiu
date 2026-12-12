@@ -1,7 +1,7 @@
+use super::{kept_overlap, kept_refusal};
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::Verb;
 use crate::file_verbs::leads_out_reason;
-use crate::kept::{kept_overlap, kept_refusal};
 use std::path::Path;
 
 pub fn check_edit_target(

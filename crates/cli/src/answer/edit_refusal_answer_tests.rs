@@ -1,5 +1,4 @@
-use super::edit_refusal_answer;
-use crate::answer::Outcome;
+use super::{edit_refusal_answer, Outcome};
 use crate::args::Verb;
 use edits::{Candidate, EditSymbolRefusal};
 

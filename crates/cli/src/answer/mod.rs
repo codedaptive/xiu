@@ -12,6 +12,9 @@ mod answer_ok_tests;
 mod answer_text;
 #[cfg(test)]
 mod answer_text_tests;
+mod edit_refusal_answer;
+#[cfg(test)]
+mod edit_refusal_answer_tests;
 mod file_answer;
 #[cfg(test)]
 mod file_answer_tests;
@@ -44,6 +47,7 @@ mod ting_unavailable_tests;
 pub use answer::Answer;
 pub use answer_json::answer_json;
 pub use answer_text::answer_text;
+pub use edit_refusal_answer::edit_refusal_answer;
 pub use file_answer::file_answer;
 pub use file_change::FileChange;
 pub use file_change_from_entry::file_change_from_entry;

@@ -1,7 +1,9 @@
 use super::{CheckedItem, CheckedKind, PlannedBatch};
-use crate::answer::{file_answer, file_change_from_entry, files_error_answer, Answer, FileChange};
+use crate::answer::{
+    edit_refusal_answer, file_answer, file_change_from_entry, files_error_answer, Answer, FileChange,
+};
 use crate::args::Verb;
-use crate::symbol_verbs::{check_edit_target, edit_refusal_answer};
+use crate::kept::check_edit_target;
 use edits::{plan_edit_file, LinesChanged, TingClient};
 use files::{BatchItem, FilesError, TargetOp};
 use std::path::{Path, PathBuf};

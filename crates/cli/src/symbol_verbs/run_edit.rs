@@ -1,7 +1,7 @@
-use super::{check_edit_target, edit_refusal_answer};
-use crate::answer::Answer;
+use crate::answer::{edit_refusal_answer, Answer};
 use crate::args::Verb;
 use crate::file_verbs::commit_planned;
+use crate::kept::check_edit_target;
 use edits::{EditSymbolRequest, TingClient};
 use std::path::Path;
 
