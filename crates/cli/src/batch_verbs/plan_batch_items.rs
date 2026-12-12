@@ -46,7 +46,7 @@ fn plan_item(
         }
         CheckedKind::EditFile(request) => {
             files::check_target(repo, walls, Path::new(&path), TargetOp::Write).map_err(disk)?;
-            let current = files::read_current(&item.target).map_err(disk)?;
+            let current = files::read_current_at(repo, Path::new(&path)).map_err(disk)?;
             plan_edit_file(repo, &path, request, current.as_deref(), ting).map_err(|refusal| {
                 let reason = format!("item {index}: {}", refusal.reason);
                 Box::new(file_answer(Verb::Batch, refusal.outcome.into(), Vec::new(), Some(reason)))
@@ -59,7 +59,7 @@ fn plan_item(
                 CheckedKind::Move { destination, .. } => Some(destination),
                 _ => None,
             };
-            return plan_move_or_delete(path, &item.target, destination, expected_hash, planned);
+            return plan_move_or_delete(repo, path, &item.target, destination, expected_hash, planned);
         }
     };
     let path = plan.entry.path.clone();
@@ -75,6 +75,7 @@ fn plan_item(
 }
 
 fn plan_move_or_delete(
+    repo: &Path,
     path: String,
     target: &Path,
     destination: Option<String>,
@@ -82,10 +83,10 @@ fn plan_move_or_delete(
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
     let disk = |error| Box::new(files_error_answer(Verb::Batch, error));
-    let link = link_text(target).map_err(disk)?;
+    let link = link_text(target, &path).map_err(disk)?;
     let current = match link {
         Some(_) => None,
-        None => files::read_current(target).map_err(disk)?,
+        None => files::read_current_at(repo, Path::new(&path)).map_err(disk)?,
     };
     let old_hash = expected_hash.cloned()
         .or_else(|| link.as_deref().map(files::link_hash))
@@ -123,11 +124,11 @@ fn missing_as_stale(error: FilesError, kind: &CheckedKind) -> FilesError {
     }
 }
 
-fn link_text(target: &Path) -> Result<Option<PathBuf>, FilesError> {
+fn link_text(target: &Path, path: &str) -> Result<Option<PathBuf>, FilesError> {
     match std::fs::symlink_metadata(target) {
         Ok(meta) if meta.file_type().is_symlink() => std::fs::read_link(target)
             .map(Some)
-            .map_err(|source| FilesError::Disk { path: target.to_path_buf(), action: "read", source }),
+            .map_err(|source| FilesError::Disk { path: PathBuf::from(path), action: "read", source }),
         _ => Ok(None),
     }
 }

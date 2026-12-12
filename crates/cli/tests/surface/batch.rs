@@ -85,6 +85,60 @@ batch_edit_outside_walls_rows! {
     batch_edit_outside_walls_unreadable_dry_run => true,
 }
 
+#[cfg(unix)]
+fn disk_relative_batch(op: &str) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("inside")).unwrap();
+    fs::write(s.repo.join("inside/first.txt"), b"old\n").unwrap();
+    let file = s.repo.join("inside/locked.txt");
+    fs::write(&file, b"old\n").unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read(&file).is_ok() {
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        panic!("mode-000 file is readable here (running as root)");
+    }
+    let item = if op == "edit_file" {
+        json!({"op":op, "path":"inside/locked.txt", "old_string":"old", "new_string":"new"})
+    } else {
+        json!({"op":op, "path":"inside/locked.txt"})
+    };
+    let items = json!([
+        {"op":"edit_file", "path":"inside/first.txt", "old_string":"old", "new_string":"new"},
+        item
+    ]).to_string();
+    let output = s.command().arg("--json").arg("--repo").arg(&s.repo)
+        .args(["batch", "--items", &items]).output();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+    let text = answer(&output.unwrap(), 5, "failed", op);
+    let result: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(fs::read(&file).unwrap(), b"old\n");
+    assert_eq!(fs::read(s.repo.join("inside/first.txt")).unwrap(), b"old\n");
+    let records = s.repo.join(".xiu/batches");
+    if records.exists() {
+        assert!(fs::read_dir(records).unwrap().all(|entry| {
+            entry.unwrap().path().extension().is_none_or(|ext| ext != "json")
+        }));
+    }
+    let reason = result["reason"].as_str().unwrap();
+    assert!(reason.contains("could not read inside/locked.txt:"), "{reason}");
+    assert!(!reason.contains(s.repo.to_str().unwrap()), "{reason}");
+}
+
+#[cfg(unix)]
+macro_rules! disk_relative_batch_rows {
+    ($($name:ident => $op:literal),* $(,)?) => {
+        $(#[test] fn $name() { disk_relative_batch($op); })*
+    };
+}
+
+#[cfg(unix)]
+disk_relative_batch_rows! {
+    disk_relative_batch_edit_file => "edit_file",
+    disk_relative_batch_delete => "delete_file",
+}
+
 fn good_items() -> String {
     json!([
         {"op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new"},

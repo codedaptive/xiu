@@ -3,9 +3,6 @@ mod commit_planned;
 mod leads_out_reason;
 #[cfg(test)]
 mod leads_out_reason_tests;
-mod named_as;
-#[cfg(test)]
-mod named_as_tests;
 mod normalise_repo_path;
 #[cfg(test)]
 mod normalise_repo_path_tests;
@@ -27,7 +24,6 @@ mod slashed_path_tests;
 pub use check_verb_target::check_verb_target;
 pub use commit_planned::commit_planned;
 pub use leads_out_reason::leads_out_reason;
-pub use named_as::named_as;
 pub use normalise_repo_path::normalise_repo_path;
 pub use plain_path::plain_path;
 pub use request_json::request_json;
