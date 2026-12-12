@@ -26,7 +26,7 @@ pub fn run_write(request: &WriteRequest, repo: &Path, walls: Option<&str>, ting:
         }
     };
     match plan_write(repo, &path, request, current.as_deref(), ting) {
-        Ok(plan) => commit_planned(Verb::Write, plan, request.dry_run, repo, walls, &target, ting),
+        Ok(plan) => commit_planned(Verb::Write, plan, request.dry_run, repo, walls, ting),
         Err(refusal) => file_answer(Verb::Write, refusal.outcome.into(), Vec::new(), Some(refusal.reason)),
     }
 }

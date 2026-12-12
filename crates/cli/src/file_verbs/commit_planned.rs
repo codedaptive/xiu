@@ -1,4 +1,3 @@
-use super::named_as;
 use crate::answer::{file_answer, file_change_from_entry, files_error_answer, ting_catch_up, Answer, Outcome};
 use crate::args::Verb;
 use edits::{PlannedWrite, TingClient};
@@ -10,14 +9,13 @@ pub fn commit_planned(
     dry_run: bool,
     repo: &Path,
     walls: Option<&str>,
-    target: &Path,
     ting: &dyn TingClient,
 ) -> Answer {
     if dry_run {
         let file = file_change_from_entry(plan.entry, plan.old_chars);
         return file_answer(verb, Outcome::Planned, vec![file], plan.note);
     }
-    match edits::apply_within(repo, walls, target, &plan, ting) {
+    match edits::apply_within(repo, walls, Path::new(&plan.entry.path), &plan, ting) {
         Ok(applied) => {
             let path = plan.entry.path.clone();
             let file = file_change_from_entry(plan.entry, plan.old_chars);
@@ -27,6 +25,6 @@ pub fn commit_planned(
             }
             answer
         }
-        Err(error) => files_error_answer(verb, named_as(error, target, &plan.entry.path)),
+        Err(error) => files_error_answer(verb, error),
     }
 }

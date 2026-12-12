@@ -22,7 +22,7 @@ pub fn run_edit_file(request: &EditFileRequest, repo: &Path, walls: Option<&str>
         }
     };
     match plan_edit_file(repo, &path, request, current.as_deref(), ting) {
-        Ok(plan) => commit_planned(Verb::EditFile, plan, request.dry_run, repo, walls, &target, ting),
+        Ok(plan) => commit_planned(Verb::EditFile, plan, request.dry_run, repo, walls, ting),
         Err(refusal) => file_answer(Verb::EditFile, refusal.outcome.into(), Vec::new(), Some(refusal.reason)),
     }
 }

@@ -13,6 +13,6 @@ pub fn resolve_verb_target(
 ) -> Result<(String, PathBuf), Box<Answer>> {
     let (path, target) = resolve_repo_path(repo, path)
         .map_err(|reason| Box::new(file_answer(verb, Outcome::Refused, Vec::new(), Some(reason))))?;
-    check_verb_target(verb, repo, walls, &target, &path, op)?;
+    check_verb_target(verb, repo, walls, &path, op)?;
     Ok((path, target))
 }
