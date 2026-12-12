@@ -45,3 +45,7 @@ mod resolve_symbol_place_tests;
 mod parse_note_tests;
 #[cfg(test)]
 mod symbol_canonical_tests;
+mod source_language;
+pub use source_language::source_language;
+#[cfg(test)]
+mod source_language_tests;
