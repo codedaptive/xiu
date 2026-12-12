@@ -30,10 +30,39 @@ fn reached(id: Option<&str>, kind: &str) -> String {
     json!({"id":ROOT,"reached":true,"by":[{"id":id,"file":"caller.py","line":7,"kind":kind}],"from_outside":false,"files":[],"completeness":{"complete":true}}).to_string()
 }
 
+fn name_only(command: &mut std::process::Command, id: &str) -> String {
+    let status = json!({"complete":false,"reasons":[{"kind":"name-only","detail":"uses.py"}]});
+    command.env("TING_REFERENCES", json!({"id":id,"files":[],"completeness":status,
+        "places":[{"file":"uses.py","line":3,"col":4,"end_col":8,"kind":"use","verified":false}]}).to_string());
+    json!({"id":id,"reached":false,"by":[],"from_outside":false,"files":[],"completeness":status}).to_string()
+}
+
+fn stop_at_mid(s: &Scratch, command: &mut std::process::Command, row: &str) -> Option<&'static str> {
+    let (reach, expected) = match row {
+        "stopped" | "dry_stopped" => (reached(Some("caller.py::caller"), "call"), "caller.py::caller at caller.py:7"),
+        "dry_test_only" => (reached(Some("caller.py::test_mid"), "test"), "caller.py::test_mid"),
+        "dry_nested" => (reached(Some("inside/root.py::root.inner"), "call"), "inside/root.py::root.inner"),
+        "dry_from_outside" => (json!({"id":MID,"reached":true,"by":[],"from_outside":true,"files":[],
+            "completeness":{"complete":true}}).to_string(), "outside this repository"),
+        "name_only_stopped" | "dry_name_only" => (name_only(command, MID), "a name-only use at uses.py:3"),
+        _ => return None,
+    };
+    fs::write(s.repo.join("answers").join(format!("reachable-{}", MID.replace(['/', ':'], "_"))), reach).unwrap();
+    Some(expected)
+}
+
+fn check_stop(answer: &Value, expected: &str) {
+    assert_eq!(answer["removed"], json!([ROOT]));
+    let reason = answer["reason"].as_str().unwrap();
+    assert!(reason.starts_with(&format!("the cascade stopped at {MID}")));
+    assert!(reason.contains(expected), "{reason}");
+}
+
 fn delete_row(row: &str) {
     let s = Scratch::new();
     let mut command = s.command();
     setup(&s, &mut command);
+    let stop = stop_at_mid(&s, &mut command, row);
     let kept = (row == "kept").then(|| {
         command.env("CODETEAM_ZONE_WALLS", "inside:outside");
         super::rename::pending_overlap(&s, "inside/mid.py")
@@ -43,16 +72,20 @@ fn delete_row(row: &str) {
         "tests" | "allow_tests" => { command.env("TING_REACHABLE", reached(Some("caller.py::test_root"), "test")); }
         "file_use" => { command.env("TING_REACHABLE", reached(None, "reference")); }
         "incomplete" => { command.env("TING_REACHABLE", json!({"id":ROOT,"reached":false,"by":[],"from_outside":false,"files":[],"completeness":{"complete":false,"reasons":[{"kind":"dynamic","detail":"dynamic calls"}]}}).to_string()); }
-        "stopped" => { fs::write(s.repo.join("answers").join(format!("reachable-{}", MID.replace(['/', ':'], "_"))), reached(Some("caller.py::caller"), "call")).unwrap(); }
+        "name_only" => {
+            let reach = name_only(&mut command, ROOT);
+            command.env("TING_REACHABLE", reach);
+        }
         "walls" => { command.env("CODETEAM_ZONE_WALLS", "inside"); }
         _ => {}
     }
     command.args(["--json", "delete", ROOT]);
     if row == "preview" { command.args(["--cascade", "preview"]); }
-    if matches!(row, "apply" | "stopped" | "walls" | "kept") { command.args(["--cascade", "apply"]); }
+    if matches!(row, "apply" | "walls" | "kept") || stop.is_some() { command.args(["--cascade", "apply"]); }
     if row == "allow_tests" || row == "file_use" { command.arg("--allow-test-callers"); }
     let out = command.output().unwrap();
-    let code = if ["off", "preview", "apply", "allow_tests", "stopped"].contains(&row) { 0 } else { 1 };
+    let written = matches!(row, "off" | "apply" | "allow_tests") || stop.is_some();
+    let code = if written || row == "preview" { 0 } else { 1 };
     assert_eq!(out.status.code(), Some(code), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(answer["outcome"], if code == 1 { "refused" } else if row == "preview" { "planned" } else { "written" });
@@ -60,7 +93,10 @@ fn delete_row(row: &str) {
         "off" | "allow_tests" => assert_eq!(answer["removed"], json!([ROOT])),
         "preview" => assert_eq!(answer["chain"], json!([ROOT, MID, LEAF])),
         "apply" => assert_eq!(answer["removed"], json!([ROOT, MID, LEAF])),
-        "stopped" => { assert_eq!(answer["removed"], json!([ROOT])); let reason = answer["reason"].as_str().unwrap(); assert!(reason.starts_with(&format!("the cascade stopped at {MID}"))); assert!(reason.contains("caller.py::caller at caller.py:7")); }
+        "name_only" => {
+            assert_eq!(answer["removed"], Value::Null);
+            assert!(answer["reason"].as_str().unwrap().contains("a name-only use at uses.py:3"));
+        }
         "call" => assert!(answer["reason"].as_str().unwrap().contains("caller.py::caller at caller.py:7")),
         "tests" => assert!(answer["reason"].as_str().unwrap().contains("caller.py::test_root")),
         "file_use" => assert!(answer["reason"].as_str().unwrap().contains("caller.py:7")),
@@ -76,10 +112,14 @@ fn delete_row(row: &str) {
         "incomplete" => { let reason = answer["reason"].as_str().unwrap(); assert!(reason.contains("dynamic") && reason.contains("dynamic calls")); }
         _ => {}
     }
-    for (file, name, removed) in [("inside/root.py", "root", ["off", "apply", "stopped", "allow_tests"].contains(&row)), ("inside/mid.py", "mid", row == "apply"), ("outside/leaf.py", "leaf", row == "apply")] {
+    if let Some(expected) = stop { check_stop(&answer, expected); }
+    if matches!(row, "name_only" | "name_only_stopped") {
+        assert_eq!(answer["unverified"], json!([{"file":"uses.py","line":3,"column":4}]));
+    }
+    for (file, name, removed) in [("inside/root.py", "root", written), ("inside/mid.py", "mid", row == "apply"), ("outside/leaf.py", "leaf", row == "apply")] {
         assert_eq!(fs::read_to_string(s.repo.join(file)).unwrap(), if removed { String::new() } else { format!("def {name}():\n    pass\n") });
     }
-    if ["off", "apply", "stopped", "allow_tests"].contains(&row) {
+    if written {
         let calls = fs::read_to_string(s.repo.join("changed.log")).unwrap();
         let lines: Vec<_> = calls.lines().collect();
         let paths = if row == "apply" { vec!["inside/root.py", "inside/mid.py", "outside/leaf.py"] } else { vec!["inside/root.py"] };
@@ -95,6 +135,7 @@ fn delete_dry_row(row: &str) {
     let s = Scratch::new();
     let mut command = s.command();
     setup(&s, &mut command);
+    let stop = stop_at_mid(&s, &mut command, row);
     let answers = s.repo.join("answers");
     let root_content = if row == "dry" { format!("{ROOT_SOURCE}{MID_SOURCE}") } else { ROOT_SOURCE.to_string() };
     if row == "dry" {
@@ -108,9 +149,6 @@ fn delete_dry_row(row: &str) {
             {"id":LEAF,"name":"leaf","kind":"function","file":"outside/leaf.py","start_line":1,"end_line":2}],
             "files":[],"completeness":{"complete":true}}).to_string());
         fs::write(answers.join(format!("reachable-{}", SHARED_MID.replace(['/', ':'], "_"))), reached(Some(ROOT), "call")).unwrap();
-    }
-    if row == "dry_stopped" {
-        fs::write(answers.join(format!("reachable-{}", MID.replace(['/', ':'], "_"))), reached(Some("caller.py::caller"), "call")).unwrap();
     }
     if row == "dry_walls" { command.env("CODETEAM_ZONE_WALLS", "inside"); }
     let kept = (row == "dry_kept").then(|| {
@@ -141,10 +179,21 @@ fn delete_dry_row(row: &str) {
     } else {
         assert!(!batches.exists() || fs::read_dir(batches).unwrap().next().is_none());
     }
-    let code = match row { "dry" | "dry_stopped" => 0, "dry_stale" => 4, _ => 1 };
+    let (code, outcome) = match row {
+        "dry_stale" => (4, "stale"),
+        _ if row == "dry" || stop.is_some() => (0, "planned"),
+        _ => (1, "refused"),
+    };
     assert_eq!(out.status.code(), Some(code), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(answer["outcome"], match row { "dry" | "dry_stopped" => "planned", "dry_stale" => "stale", _ => "refused" });
+    assert_eq!(answer["outcome"], outcome);
+    if let Some(expected) = stop {
+        check_stop(&answer, expected);
+        if row == "dry_name_only" {
+            assert_eq!(answer["unverified"], json!([{"file":"uses.py","line":3,"column":4}]));
+        }
+        return;
+    }
     match row {
         "dry" => {
             assert_eq!(answer["chain"], json!([ROOT, SHARED_MID, LEAF]));
@@ -168,12 +217,6 @@ fn delete_dry_row(row: &str) {
             for field in ["chain", "removed", "files", "batch_id", "reason"] {
                 assert_eq!(answer[field], real[field], "{field}");
             }
-        }
-        "dry_stopped" => {
-            assert_eq!(answer["removed"], json!([ROOT]));
-            let reason = answer["reason"].as_str().unwrap();
-            assert!(reason.starts_with(&format!("the cascade stopped at {MID}")));
-            assert!(reason.contains("caller.py::caller"));
         }
         "dry_walls" => {
             assert_eq!(answer["files"], json!([]));
@@ -199,12 +242,15 @@ fn delete_dry_row(row: &str) {
 
 macro_rules! delete_dry_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { delete_dry_row($row); })* }; }
 delete_dry_rows! {
+    delete_dry_test_only => "dry_test_only", delete_dry_from_outside => "dry_from_outside",
+    delete_dry_nested => "dry_nested", delete_dry_name_only => "dry_name_only",
     delete_dry => "dry", delete_dry_stopped => "dry_stopped", delete_dry_walls => "dry_walls",
     delete_dry_kept => "dry_kept", delete_dry_stale => "dry_stale", delete_dry_parse => "dry_parse",
 }
 
 macro_rules! delete_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { delete_row($row); })* }; }
 delete_rows! {
+    delete_name_only => "name_only", delete_name_only_stopped => "name_only_stopped",
     delete_off => "off", delete_call => "call", delete_test_callers => "tests", delete_allow_test_callers => "allow_tests",
     delete_file_use => "file_use", delete_preview => "preview", delete_apply => "apply", delete_stopped => "stopped",
     delete_walls => "walls", delete_kept => "kept", delete_incomplete => "incomplete",

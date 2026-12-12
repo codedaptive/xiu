@@ -1,5 +1,5 @@
 use super::TingReachAnswers;
-use crate::answer::Outcome;
+use crate::answer::{Outcome, Unverified};
 use crate::symbol_verbs::FakeTing;
 use refactor::{decide_delete, CallerKind, Decision, ReachAnswers};
 use serde_json::json;
@@ -9,6 +9,7 @@ use ting::Lookup;
 fn adapter(ting: &FakeTing) -> TingReachAnswers<'_> {
     TingReachAnswers {
         repo: Path::new("."), ting, members: Default::default(), files: Default::default(), problem: Default::default(),
+        unverified: Default::default(),
     }
 }
 
@@ -31,6 +32,40 @@ fn reachable_preserves_test_exceptions_but_not_for_file_level_uses() {
         assert_eq!(reach.by[0].kind, expected, "{id:?} {kind}");
         assert_eq!(decide_delete(&reach, true) == Decision::Allowed, allowed, "{id:?} {kind}");
         assert_eq!(reach.by[0].id, id.unwrap_or("a file-level use"));
+    }
+}
+
+#[test]
+fn reachable_blocks_name_only_uses_and_refuses_mixed_reasons() {
+    let name = json!({"kind":"name-only","detail":"d"});
+    for (reasons, mixed) in [
+        (vec![name.clone()], false),
+        (vec![name, json!({"kind":"dynamic","detail":"calls"})], true),
+    ] {
+        let mut ting = FakeTing::default();
+        let answer = serde_json::from_value(json!({
+            "id":"root","reached":false,"from_outside":false,"by":[],"files":[],
+            "completeness":{"complete":false,"reasons":reasons}
+        })).unwrap();
+        let refs = serde_json::from_value(json!({
+            "id":"root","files":[],"completeness":{"complete":false,"reasons":reasons},
+            "places":[{"file":"other.py","line":2,"col":11,"end_col":15,"kind":"use","verified":false}]
+        })).unwrap();
+        ting.reachable.insert("root".into(), Ok(Lookup::Answered(answer)));
+        ting.references.insert("root".into(), Ok(Lookup::Answered(refs)));
+        let answers = adapter(&ting);
+        let reach = answers.reachable("root");
+        assert!(matches!(decide_delete(&reach, true), Decision::Refused(_)), "{reasons:?}");
+        if mixed {
+            assert_eq!(answers.problem.get().unwrap().outcome, Outcome::Refused);
+            continue;
+        }
+        assert!(answers.problem.get().is_none());
+        assert!(reach.reached);
+        let caller = reach.by.last().unwrap();
+        assert_eq!(caller.id, "a name-only use");
+        assert_eq!((caller.file.as_str(), caller.line), ("other.py", 2));
+        assert_eq!(answers.unverified.take(), [Unverified { file: "other.py".into(), line: 2, column: 11 }]);
     }
 }
 

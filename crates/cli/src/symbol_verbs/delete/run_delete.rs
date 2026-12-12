@@ -29,6 +29,7 @@ pub fn run_delete(
     let file = FileHash { file: place.file, hash: Some(place.hash), stale: false };
     let answers = TingReachAnswers {
         repo, ting: part_b, members: vec![root].into(), files: vec![file].into(), problem: Default::default(),
+        unverified: Default::default(),
     };
     let mode = request.cascade;
     let view = DryView { answers: &answers, removed: request.dry_run.then(Default::default) };
@@ -52,6 +53,7 @@ pub fn run_delete(
         answer.removed.push(id.to_owned());
         Ok(())
     });
+    answer.unverified = answers.unverified.take();
     let result = match answers.problem.into_inner() {
         Some(problem) => Err(problem),
         None => result,

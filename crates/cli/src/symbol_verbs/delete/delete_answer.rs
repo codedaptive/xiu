@@ -17,7 +17,10 @@ pub(super) fn delete_answer(mut answer: Answer, result: Result<CascadeOutcome, B
             return *failure;
         }
         Ok(CascadeOutcome::Refused { reason }) => {
-            return file_answer(Verb::Delete, Outcome::Refused, vec![], Some(reason));
+            return Answer {
+                unverified: answer.unverified,
+                ..file_answer(Verb::Delete, Outcome::Refused, vec![], Some(reason))
+            };
         }
         Ok(CascadeOutcome::Previewed { chain }) => answer.chain = chain,
         Ok(CascadeOutcome::Stopped { at, reason, removed }) => {
