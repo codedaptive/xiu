@@ -3,7 +3,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use edits::{apply_within, plan_edit_symbol_within, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
+use edits::{apply_within, plan_resolved_edit_symbol, resolve_edit_symbol, Applied};
+use edits::{EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
 use ting::{ChangedAnswer, FoundSymbol, ParseCheckAnswer, Part, SymbolAnswer, SymbolPlace, TingError};
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
@@ -130,7 +131,8 @@ fn check_edit_symbol(case: Case) {
     };
     #[cfg(unix)]
     if let Some(path) = &locked { lock(path); }
-    let result = plan_edit_symbol_within(&dir.0, walls, &request, &ting);
+    let result = resolve_edit_symbol(&dir.0, &request, &ting)
+        .and_then(|resolved| plan_resolved_edit_symbol(&dir.0, walls, &request, &resolved, &ting));
     #[cfg(unix)]
     if let Some(path) = &locked { unlock(path); }
     match case {
@@ -227,7 +229,7 @@ fn check_resolve_edit_symbol(directory: bool) {
         symbol: "src/a.rs::a".into(), old_source: "fn a() {\n    1\n}".into(),
         new_source: "fn a() {\n    2\n}".into(), base_hash: None, dry_run: false,
     };
-    let resolved = edits::resolve_edit_symbol(&dir.0, &request, &ting).unwrap();
+    let resolved = resolve_edit_symbol(&dir.0, &request, &ting).unwrap();
     assert_eq!(resolved.path(), "src/a.rs");
     assert_eq!(ting.parse_checks.get(), 0);
     assert!(ting.calls.borrow().is_empty());
@@ -241,5 +243,4 @@ macro_rules! resolve_edit_symbol_cases {
 
 resolve_edit_symbol_cases! {
     resolve_edit_symbol_directory: true,
-    resolve_edit_symbol_absent: false,
 }

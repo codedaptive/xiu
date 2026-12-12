@@ -6,12 +6,12 @@ The edits crate plans one file's change and applies it. It has:
   and returns a `ResolvedEdit`, whose `path()` is Ting's repo-relative file, without touching the disk, so a caller can
   check the file first; `plan_resolved_edit_symbol` then refuses a file outside the repository root or the walls before
   reading it, reads the file, and plans through `plan_symbol_edit`, which splices the symbol's on-disk span and checks it
-  against `old_source`. `plan_edit_symbol_within` runs the two in turn, with walls or with none;
+  against `old_source`. A caller runs the two in turn, with walls or with none;
 - `check_base_hash`, for `edit-file` and `write`;
-- `plan_edit_file`, `plan_write` and `plan_edit_symbol_within`, which work out the change on the file's current bytes
+- `plan_edit_file`, `plan_write` and `plan_resolved_edit_symbol`, which work out the change on the file's current bytes
   (`plan_edit_file` and `plan_write` on the bytes the caller read; `plan_resolved_edit_symbol` reads them with
   `files::read_current_at`), run Ting's parse check and write nothing, and return a `PlannedWrite` or a `FileRefusal`
-  (`plan_edit_symbol_within`: an `EditSymbolRefusal`);
+  (`plan_resolved_edit_symbol`: an `EditSymbolRefusal`);
 - `apply_within`, which writes a `PlannedWrite` whole through the files crate's walled writes, held to the repository
   root and the zone walls, then tells Ting and returns `Applied`;
 - `TingClient`, what the planners and `apply_within` ask of Ting, and `LiveTing`, its implementation over the ting crate;
@@ -22,13 +22,14 @@ The edits crate plans one file's change and applies it. It has:
 are the files crate's; this crate calls them.
 
 Every product file in `src/` holds one public symbol. A file that holds logic has a sibling `<name>_tests.rs`, except
-`apply_within`, `plan_edit_symbol_within`, `resolve_edit_symbol` and `plan_resolved_edit_symbol`
-(covered by `tests/file_change` and `tests/edit_symbol`), `pass_guard` (covered by the planners' tests) and the
-`TingClient` impl of `LiveTing`; files that only declare a type or a trait, and `resolved_edit`, have none.
+`apply_within`, `resolve_edit_symbol`, `plan_resolved_edit_symbol` and `ResolvedEdit`'s `resolved_edit_new`,
+`resolved_edit_path` and `resolved_edit_found` (covered by `tests/file_change` and `tests/edit_symbol`),
+`pass_guard` (covered by the planners' tests) and the `TingClient` impl of `LiveTing`; files that only declare a type
+or a trait, and `resolved_edit` (the struct alone), have none.
 Test-only support files (`fake_ting*.rs`, each declared `#[cfg(test)]` in `lib.rs`) are not product files and have no
 sibling `_tests.rs`.
 
-The crate's rules are in `crates/edits/SPEC.md`. See [Zone promises: edits](../../docs/spec/SPEC-xiu-surface.md#zone-promises-edits).
+The crate's rules are in [Zone promises: edits](../../docs/spec/SPEC-xiu-surface.md#zone-promises-edits).
 
 ## Tests
 
