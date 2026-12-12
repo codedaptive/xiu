@@ -29,6 +29,7 @@ mod plan_recovery_within_tests;
 mod plan_undo_within_tests;
 mod prepare_batch_tests;
 mod read_current_tests;
+mod read_current_at_tests;
 mod read_record_tests;
 mod recover_kept_within_tests;
 mod recover_record_tests;

@@ -3,6 +3,7 @@
 //! pending record.
 
 use super::{finished_record, BatchItem, BatchOutcome};
+use crate::read::classify;
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
@@ -11,7 +12,7 @@ use crate::write::check_parents::check_parents;
 use crate::write::found_at::found_at;
 use crate::write::resolve_target::resolve_target;
 use crate::hash::link_hash;
-use crate::{hash_bytes, read_current, FilesError, TargetOp};
+use crate::{hash_bytes, FilesError, TargetOp};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
@@ -76,15 +77,13 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
     Ok(())
 }
 
-fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
-    let location = resolve_target(root, fence.walls, &change.path, change.op == RecordOp::Write)?;
-    let (old_bytes, link) = read_old(&location, change.op)?;
+fn check_old(change: &FileChange, old_bytes: Option<&[u8]>, link: Option<&Path>) -> Result<(), FilesError> {
     if cfg!(not(unix)) && link.is_some() {
         return Err(link_unsupported(&change.path));
     }
-    let found = match &link {
+    let found = match link {
         Some(text) => Some(link_hash(text)),
-        None => old_bytes.as_deref().map(hash_bytes),
+        None => old_bytes.map(hash_bytes),
     };
     if found != change.old_hash {
         return Err(FilesError::Stale { path: change.path.clone(), expected: change.old_hash.clone(), found });
@@ -92,9 +91,20 @@ fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<Rec
     if old_bytes.is_none() && link.is_none() && change.op != RecordOp::Write {
         return Err(FilesError::Missing { path: change.path.clone() });
     }
+    Ok(())
+}
+
+fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
+    let write = change.op == RecordOp::Write;
+    let location = resolve_target(root, fence.walls, &change.path, write)?;
+    if write && found_at(&location).map_err(|source| disk_read(&change.path, source))? == Some(true) {
+        return Err(FilesError::refused(&change.path, "is a folder"));
+    }
+    let (old_bytes, link) = read_old(&location, &change.path, change.op)?;
+    check_old(change, old_bytes.as_deref(), link.as_deref())?;
     if let Some(destination) = &change.destination {
         let that_location = root.join(destination);
-        if let Some(folder) = found_at(&that_location).map_err(|source| disk_read(&that_location, source))? {
+        if let Some(folder) = found_at(&that_location).map_err(|source| disk_read(destination, source))? {
             return Err(FilesError::Exists { path: destination.clone(), folder });
         }
     }
@@ -109,14 +119,12 @@ fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<Rec
     })
 }
 
-/// What a path holds before the batch: its bytes (None: absent), or for a Delete or Move of a symlink its target
-/// text and no bytes. A Write reads through a link, since it writes through it.
-fn read_old(path: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
-    let is_link = std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_symlink());
+fn read_old(location: &Path, named: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
+    let is_link = std::fs::symlink_metadata(location).is_ok_and(|metadata| metadata.file_type().is_symlink());
     if op == RecordOp::Write || !is_link {
-        return Ok((read_current(path)?, None));
+        return Ok((classify(named, std::fs::read(location))?, None));
     }
-    let text = std::fs::read_link(path).map_err(|source| disk_read(path, source))?;
+    let text = std::fs::read_link(location).map_err(|source| disk_read(named, source))?;
     Ok((None, Some(text)))
 }
 
