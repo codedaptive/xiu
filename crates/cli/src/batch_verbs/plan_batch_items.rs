@@ -39,7 +39,7 @@ fn plan_item(
                 answer.reason = answer.reason.take().map(|reason| format!("item {index}: {reason}"));
                 answer
             };
-            let plan = edits::plan_edit_symbol(repo, request, ting)
+            let plan = edits::plan_edit_symbol_within(repo, walls, request, ting)
                 .map_err(|refusal| named(Box::new(edit_refusal_answer(Verb::Batch, refusal))))?;
             check_edit_target(Verb::Batch, repo, walls, kept, &plan.entry.path).map_err(named)?;
             plan

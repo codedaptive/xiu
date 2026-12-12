@@ -12,7 +12,7 @@ pub fn run_edit(
     kept: &[files::Kept],
     ting: &dyn TingClient,
 ) -> Answer {
-    let plan = match edits::plan_edit_symbol(repo, request, ting) {
+    let plan = match edits::plan_edit_symbol_within(repo, walls, request, ting) {
         Ok(plan) => plan,
         Err(refusal) => return edit_refusal_answer(Verb::Edit, refusal),
     };
