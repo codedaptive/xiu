@@ -79,6 +79,7 @@ fn prepare_batch_cases() {
         ("undone, again", Some(&done), "old\n", vec![write("a.txt", some(OLD))], Ok((record(BatchState::Pending, a_file), outcome(a_change, false)))),
         ("named twice", None, "old\n", vec![write("a.txt", some(OLD)), move_item("a.txt")], Err("refused a.txt: named twice in the batch")),
         ("delete absent", None, "old\n", vec![BatchItem::Delete { path: "x.txt".into(), old_hash: None }], Err("missing x.txt")),
+        ("write onto a folder", None, "old\n", vec![write("f", None)], Err("disk read f")),
         ("move onto a file", None, "old\n", vec![move_item("a.txt")], Err("exists a.txt")),
         ("move onto a folder", None, "old\n", vec![move_item("f")], Err("exists folder f")),
     ];
@@ -96,6 +97,7 @@ fn prepare_batch_cases() {
             FilesError::Refused { path, reason } => format!("refused {}: {reason}", path.display()),
             FilesError::Missing { path } => format!("missing {}", path.display()),
             FilesError::Exists { path, folder } => format!("exists {}{}", if folder { "folder " } else { "" }, path.display()),
+            FilesError::Disk { path, action, .. } => format!("disk {action} {}", path.display()),
             other => format!("{other:?}"),
         });
         assert_eq!(prepared, expected.map_err(str::to_string), "{name}");
