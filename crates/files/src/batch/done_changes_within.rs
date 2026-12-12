@@ -4,7 +4,7 @@
 use super::{file_changes, read_held_record, relative_error};
 use crate::record::{record_path, record_sides, side_hash, BatchRecord, BatchState, FileChange};
 use crate::walls::Fence;
-use crate::write::read_location::read_location;
+use crate::write::resolve_target::resolve_target;
 use crate::FilesError;
 use std::path::Path;
 
@@ -26,7 +26,7 @@ fn done_record_within(root: &Path, fence: Fence<'_>, batch_id: &str) -> Result<O
     }
     let sides = record_sides(&record)?;
     for side in &sides {
-        read_location(root, fence, &side.path, !side.link_hashed)?;
+        resolve_target(root, fence.walls, &side.path, !side.link_hashed)?;
     }
     for side in &sides {
         if side_hash(root, fence, side)? != side.new_hash {
