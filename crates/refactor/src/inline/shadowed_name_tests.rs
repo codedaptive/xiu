@@ -8,7 +8,8 @@ fn shadowed_name_rows() {
         (Rust, "a + STEP", "a", "STEP", Some("STEP")),
         (Rust, "a + STEP", "a", "a", None),
         (Python, "[i * x for i in range(3)]", "x", "i", None),
-        (Rust, "vec![a]", "a", "vec", None),
+        (Rust, "vec![a]", "a", "vec", Some("vec")),
+        (Python, "len(a)", "a", "*", Some("len")),
         (Rust, "STEP != a", "a", "STEP", Some("STEP")),
     ] {
         let params = [InlineParam { name: Some(param.into()), text: param.into() }];

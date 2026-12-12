@@ -5,6 +5,13 @@ fn rust_bindings() {
     for (text, expected) in [
         ("const STEP: i32 = 1;", vec!["STEP"]),
         ("use my::Vec;", vec!["Vec"]),
+        ("use other::*;", vec!["*"]),
+        ("mod t { use super::*; }", vec!["t"]),
+        ("mod t { use self::*; }", vec!["t"]),
+        ("type Vec<T> = X;", vec!["Vec"]),
+        ("trait Iterator {}", vec!["Iterator"]),
+        ("union Bits { x: u32 }", vec!["Bits"]),
+        ("macro_rules! vec { () => {} }", vec!["vec"]),
         ("struct Option;", vec!["Option"]),
         ("fn drop() {}", vec!["drop"]),
     ] {
@@ -21,6 +28,7 @@ fn rust_bindings() {
         ("fn g() { struct Point { x: i32 } }", Ok(vec!["Point"])),
         ("fn g() { enum Color { Red } }", Ok(vec!["Color"])),
         ("fn g() { fn inner(n: i32) {} }", Ok(vec!["inner", "n"])),
+        ("fn g() { use other::*; }", Ok(vec!["*"])),
         ("fn g() { use crate::x::STEP; }", Ok(vec!["STEP"])),
         ("fn g() { use a::{b, c as d}; }", Ok(vec!["b", "d"])),
         ("const STEP: i32 = 1;", Ok(vec![])),

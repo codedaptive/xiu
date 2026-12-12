@@ -20,6 +20,9 @@ pub(super) fn scan(text: &str, language: Language, module_items: bool, mark: Mar
 }
 
 fn identifier(tokens: &[(&str, usize)], i: usize, explicit: bool) -> bool {
+    if explicit && tokens[i].0 == "*" {
+        return true;
+    }
     let first = tokens[i].0.as_bytes()[0];
     if !matches!(first, b'a'..=b'z' | b'A'..=b'Z' | b'_' | 128..) {
         return false;

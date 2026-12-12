@@ -44,6 +44,9 @@ fn item(tokens: &[Token], explicit: &mut [bool], i: usize) {
     match word {
         "use" => {
             let end = stop(tokens, start, depth, &[";"]);
+            if matches!(&tokens[start..end], [("super" | "self", _), ("::", _), ("*", _)]) {
+                return;
+            }
             for j in start..end {
                 if matches!(tokens.get(j + 1), Some(("," | "}" | ";", _))) && tokens[j].0 != "_" {
                     explicit[j] = true;
@@ -52,7 +55,8 @@ fn item(tokens: &[Token], explicit: &mut [bool], i: usize) {
             return;
         }
         "static" if matches!(tokens.get(start), Some(("mut", _))) => start += 1,
-        "const" | "static" | "struct" | "enum" | "fn" => {}
+        "macro_rules" if matches!(tokens.get(start), Some(("!", _))) => start += 1,
+        "const" | "static" | "struct" | "enum" | "fn" | "type" | "trait" | "mod" | "union" => {}
         _ => return,
     }
     if let Some(mark) = explicit.get_mut(start) {

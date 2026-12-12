@@ -3,6 +3,7 @@ use super::python_bound_names::python_bound_names;
 #[test]
 fn python_bindings() {
     for (text, expected) in [
+        ("from math import *", vec!["*"]),
         ("max = 10", vec!["max"]),
         ("from m import max", vec!["max"]),
         ("def max(): pass", vec!["max"]),
@@ -30,6 +31,7 @@ fn python_bindings() {
         ("with open(path) as file:", Ok(vec!["file"])),
         ("except Exception as e:", Ok(vec!["e"])),
         ("if (result := f()):", Ok(vec!["result"])),
+        ("    from math import *", Ok(vec!["*"])),
         ("    import numpy as np", Ok(vec!["np"])),
         ("    import a.b, c\n    from pkg import (x as y, z)", Ok(vec!["a", "c", "y", "z"])),
         ("    def g(x: T = y):\n        class C(Base): pass", Ok(vec!["g", "x", "C"])),

@@ -14,6 +14,8 @@ fn rewrite_inline_file_rows() {
     let safe = "y = f(k)\n";
     let comprehension = "[i * x for i in range(3)]";
     let x = &[InlineParam { name: Some("x".into()), text: "x".into() }][..];
+    let glob = "from math import *\ndef g(y):\n    return inc(y)\n";
+    let imported_macro = "use other::vec;\nfn g() { inc(1); }";
     let module_builtin = "max = 10\ndef g(y):\n    return inc(y)\n";
     let builtin = "def g(y):\n    len = 3\n    return inc(y)\n";
     let py_local = "STEP = 1\ndef g(y):\n    STEP = 2\n    return inc(y)\n";
@@ -26,6 +28,14 @@ fn rewrite_inline_file_rows() {
         ("no sites", "keep\n", vec![], "f", "1 + 2", &[][..], Rust, false, Ok(("keep\n", vec![]))),
         ("shared line and statement value", "f(); f();", vec![at(5), at(0)], "f", "1 + 2", &[], Rust, false,
             Ok(("1 + 2; 1 + 2;", vec![1]))),
+        ("glob import", glob, inc(glob), "inc", "pow(a, 1)", a, Python, false, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(3),
+            reason: "the body of `inc` reads `pow`, which the calling code may bind at b.py line 3".into(),
+        })),
+        ("macro import", imported_macro, inc(imported_macro), "inc", "vec![a]", a, Rust, false, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(2),
+            reason: "the body of `inc` reads `vec`, which the calling code may bind at b.rs line 2".into(),
+        })),
         ("module shadow elsewhere", module_builtin, inc(module_builtin), "inc", "max(a, 1)", a, Python, false,
             Err(InlineRefusal {
                 kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(3),

@@ -7,7 +7,7 @@ pub(super) fn python_bound_names(text: &str, module_items: bool) -> Result<Vec<S
     scan(text, Language::Python, module_items, bindings)
 }
 
-fn bindings(module_items: bool, tokens: &[Token], bound: &mut [bool], _: &mut [bool]) {
+fn bindings(module_items: bool, tokens: &[Token], bound: &mut [bool], explicit: &mut [bool]) {
     let mut start = 0;
     for line in tokens.split(|t| t.0 == "\n") {
         let mut local = module_items || line.first() == Some(&(" ", 0));
@@ -17,7 +17,7 @@ fn bindings(module_items: bool, tokens: &[Token], bound: &mut [bool], _: &mut [b
             let body = suite(part, marks, local);
             local |= body > 0;
             if local {
-                statement(&part[body..], &mut marks[body..]);
+                statement(&part[body..], &mut marks[body..], &mut explicit[start + body..start + part.len()]);
             }
             start += part.len() + 1;
         }
@@ -103,14 +103,14 @@ fn suite(tokens: &[Token], bound: &mut [bool], local: bool) -> usize {
     }
 }
 
-fn statement(tokens: &[Token], bound: &mut [bool]) {
+fn statement(tokens: &[Token], bound: &mut [bool], explicit: &mut [bool]) {
     let mut start = 0;
     for (i, &(word, depth)) in tokens.iter().enumerate() {
         if depth != 0 {
             continue;
         }
         match word {
-            "import" => return imports(&tokens[i + 1..], &mut bound[i + 1..]),
+            "import" => return imports(&tokens[i + 1..], &mut explicit[i + 1..]),
             "lambda" => break,
             ":" if i > 0 => bound[i - 1] = true,
             "=" => {
