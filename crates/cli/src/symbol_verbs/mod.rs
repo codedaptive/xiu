@@ -1,3 +1,40 @@
 mod run_edit;
 
 pub use run_edit::run_edit;
+#[cfg(test)]
+mod fake_ting;
+#[cfg(test)]
+pub use fake_ting::FakeTing;
+#[cfg(test)]
+mod fake_ting_client;
+#[cfg(test)]
+mod fake_ting_part_b;
+mod part_b_ting;
+pub use part_b_ting::PartBTing;
+mod live_part_b_ting;
+mod incomplete_reason;
+pub use incomplete_reason::incomplete_reason;
+mod lookup_refusal;
+pub use lookup_refusal::lookup_refusal;
+mod resolve_symbol_place;
+pub use resolve_symbol_place::resolve_symbol_place;
+mod parse_note;
+pub use parse_note::parse_note;
+mod symbol_canonical;
+pub use symbol_canonical::symbol_canonical;
+mod write_symbol_batch;
+pub use write_symbol_batch::write_symbol_batch;
+mod delete;
+pub use delete::{DeleteRequest, run_delete};
+mod rename;
+pub use rename::{RenameRequest, run_rename};
+#[cfg(test)]
+mod incomplete_reason_tests;
+#[cfg(test)]
+mod lookup_refusal_tests;
+#[cfg(test)]
+mod resolve_symbol_place_tests;
+#[cfg(test)]
+mod parse_note_tests;
+#[cfg(test)]
+mod symbol_canonical_tests;

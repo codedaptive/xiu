@@ -3,7 +3,7 @@ use crate::answer::{ting_unavailable, Answer};
 use crate::args::{UsageError, VerbCall};
 use crate::batch_verbs::{run_batch, run_undo};
 use crate::file_verbs::{run_edit_file, run_write};
-use crate::symbol_verbs::run_edit;
+use crate::symbol_verbs::{run_delete, run_edit, run_rename, PartBTing};
 use edits::TingClient;
 use std::path::Path;
 
@@ -12,11 +12,14 @@ pub fn answer_call(
     repo: &Path,
     walls: Option<&str>,
     ting: &dyn TingClient,
+    part_b: &dyn PartBTing,
 ) -> Result<Answer, UsageError> {
     let checked = check_call(call, ting)?;
     let (records, stop) = overlap_refusal(call, &checked, repo, walls);
     let mut answer = stop.unwrap_or_else(|| match checked {
         CheckedCall::Edit(request) => run_edit(&request, repo, walls, &records.kept, ting),
+        CheckedCall::Rename(request) => run_rename(&request, call, repo, walls, &records.kept, ting, part_b),
+        CheckedCall::Delete(request) => run_delete(&request, call, repo, walls, &records.kept, ting, part_b),
         CheckedCall::EditFile(request) => run_edit_file(&request, repo, walls, ting),
         CheckedCall::Write(request) => run_write(&request, repo, walls, ting),
         CheckedCall::Batch(requests) => run_batch(call, &requests, repo, walls, &records.kept, ting),

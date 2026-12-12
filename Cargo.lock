@@ -23,6 +23,7 @@ version = "0.1.0"
 dependencies = [
  "edits",
  "files",
+ "refactor",
  "serde_json",
  "ting",
 ]

@@ -1,0 +1,48 @@
+use crate::support::{ccxiu, parse, Item, Json, Scratch, TingIndex};
+use std::process::Command;
+
+#[test]
+#[ignore]
+fn a16_rename_unverified_refactor_b() {
+    let item = Item::with_ting("A16", "rename lists a name-only use without changing it");
+    if !item.runs() {
+        return;
+    }
+    let s = Scratch::new("a16");
+    let definition = b"def Get():\n    return 1\n";
+    let caller = b"def caller():\n    return Get()\n";
+    s.write("sample.py", definition);
+    s.write("other.py", caller);
+    let s = TingIndex::init(s);
+
+    let refs = Command::new("ccting")
+        .args(["references", "--path"])
+        .arg(s.repo())
+        .args(["--json", "Get"])
+        .output()
+        .expect("run ccting references");
+    assert!(refs.status.success(), "ccting references: {}", String::from_utf8_lossy(&refs.stderr));
+    let refs = parse(String::from_utf8_lossy(&refs.stdout).trim()).expect("references JSON");
+    let complete = refs.get("completeness").and_then(|value| value.get("complete"));
+    let rename = ccxiu(&s, "rename").positional("Get").positional("Fetch").run();
+    let answer = rename.answer();
+    match complete {
+        Some(Json::Bool(true)) => {
+            assert_eq!(rename.code, 0, "{}", rename.describe());
+            assert_eq!(s.read("sample.py"), b"def Fetch():\n    return 1\n");
+        }
+        Some(Json::Bool(false)) => {
+            assert_eq!(rename.code, 1, "{}", rename.describe());
+            let reason = answer.get("reason").and_then(Json::as_str).expect("refusal reason");
+            assert!(reason.contains("name-only"), "{}", rename.describe());
+            assert_eq!(s.read("sample.py"), definition);
+        }
+        _ => panic!("references missing completeness: {refs:?}"),
+    }
+    let places = answer.get("unverified").and_then(Json::as_array).expect("unverified array");
+    assert_eq!(places.len(), 1, "{}", rename.describe());
+    assert_eq!(places[0].get("file").and_then(Json::as_str), Some("other.py"));
+    assert_eq!(places[0].get("line").and_then(Json::as_i64), Some(2));
+    assert_eq!(places[0].get("column").and_then(Json::as_i64), Some(11));
+    assert_eq!(s.read("other.py"), caller);
+}

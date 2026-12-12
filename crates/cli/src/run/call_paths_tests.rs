@@ -39,6 +39,12 @@ fn call_paths_names_each_path_the_command_works_on() {
         ("edit-file", CheckedCall::EditFile(edit_file("./a/../f.txt")), None, vec!["./a/../f.txt"]),
         ("undo", CheckedCall::Undo, Some(&undone), vec!["src/a.txt", "old/b.txt", "new/sub/b.txt"]),
         ("undo without a plan", CheckedCall::Undo, None, vec![]),
+        ("rename", CheckedCall::Rename(crate::symbol_verbs::RenameRequest {
+            symbol: "f".into(), new_name: "g".into(), dry_run: false,
+        }), None, vec![]),
+        ("delete", CheckedCall::Delete(crate::symbol_verbs::DeleteRequest {
+            symbol: "lib.rs::f".into(), cascade: refactor::CascadeMode::Apply, allow_test_callers: false, dry_run: false,
+        }), None, vec![]),
         ("unavailable", CheckedCall::Unavailable, None, vec![]),
     ];
     for (row, checked, undo, want) in rows {

@@ -1,6 +1,3 @@
-//! The acceptance drive for Step 1 of docs/spec/ACCEPT-xiu.md (items A1 to A9), against the surface in
-//! docs/spec/SPEC-xiu-surface.md.
-//!
 //! Every item test is `#[ignore]`d, so a plain test run skips them; the root Makefile's `accept` runs them with
 //! `--ignored --test-threads=1`. Each item runs the real built `ccxiu` in a scratch git repository it makes and
 //! removes. With `ACCEPT_REPORT` set to a file path, each item appends one line `<id>: <title>: <verdict>` to it.
@@ -24,3 +21,9 @@ mod a10_edit_symbol;
 mod a11_edit_parse_failure;
 mod a12_edit_ambiguous;
 mod a13_ting_after_edit;
+mod a14_rename;
+mod a15_rename_stale;
+mod a16_rename_unverified;
+mod a17_delete_reached;
+mod a18_delete_cascade;
+mod a25_rename_walls;

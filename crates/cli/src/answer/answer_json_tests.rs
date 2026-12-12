@@ -12,6 +12,9 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         batch_id: None,
         reason: None,
         candidates: Vec::new(),
+        unverified: Vec::new(),
+        chain: Vec::new(),
+        removed: Vec::new(),
         recovered: Vec::new(),
         kept: Vec::new(),
         next: "n".to_string(),
@@ -65,6 +68,16 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
         ..bare(Verb::EditFile, Outcome::Written)
     };
     let rows = [
+        (
+            Answer {
+                unverified: vec![super::Unverified { file: "a.rs".into(), line: 1, column: 0 }],
+                chain: vec!["a".into(), "b".into()],
+                removed: vec!["a".into()],
+                ..bare(Verb::Rename, Outcome::Written)
+            },
+            json!({"verb":"rename","ok":true,"outcome":"written","files":[],"next":"n","tokens_saved":0,
+                "unverified":[{"file":"a.rs","line":1,"column":0}],"chain":["a","b"],"removed":["a"]}),
+        ),
         (
             bare(Verb::Rename, Outcome::Unavailable),
             json!({"verb": "rename", "ok": false, "outcome": "unavailable", "files": [], "next": "n", "tokens_saved": 0}),

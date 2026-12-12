@@ -18,5 +18,6 @@ path = "tests/accept/main.rs"
 [dependencies]
 edits = { path = "../edits" }
 files = { path = "../files" }
+refactor = { path = "../refactor" }
 serde_json.workspace = true
 ting = { path = "../ting" }

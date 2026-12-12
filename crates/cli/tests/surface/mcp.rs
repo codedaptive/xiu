@@ -30,6 +30,40 @@ fn tools_call_edit() {
     assert_eq!(std::fs::read(scratch.repo.join("lib.rs")).unwrap(), b"// before\npub fn f() { 1; }\n\npub fn g() {}\n");
 }
 
+#[cfg(unix)]
+fn tools_call_refactor(rename: bool) {
+    let scratch = Scratch::new();
+    let mut command = scratch.command();
+    let (name, args, file, expected) = if rename {
+        super::rename::setup(&scratch, &mut command);
+        ("xiu_rename", serde_json::json!({"symbol":super::rename::ID,"new_name":"Fetch"}), "inside/def.py", "def Fetch():\n    pass\n")
+    } else {
+        super::delete::setup(&scratch, &mut command);
+        ("xiu_delete", serde_json::json!({"symbol":"inside/root.py::root"}), "inside/root.py", "")
+    };
+    let mut child = command.arg("--repo").arg(&scratch.repo).args(["serve", "--mcp"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut input = child.stdin.take().unwrap();
+    writeln!(input, "{}", serde_json::json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}})).unwrap();
+    writeln!(input, "{}", serde_json::json!({"jsonrpc":"2.0","method":"notifications/initialized"})).unwrap();
+    writeln!(input, "{}", serde_json::json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":name,"arguments":args}})).unwrap();
+    drop(input);
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let replies: Vec<serde_json::Value> = std::str::from_utf8(&output.stdout).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+    let answer = &replies.iter().find(|reply| reply["id"] == 2).unwrap()["result"]["structuredContent"];
+    assert_eq!(answer["outcome"], "written", "{answer}");
+    assert_eq!(std::fs::read_to_string(scratch.repo.join(file)).unwrap(), expected);
+}
+
+#[cfg(unix)]
+#[test]
+fn tools_call_rename() { tools_call_refactor(true); }
+
+#[cfg(unix)]
+#[test]
+fn tools_call_delete() { tools_call_refactor(false); }
+
 #[test]
 fn tools_list_and_call() {
     let scratch = Scratch::new();

@@ -35,8 +35,22 @@ impl Scratch {
 printf '%s\n' "$*" >> "$TING_CALLS"
 case "$1" in
   --version) exit 0 ;;
-  --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n\n'; exit 0 ;;
-  symbol) printf '%s\n' "$TING_SYMBOL"; exit 0 ;;
+  --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n  references\n  reachable\n  orphaned-by\n\n'; exit 0 ;;
+  symbol|references|reachable|orphaned-by)
+    cmd=$1
+    shift 4
+    key=$(/bin/echo "$*" | /usr/bin/tr '/: ' '___')
+    if [ -n "$TING_DIR" ] && [ -f "$TING_DIR/$cmd-$key" ]; then
+      /bin/cat "$TING_DIR/$cmd-$key"
+    else
+      case "$cmd" in
+        symbol) printf '%s\n' "$TING_SYMBOL" ;;
+        references) printf '%s\n' "$TING_REFERENCES" ;;
+        reachable) printf '%s\n' "$TING_REACHABLE" ;;
+        orphaned-by) printf '%s\n' "$TING_ORPHANED_BY" ;;
+      esac
+    fi
+    exit 0 ;;
   parse-check) /bin/cat > "$TING_INPUT"; printf '%s\n' "$TING_ANSWER"; exit 0 ;;
   changed) printf '%s\n' "$*" >> "$TING_CHANGED"; printf '%s\n' '{"accepted":[],"refused":[]}'; exit 0 ;;
   *) exit 1 ;;
@@ -44,7 +58,8 @@ esac
 "##).unwrap();
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
         command.env("PATH", bin).env("TING_ANSWER", answer).env("TING_INPUT", self.root.join("ting-input"))
-            .env("TING_CHANGED", self.root.join("ting-changed")).env("TING_CALLS", self.root.join("ting-calls"));
+            .env("TING_CHANGED", self.root.join("ting-changed")).env("TING_CALLS", self.root.join("ting-calls"))
+            .env_remove("TING_DIR").env_remove("TING_REFERENCES").env_remove("TING_REACHABLE").env_remove("TING_ORPHANED_BY");
     }
 
     pub fn command(&self) -> Command {
