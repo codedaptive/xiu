@@ -1,12 +1,14 @@
 use super::bind_args::bind_args;
+use super::bound_names::bound_names;
 use super::call_text::CallText;
-use super::free_identifiers::free_identifiers;
+use super::captured_name::captured_name;
+use super::check_names::check_names;
 use super::inline_body::InlineBody;
 use super::is_atomic::is_atomic;
-use super::known_name::known_name;
 use super::language::Language;
 use super::match_line_endings::match_line_endings;
 use super::read_call::read_call;
+use super::shadowed_name::shadowed_name;
 use super::substitute::substitute;
 use super::{CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRewrite};
 use crate::line_of::line_of;
@@ -33,6 +35,10 @@ pub(super) fn rewrite_inline_file(
     let refuse = |line, reason| InlineRefusal {
         kind: super::InlineRefusalKind::Refused, path: Some(file.path.clone()), line: Some(line), reason,
     };
+    let binds = std::cell::LazyCell::new(|| {
+        std::str::from_utf8(&file.content).map_err(|_| String::from("invalid UTF-8"))
+            .and_then(|text| bound_names(text, language))
+    });
     for call in calls {
         let line = line_of(&file.content, call.start_byte);
         let site = format!("{} line {line}", file.path);
@@ -46,6 +52,11 @@ pub(super) fn rewrite_inline_file(
             .map_err(|_| refuse(line, format!("the call at {site} cannot be read safely: invalid UTF-8")))?;
         let bound = bind_args(&args, params, language)
             .map_err(|f| refuse(line, format!("the call at {site} cannot be inlined: {f}")))?;
+        let names = binds.as_ref().map_err(|f| {
+            refuse(line, format!("the calling code in {} cannot be read safely: {f}", file.path))
+        })?;
+        check_bindings(body, params, names, &bound, language, &site)
+            .map_err(|f| refuse(line, format!("the body of `{name}` {f}")))?;
         let replacement = replacement(body, params, &bound, language, is_definition_file, text.statement, &site)
             .map_err(|f| refuse(line, format!("the body of `{name}` {f}")))?;
         let last = line_of(&file.content, text.end - 1);
@@ -95,21 +106,6 @@ fn verified_call(
     })
 }
 
-fn check_names(text: &str, params: &[InlineParam], language: Language, site: &str) -> Result<(), String> {
-    for span in free_identifiers(text, language).map_err(|f| format!("cannot be read safely: {f}"))? {
-        let tail = text[span.end..].trim_start();
-        let macro_call = language == Language::Rust && tail.starts_with('!') && !tail.starts_with("!=");
-        let id = &text[span];
-        if !macro_call && params.iter().any(|p| p.name.as_deref() == Some(id)) {
-            continue;
-        }
-        if !known_name(id, macro_call, language) {
-            return Err(format!("names `{id}`, which may not be in scope at {site}"));
-        }
-    }
-    Ok(())
-}
-
 fn replacement(
     body: &InlineBody,
     params: &[InlineParam],
@@ -131,4 +127,18 @@ fn replacement(
         return Ok(format!("({value})"));
     }
     Ok(value)
+}
+
+fn check_bindings(
+    body: &InlineBody, params: &[InlineParam], names: &[String], args: &[String], language: Language, site: &str,
+) -> Result<(), String> {
+    let (InlineBody::Value(text) | InlineBody::Statement(text)) = body;
+    let unreadable = |f: String| format!("cannot be read safely: {f}");
+    if let Some(id) = shadowed_name(text, params, names, language).map_err(unreadable)? {
+        return Err(format!("reads `{id}`, which the calling code may bind at {site}"));
+    }
+    if let Some(id) = captured_name(text, args, language).map_err(unreadable)? {
+        return Err(format!("binds `{id}`, which an argument of the call at {site} names"));
+    }
+    Ok(())
 }

@@ -1,21 +1,50 @@
 use super::inline_body::InlineBody;
-use super::language::Language;
+use super::language::Language::{Python, Rust};
 use super::rewrite_inline_file::rewrite_inline_file;
-use super::{CallPlace, InlineFile, InlineRewrite};
+use super::{CallPlace, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind, InlineRewrite};
 
 #[test]
 fn rewrite_inline_file_rows() {
     let at = |start_byte| CallPlace { start_byte, end_byte: start_byte + 1, verified: true, side_effects: false };
-    for (label, input, calls, output, lines) in [
-        ("no sites", "keep\n", vec![], "keep\n", vec![]),
-        ("shared line and statement value", "f(); f();", vec![at(5), at(0)], "1 + 2; 1 + 2;", vec![1]),
+    let inc = |input: &str| {
+        let start = input.find("inc(").unwrap();
+        vec![CallPlace { end_byte: start + 3, ..at(start) }]
+    };
+    let captured = "def g(i):\n    return f(i)\n";
+    let safe = "y = f(k)\n";
+    let comprehension = "[i * x for i in range(3)]";
+    let x = &[InlineParam { name: Some("x".into()), text: "x".into() }][..];
+    let local = "fn g() { let STEP = 2; inc(1); }";
+    let constant = "const STEP: i32 = 1;\nfn g() { let n = inc(1); }";
+    let module = "STEP = 1\ndef g(y):\n    return inc(y)\n";
+    let a = &[InlineParam { name: Some("a".into()), text: "a".into() }][..];
+    for (label, input, calls, name, body, params, language, definition, expected) in [
+        ("no sites", "keep\n", vec![], "f", "1 + 2", &[][..], Rust, false, Ok(("keep\n", vec![]))),
+        ("shared line and statement value", "f(); f();", vec![at(5), at(0)], "f", "1 + 2", &[], Rust, false,
+            Ok(("1 + 2; 1 + 2;", vec![1]))),
+        ("captured", captured, vec![at(captured.find("f(").unwrap())], "f", comprehension, x, Python, true,
+            Err(InlineRefusal {
+                kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(2),
+                reason: "the body of `f` binds `i`, which an argument of the call at b.py line 2 names".into(),
+            })),
+        ("not captured", safe, vec![at(4)], "f", comprehension, x, Python, true,
+            Ok(("y = [i * k for i in range(3)]\n", vec![1]))),
+        ("local", local, inc(local), "inc", "a + STEP", a, Rust, true, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(1),
+            reason: "the body of `inc` reads `STEP`, which the calling code may bind at b.rs line 1".into(),
+        })),
+        ("constant", constant, inc(constant), "inc", "a + STEP", a, Rust, true,
+            Ok(("const STEP: i32 = 1;\nfn g() { let n = (1 + STEP); }", vec![2]))),
+        ("module assignment", module, inc(module), "inc", "a + STEP", a, Python, true,
+            Ok(("STEP = 1\ndef g(y):\n    return (y + STEP)\n", vec![3]))),
     ] {
-        let file = InlineFile { path: "b.rs".into(), content: input.as_bytes().to_vec(), calls };
-        let expected = InlineRewrite {
-            path: "b.rs".into(), content: output.as_bytes().to_vec(), lines_changed: lines,
+        let path = if language == Rust { "b.rs" } else { "b.py" };
+        let file = InlineFile { path: path.into(), content: input.as_bytes().to_vec(), calls };
+        let expected = expected.map(|(output, lines)| InlineRewrite {
+            path: path.into(), content: output.as_bytes().to_vec(), lines_changed: lines,
             unverified: vec![], deleted_lines: None,
-        };
-        let body = InlineBody::Value("1 + 2".into());
-        assert_eq!(rewrite_inline_file(&file, "f", &body, &[], Language::Rust, false, None), Ok(expected), "{label}");
+        });
+        let body = InlineBody::Value(body.into());
+        assert_eq!(rewrite_inline_file(&file, name, &body, params, language, definition, None), expected, "{label}");
     }
 }

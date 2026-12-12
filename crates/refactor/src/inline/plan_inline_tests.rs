@@ -77,6 +77,8 @@ fn plan_inline_rows() {
         ..request("ctx", "return locals()", &[], "x = ctx()\n") };
     scope.files[0].path = "b.py".into();
     let rows = [
+        ("shadowed in definition file", request("inc", "a + STEP", &["a"], "fn g() { let STEP = 2; inc(1); }"),
+            refused(Some(1), "the body of `inc` reads `STEP`, which the calling code may bind at a.rs line 1")),
         ("same file locals", scope, Err(InlineRefusal {
             kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: None,
             reason: "the body of `ctx` uses `locals`, whose value depends on where it is written".into(),
