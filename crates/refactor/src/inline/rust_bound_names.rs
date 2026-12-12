@@ -8,9 +8,12 @@ pub(super) fn rust_bound_names(text: &str) -> Result<Vec<String>, String> {
     scan(text, Language::Rust, bindings)
 }
 
-fn bindings(tokens: &[Token], bound: &mut [bool]) {
+fn bindings(tokens: &[Token], bound: &mut [bool], explicit: &mut [bool]) {
     for (i, &(word, depth)) in tokens.iter().enumerate() {
         let start = i + 1;
+        if depth > 0 {
+            item(tokens, explicit, i);
+        }
         match word {
             "let" => {
                 let end = stop(tokens, start, depth, &["=", ";", "else"]);
@@ -35,8 +38,30 @@ fn bindings(tokens: &[Token], bound: &mut [bool]) {
     }
 }
 
+fn item(tokens: &[Token], explicit: &mut [bool], i: usize) {
+    let (word, depth) = tokens[i];
+    let mut start = i + 1;
+    match word {
+        "use" => {
+            let end = stop(tokens, start, depth, &[";"]);
+            for j in start..end {
+                if matches!(tokens.get(j + 1), Some(("," | "}" | ";", _))) && tokens[j].0 != "_" {
+                    explicit[j] = true;
+                }
+            }
+            return;
+        }
+        "static" if matches!(tokens.get(start), Some(("mut", _))) => start += 1,
+        "const" | "static" | "struct" | "enum" | "fn" => {}
+        _ => return,
+    }
+    if let Some(mark) = explicit.get_mut(start) {
+        *mark = true;
+    }
+}
+
 fn opens(before: &[Token]) -> bool {
-    matches!(before.last(), None | Some(("(" | "," | "=" | "{" | ";" | "=>" | "move" | "return", _)))
+    matches!(before.last(), None | Some(("(" | "[" | ":" | "," | "=" | "{" | ";" | "=>" | "move" | "return", _)))
 }
 
 fn stop(tokens: &[Token], start: usize, depth: usize, ends: &[&str]) -> usize {

@@ -7,7 +7,7 @@ pub(super) fn python_bound_names(text: &str) -> Result<Vec<String>, String> {
     scan(text, Language::Python, bindings)
 }
 
-fn bindings(tokens: &[Token], bound: &mut [bool]) {
+fn bindings(tokens: &[Token], bound: &mut [bool], _: &mut [bool]) {
     let mut start = 0;
     for line in tokens.split(|t| t.0 == "\n") {
         let local = line.first() == Some(&(" ", 0));
@@ -78,9 +78,24 @@ fn parameters(tokens: &[Token], bound: &mut [bool], start: usize, depth: usize, 
     }
 }
 
+fn suite(tokens: &[Token], bound: &mut [bool]) -> usize {
+    let first = usize::from(tokens.first() == Some(&(" ", 0)));
+    let Some(&(head, _)) = tokens.get(first) else { return first };
+    let Some(colon) = tokens.iter().position(|t| *t == (":", 0)) else { return first };
+    if head == "case" {
+        for i in first + 1..colon {
+            bound[i] |= tokens[i + 1].0 != "=";
+        }
+    }
+    match head {
+        "if" | "elif" | "else" | "for" | "while" | "with" | "try" | "except" | "finally" | "case" => colon + 1,
+        _ => first,
+    }
+}
+
 fn statement(tokens: &[Token], bound: &mut [bool]) {
-    let mut start = 0;
-    for (i, &(word, depth)) in tokens.iter().enumerate() {
+    let mut start = suite(tokens, bound);
+    for (i, &(word, depth)) in tokens.iter().enumerate().skip(start) {
         if depth != 0 {
             continue;
         }
@@ -96,9 +111,7 @@ fn statement(tokens: &[Token], bound: &mut [bool]) {
                     if tokens[j] == (":", 0) {
                         break;
                     }
-                    if tokens[j].1 == 0 {
-                        bound[j] = true;
-                    }
+                    bound[j] = true;
                 }
                 start = i + 1;
             }

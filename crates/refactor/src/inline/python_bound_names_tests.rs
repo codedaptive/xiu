@@ -3,6 +3,11 @@ use super::python_bound_names::python_bound_names;
 #[test]
 fn python_bindings() {
     for (text, expected) in [
+        ("    (STEP, n) = pair", Ok(vec!["STEP", "n"])),
+        ("    [a, b] = x", Ok(vec!["a", "b"])),
+        ("    if ok: STEP = 2", Ok(vec!["STEP"])),
+        ("    case STEP:", Ok(vec!["STEP"])),
+        ("    case Point(x=a, y=b):", Ok(vec!["a", "b"])),
         ("[i * x for i in range(3)]", Ok(vec!["i"])),
         ("def g(a, b=1, *c, **d):\n    y = a\n    return f(y)\n", Ok(vec!["a", "b", "c", "d", "y"])),
         ("STEP = 1\nimport os\ndef inc(a):\n    return a + STEP\n", Ok(vec!["a"])),

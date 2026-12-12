@@ -2,13 +2,10 @@ use super::{
     plan_inline, CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
     InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict,
 };
-
 type Answer = Result<Vec<InlineRewrite>, InlineRefusal>;
-
 fn call(start_byte: usize) -> CallPlace {
     CallPlace { start_byte, end_byte: start_byte + 3, verified: true, side_effects: false }
 }
-
 fn request(name: &str, body: &str, params: &[&str], input: &str) -> InlineRequest {
     let at = input.find(name).unwrap();
     let params = params.iter().map(|&p| InlineParam {
@@ -18,29 +15,21 @@ fn request(name: &str, body: &str, params: &[&str], input: &str) -> InlineReques
     InlineRequest {
         name: name.into(), language: "rust".into(), definition_path: "a.rs".into(), delete: None,
         verdict: InlineVerdict::Inlinable { body: body.into(), params },
-        files: vec![InlineFile {
-            path: "a.rs".into(), content: input.as_bytes().to_vec(), calls: vec![call(at)],
-        }],
+        files: vec![InlineFile { path: "a.rs".into(), content: input.as_bytes().to_vec(), calls: vec![call(at)] }],
     }
 }
-
 fn rewritten(content: &str, lines: &[usize]) -> InlineRewrite {
     InlineRewrite {
         path: "a.rs".into(), content: content.as_bytes().to_vec(), lines_changed: lines.to_vec(),
         unverified: vec![], deleted_lines: None,
     }
 }
-
 fn ok(content: &str, lines: &[usize]) -> Answer {
     Ok(vec![rewritten(content, lines)])
 }
-
 fn refused(line: Option<usize>, reason: &str) -> Answer {
-    Err(InlineRefusal {
-        kind: InlineRefusalKind::Refused, path: Some("a.rs".into()), line, reason: reason.into(),
-    })
+    Err(InlineRefusal { kind: InlineRefusalKind::Refused, path: Some("a.rs".into()), line, reason: reason.into() })
 }
-
 #[test]
 fn plan_inline_rows() {
     let add = |input| request("add", "a + b", &["a: i32", "b: i32"], input);
@@ -76,7 +65,16 @@ fn plan_inline_rows() {
     let mut scope = InlineRequest { language: "python".into(), definition_path: "b.py".into(),
         ..request("ctx", "return locals()", &[], "x = ctx()\n") };
     scope.files[0].path = "b.py".into();
+    let mut capture = request("f", "return [i * x for i in range(3)]", &["x"], "def g(i):\n    return f(i)\n");
+    capture.language = "python".into();
+    capture.definition_path = "b.py".into();
+    capture.files[0].path = "b.py".into();
+    capture.files[0].calls = vec![CallPlace { end_byte: 22, ..call(21) }];
     let rows = [
+        ("comprehension capture", capture, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: None,
+            reason: "the body of `f` is not one expression: a binding form".into(),
+        })),
         ("shadowed in definition file", request("inc", "a + STEP", &["a"], "fn g() { let STEP = 2; inc(1); }"),
             refused(Some(1), "the body of `inc` reads `STEP`, which the calling code may bind at a.rs line 1")),
         ("same file locals", scope, Err(InlineRefusal {

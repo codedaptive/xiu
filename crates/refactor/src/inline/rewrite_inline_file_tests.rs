@@ -14,6 +14,8 @@ fn rewrite_inline_file_rows() {
     let safe = "y = f(k)\n";
     let comprehension = "[i * x for i in range(3)]";
     let x = &[InlineParam { name: Some("x".into()), text: "x".into() }][..];
+    let py_local = "STEP = 1\ndef g(y):\n    STEP = 2\n    return inc(y)\n";
+    let block_const = "fn g() { const STEP: i32 = 2; inc(1); }";
     let local = "fn g() { let STEP = 2; inc(1); }";
     let constant = "const STEP: i32 = 1;\nfn g() { let n = inc(1); }";
     let module = "STEP = 1\ndef g(y):\n    return inc(y)\n";
@@ -29,6 +31,14 @@ fn rewrite_inline_file_rows() {
             })),
         ("not captured", safe, vec![at(4)], "f", comprehension, x, Python, true,
             Ok(("y = [i * k for i in range(3)]\n", vec![1]))),
+        ("Python local", py_local, inc(py_local), "inc", "a + STEP", a, Python, true, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(4),
+            reason: "the body of `inc` reads `STEP`, which the calling code may bind at b.py line 4".into(),
+        })),
+        ("block constant", block_const, inc(block_const), "inc", "a + STEP", a, Rust, true, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(1),
+            reason: "the body of `inc` reads `STEP`, which the calling code may bind at b.rs line 1".into(),
+        })),
         ("local", local, inc(local), "inc", "a + STEP", a, Rust, true, Err(InlineRefusal {
             kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(1),
             reason: "the body of `inc` reads `STEP`, which the calling code may bind at b.rs line 1".into(),

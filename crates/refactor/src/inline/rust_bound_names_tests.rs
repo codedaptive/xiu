@@ -3,6 +3,18 @@ use super::rust_bound_names::rust_bound_names;
 #[test]
 fn rust_bindings() {
     for (text, expected) in [
+        ("fn g() { const STEP: i32 = 2; }", Ok(vec!["STEP"])),
+        ("fn g() { static STEP: i32 = 2; }", Ok(vec!["STEP"])),
+        ("fn g() { static mut STEP: i32 = 2; }", Ok(vec!["STEP"])),
+        ("fn g() { struct Point { x: i32 } }", Ok(vec!["Point"])),
+        ("fn g() { enum Color { Red } }", Ok(vec!["Color"])),
+        ("fn g() { fn inner(n: i32) {} }", Ok(vec!["inner", "n"])),
+        ("fn g() { use crate::x::STEP; }", Ok(vec!["STEP"])),
+        ("fn g() { use a::{b, c as d}; }", Ok(vec!["b", "d"])),
+        ("const STEP: i32 = 1;", Ok(vec![])),
+        ("mod t { use super::*; }", Ok(vec![])),
+        ("Wrap { f: |STEP| 1 }", Ok(vec!["STEP"])),
+        ("vec![|STEP| 1]", Ok(vec!["STEP"])),
         ("items.iter().map(|i| i + n).count()", Ok(vec!["i"])),
         (
             "fn g(a: i32, (b, c): (u8, u8)) { let STEP = 2; let Some(v) = o else { return }; for (k, w) in m {} }",

@@ -2,28 +2,29 @@ use super::language::Language;
 use super::skip_literal::skip_literal;
 use std::collections::HashSet;
 
-pub(super) fn scan(
-    text: &str,
-    language: Language,
-    mark: fn(&[(&str, usize)], &mut [bool]),
-) -> Result<Vec<String>, String> {
+type MarkBindings = fn(&[(&str, usize)], &mut [bool], &mut [bool]);
+
+pub(super) fn scan(text: &str, language: Language, mark: MarkBindings) -> Result<Vec<String>, String> {
     let tokens = tokenize(text, language)?;
     let mut bound = vec![false; tokens.len()];
-    mark(&tokens, &mut bound);
+    let mut explicit = vec![false; tokens.len()];
+    mark(&tokens, &mut bound, &mut explicit);
     let mut seen = HashSet::new();
     let mut names = Vec::new();
     for (i, &(name, _)) in tokens.iter().enumerate() {
-        if bound[i] && identifier(&tokens, i) && seen.insert(name) {
+        if (explicit[i] || bound[i]) && identifier(&tokens, i, explicit[i]) && seen.insert(name) {
             names.push(name.to_owned());
         }
     }
     Ok(names)
 }
 
-fn identifier(tokens: &[(&str, usize)], i: usize) -> bool {
+fn identifier(tokens: &[(&str, usize)], i: usize, explicit: bool) -> bool {
     let first = tokens[i].0.as_bytes()[0];
-    matches!(first, b'a'..=b'z' | b'A'..=b'Z' | b'_' | 128..)
-        && !matches!(tokens.get(i.wrapping_sub(1)), Some(("." | "::" | "'", _)))
+    if !matches!(first, b'a'..=b'z' | b'A'..=b'Z' | b'_' | 128..) {
+        return false;
+    }
+    explicit || !matches!(tokens.get(i.wrapping_sub(1)), Some(("." | "::" | "'", _)))
         && (!matches!(tokens.get(i + 1), Some(("(" | "{" | "::", _)))
             || matches!(tokens.get(i.wrapping_sub(1)), Some(("def" | "class", _))))
 }
