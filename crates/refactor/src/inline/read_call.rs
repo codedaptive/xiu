@@ -14,30 +14,31 @@ pub(super) fn read_call(
     if !matches_whole_name(content, call.start_byte, call.end_byte, name) {
         return Err(format!("is not `{name}`"));
     }
-    if method_dot(&content[..call.start_byte], language) {
-        return Err("is a method call, which is not supported yet".into());
-    }
     let start = match language {
         Language::Rust => path_start(&content[..call.start_byte]),
         Language::Python => call.start_byte,
     };
+    let before = &content[..start];
+    let code = through_last_code(before, language);
+    if code.ends_with(b".") && !code.ends_with(b"..") {
+        return Err("is a method call, which is not supported yet".into());
+    }
     let open = next(content, call.end_byte);
     if content.get(open) != Some(&b'(') {
         return Err(format!("is not a call of `{name}`"));
     }
     let (end, args) = scan_args(content, open, name, language)?;
     let after = content.get(next(content, end));
-    let before = &content[..start];
     let statement = match language {
-        Language::Rust => after == Some(&b';') && matches!(before.trim_ascii_end().last(), None | Some(b'{' | b'}' | b';')),
+        Language::Rust => after == Some(&b';') && matches!(code.last(), None | Some(b'{' | b'}' | b';')),
         Language::Python => matches!(after, None | Some(b'\n' | b'\r' | b'#')) && python_statement(before),
     };
     Ok(CallText { start, end, args, statement })
 }
 
-fn method_dot(bytes: &[u8], language: Language) -> bool {
+fn through_last_code(bytes: &[u8], language: Language) -> &[u8] {
     let mut at = 0;
-    let mut dot = false;
+    let mut last = 0;
     while at < bytes.len() {
         match (language, &bytes[at..]) {
             (Language::Rust, [b'/', b'/', ..]) | (Language::Python, [b'#', ..]) => {
@@ -52,16 +53,16 @@ fn method_dot(bytes: &[u8], language: Language) -> bool {
         }
         match skip_literal(bytes, at, language) {
             Ok(Some(end)) => at = end,
-            Err(()) => break,
-            Ok(None) => {
-                if !bytes[at].is_ascii_whitespace() {
-                    dot = bytes[at] == b'.' && !bytes[..at].ends_with(b".");
-                }
+            Err(()) => return &bytes[..=at],
+            Ok(None) if bytes[at].is_ascii_whitespace() => {
                 at += 1;
+                continue;
             }
+            Ok(None) => at += 1,
         }
+        last = at;
     }
-    dot
+    &bytes[..last]
 }
 
 fn block_end(bytes: &[u8], mut at: usize) -> usize {

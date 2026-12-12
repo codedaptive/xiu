@@ -8,6 +8,7 @@ fn free_identifiers_rows() {
         ("range", Rust, "0..n", Ok(vec![3..4; 1])),
         ("inclusive", Rust, "0..=n", Ok(vec![4..5; 1])),
         ("shorthand", Rust, "P { v }", Err("a struct field shorthand")),
+        ("raw if", Rust, "r#if == P { v }", Err("a struct field shorthand")),
         ("turbofish shorthand", Rust, "W::<u8> { v }", Err("a struct field shorthand")),
         ("nested generic", Rust, "W<Vec<u8>> { v }", Err("a struct field shorthand")),
         ("flag", Rust, "if FLAG { a } else { b }", Ok(vec![0..2, 3..7, 10..11, 14..18, 21..22])),

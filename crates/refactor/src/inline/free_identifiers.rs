@@ -19,7 +19,7 @@ pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Ran
         }
         if identifier_byte(bytes[at]) {
             let end = token_end(bytes, at);
-            if &bytes[at..end] == b"if" {
+            if &bytes[at..end] == b"if" && !bytes[..at].ends_with(b"r#") {
                 headers.push(groups.len());
             }
             if free(text, at, end, language, &groups)? {
