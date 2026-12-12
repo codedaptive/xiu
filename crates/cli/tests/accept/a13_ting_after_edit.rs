@@ -1,4 +1,4 @@
-use crate::support::{ccxiu, parse, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, parse, scratch_env, Item, Json, Scratch, TingIndex};
 use std::process::Command;
 
 #[test]
@@ -21,7 +21,9 @@ fn a13_symbol_edit_ting_answers_at_once() {
         .arg("new_source", "pub fn target() -> u32 {\n    20\n}")
         .run();
     assert_eq!(edit.code, 0, "{}", edit.describe());
-    let out = Command::new("ccting")
+    let mut out = Command::new("ccting");
+    scratch_env(&mut out, s.home());
+    let out = out
         .args(["symbol", "--path"])
         .arg(s.repo())
         .args(["--json", "src/lib.rs::target"])

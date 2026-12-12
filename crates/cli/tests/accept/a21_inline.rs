@@ -1,4 +1,4 @@
-use crate::a19_move::check;
+use crate::a19_move::{check, lockfile};
 use crate::support::{ccxiu, Item, Scratch, TingIndex};
 
 fn inline(s: &Scratch, path: &str, definition: &str, delete: bool) -> String {
@@ -24,6 +24,7 @@ fn a21_inline_rust() {
             pub fn first(n: i32) -> i32 {{ 2 * bump(n) }}\n\
             pub fn second() -> i32 {{ 3 * bump(4) }}\n\
             #[test]\nfn works() {{ assert_eq!(first(2), 6); assert_eq!(second(), 15); }}\n").as_bytes());
+        lockfile(&s);
         let s = TingIndex::init(s);
         let source = inline(&s, "src/lib.rs", definition, delete);
         assert!(source.contains("2 * (n + 1)"), "{source}");

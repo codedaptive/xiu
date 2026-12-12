@@ -8,5 +8,6 @@ pub fn scratch_env(cmd: &mut Command, home: &Path) {
     cmd.env("XDG_CONFIG_HOME", home.join(".config"))
         .env("XDG_STATE_HOME", home.join(".local/state"))
         .env("XDG_DATA_HOME", home.join(".local/share"))
-        .env("XDG_CACHE_HOME", home.join(".cache"));
+        .env("XDG_CACHE_HOME", home.join(".cache"))
+        .env("CCTING_STATE_DIR", home.join(".local/state/ccting"));
 }
