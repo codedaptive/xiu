@@ -127,7 +127,18 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
                 symbol: "lib.rs::f".into(), target_path: "src/util.rs".into(), dry_run: true,
             })),
         ),
-        ("inline, Ting answers", call(Verb::Inline, false, json!({})), true, usage("`inline` is not in this build yet")),
+        (
+            "inline, Ting answers", call(Verb::Inline, false, json!({"symbol":"f"})), true,
+            Ok(CheckedCall::Inline(crate::symbol_verbs::InlineRequest {
+                symbol: "f".into(), delete: false, dry_run: false,
+            })),
+        ),
+        (
+            "inline, delete and dry run", call(Verb::Inline, true, json!({"symbol":"f","delete":true})), true,
+            Ok(CheckedCall::Inline(crate::symbol_verbs::InlineRequest {
+                symbol: "f".into(), delete: true, dry_run: true,
+            })),
+        ),
         (
             "delete, Ting answers", call(Verb::Delete, false, json!({"symbol":"f"})), true,
             Ok(CheckedCall::Delete(crate::symbol_verbs::DeleteRequest {

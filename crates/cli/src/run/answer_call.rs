@@ -3,7 +3,7 @@ use crate::answer::{ting_unavailable, Answer};
 use crate::args::{UsageError, VerbCall};
 use crate::batch_verbs::{run_batch, run_undo};
 use crate::file_verbs::{run_edit_file, run_write};
-use crate::symbol_verbs::{run_delete, run_edit, run_move, run_rename, PartBTing, PartCTing};
+use crate::symbol_verbs::{run_delete, run_edit, run_inline, run_move, run_rename, PartBTing, PartCTing};
 use edits::TingClient;
 use std::path::Path;
 
@@ -21,6 +21,7 @@ pub fn answer_call(
         CheckedCall::Edit(request) => run_edit(&request, repo, walls, &records.kept, ting),
         CheckedCall::Rename(request) => run_rename(&request, call, repo, walls, &records.kept, ting, part_b),
         CheckedCall::Move(request) => run_move(&request, call, repo, walls, &records.kept, ting, (part_b, part_c)),
+        CheckedCall::Inline(request) => run_inline(&request, call, repo, walls, &records.kept, ting, part_c),
         CheckedCall::Delete(request) => run_delete(&request, call, repo, walls, &records.kept, ting, part_b),
         CheckedCall::EditFile(request) => run_edit_file(&request, repo, walls, ting),
         CheckedCall::Write(request) => run_write(&request, repo, walls, ting),

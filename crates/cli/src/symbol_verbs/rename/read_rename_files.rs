@@ -1,7 +1,7 @@
-use super::place_span;
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::Verb;
 use crate::kept::check_edit_target;
+use crate::symbol_verbs::place_span;
 use refactor::{FilePlaces, Place, PlaceKind};
 use std::collections::HashMap;
 use std::path::Path;

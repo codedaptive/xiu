@@ -1,4 +1,4 @@
-use crate::symbol_verbs::rename::place_span;
+use crate::symbol_verbs::place_span;
 use ting::ReferencePlace;
 
 pub(super) fn path_use(text: &str, place: &ReferencePlace) -> Option<bool> {

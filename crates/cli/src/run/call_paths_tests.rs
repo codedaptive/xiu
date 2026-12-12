@@ -45,6 +45,9 @@ fn call_paths_names_each_path_the_command_works_on() {
         ("move", CheckedCall::Move(crate::symbol_verbs::MoveRequest {
             symbol: "lib.rs::f".into(), target_path: "src/util.rs".into(), dry_run: false,
         }), None, vec![]),
+        ("inline", CheckedCall::Inline(crate::symbol_verbs::InlineRequest {
+            symbol: "lib.rs::f".into(), delete: true, dry_run: false,
+        }), None, vec![]),
         ("delete", CheckedCall::Delete(crate::symbol_verbs::DeleteRequest {
             symbol: "lib.rs::f".into(), cascade: refactor::CascadeMode::Apply, allow_test_callers: false, dry_run: false,
         }), None, vec![]),

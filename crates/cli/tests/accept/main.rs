@@ -28,5 +28,8 @@ mod a17_delete_reached;
 mod a18_delete_cascade;
 mod a19_move;
 mod a20_move;
+mod a21_inline;
+mod a22_inline;
+mod a23_inline;
 mod a23_move;
 mod a25_rename_walls;

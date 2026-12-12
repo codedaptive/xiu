@@ -1,5 +1,5 @@
 use super::delete_answer;
-use crate::answer::{file_answer, Outcome};
+use crate::answer::{file_answer, Outcome, Unverified};
 use crate::args::Verb;
 use refactor::CascadeOutcome;
 
@@ -12,6 +12,11 @@ fn delete_answer_lists_planned_removals_and_keeps_progress_on_failure() {
     let reason = delete_answer(progress, Ok(stopped)).reason.unwrap();
     assert!(reason.starts_with("the cascade stopped at mid"));
     assert!(reason.contains("caller.py:7") && reason.ends_with("; root.py"));
+    let mut blocked = file_answer(Verb::Delete, Outcome::Planned, vec![], None);
+    blocked.unverified.push(Unverified { file: "uses.py".into(), line: 3, column: 4 });
+    let refused = delete_answer(blocked, Ok(CascadeOutcome::Refused { reason: "name-only".into() }));
+    assert_eq!(refused.outcome, Outcome::Refused);
+    assert_eq!(refused.unverified, [Unverified { file: "uses.py".into(), line: 3, column: 4 }]);
     let stale = file_answer(Verb::Delete, Outcome::Stale, vec![], Some("leaf.py".into()));
     for (result, kind, outcome, removed) in [
         (Err(Box::new(stale)), Outcome::Written, Outcome::Stale, vec!["root"]),

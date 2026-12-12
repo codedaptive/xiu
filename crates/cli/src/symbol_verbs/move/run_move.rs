@@ -1,7 +1,7 @@
 use super::{move_completeness, move_error, move_ting_answers, plan_move_files, read_move_files, MoveRequest};
 use crate::answer::{Answer, Outcome};
 use crate::args::{Verb, VerbCall};
-use crate::symbol_verbs::rename::unverified_places;
+use crate::symbol_verbs::unverified_places;
 use crate::symbol_verbs::{lookup_refusal, resolve_symbol_place, source_language, symbol_canonical,
     write_symbol_batch, PartBTing, PartCTing};
 use crate::file_verbs::{normalise_repo_path, slashed_path};

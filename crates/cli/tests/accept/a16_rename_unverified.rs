@@ -27,18 +27,18 @@ fn a16_rename_unverified_refactor_b() {
     let rename = ccxiu(&s, "rename").positional("Get").positional("Fetch").run();
     let answer = rename.answer();
     match complete {
-        Some(Json::Bool(true)) => {
-            assert_eq!(rename.code, 0, "{}", rename.describe());
-            assert_eq!(s.read("sample.py"), b"def Fetch():\n    return 1\n");
-        }
+        Some(Json::Bool(true)) => {}
         Some(Json::Bool(false)) => {
-            assert_eq!(rename.code, 1, "{}", rename.describe());
-            let reason = answer.get("reason").and_then(Json::as_str).expect("refusal reason");
-            assert!(reason.contains("name-only"), "{}", rename.describe());
-            assert_eq!(s.read("sample.py"), definition);
+            let reasons = refs.get("completeness").and_then(|value| value.get("reasons"))
+                .and_then(Json::as_array).unwrap_or_else(|| panic!("references missing reasons: {refs:?}"));
+            assert!(!reasons.is_empty() && reasons.iter().all(|reason| {
+                reason.get("kind").and_then(Json::as_str) == Some("name-only")
+            }), "expected only name-only reasons: {refs:?}");
         }
         _ => panic!("references missing completeness: {refs:?}"),
     }
+    assert_eq!(rename.code, 0, "{}", rename.describe());
+    assert_eq!(s.read("sample.py"), b"def Fetch():\n    return 1\n");
     let places = answer.get("unverified").and_then(Json::as_array).expect("unverified array");
     assert_eq!(places.len(), 1, "{}", rename.describe());
     assert_eq!(places[0].get("file").and_then(Json::as_str), Some("other.py"));

@@ -67,9 +67,11 @@ symbol_verbs::delete::delete_answer_tests::delete_answer_lists_planned_removals_
 symbol_verbs::delete::dry_view_tests::reachable_discounts_only_simulated_removals
 symbol_verbs::delete::merge_member_tests::merge_member_keeps_files_notes_and_only_missed_notifications
 symbol_verbs::delete::ting_reach_answers_tests::orphaned_by_keeps_first_places_and_stops_on_incomplete_rounds
+symbol_verbs::delete::ting_reach_answers_tests::reachable_blocks_name_only_uses_and_refuses_mixed_reasons
 symbol_verbs::delete::ting_reach_answers_tests::reachable_preserves_test_exceptions_but_not_for_file_level_uses
 symbol_verbs::incomplete_reason_tests::reasons_keep_kind_and_detail_in_order
 symbol_verbs::lookup_refusal_tests::lookup_outcome_and_candidate_order
+symbol_verbs::name_only_alone_tests::name_only_alone_rows
 symbol_verbs::parse_note_tests::parse_check_skips_or_refuses
 symbol_verbs::r#move::apply_line_edits_tests::edits_use_original_line_numbers
 symbol_verbs::r#move::bound_names_tests::aliases_win_over_path_tails
@@ -86,7 +88,7 @@ symbol_verbs::r#move::stale_tests::stale_names_the_file
 symbol_verbs::r#move::target_changes_tests::existing_target_insertion_and_append
 symbol_verbs::r#move::top_level_tests::only_file_level_names
 symbol_verbs::rename::place_span_tests::spans_are_absolute_bytes_from_utf16_columns
-symbol_verbs::rename::unverified_places_tests::only_unverified_non_test_names_in_order
 symbol_verbs::resolve_symbol_place_tests::a1_refusals
 symbol_verbs::source_language_tests::language_from_source_extension
 symbol_verbs::symbol_canonical_tests::canonical_uses_resolved_id_and_sorted_arguments
+symbol_verbs::unverified_places_tests::only_unverified_non_test_names_in_order

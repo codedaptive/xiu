@@ -28,7 +28,7 @@ fn reachable_discounts_only_simulated_removals() {
         ting.reachable.insert("mid".into(), Ok(Lookup::Answered(answer)));
         let answers = TingReachAnswers {
             repo: Path::new("."), ting: &ting, members: Default::default(),
-            files: Default::default(), problem: Default::default(),
+            files: Default::default(), unverified: Default::default(), problem: Default::default(),
         };
         let view = DryView { answers: &answers, removed: dry.then(|| vec!["root".into()].into()) };
         let reach = view.reachable("mid");
