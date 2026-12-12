@@ -18,7 +18,16 @@ fn batch_item_from_json_reads_each_op_into_its_request() {
     let hash = "a".repeat(64);
     let rows = [
         (json!({"op": "edit", "symbol": "lib.rs::f", "old_source": "x", "new_source": "y"}), false,
-         Ok(BatchItemRequest::Edit)),
+         Ok(BatchItemRequest::Edit(edits::EditSymbolRequest {
+             symbol: "lib.rs::f".into(), old_source: "x".into(), new_source: "y".into(), base_hash: None, dry_run: false,
+         }))),
+        (json!({"op":"edit", "symbol":"f", "old_source":"a", "new_source":"b", "base_hash":hash}), true,
+         Ok(BatchItemRequest::Edit(edits::EditSymbolRequest {
+             symbol: "f".into(), old_source: "a".into(), new_source: "b".into(), base_hash: Some(hash.clone()), dry_run: true,
+         }))),
+        (json!({"op":"edit", "symbol":"f", "old_source":"a", "new_source":"b", "base_hash":"absent"}), false,
+         Err("base_hash absent is only for write; this command takes the file's hash".into())),
+        (json!({"op":"edit", "symbol":"f", "old_source":"a"}), false, Err("missing field `new_source`".into())),
         (json!({"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new"}), false,
          edit_file(false, None, false)),
         (json!({"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new", "replace_all": true,

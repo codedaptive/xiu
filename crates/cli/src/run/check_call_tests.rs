@@ -42,6 +42,13 @@ fn usage(message: &str) -> Result<CheckedCall, String> {
 fn check_call_reads_every_command_or_names_the_usage_error() {
     let edit_file = json!({"path":"a.txt", "old_string":"old", "new_string":"new"});
     let edit_item = json!({"items":[{"op":"edit", "symbol":"lib.rs::f", "old_source":"a", "new_source":"b"}]});
+    let batch_edit = BatchItemRequest::Edit(edits::EditSymbolRequest {
+        symbol: "lib.rs::f".into(),
+        old_source: "a".into(),
+        new_source: "b".into(),
+        base_hash: None,
+        dry_run: false,
+    });
     let rows = [
         (
             "edit-file read, dry_run carried",
@@ -74,9 +81,9 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
             "batch edit item, Ting answers",
             call(Verb::Batch, false, edit_item.clone()),
             true,
-            Ok(CheckedCall::Batch(vec![BatchItemRequest::Edit])),
+            Ok(CheckedCall::Batch(vec![batch_edit.clone()])),
         ),
-        ("batch edit item, no Ting", call(Verb::Batch, false, edit_item), false, Ok(CheckedCall::Batch(vec![BatchItemRequest::Edit]))),
+        ("batch edit item, no Ting", call(Verb::Batch, false, edit_item), false, Ok(CheckedCall::Batch(vec![batch_edit]))),
         (
             "batch read",
             call(Verb::Batch, false, json!({"items":[{"op":"delete_file", "path":"a.txt"}]})),
