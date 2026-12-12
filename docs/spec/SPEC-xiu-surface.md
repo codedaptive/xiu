@@ -14,7 +14,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 | `edit-file` / `xiu_edit_file` | `path`, `old_string`, `new_string`, `replace_all?`, `base_hash?` | that file | no |
 | `write` / `xiu_write` | `path`, `content`, `base_hash?` (`absent` means the file must not exist) | that file | no |
 | `rename` / `xiu_rename` | `symbol`, `new_name` | every file holding a reference | yes (B) |
-| `move` / `xiu_move` | `symbol`, `target_path` | source file, target file, every importing file | yes (C) |
+| `move` / `xiu_move` | `symbol`, `target_path` | source file, target file, every importing file, and for a new target its parent module file or `__init__.py` | yes (B, C) |
 | `inline` / `xiu_inline` | `symbol`, `delete?` | every calling file, and the definition when `delete` | yes (C) |
 | `delete` / `xiu_delete` | `symbol`, `cascade? = off\|preview\|apply`, `allow_test_callers? = false` | the defining files | yes (B) |
 | `batch` / `xiu_batch` | `items[]`, each `{op: edit\|edit_file\|move_file\|delete_file, ...}`; `move_file` and `delete_file` take `path`, `destination?` and `expected_hash?` | every item's file | for `edit` items only |
@@ -527,7 +527,7 @@ boundaries or does not start on `start_line` (`SpanMismatch`), or its text diffe
 `resolve_edit_symbol` asks Ting for the symbol (A1) without reading its file. It returns a `ResolvedEdit` whose
 `path()` gives the symbol's file path. A caller can use that path to check kept records before planning.
 `plan_resolved_edit_symbol` resolves the file against the root and optional walls, following links, then reads it and
-plans the splice. `plan_edit_symbol_within` runs those two steps in order. The planner checks `base_hash` and then
+plans the splice. The planner checks `base_hash` and then
 Ting's hash against the file, and plans the splice in the file's own line endings, parse-checked. It writes nothing;
 `apply_within` writes.
 
@@ -725,6 +725,8 @@ B1's `col` and `end_col`, and a C3 call site's, count UTF-16 units from 0, as A3
 For file hashes see line 7. A deleted file has no hash. `stale` means the index for that file is behind disk.
 `references` leaves out the places of a stale file; `reachable` and `orphaned_by` keep the entries of a stale file. A file-level use has no caller id.
 Completeness and reasons are passed through. The caller decides what to do with an incomplete answer.
+An answer that says Ting's index is behind one file (A1, C1's `files[].stale`, C2, C3) is stale: exit 4, as A1's is
+(line 540). `NotCaughtUp`, which gives no answer at all, is exit 3.
 Known reasons are `NotIndexed`, `Unresolved`, `NameOnly`, `Dynamic` and `Stale`. `Other` keeps Ting's text.
 
 C1 accepts `rust` and `python`. Other languages give `Unsupported`. `NotFound` means no module path;
@@ -732,11 +734,11 @@ there is no hash for a file not on disk. In a found answer only file and languag
 C1 and C2 leave `files` absent until Ting sends it.
 
 C2 reports stale separately, never as a field of found imports. Past the time bound it returns only file
-and disk hash (caller refuses with exit 3). `NotFound` means outside the repo or no readable regular file.
+and disk hash (caller answers stale, exit 4). `NotFound` means outside the repo or no readable regular file.
 The hash is absent when Ting sends none. The caller refuses the whole call with Ting's message (exit 1).
 C2 can also report an unsupported input.
 
-C3 treats ids as opaque. A checked answer uses B's lookup rules. Stale gives only the disk hash (exit 3).
+C3 treats ids as opaque. A checked answer uses B's lookup rules. Stale gives only the disk hash (exit 4).
 `Unsupported` has no id for other languages and an id for a symbol other than a function or method.
 An inlinable verdict gives the body and parameters. Rust patterns have no parameter name. Refusal reasons are
 `Defer`, `Spawn`, `Captures`, `MultiReturn`, `SideEffectArg`, `NotSingleStatement` or `Other` for unknown kinds.
@@ -811,8 +813,10 @@ applies answers, in this order, for `edit` and a batch `edit` item alike:
 2. the root, then the walls, then kept records;
 3. what the read shows: a stale hash, old source not found, or a parse error.
 
-The symbol commands on lines 16–19 exit 3 when Ting does not answer their part. When it does, they
-exit 2 with "not in this build yet".
+`rename` and `delete` use Ting's part B and the refactor crate; their answers and batch records are described under
+[Rename and delete](#rename-and-delete). They exit 3 when Ting does not answer the part they need.
+
+`move` and `inline` exit 3 when Ting does not answer their part. When it does, they exit 2 with "not in this build yet".
 
 ### Batch, undo and recovery
 
@@ -848,6 +852,14 @@ in [Writing](#writing), lines 92–94.
 
 - **An incomplete answer.** A part B answer with `complete: false` is refused (exit 1), the reason naming Ting's
   reasons as Ting typed them. Unverified places are not this: Ting saw them, and they are listed (A16).
+- **Name-only places.** Ting marks an answer with unverified places `complete: false` with the reason `NameOnly`.
+  When `NameOnly` is the only reason, the answer is not incomplete:
+  - `rename` goes ahead, lists those places in `unverified` and leaves them untouched;
+  - `delete` is refused (exit 1), listing the places in `unverified` where Ting gives them, since each may still
+    reach the symbol;
+  - `--cascade apply` stops at a member with such places, as at a member B2 still reports reached.
+
+  Any other reason still refuses.
 - **No such symbol.** A part B `NotFound` is refused (exit 1) with Ting's message, and nothing is written.
 - **Answer keys.**
   - `unverified` lists `{file, line, column}` for each place left untouched, the line from 1 and the column from 0 in
@@ -864,6 +876,53 @@ in [Writing](#writing), lines 92–94.
   reports reached, it stops (refactor's `Stopped`). That is the cascade's end, not a refusal: it exits 0, the answer
   names the member and its callers, and `removed` lists what went. A failure part-way (stale, disk) answers with its
   own code. Members already removed stay removed and are listed in `removed`.
+
+### Move
+
+`move` is put together in cli from refactor's parts: `remove_symbol_lines`, `import_edits` and `plan_target_file`.
+Every file it changes is written in one files batch, recorded under the SHA-256 of `{verb, symbol, args}`, and then
+Ting is told of each path (A4).
+
+- **What Ting is asked.**
+  - A1 for the symbol's file and lines; an ambiguous name is refused with its `candidates` (line 40, exit 1).
+  - B1 for its places. They name the importing files: each file with a place other than the definition, the source
+    file included when the symbol is used there.
+  - C1 for the module path and crate of the source file, the target and each importing file.
+  - C2 for the imports of the source file, each importing file and an existing target.
+- **Completeness** is judged as for `rename` (see "Rename and delete"). Unverified places are listed in `unverified`
+  and left untouched.
+- **The moved text** is the symbol's A1 lines, with the outer attribute lines (`#[`), decorator lines (`@`) and `///`
+  lines directly above them, kept as written. The source loses the same lines, as `remove_symbol_lines` removes lines.
+- **Header lines** are the source file's C2 imports whose names the moved text uses as a whole word. Each keeps its own
+  lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
+  the Rust import writer spells it.
+- **Each importing file** gets `import_edits`, from the source's module to the target's.
+- **A target that does not exist** is planned by `plan_target_file`, with the header lines as its `lines`. Its file is
+  the header lines, one blank line and the moved text. For Python, cli reads whether the target folder and its sibling
+  folders hold `__init__.py` from the disk, inside the root.
+- **A target that exists** gets each header line it does not already hold, word for word. Those lines go after its
+  last unindented import, or where an import writer places a first import. The moved text goes after the target's
+  last line, with one blank line between, in the target's own line endings. A last line with no line ending gets one
+  first.
+- **Refused in this build** (exit 1), naming the place, before anything is written:
+  - a target that is the symbol's own file;
+  - a target that already binds the symbol's name, by a declaration (A2) or an import (C2);
+  - a verified use written with a path, such as `a::b::name` or `m.name`: this build rewrites imports, not paths;
+  - a name the moved text uses that is a top-level item of the source file (A2), other than the symbol itself;
+  - in Rust, a symbol that is not `pub` or `pub(crate)` and has a place outside the target file, since the move
+    would hide it from that place;
+  - a header line with a relative path (`super::`, `self::` or a leading `::`, or Python's `from .`);
+  - a header line that binds a name the existing target already binds to something else
+    (`a different item of the same name`).
+- **Exit codes.**
+  - `ImportRefusal` and `TargetRefusal` answer exit 1 with their `Display` text.
+  - Any `UnsupportedLanguage` refusal, and C1's `Unsupported`, answer exit 3 (A23).
+  - A C1 or C2 `NotFound` answers exit 1 with Ting's message.
+  - A per-file stale answer answers exit 4 (see "Answers" in "Zone promises: ting").
+  - A C2 answer with no hash for a file B1 named means the file is gone since B1 answered: stale, exit 4. With no
+    imports and a hash, it is a file that imports nothing.
+- **Before the first write,** every file the move changes is checked against the root, the walls and kept records,
+  as for `rename`.
 
 ### Serve over MCP
 
