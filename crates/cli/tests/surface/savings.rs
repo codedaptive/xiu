@@ -23,6 +23,7 @@ enum Case {
     Planned,
     Refused,
     Repeated,
+    Undo,
     BadConfig,
     Rotation,
     BelowRotation,
@@ -54,7 +55,10 @@ fn count_savings(case: Case) {
         })
         .collect();
     let answer = Answer {
-        verb: Verb::Write,
+        verb: match case {
+            Case::Undo => Verb::Undo,
+            _ => Verb::Write,
+        },
         outcome: match case {
             Case::Planned => Outcome::Planned,
             Case::Refused => Outcome::Refused,
@@ -133,7 +137,7 @@ fn count_savings(case: Case) {
     }
     let expected = if matches!(case, Case::TenFiles) {
         Savings { baseline_tokens: 80, output_tokens: 2, saved: 78 }
-    } else if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated) {
+    } else if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated | Case::Undo) {
         Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }
     } else {
         Savings { baseline_tokens: 10, output_tokens: 2, saved: 8 }
@@ -175,15 +179,26 @@ fn count_savings(case: Case) {
     assert_eq!(lines.len(), 1);
     let sessionless = matches!(case, Case::NoSession | Case::InvalidSession | Case::SessionlessRepeat | Case::ConfigOn | Case::EnvOn | Case::EnvOffConfigOn);
     assert_eq!(field(lines[0], "session"), if sessionless { "\"\"" } else { "\"session-one\"" });
-    if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated) {
+    if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated | Case::Undo) {
         assert_eq!(field(lines[0], "baseline_tokens"), "0");
     }
     let paths = entries(field(lines[0], "files"), '[', ']');
-    let credited = match case { Case::TenFiles => 8, Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated => 0, _ => 1 };
+    let credited = match case { Case::TenFiles => 8, Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated | Case::Undo => 0, _ => 1 };
     let expected_paths: Vec<_> = answer.files.iter().take(credited)
         .map(|file| format!("{:?}", scratch.repo.join(&file.path).to_string_lossy())).collect();
     assert_eq!(paths, expected_paths);
 
+    if matches!(case, Case::Undo) {
+        let write = Answer { verb: Verb::Write, ..answer.clone() };
+        let again = cli::count_savings(&write, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
+        assert_eq!(again, (Savings { baseline_tokens: 10, output_tokens: 2, saved: 8 }, true));
+        let after = fs::read_to_string(&log).unwrap();
+        let lines: Vec<_> = after.lines().collect();
+        assert_eq!(lines.len(), 2);
+        assert_eq!(field(lines[1], "session"), "\"session-one\"");
+        assert_eq!(field(lines[1], "baseline_tokens"), "10");
+        assert_eq!(entries(field(lines[1], "files"), '[', ']'), [format!("{:?}", scratch.repo.join("file0.txt").to_string_lossy())]);
+    }
     if matches!(case, Case::Repeat | Case::NewSession | Case::Created | Case::SessionlessRepeat) {
         if matches!(case, Case::NewSession) {
             vars.insert("CODETEAM_SESSION", "session-two".into());
@@ -233,6 +248,7 @@ savings_rows! {
     planned => Planned,
     refused => Refused,
     repeated_batch => Repeated,
+    undo => Undo,
     bad_config => BadConfig,
     rotation => Rotation,
     below_rotation => BelowRotation,
