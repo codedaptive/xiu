@@ -633,7 +633,10 @@ the language gate below, `Refused` for everything else.
   - an argument naming something the body binds itself is refused, since the body would capture it. While binding
     forms are refused (see "The body"), this holds only for what a nested function body binds.
 
-  Where refactor cannot tell, it refuses.
+  The shadowing check scans the whole calling file conservatively, not just the call's scope. In a file other than
+  the definition's, module-level bindings count too; in the definition's file, module-level items do not count as
+  shadowing. A glob import counts as binding every name, except Rust `use self::*` and `use super::*` directly inside
+  a module in the file. Where refactor cannot tell, it refuses.
 - **Unverified call sites** are listed in `unverified` and never changed, as for rename.
 - **`delete`.** The caller passes the definition's start and end lines from A1. They are removed as
   `remove_symbol_lines` removes lines, once every call is inlined. If an unverified call site is listed, `delete` is
@@ -840,8 +843,14 @@ applies answers, in this order, for `edit` and a batch `edit` item alike:
 [Rename and delete](#rename-and-delete). They exit 3 when Ting does not answer the part they need.
 
 `move` uses Ting's parts B and C and the refactor crate; its answer and batch record are described under
-[Move](#move). It exits 3 when Ting does not answer a part it needs. `inline` exits 3 when Ting does not answer
-its part; when it does, `inline` exits 2 with "not in this build yet".
+[Move](#move). It exits 3 when Ting does not answer a part it needs.
+
+`inline` asks A1 for the definition, determines its language and asks C3 for the inline verdict and call sites. It
+lists unverified sites without changing them; `--delete` refuses if any are present, before checking paths. Only files
+with a verified call site, plus the definition file under `--delete`, are checked against the root, walls and kept
+records and then read. Their hashes are checked against Ting's answers. The refactor crate plans the rewrite as
+under [Inline](#inline); changed files are written in one batch and Ting is told of them (A4). Unsupported language
+or an unavailable Ting answer exits 3, a stale answer or hash exits 4, and an inline refusal exits 1.
 
 ### Batch, undo and recovery
 
