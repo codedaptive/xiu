@@ -1,6 +1,6 @@
 use super::inline_error;
 use crate::answer::{Answer, Outcome};
-use crate::symbol_verbs::rename::place_span;
+use crate::symbol_verbs::place_span;
 use refactor::CallPlace;
 use ting::CallSite;
 

@@ -29,6 +29,8 @@ pub use unverified_places::unverified_places;
 mod unverified_places_tests;
 mod lookup_refusal;
 pub use lookup_refusal::lookup_refusal;
+mod place_span;
+pub use place_span::place_span;
 mod resolve_symbol_place;
 pub use resolve_symbol_place::resolve_symbol_place;
 mod parse_note;
@@ -49,6 +51,8 @@ pub use rename::{RenameRequest, run_rename};
 mod incomplete_reason_tests;
 #[cfg(test)]
 mod lookup_refusal_tests;
+#[cfg(test)]
+mod place_span_tests;
 #[cfg(test)]
 mod resolve_symbol_place_tests;
 #[cfg(test)]
