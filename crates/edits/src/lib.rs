@@ -25,12 +25,15 @@ mod parse_gate;
 mod pass_guard;
 mod plan_edit_file;
 mod plan_edit_symbol;
+mod plan_edit_symbol_within;
 mod plan_found_symbol;
 mod plan_refusal;
 mod plan_string_edit;
 mod plan_symbol_edit;
 mod plan_write;
 mod planned_write;
+mod read_refusal;
+mod resolve_refusal;
 mod resolve_symbol;
 mod string_edit_plan;
 mod symbol_refusal;
@@ -56,6 +59,7 @@ pub use live_ting::LiveTing;
 pub use outcome::Outcome;
 pub use plan_edit_file::plan_edit_file;
 pub use plan_edit_symbol::plan_edit_symbol;
+pub use plan_edit_symbol_within::plan_edit_symbol_within;
 pub use plan_refusal::PlanRefusal;
 pub use plan_string_edit::plan_string_edit;
 pub use plan_symbol_edit::plan_symbol_edit;
@@ -113,6 +117,10 @@ mod plan_string_edit_tests;
 mod plan_symbol_edit_tests;
 #[cfg(test)]
 mod plan_write_tests;
+#[cfg(test)]
+mod read_refusal_tests;
+#[cfg(test)]
+mod resolve_refusal_tests;
 #[cfg(test)]
 mod resolve_symbol_tests;
 #[cfg(test)]

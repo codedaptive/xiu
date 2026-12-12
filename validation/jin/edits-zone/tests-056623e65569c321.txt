@@ -7,5 +7,7 @@ apply_within_refuses_outside_walls
 apply_without_part_a
 edit_file_crlf_round_trip
 edit_symbol_crlf_round_trip
+edit_symbol_link_out_of_root
+edit_symbol_outside_walls
 edit_symbol_ting_hash_behind_disk
 edit_symbol_unreadable_file

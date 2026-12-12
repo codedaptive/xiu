@@ -2,7 +2,8 @@
 
 The edits crate plans one file's change and applies it. It has:
 - `plan_string_edit`, for `edit-file`;
-- `plan_edit_symbol`, for `edit`: it resolves the symbol through Ting (A1), reads the file, and plans through
+- `plan_edit_symbol_within` (and `plan_edit_symbol`, the same with no walls), for `edit`: it resolves the symbol through
+  Ting (A1), refuses a file outside the repository root or the walls before reading it, reads the file, and plans through
   `plan_symbol_edit`, which splices the symbol's on-disk span and checks it against `old_source`;
 - `check_base_hash`, for `edit-file` and `write`;
 - `plan_edit_file`, `plan_write` and `plan_edit_symbol`, which work out the change on the bytes `files::read_current`
@@ -17,8 +18,9 @@ The edits crate plans one file's change and applies it. It has:
 are the files crate's; this crate calls them.
 
 Every product file in `src/` holds one public symbol. A file that holds logic has a sibling `<name>_tests.rs`, except
-`apply_within` and `plan_edit_symbol` (covered by `tests/file_change` and `tests/edit_symbol`), `pass_guard` (covered by the
-planners' tests) and the `TingClient` impl of `LiveTing`; files that only declare a type or a trait have none.
+`apply_within`, `plan_edit_symbol` and `plan_edit_symbol_within` (covered by `tests/file_change` and
+`tests/edit_symbol`), `pass_guard` (covered by the planners' tests) and the `TingClient` impl of `LiveTing`; files that
+only declare a type or a trait have none.
 Test-only support files (`fake_ting*.rs`, each declared `#[cfg(test)]` in `lib.rs`) are not product files and have no
 sibling `_tests.rs`.
 
