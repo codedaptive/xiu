@@ -1,0 +1,74 @@
+use super::support::Scratch;
+use serde_json::{json, Value};
+use std::fs;
+
+pub(super) const BEFORE: &str = "// before\npub fn f() {}\n\npub fn g() {}\n";
+pub(super) const AFTER: &str = "// before\npub fn f() { 1; }\n\npub fn g() {}\n";
+pub(super) const OLD: &str = "pub fn f() {}";
+pub(super) const NEW: &str = "pub fn f() { 1; }";
+
+pub(super) fn found() -> String {
+    json!({"id":"lib.rs::f", "name":"f", "kind":"function", "file":"lib.rs",
+        "start_line":2, "end_line":2, "start_byte":10, "end_byte":23,
+        "hash":files::hash_bytes(BEFORE.as_bytes()), "source":OLD}).to_string()
+}
+
+fn edit_row(row: &str) {
+    let s = Scratch::new();
+    fs::write(s.repo.join("lib.rs"), BEFORE).unwrap();
+    let mut command = s.command();
+    let parse = if row == "parse" {
+        r#"{"parses":false,"errors":[{"line":7,"col":4,"message":"syntax error"}]}"#
+    } else { r#"{"parses":true}"# };
+    s.fake_ting(&mut command, parse);
+    let ambiguous = row == "ambiguous_json" || row == "ambiguous_text";
+    let symbol = if ambiguous {
+        json!({"candidates":[
+            {"id":"lib.rs::f", "name":"f", "kind":"function", "file":"lib.rs", "start_line":2, "end_line":2, "start_byte":10, "end_byte":23, "hash":"unused"},
+            {"id":"other.rs::f", "name":"f", "kind":"function", "file":"other.rs", "start_line":9, "end_line":9, "start_byte":0, "end_byte":13, "hash":"unused"}
+        ]}).to_string()
+    } else { found() };
+    command.env("TING_SYMBOL", symbol);
+    if row != "ambiguous_text" { command.arg("--json"); }
+    command.args(["edit", if ambiguous { "f" } else { "lib.rs::f" }, "--old-source", OLD, "--new-source", NEW]);
+    if row == "dry_run" { command.arg("--dry-run"); }
+    let output = command.output().unwrap();
+    let text = String::from_utf8_lossy(&output.stdout);
+    let expected_exit = if ambiguous || row == "parse" { 1 } else { 0 };
+    assert_eq!(output.status.code(), Some(expected_exit), "{row}: stdout: {text}; stderr: {}", String::from_utf8_lossy(&output.stderr));
+    if row == "ambiguous_text" {
+        let candidates: Vec<_> = text.lines().filter(|line| line.starts_with("candidate: ")).collect();
+        assert_eq!(candidates, ["candidate: lib.rs::f (lib.rs:2)", "candidate: other.rs::f (other.rs:9)"]);
+        assert!(text.lines().last().unwrap().starts_with("next: "), "{text}");
+    } else {
+        let answer: Value = serde_json::from_str(&text).unwrap();
+        let outcome = if ambiguous || row == "parse" { "refused" } else if row == "dry_run" { "planned" } else { "written" };
+        assert_eq!(answer["outcome"], outcome, "{text}");
+        if ambiguous {
+            assert_eq!(answer["candidates"], json!([
+                {"id":"lib.rs::f", "file":"lib.rs", "start_line":2},
+                {"id":"other.rs::f", "file":"other.rs", "start_line":9}
+            ]));
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains('f') && reason.contains('2'), "{reason}");
+        } else if row == "parse" {
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains('7') && reason.contains('4'), "{reason}");
+        } else {
+            assert_eq!(answer["files"][0]["path"], "lib.rs");
+            if row == "write" { assert!(answer["files"][0]["new_hash"].as_str().is_some_and(|s| !s.is_empty())); }
+        }
+    }
+    assert_eq!(fs::read_to_string(s.repo.join("lib.rs")).unwrap(), if row == "write" { AFTER } else { BEFORE });
+}
+
+macro_rules! edit_rows {
+    ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { edit_row($row); })* };
+}
+edit_rows! {
+    edit_write => "write",
+    edit_dry_run => "dry_run",
+    edit_ambiguous_json => "ambiguous_json",
+    edit_ambiguous_text => "ambiguous_text",
+    edit_parse_failure => "parse",
+}

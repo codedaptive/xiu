@@ -36,6 +36,7 @@ printf '%s\n' "$*" >> "$TING_CALLS"
 case "$1" in
   --version) exit 0 ;;
   --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n\n'; exit 0 ;;
+  symbol) printf '%s\n' "$TING_SYMBOL"; exit 0 ;;
   parse-check) /bin/cat > "$TING_INPUT"; printf '%s\n' "$TING_ANSWER"; exit 0 ;;
   changed) printf '%s\n' "$*" >> "$TING_CHANGED"; printf '%s\n' '{"accepted":[],"refused":[]}'; exit 0 ;;
   *) exit 1 ;;

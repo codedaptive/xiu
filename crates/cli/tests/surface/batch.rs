@@ -15,6 +15,28 @@ fn answer(output: &Output, code: i32, outcome: &str, row: &str) -> String {
     text
 }
 
+#[cfg(unix)]
+#[test]
+fn batch_edit_symbol_with_edit_file() {
+    use super::edit::{found, AFTER, BEFORE, NEW, OLD};
+    let s = Scratch::new();
+    fs::write(s.repo.join("a.txt"), "old\n").unwrap();
+    fs::write(s.repo.join("lib.rs"), BEFORE).unwrap();
+    let items = json!([
+        {"op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new"},
+        {"op":"edit", "symbol":"lib.rs::f", "old_source":OLD, "new_source":NEW}
+    ]).to_string();
+    let mut command = s.command();
+    s.fake_ting(&mut command, r#"{"parses":true}"#);
+    let output = command.env("TING_SYMBOL", found()).arg("--json").args(["batch", "--items", &items]).output().unwrap();
+    let text = answer(&output, 0, "written", "batch edit symbol");
+    let result: Value = serde_json::from_str(&text).unwrap();
+    let paths: Vec<_> = result["files"].as_array().unwrap().iter().map(|file| file["path"].as_str().unwrap()).collect();
+    assert_eq!(paths, ["a.txt", "lib.rs"]);
+    assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "new\n");
+    assert_eq!(fs::read_to_string(s.repo.join("lib.rs")).unwrap(), AFTER);
+}
+
 fn good_items() -> String {
     json!([
         {"op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new"},
