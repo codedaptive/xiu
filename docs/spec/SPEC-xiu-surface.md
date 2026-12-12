@@ -576,8 +576,8 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 
 ### Inline
 
-The caller (cli) passes Ting's C3 answer, each calling file's bytes and the language (see "A file's language" in
-"Zone promises: cli"). The caller maps each call
+The caller (cli) passes Ting's C3 answer, the definition's A1 source, each calling file's bytes and the language
+(see "A file's language" in "Zone promises: cli"). The caller maps each call
 site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
@@ -595,6 +595,10 @@ the language gate below, `Refused` for everything else.
     as `<expr>`;
   - a statement: one expression statement, `<expr>;` in Rust or an expression line in Python, whose value is
     discarded.
+
+  Which of the two a body is comes from the definition's A1 source, as written: `return`, or a Rust tail with no
+  `;`, makes it an expression. C3's body gives the text that is substituted, since Ting may take `return` off it.
+  When the A1 source cannot be read as one of the two, the body is refused.
 
   Anything else is refused as not one statement or expression: a `let`, an assignment, a loop, several statements.
   A body holding a form that binds a name is refused in this build, though it is one expression: a closure, a
@@ -635,8 +639,10 @@ the language gate below, `Refused` for everything else.
 
   The shadowing check scans the whole calling file conservatively, not just the call's scope. In a file other than
   the definition's, module-level bindings count too; in the definition's file, module-level items do not count as
-  shadowing. A glob import counts as binding every name, except Rust `use self::*` and `use super::*` directly inside
-  a module in the file. Where refactor cannot tell, it refuses.
+  shadowing. A caller binding of a prelude or builtin name counts, as do Rust generic and const generic parameters
+  and `extern crate` names or aliases. A Rust function-pointer type does not bind its parameter names. A glob import
+  counts as binding every name, except Rust `use self::*` and `use super::*` directly inside a module in the file.
+  Where refactor cannot tell, it refuses.
 - **Unverified call sites** are listed in `unverified` and never changed, as for rename.
 - **`delete`.** The caller passes the definition's start and end lines from A1. They are removed as
   `remove_symbol_lines` removes lines, once every call is inlined. If an unverified call site is listed, `delete` is
