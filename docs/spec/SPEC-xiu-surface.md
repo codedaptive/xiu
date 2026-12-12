@@ -635,8 +635,10 @@ the language gate below, `Refused` for everything else.
 
   The shadowing check scans the whole calling file conservatively, not just the call's scope. In a file other than
   the definition's, module-level bindings count too; in the definition's file, module-level items do not count as
-  shadowing. A glob import counts as binding every name, except Rust `use self::*` and `use super::*` directly inside
-  a module in the file. Where refactor cannot tell, it refuses.
+  shadowing. A caller binding of a prelude or builtin name counts, as do Rust generic and const generic parameters
+  and `extern crate` names or aliases. A Rust function-pointer type does not bind its parameter names. A glob import
+  counts as binding every name, except Rust `use self::*` and `use super::*` directly inside a module in the file.
+  Where refactor cannot tell, it refuses.
 - **Unverified call sites** are listed in `unverified` and never changed, as for rename.
 - **`delete`.** The caller passes the definition's start and end lines from A1. They are removed as
   `remove_symbol_lines` removes lines, once every call is inlined. If an unverified call site is listed, `delete` is
