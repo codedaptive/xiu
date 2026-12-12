@@ -21,6 +21,52 @@ fn check(output: &std::process::Output, code: i32, outcome: Option<&str>, json: 
     }
 }
 
+#[cfg(unix)]
+fn disk_relative_file(args: &[&str]) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let s = Scratch::new();
+    fs::create_dir(s.repo.join("a")).unwrap();
+    let file = s.repo.join("a/locked.txt");
+    fs::write(&file, b"old\n").unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+    let error = match fs::read(&file) {
+        Err(error) => error,
+        Ok(_) => {
+            fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+            panic!("mode-000 file is readable here (running as root)");
+        }
+    };
+    let output = s.command().arg("--json").arg("--repo").arg(&s.repo)
+        .args(args).output();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+    let output = output.unwrap();
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(5), "{text}");
+    let result: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(result["outcome"], "failed");
+    assert_eq!(fs::read(&file).unwrap(), b"old\n");
+    let reason = result["reason"].as_str().unwrap();
+    assert!(reason.starts_with("could not read a/locked.txt:"), "{reason}");
+    assert!(!reason.contains(s.repo.to_str().unwrap()), "{reason}");
+    assert_eq!(reason, format!("could not read a/locked.txt: {error}"));
+}
+
+#[cfg(unix)]
+macro_rules! disk_relative_file_rows {
+    ($($name:ident => [$($arg:expr),*]),* $(,)?) => {
+        $(#[test] fn $name() { disk_relative_file(&[$($arg),*]); })*
+    };
+}
+
+#[cfg(unix)]
+disk_relative_file_rows! {
+    disk_relative_write => ["write", "a/locked.txt", "--content", "new"],
+    disk_relative_edit_file => [
+        "edit-file", "a/locked.txt", "--old-string", "old", "--new-string", "new"
+    ],
+}
+
 fn hash(answer: &str) -> &str {
     let files = entries(field(answer, "files"), '[', ']');
     field(files[0], "new_hash").trim_matches('"')
