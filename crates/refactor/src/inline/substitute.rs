@@ -21,7 +21,8 @@ pub(super) fn substitute(
         };
         result.push_str(&body[copied..span.start]);
         let arg = &args[index];
-        if is_atomic(arg, language) {
+        let numeric_receiver = tail.starts_with('.') && arg.as_bytes().first().is_some_and(u8::is_ascii_digit);
+        if !numeric_receiver && is_atomic(arg, language) {
             result.push_str(arg);
         } else {
             result.push('(');

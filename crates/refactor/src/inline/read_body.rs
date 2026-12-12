@@ -7,9 +7,10 @@ pub(super) fn read_body(body: &str, language: Language) -> Result<InlineBody, St
     let returns = word(body) == "return";
     let text = if returns { body[6..].trim() } else { body };
     let statement = !returns && (language == Language::Python || text.ends_with(';'));
-    let text = match language {
-        Language::Rust => text.strip_suffix(';').unwrap_or(text).trim_end(),
-        Language::Python => text,
+    let text = if returns || language == Language::Rust {
+        text.strip_suffix(';').unwrap_or(text).trim_end()
+    } else {
+        text
     };
     if text.is_empty() {
         return Err("an empty body".into());
@@ -75,7 +76,8 @@ fn validate(text: &str, language: Language) -> Result<(), String> {
 fn check_word(token: &str, language: Language) -> Result<(), String> {
     match (language, token) {
         (_, "return") | (Language::Python, "yield") => Err("an early return".into()),
-        (Language::Rust, "let" | "match" | "for" | "while") | (Language::Python, "lambda" | "for") => {
+        (Language::Rust, "loop" | "while" | "for") => Err("a loop".into()),
+        (Language::Rust, "let" | "match") | (Language::Python, "lambda" | "for") => {
             Err("a binding form".into())
         }
         _ => Ok(()),
@@ -95,10 +97,18 @@ fn operator(rest: &[u8], language: Language, depth: usize) -> Result<usize, Stri
     match (language, rest) {
         (Language::Rust, [b'/', b'/' | b'*', ..]) | (Language::Python, [b'#', ..]) => Err("a comment".into()),
         (_, [b';', ..]) | (Language::Python, [b'\r' | b'\n', ..]) if depth == 0 => Err("more than one statement".into()),
+        (Language::Rust, [b'?', ..]) => Err("an early return".into()),
+        (Language::Python, [b':', b'=', ..]) => Err("a binding form".into()),
+        _ => operator_width(rest, language),
+    }
+}
+
+fn operator_width(rest: &[u8], language: Language) -> Result<usize, String> {
+    match (language, rest) {
         (_, [b'<', b'<', b'=', ..] | [b'>', b'>', b'=', ..] | [b'|', b'=', ..]) => Err("an assignment".into()),
         (_, [b'=' | b'!' | b'<' | b'>', b'=', ..]) | (_, [b'=', b'>', ..]) | (Language::Rust, [b'|', b'|', ..]) => Ok(2),
-        (Language::Rust, [b'?', ..]) => Err("an early return".into()),
-        (Language::Rust, [b'|', ..]) | (Language::Python, [b':', b'=', ..]) => Err("a binding form".into()),
+        (Language::Rust, [b'.', b'.', b'=', ..]) => Ok(3),
+        (Language::Rust, [b'|', ..]) => Err("a binding form".into()),
         (_, [b'=', ..]) => Err("an assignment".into()),
         _ => Ok(1),
     }

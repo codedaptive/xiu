@@ -5,6 +5,11 @@ use super::language::Language::{Python, Rust};
 fn free_identifiers_rows() {
     for (label, language, text, expected) in [
         ("two uses", Rust, "x + x", Ok(vec![0..1, 4..5])),
+        ("range", Rust, "0..n", Ok(vec![3..4; 1])),
+        ("inclusive", Rust, "0..=n", Ok(vec![4..5; 1])),
+        ("shorthand", Rust, "P { v }", Err("a struct field shorthand")),
+        ("later shorthand", Rust, "P { a: g(x, y), v, }", Err("a struct field shorthand")),
+        ("branches", Rust, "if c { a } else { b }", Ok(vec![0..2, 3..4, 7..8, 11..15, 18..19])),
         ("path", Rust, "m::item(x)", Ok(vec![0..1, 8..9])),
         ("spaced path", Rust, "m ::\n  item", Ok(vec![0..1; 1])),
         ("method", Rust, "x .\tfoo(y)", Ok(vec![0..1, 8..9])),

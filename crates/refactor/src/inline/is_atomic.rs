@@ -9,7 +9,6 @@ pub(super) fn is_atomic(text: &str, language: Language) -> bool {
     while at < bytes.len() {
         let next = match bytes[at] {
             b'(' | b'[' => group(bytes, at, language),
-            b'?' if language == Language::Rust => Some(at + 1),
             b'.' if bytes.get(at + 1).is_some_and(u8::is_ascii_digit) => {
                 Some(at + 1 + bytes[at + 1..].iter().take_while(|b| b.is_ascii_digit()).count())
             }

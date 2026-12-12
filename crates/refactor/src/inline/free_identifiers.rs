@@ -6,7 +6,7 @@ use super::skip_literal::skip_literal;
 pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Range<usize>>, String> {
     let bytes = text.as_bytes();
     let mut names = Vec::new();
-    let mut depth = 0usize;
+    let mut groups = Vec::new();
     let mut at = 0;
     while at < bytes.len() {
         if let Some(end) = skip_literal(bytes, at, language).map_err(|_| "an unclosed string")? {
@@ -18,7 +18,7 @@ pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Ran
         }
         if identifier_byte(bytes[at]) {
             let end = token_end(bytes, at);
-            if free(text, at, end, language, depth) {
+            if free(text, at, end, language, &groups)? {
                 names.push(at..end);
             }
             at = end;
@@ -28,8 +28,11 @@ pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Ran
             (Language::Rust, [b'/', b'/' | b'*', ..]) | (Language::Python, [b'#', ..]) => {
                 return Err("a comment".into());
             }
-            (_, [b'(' | b'[' | b'{', ..]) => depth += 1,
-            (_, [b')' | b']' | b'}', ..]) => depth = depth.saturating_sub(1),
+            (Language::Rust, [b'{', ..]) => groups.push(struct_name(&bytes[..at])),
+            (_, [b'(' | b'[' | b'{', ..]) => groups.push(false),
+            (_, [b')' | b']' | b'}', ..]) => {
+                groups.pop();
+            }
             _ => {}
         }
         at += 1;
@@ -50,17 +53,32 @@ fn token_end(bytes: &[u8], at: usize) -> usize {
     end
 }
 
-fn free(text: &str, at: usize, end: usize, language: Language, depth: usize) -> bool {
+fn struct_name(prefix: &[u8]) -> bool {
+    prefix.trim_ascii_end().iter().rev().take_while(|b| identifier_byte(**b))
+        .last().is_some_and(u8::is_ascii_uppercase)
+}
+
+fn free(text: &str, at: usize, end: usize, language: Language, groups: &[bool]) -> Result<bool, String> {
     let before = &text[..at];
     if text.as_bytes()[at].is_ascii_digit() || (language == Language::Rust && before.ends_with('\'')) {
-        return false;
+        return Ok(false);
     }
     let left = before.trim_end();
-    if left.ends_with('.') || left.ends_with("::") {
-        return false;
+    if (left.ends_with('.') && !left.ends_with("..")) || left.ends_with("::") {
+        return Ok(false);
     }
     let right = text[end..].trim_start();
-    !(language == Language::Python && depth > 0 && right.starts_with('=') && !right.starts_with("=="))
+    match language {
+        Language::Python => Ok(groups.is_empty() || !right.starts_with('=') || right.starts_with("==")),
+        Language::Rust => rust_name(left, right, groups.last() == Some(&true)),
+    }
+}
+
+fn rust_name(left: &str, right: &str, in_struct: bool) -> Result<bool, String> {
+    if in_struct && left.ends_with(['{', ',']) && right.starts_with([',', '}']) {
+        return Err("a struct field shorthand".into());
+    }
+    Ok(!right.starts_with(':') || right.starts_with("::"))
 }
 
 fn formatted(literal: &[u8], language: Language) -> bool {
