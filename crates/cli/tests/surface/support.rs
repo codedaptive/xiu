@@ -36,7 +36,7 @@ printf '%s\n' "$*" >> "$TING_CALLS"
 case "$1" in
   --version) exit 0 ;;
   --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n  references\n  reachable\n  orphaned-by\n  module-path\n  imports\n  inline-check\n\n'; exit 0 ;;
-  symbol|references|reachable|orphaned-by|module-path|imports|symbols-in)
+  symbol|references|reachable|orphaned-by|module-path|imports|symbols-in|inline-check)
     cmd=$1
     shift 4
     key=$(/bin/echo "$*" | /usr/bin/tr '/: ' '___')
@@ -51,6 +51,7 @@ case "$1" in
         module-path) printf '%s\n' "$TING_MODULE_PATH" ;;
         imports) printf '%s\n' "$TING_IMPORTS" ;;
         symbols-in) printf '%s\n' "$TING_SYMBOLS_IN" ;;
+        inline-check) printf '%s\n' "$TING_INLINE_CHECK" ;;
       esac
     fi
     exit 0 ;;
@@ -63,7 +64,7 @@ esac
         command.env("PATH", bin).env("TING_ANSWER", answer).env("TING_INPUT", self.root.join("ting-input"))
             .env("TING_CHANGED", self.root.join("ting-changed")).env("TING_CALLS", self.root.join("ting-calls"))
             .env_remove("TING_DIR").env_remove("TING_REFERENCES").env_remove("TING_REACHABLE").env_remove("TING_ORPHANED_BY")
-            .env_remove("TING_MODULE_PATH").env_remove("TING_IMPORTS").env_remove("TING_SYMBOLS_IN");
+            .env_remove("TING_MODULE_PATH").env_remove("TING_IMPORTS").env_remove("TING_SYMBOLS_IN").env_remove("TING_INLINE_CHECK");
     }
 
     pub fn command(&self) -> Command {

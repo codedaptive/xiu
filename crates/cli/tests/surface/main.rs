@@ -9,6 +9,8 @@ mod rename;
 mod move_tests;
 #[cfg(unix)]
 mod delete;
+#[cfg(unix)]
+mod inline;
 mod kept_records;
 mod missing_hash;
 #[path = "file_verbs.rs"]
