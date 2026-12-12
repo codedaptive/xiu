@@ -19,6 +19,10 @@ pub use part_c_ting::PartCTing;
 mod live_part_c_ting;
 mod incomplete_reason;
 pub use incomplete_reason::incomplete_reason;
+mod name_only_alone;
+pub use name_only_alone::name_only_alone;
+#[cfg(test)]
+mod name_only_alone_tests;
 mod lookup_refusal;
 pub use lookup_refusal::lookup_refusal;
 mod resolve_symbol_place;

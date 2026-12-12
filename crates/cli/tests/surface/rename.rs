@@ -14,7 +14,11 @@ pub(super) fn setup(s: &Scratch, command: &mut std::process::Command) {
     command.env("TING_CALLS", s.repo.join("calls.log"));
     command.env("TING_SYMBOL", json!({"id":ID,"name":"Get","kind":"function","file":"inside/def.py",
         "start_line":1,"end_line":2,"start_byte":0,"end_byte":19,"hash":files::hash_bytes(DEF.as_bytes()),"source":DEF}).to_string());
-    command.env("TING_REFERENCES", json!({"id":ID,"places":[
+    command.env("TING_REFERENCES", references(json!({"complete":true,"reasons":[]})).to_string());
+}
+
+fn references(completeness: Value) -> Value {
+    json!({"id":ID,"places":[
         {"file":"inside/def.py","line":1,"col":4,"end_col":7,"kind":"definition","verified":true},
         {"file":"uses.py","line":1,"col":0,"end_col":3,"kind":"use","verified":true},
         {"file":"uses.py","line":2,"col":4,"end_col":12,"kind":"test-name","verified":false},
@@ -22,7 +26,7 @@ pub(super) fn setup(s: &Scratch, command: &mut std::process::Command) {
         {"file":"uses.py","line":4,"col":0,"end_col":3,"kind":"use","verified":false}],
         "files":[{"file":"inside/def.py","hash":files::hash_bytes(DEF.as_bytes()),"stale":false},
                  {"file":"uses.py","hash":files::hash_bytes(USES.as_bytes()),"stale":false}],
-        "completeness":{"complete":true,"reasons":[]}}).to_string());
+        "completeness":completeness})
 }
 
 pub(super) fn pending_overlap(s: &Scratch, target: &str) -> String {
@@ -47,6 +51,11 @@ fn rename_row(row: &str) {
         pending_overlap(&s, "inside/def.py")
     });
     match row {
+        "name_only" | "name_only_plus" => {
+            let mut reasons = vec![json!({"kind":"name-only","detail":"uses.py:4"})];
+            if row == "name_only_plus" { reasons.push(json!({"kind":"dynamic","detail":"dyn call"})); }
+            command.env("TING_REFERENCES", references(json!({"complete":false,"reasons":reasons})).to_string());
+        }
         "incomplete" => { command.env("TING_REFERENCES", json!({"id":ID,"places":[],"files":[],"completeness":{"complete":false,"reasons":[{"kind":"unresolved","detail":"unknown call"}]}}).to_string()); }
         "not_found" => { command.env("TING_REFERENCES", r#"{"not_found":"no references for target"}"#); }
         "stale" => { command.env("TING_REFERENCES", json!({"id":ID,"places":[],"files":[{"file":"uses.py","hash":files::hash_bytes(USES.as_bytes()),"stale":true}],"completeness":{"complete":true}}).to_string()); }
@@ -60,7 +69,8 @@ fn rename_row(row: &str) {
     if row == "dry" { command.arg("--dry-run"); }
     let out = command.output().unwrap();
     if row == "walls" { fs::set_permissions(s.repo.join("uses.py"), fs::Permissions::from_mode(0o644)).unwrap(); }
-    let code = match row { "write" | "text" | "dry" => 0, "stale" | "hash" => 4, _ => 1 };
+    let written = matches!(row, "write" | "name_only" | "text");
+    let code = match row { _ if written || row == "dry" => 0, "stale" | "hash" => 4, _ => 1 };
     assert_eq!(out.status.code(), Some(code), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let text = String::from_utf8(out.stdout).unwrap();
     if row == "text" {
@@ -69,10 +79,11 @@ fn rename_row(row: &str) {
     } else {
         let answer: Value = serde_json::from_str(&text).unwrap();
 
-        let outcome = match row { "write" => "written", "dry" => "planned", "stale" | "hash" => "stale", _ => "refused" };
+        let outcome = match row { _ if written => "written", "dry" => "planned", "stale" | "hash" => "stale", _ => "refused" };
         assert_eq!(answer["outcome"], outcome, "{answer}");
         match row {
-            "write" | "dry" => { assert_eq!(answer["unverified"], json!([{"file":"uses.py","line":4,"column":0}])); assert_eq!(answer["files"].as_array().unwrap().len(), 2); }
+            "name_only_plus" => assert!(answer["reason"].as_str().unwrap().contains("dynamic")),
+            "write" | "name_only" | "dry" => { assert_eq!(answer["unverified"], json!([{"file":"uses.py","line":4,"column":0}])); assert_eq!(answer["files"].as_array().unwrap().len(), 2); }
             "incomplete" => { let reason = answer["reason"].as_str().unwrap(); assert!(reason.contains("unresolved") && reason.contains("unknown call")); }
             "not_found" => assert!(answer["reason"].as_str().unwrap().contains("no references for target")),
             "stale" => assert!(answer["reason"].as_str().unwrap().contains("uses.py")),
@@ -89,7 +100,6 @@ fn rename_row(row: &str) {
             _ => {}
         }
     }
-    let written = row == "write" || row == "text";
     let calls = fs::read_to_string(s.repo.join("calls.log")).unwrap();
     if row != "ambiguous" { assert!(calls.lines().any(|line| line.starts_with("references ")), "{calls}"); }
     let changed: Vec<_> = calls.lines().filter(|line| line.starts_with("changed ")).collect();
@@ -102,6 +112,7 @@ fn rename_row(row: &str) {
 
 macro_rules! rename_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { rename_row($row); })* }; }
 rename_rows! {
+    rename_name_only => "name_only", rename_name_only_plus => "name_only_plus",
     rename_write => "write", rename_text => "text", rename_dry_run => "dry",
     rename_incomplete => "incomplete", rename_not_found => "not_found", rename_stale => "stale",
     rename_hash => "hash", rename_walls => "walls", rename_kept => "kept", rename_ambiguous => "ambiguous",

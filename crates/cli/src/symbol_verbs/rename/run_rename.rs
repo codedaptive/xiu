@@ -1,7 +1,9 @@
 use super::{read_rename_files, unverified_places, RenameRequest};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
-use crate::symbol_verbs::{incomplete_reason, lookup_refusal, resolve_symbol_place, symbol_canonical, write_symbol_batch, PartBTing};
+use crate::symbol_verbs::{
+    incomplete_reason, lookup_refusal, name_only_alone, resolve_symbol_place, symbol_canonical, write_symbol_batch, PartBTing,
+};
 use edits::{LinesChanged, TingClient};
 use std::path::Path;
 
@@ -23,10 +25,12 @@ pub fn run_rename(
             let reason = format!("{}: Code Chi Ting's index is stale", file.file);
             return Ok(file_answer(verb, Outcome::Stale, vec![], Some(reason)));
         }
-        if let Some(reason) = incomplete_reason(&refs.completeness) {
-            let mut answer = file_answer(verb, Outcome::Refused, vec![], Some(reason));
-            answer.unverified = unverified_places(&refs);
-            return Ok(answer);
+        if !name_only_alone(&refs.completeness) {
+            if let Some(reason) = incomplete_reason(&refs.completeness) {
+                let mut answer = file_answer(verb, Outcome::Refused, vec![], Some(reason));
+                answer.unverified = unverified_places(&refs);
+                return Ok(answer);
+            }
         }
         let (inputs, hashes) = read_rename_files(repo, walls, kept, verb, &refs)?;
         let plan = refactor::rewrite_plan(&inputs, &found.place.name, &request.new_name).map_err(|stop| {
