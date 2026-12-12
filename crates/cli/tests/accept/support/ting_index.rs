@@ -57,6 +57,7 @@ impl Drop for TingIndex {
         if let Err(e) = fs::write(&path, &evidence) {
             evidence.push_str(&format!("write {}: {e}", path.display()));
         }
+        eprintln!("Ting teardown failed ({}):\n{evidence}", path.display());
         std::mem::forget(scratch);
         if !std::thread::panicking() {
             panic!("Ting teardown failed: {evidence}");
@@ -73,7 +74,15 @@ fn check_folders(repo: &Path, when: &str, problems: &mut Vec<String>) {
 }
 
 fn check_handles(repo: &Path, problems: &mut Vec<String>) -> String {
-    let Ok(out) = Command::new("lsof").arg("+D").arg(repo).output() else { return String::new() };
+    let out = match Command::new("lsof").arg("+D").arg(repo).output() {
+        Ok(out) => out,
+        Err(e) => {
+            if !cfg!(windows) {
+                problems.push(format!("run lsof: {e}: open index handles not checked"));
+            }
+            return String::new();
+        }
+    };
     let text = format!("{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     for line in text.lines() {
         if line.contains("/.ccting") || line.contains("/.codegraph") {

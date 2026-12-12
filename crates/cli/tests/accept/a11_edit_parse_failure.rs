@@ -23,6 +23,6 @@ fn a11_symbol_edit_parse_failure() {
     assert_eq!(edit.outcome(), "refused", "{}", edit.describe());
     let answer = edit.answer();
     let reason = answer.get("reason").and_then(Json::as_str).expect("refusal reason");
-    assert!(reason.contains("line 6, column 4"), "{}", edit.describe());
+    assert!(reason.contains("line 6, column 4 ("), "{}", edit.describe());
     assert_eq!(s.read("src/lib.rs"), original);
 }

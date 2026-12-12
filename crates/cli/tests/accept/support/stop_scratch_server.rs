@@ -22,8 +22,18 @@ pub fn stop_scratch_server(home: &Path) -> Vec<String> {
 fn private_server_running(home: &Path) -> bool {
     let Ok(out) = daemon(home).output() else { return false };
     String::from_utf8_lossy(&out.stdout).lines().any(|line| {
-        line.trim().strip_prefix("state dir:").is_some_and(|dir| Path::new(dir.trim()).starts_with(home))
+        line.trim().strip_prefix("state dir:").is_some_and(|dir| {
+            let dir = Path::new(dir.trim());
+            dir.starts_with(home) || dir.starts_with(plain_home(home))
+        })
     })
+}
+
+fn plain_home(home: &Path) -> &Path {
+    if cfg!(windows) {
+        return home.to_str().and_then(|s| s.strip_prefix(r"\\?\")).map(Path::new).unwrap_or(home);
+    }
+    home
 }
 
 fn daemon(home: &Path) -> Command {
