@@ -45,22 +45,36 @@ fn opens(before: &[Token]) -> bool {
         | "&" | "mut" | "async", _)))
 }
 
+fn generic(tokens: &[Token], bound: &mut [bool], start: usize) {
+    let name = start + usize::from(matches!(tokens.get(start), Some(("const", _))));
+    if let Some(mark) = bound.get_mut(name) {
+        *mark = true;
+    }
+}
+
 fn function(tokens: &[Token], bound: &mut [bool], start: usize, depth: usize) {
+    if matches!(tokens.get(start), Some(("(", _))) {
+        return;
+    }
     let mut angles = 0usize;
     for i in start..tokens.len() {
         let (word, level) = tokens[i];
         if level != depth {
             continue;
         }
-        match word {
-            "<" => angles += 1,
-            ">" => angles = angles.saturating_sub(1),
-            "(" if angles == 0 => {
+        match (word, angles) {
+            ("<", 0) | (",", 1) => {
+                angles = 1;
+                generic(tokens, bound, i + 1);
+            }
+            ("<", _) => angles += 1,
+            (">", _) => angles = angles.saturating_sub(1),
+            ("(", 0) => {
                 let end = stop(tokens, i + 1, depth + 1, &[]);
                 pattern(&tokens[i + 1..end], &mut bound[i + 1..end], depth + 1);
                 return;
             }
-            ";" | "{" if angles == 0 => return,
+            (";" | "{", 0) => return,
             _ => {}
         }
     }

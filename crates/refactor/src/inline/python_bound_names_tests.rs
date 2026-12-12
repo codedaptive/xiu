@@ -16,6 +16,7 @@ fn python_bindings() {
         ("with f() as (x, y):", Ok(vec!["x", "y"])),
         ("    x: T", Ok(vec!["x"])),
         ("def g(): STEP = 2", Ok(vec!["STEP"])),
+        ("def g(): len = 2", Ok(vec!["len"])),
         ("def g(y: int): x = 1; STEP = 2; return inc(y)", Ok(vec!["y", "x", "STEP"])),
         ("class C: STEP = 2", Ok(vec!["STEP"])),
         ("    async with a as b: STEP = 2", Ok(vec!["b", "STEP"])),
