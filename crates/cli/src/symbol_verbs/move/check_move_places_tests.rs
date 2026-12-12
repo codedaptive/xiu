@@ -1,0 +1,17 @@
+use super::move_ting_answers_tests::{answers, refs, source};
+use super::check_move_places;
+use std::collections::{BTreeMap, HashSet};
+use ting::{PlaceKind, ReferencePlace};
+
+#[test]
+fn visibility_after_outer_lines() {
+    let symbol = source();
+    let a = answers(&symbol);
+    let mut refs = refs();
+    refs.places.push(ReferencePlace { file: "c.rs".into(), line: 1, col: 8, end_col: 9,
+        kind: PlaceKind::Import, verified: true });
+    for (code, safe) in [("pub(crate) fn f() {}", true), ("pub fn f() {}", true), ("fn f() {}", false)] {
+        let moved = ["/// doc", "#[cfg(test)]", code];
+        assert_eq!(check_move_places(&a, &refs, &BTreeMap::new(), &moved, 1, &HashSet::new()).is_ok(), safe, "{code}");
+    }
+}
