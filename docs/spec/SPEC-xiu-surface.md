@@ -579,7 +579,8 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 The caller (cli) passes Ting's C3 answer, each calling file's bytes and the language. The caller maps each call
 site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
-and why. It is exit 1 unless said otherwise.
+and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
+the language gate below, `Refused` for everything else.
 
 - **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
   that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs
@@ -601,7 +602,8 @@ and why. It is exit 1 unless said otherwise.
 - **Matching arguments to parameters.** The counts must match. Python keyword arguments map to parameters by name. An
   unknown keyword, `*args`, `**kwargs` and an omitted parameter that has a default are refused.
 - **Substitution.** Each parameter in the body is replaced by its argument's text. An argument that is not atomic is
-  put in parentheses. Atomic means an identifier, a literal, a call, or a field or index chain.
+  put in parentheses. Atomic means an identifier, a literal, a call, or a field or index chain. A number literal is
+  not atomic where the body puts a `.` straight after the parameter, so `1` there is written `(1)`.
 - **Where the call stands.**
   - A call whose value is used takes an expression body, in parentheses unless it is atomic. A statement body there is
     refused, since it has no value.
@@ -610,7 +612,24 @@ and why. It is exit 1 unless said otherwise.
 - **Names the body uses.** At a call site in a file other than the definition's, the body may name only its
   parameters, literals, keywords and the language's built-in names (Rust's prelude, Python's builtins). Anything else
   is refused in this build, naming the first such name, since the calling file may not import it. A name after `.`
-  does not count, and nor does a path from `crate::`, `std::`, `core::` or `alloc::`.
+  does not count, and nor does a path from `crate::`, `std::`, `core::` or `alloc::`. Module names such as Python's
+  `__name__` and `__file__` are not built-in names.
+- **What changes with the place.** In every file, the definition's included, a body is refused when it names
+  something whose meaning depends on where it is written or who calls it:
+  - in Rust, the macros `line!`, `column!`, `file!`, `module_path!`, `include!`, `include_str!`, `include_bytes!`,
+    `panic!`, `assert!`, `assert_eq!`, `assert_ne!`, `debug_assert!`, `debug_assert_eq!`, `debug_assert_ne!`,
+    `todo!`, `unimplemented!`, `unreachable!` and `dbg!`, and `Location::caller`;
+  - in Python, `dir`, `eval`, `exec`, `globals`, `locals`, `super` and `vars` as built-in names (not after `.`, and
+    not where a parameter or keyword argument has that name);
+  - in either language, `await`.
+- **Shadowing and capture.** In every file, the definition's included:
+  - a name the body reads, other than its parameters, that the calling code binds where the call stands (a local, a
+    parameter of the calling function, a closure, lambda or loop variable) is refused, since the body would read the
+    caller's;
+  - an argument naming something the body binds itself (a closure or lambda parameter, a comprehension or loop
+    variable, a pattern) is refused, since the body would capture it.
+
+  Where refactor cannot tell, it refuses.
 - **Unverified call sites** are listed in `unverified` and never changed, as for rename.
 - **`delete`.** The caller passes the definition's start and end lines from A1. They are removed as
   `remove_symbol_lines` removes lines, once every call is inlined. If an unverified call site is listed, `delete` is
