@@ -9,7 +9,6 @@ use crate::walls::Fence;
 use crate::write::link_unsupported::link_unsupported;
 use crate::write::check_parents::check_parents;
 use crate::write::found_at::found_at;
-use crate::write::read_location::read_location;
 use crate::write::resolve_target::resolve_target;
 use crate::hash::link_hash;
 use crate::{hash_bytes, read_current, FilesError, TargetOp};
@@ -78,7 +77,7 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
 }
 
 fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
-    let location = read_location(root, fence, &change.path, change.op == RecordOp::Write)?;
+    let location = resolve_target(root, fence.walls, &change.path, change.op == RecordOp::Write)?;
     let (old_bytes, link) = read_old(&location, change.op)?;
     if cfg!(not(unix)) && link.is_some() {
         return Err(link_unsupported(&change.path));
@@ -105,7 +104,6 @@ fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<Rec
         destination: change.destination.clone(),
         old_content: old_bytes.as_deref().map(to_hex),
         old_hash: change.old_hash.clone(),
-        // A Move's record holds its source side, which is absent after the move.
         new_hash: if change.op == RecordOp::Move { None } else { change.new_hash.clone() },
         link,
     })
