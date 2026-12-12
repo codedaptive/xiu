@@ -40,13 +40,13 @@
     "level": "integration"
   },
   "code": {
-    "after": "4748506a58f422275d4e38db7005ea46d7e8df2b0f9c05c600083a40f80d56fb",
-    "before": "4748506a58f422275d4e38db7005ea46d7e8df2b0f9c05c600083a40f80d56fb",
+    "after": "ad4cc215a3296d3d2118de3c9cd6d00717570775483058caa5347704e396c73d",
+    "before": "ad4cc215a3296d3d2118de3c9cd6d00717570775483058caa5347704e396c73d",
     "clean": true,
-    "commit": "c56dd24603607a013485875ab7410e317f319dbd",
+    "commit": "640fba035b69e92acad7ba9646ba13de50d834bc",
     "cover": "declared",
     "files": {
-      "Cargo.lock": "2300a76d73bc471255b2fec67fc5de5195ccccd0288360e54710e4f2d0b3084f",
+      "Cargo.lock": "853cd0a10b3d6547bbff150faefda85991132951667cbedfb9aa19fb7227e59f",
       "Cargo.toml": "d642c230795c168d810644e923409dbc8865fc3fc3c6a1c0e35a3d85abbda545",
       "crates/edits/AGENTS.md": "0d949441d49d135f6a031cd7608375b8b154dbad84ac5ce01c479410f62f6396",
       "crates/edits/Cargo.toml": "f11ade6618196003b035b55101e68c6bffda5deab6260f64b30396621a405c53",
@@ -482,10 +482,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "50a5edbf0758a25e",
+  "id": "e300284b0c95dbe4",
   "log": {
-    "chars": 560,
-    "hash": "ee1d40b84c385c2c6b19858c76d6d00a91e9eb2a079bf8d473489929eeb4b7ee"
+    "chars": 394,
+    "hash": "37ab67024e350e8ff62645579c814de77c70757529f138a1ed6801c62876e592"
   },
   "machine": "0d331ebc6d0e",
   "outcome": {
@@ -495,7 +495,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "89859f40dc8493177b697679e9c05eefbe8b69d30bbc482c40523c13696f523f",
+  "signature": "7d75d0b846b7fd4893908ea48998ec04e8e1d3ccd4a1804db94f22f90018a624",
   "tests": {
     "earlier_list": "e3b0c44298fc1c14",
     "failures": [],
@@ -505,10 +505,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.68,
+    "cpu_seconds": 0.39,
     "load": null,
-    "started_ms": 1797060963223,
-    "wall_seconds": 16.53630775
+    "started_ms": 1797063978011,
+    "wall_seconds": 12.184847041
   },
   "tools": {}
 }
