@@ -50,13 +50,13 @@ fn edit_row(row: &str) {
                 {"id":"other.rs::f", "file":"other.rs", "start_line":9}
             ]));
             let reason = answer["reason"].as_str().unwrap();
-            assert!(reason.contains('f') && reason.contains('2'), "{reason}");
+            assert_eq!(reason, "f names 2 symbols, so nothing was changed.");
         } else if row == "parse" {
             let reason = answer["reason"].as_str().unwrap();
-            assert!(reason.contains('7') && reason.contains('4'), "{reason}");
+            assert!(reason.contains("line 7, column 4"), "{reason}");
         } else {
             assert_eq!(answer["files"][0]["path"], "lib.rs");
-            if row == "write" { assert!(answer["files"][0]["new_hash"].as_str().is_some_and(|s| !s.is_empty())); }
+            if row == "write" { assert_eq!(answer["files"][0]["new_hash"], files::hash_bytes(AFTER.as_bytes())); }
         }
     }
     assert_eq!(fs::read_to_string(s.repo.join("lib.rs")).unwrap(), if row == "write" { AFTER } else { BEFORE });
