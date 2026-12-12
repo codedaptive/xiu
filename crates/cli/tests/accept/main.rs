@@ -26,4 +26,7 @@ mod a15_rename_stale;
 mod a16_rename_unverified;
 mod a17_delete_reached;
 mod a18_delete_cascade;
+mod a19_move;
+mod a20_move;
+mod a23_move;
 mod a25_rename_walls;

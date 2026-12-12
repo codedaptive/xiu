@@ -35,8 +35,8 @@ impl Scratch {
 printf '%s\n' "$*" >> "$TING_CALLS"
 case "$1" in
   --version) exit 0 ;;
-  --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n  references\n  reachable\n  orphaned-by\n\n'; exit 0 ;;
-  symbol|references|reachable|orphaned-by)
+  --help) printf 'Commands:\n  symbol\n  symbols-in\n  parse-check\n  changed\n  references\n  reachable\n  orphaned-by\n  module-path\n  imports\n  inline-check\n\n'; exit 0 ;;
+  symbol|references|reachable|orphaned-by|module-path|imports|symbols-in)
     cmd=$1
     shift 4
     key=$(/bin/echo "$*" | /usr/bin/tr '/: ' '___')
@@ -48,6 +48,9 @@ case "$1" in
         references) printf '%s\n' "$TING_REFERENCES" ;;
         reachable) printf '%s\n' "$TING_REACHABLE" ;;
         orphaned-by) printf '%s\n' "$TING_ORPHANED_BY" ;;
+        module-path) printf '%s\n' "$TING_MODULE_PATH" ;;
+        imports) printf '%s\n' "$TING_IMPORTS" ;;
+        symbols-in) printf '%s\n' "$TING_SYMBOLS_IN" ;;
       esac
     fi
     exit 0 ;;
@@ -59,7 +62,8 @@ esac
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
         command.env("PATH", bin).env("TING_ANSWER", answer).env("TING_INPUT", self.root.join("ting-input"))
             .env("TING_CHANGED", self.root.join("ting-changed")).env("TING_CALLS", self.root.join("ting-calls"))
-            .env_remove("TING_DIR").env_remove("TING_REFERENCES").env_remove("TING_REACHABLE").env_remove("TING_ORPHANED_BY");
+            .env_remove("TING_DIR").env_remove("TING_REFERENCES").env_remove("TING_REACHABLE").env_remove("TING_ORPHANED_BY")
+            .env_remove("TING_MODULE_PATH").env_remove("TING_IMPORTS").env_remove("TING_SYMBOLS_IN");
     }
 
     pub fn command(&self) -> Command {
