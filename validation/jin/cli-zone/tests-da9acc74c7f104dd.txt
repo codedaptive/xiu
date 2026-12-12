@@ -38,6 +38,7 @@ batch::batch_dotdot_move_dry_json
 batch::batch_dotdot_move_dry_text
 batch::batch_dotdot_move_json
 batch::batch_dotdot_move_text
+batch::batch_edit_symbol_with_edit_file
 batch::batch_edit_two_under_file
 batch::batch_edit_two_under_file_dry_run
 batch::batch_edit_under_file
@@ -105,6 +106,11 @@ batch::root_first_batch_edit_dry
 batch::root_first_batch_move
 batch::root_first_batch_move_dry
 commit_planned::commit_planned_answers_dry_runs_writes_and_failed_writes
+edit::edit_ambiguous_json
+edit::edit_ambiguous_text
+edit::edit_dry_run
+edit::edit_parse_failure
+edit::edit_write
 kept_records::kept_link_delete_own_location_written
 kept_records::kept_link_move_destination_own_location_written
 kept_records::kept_link_move_source_own_location_written
@@ -174,6 +180,7 @@ savings::stats_tie_order
 savings::switch_off
 savings::symlink_log
 savings::ten_files
+savings::undo
 savings::unreadable_config
 surface_file_verbs::absent_existing
 surface_file_verbs::absent_new
