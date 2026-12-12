@@ -25,6 +25,7 @@ pub use json::Json;
 pub use parse::parse;
 pub use run::Run;
 pub use scratch::Scratch;
+pub use scratch_env::scratch_env;
 pub use sha256::sha256_hex;
 pub use snapshot::snapshot;
 pub use ting_index::TingIndex;

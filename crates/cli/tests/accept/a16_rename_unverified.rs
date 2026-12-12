@@ -1,4 +1,4 @@
-use crate::support::{ccxiu, parse, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, parse, scratch_env, Item, Json, Scratch, TingIndex};
 use std::process::Command;
 
 #[test]
@@ -15,7 +15,9 @@ fn a16_rename_unverified_refactor_b() {
     s.write("other.py", caller);
     let s = TingIndex::init(s);
 
-    let refs = Command::new("ccting")
+    let mut refs = Command::new("ccting");
+    scratch_env(&mut refs, s.home());
+    let refs = refs
         .args(["references", "--path"])
         .arg(s.repo())
         .args(["--json", "Get"])

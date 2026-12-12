@@ -4,7 +4,7 @@ use std::process::Command;
 pub(super) fn check(s: &Scratch, args: &[&str]) {
     let output = Command::new("ccjin").args(["run", "--"]).args(args).current_dir(s.repo())
         .env("CARGO_TARGET_DIR", s.empty_dir("cargo-target")).env("CARGO_NET_OFFLINE", "true")
-        .output().unwrap();
+        .env("PYTHONPYCACHEPREFIX", s.empty_dir("pycache")).output().unwrap();
     assert!(output.status.success(), "ccjin {args:?}: {} {}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
 }
 
@@ -15,6 +15,12 @@ pub(super) fn rust_fixture(s: &Scratch, existing: bool) {
     s.write("src/consumer.rs", b"use crate::source::get;\n\n#[test]\nfn works() { assert_eq!(get(), 2); }\n");
     s.write("src/consumer2.rs", b"use crate::source::get;\n\npub fn result() -> i32 { get() }\n");
     if existing { s.write("src/target.rs", b"pub fn other() {}\n"); }
+    lockfile(s);
+}
+
+pub(super) fn lockfile(s: &Scratch) {
+    let output = Command::new("cargo").args(["generate-lockfile", "--offline"]).current_dir(s.repo()).output().unwrap();
+    assert!(output.status.success(), "cargo generate-lockfile: {}", String::from_utf8_lossy(&output.stderr));
 }
 
 pub(super) fn python_fixture(s: &Scratch, existing: bool) {
