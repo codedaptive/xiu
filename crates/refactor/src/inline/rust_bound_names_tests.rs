@@ -3,6 +3,9 @@ use super::rust_bound_names::rust_bound_names;
 #[test]
 fn rust_bindings() {
     for (text, expected) in [
+        ("let f = &|STEP| 1;", Ok(vec!["f", "STEP"])),
+        ("let f = &mut |STEP| 1;", Ok(vec!["f", "STEP"])),
+        ("let f = async |STEP| 1;", Ok(vec!["f", "STEP"])),
         ("fn g() { const STEP: i32 = 2; }", Ok(vec!["STEP"])),
         ("fn g() { static STEP: i32 = 2; }", Ok(vec!["STEP"])),
         ("fn g() { static mut STEP: i32 = 2; }", Ok(vec!["STEP"])),

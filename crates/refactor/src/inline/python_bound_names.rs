@@ -10,12 +10,14 @@ pub(super) fn python_bound_names(text: &str) -> Result<Vec<String>, String> {
 fn bindings(tokens: &[Token], bound: &mut [bool], _: &mut [bool]) {
     let mut start = 0;
     for line in tokens.split(|t| t.0 == "\n") {
-        let local = line.first() == Some(&(" ", 0));
+        let mut local = line.first() == Some(&(" ", 0));
         for part in line.split(|t| *t == (";", 0)) {
             let marks = &mut bound[start..start + part.len()];
             expressions(part, marks);
+            let body = suite(part, marks);
+            local |= body > 0;
             if local {
-                statement(part, marks);
+                statement(&part[body..], &mut marks[body..]);
             }
             start += part.len() + 1;
         }
@@ -80,31 +82,32 @@ fn parameters(tokens: &[Token], bound: &mut [bool], start: usize, depth: usize, 
 
 fn suite(tokens: &[Token], bound: &mut [bool]) -> usize {
     let first = usize::from(tokens.first() == Some(&(" ", 0)));
-    let Some(&(head, _)) = tokens.get(first) else { return first };
-    let Some(colon) = tokens.iter().position(|t| *t == (":", 0)) else { return first };
+    let Some(&(head, _)) = tokens.get(first) else { return 0 };
+    let Some(colon) = tokens.iter().position(|t| *t == (":", 0)) else { return 0 };
+    let declaration = first + usize::from(head == "async");
+    if first > 0 && matches!(tokens.get(declaration), Some(("def" | "class", _))) && declaration + 1 < colon {
+        bound[declaration + 1] = true;
+    }
     if head == "case" {
         for i in first + 1..colon {
             bound[i] |= tokens[i + 1].0 != "=";
         }
     }
     match head {
+        "def" | "class" | "async" => colon + 1,
         "if" | "elif" | "else" | "for" | "while" | "with" | "try" | "except" | "finally" | "case" => colon + 1,
-        _ => first,
+        _ => 0,
     }
 }
 
 fn statement(tokens: &[Token], bound: &mut [bool]) {
-    let mut start = suite(tokens, bound);
-    for (i, &(word, depth)) in tokens.iter().enumerate().skip(start) {
+    let mut start = 0;
+    for (i, &(word, depth)) in tokens.iter().enumerate() {
         if depth != 0 {
             continue;
         }
         match word {
             "import" => return imports(&tokens[i + 1..], &mut bound[i + 1..]),
-            "def" | "class" if i + 1 < tokens.len() => {
-                bound[i + 1] = true;
-                return;
-            }
             "lambda" => break,
             "=" => {
                 for j in start..i {

@@ -61,7 +61,8 @@ fn item(tokens: &[Token], explicit: &mut [bool], i: usize) {
 }
 
 fn opens(before: &[Token]) -> bool {
-    matches!(before.last(), None | Some(("(" | "[" | ":" | "," | "=" | "{" | ";" | "=>" | "move" | "return", _)))
+    matches!(before.last(), None | Some(("(" | "[" | ":" | "," | "=" | "{" | ";" | "=>" | "move" | "return"
+        | "&" | "mut" | "async", _)))
 }
 
 fn stop(tokens: &[Token], start: usize, depth: usize, ends: &[&str]) -> usize {

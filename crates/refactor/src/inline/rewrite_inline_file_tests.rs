@@ -14,6 +14,7 @@ fn rewrite_inline_file_rows() {
     let safe = "y = f(k)\n";
     let comprehension = "[i * x for i in range(3)]";
     let x = &[InlineParam { name: Some("x".into()), text: "x".into() }][..];
+    let builtin = "def g(y):\n    len = 3\n    return inc(y)\n";
     let py_local = "STEP = 1\ndef g(y):\n    STEP = 2\n    return inc(y)\n";
     let block_const = "fn g() { const STEP: i32 = 2; inc(1); }";
     let local = "fn g() { let STEP = 2; inc(1); }";
@@ -24,6 +25,15 @@ fn rewrite_inline_file_rows() {
         ("no sites", "keep\n", vec![], "f", "1 + 2", &[][..], Rust, false, Ok(("keep\n", vec![]))),
         ("shared line and statement value", "f(); f();", vec![at(5), at(0)], "f", "1 + 2", &[], Rust, false,
             Ok(("1 + 2; 1 + 2;", vec![1]))),
+        ("builtin shadow elsewhere", builtin, inc(builtin), "inc", "len(a)", a, Python, false, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(3),
+            reason: "the body of `inc` reads `len`, which the calling code may bind at b.py line 3".into(),
+        })),
+        ("captured elsewhere", captured, vec![at(captured.find("f(").unwrap())], "f", comprehension, x, Python, false,
+            Err(InlineRefusal {
+                kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(2),
+                reason: "the body of `f` binds `i`, which an argument of the call at b.py line 2 names".into(),
+            })),
         ("captured", captured, vec![at(captured.find("f(").unwrap())], "f", comprehension, x, Python, true,
             Err(InlineRefusal {
                 kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(2),

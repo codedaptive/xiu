@@ -3,6 +3,10 @@ use super::python_bound_names::python_bound_names;
 #[test]
 fn python_bindings() {
     for (text, expected) in [
+        ("def g(): STEP = 2", Ok(vec!["STEP"])),
+        ("def g(y: int): x = 1; STEP = 2; return inc(y)", Ok(vec!["y", "x", "STEP"])),
+        ("class C: STEP = 2", Ok(vec!["STEP"])),
+        ("    async with a as b: STEP = 2", Ok(vec!["b", "STEP"])),
         ("    (STEP, n) = pair", Ok(vec!["STEP", "n"])),
         ("    [a, b] = x", Ok(vec!["a", "b"])),
         ("    if ok: STEP = 2", Ok(vec!["STEP"])),
