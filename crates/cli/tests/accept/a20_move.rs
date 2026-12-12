@@ -1,5 +1,4 @@
-use crate::a19_move::{check, python_fixture, rust_fixture};
-use crate::support::{ccxiu, Item, Scratch, TingIndex};
+use crate::support::{ccxiu, check, python_fixture, rust_fixture, Item, Scratch, TingIndex};
 
 #[test]
 #[ignore]
