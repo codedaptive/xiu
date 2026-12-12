@@ -13,10 +13,8 @@ test-group:
 	  CARGO="$(CARGO)" sh "$(CURDIR)/scripts/test_one.sh" "$${d%/}" "$(GROUP)" || rc=1; \
 	done; exit $$rc
 
-# Until the first crate lands the workspace has no member, and cargo refuses a workspace with none.
 check:
-	@if ls crates/*/Cargo.toml >/dev/null 2>&1; then $(CARGO) check --workspace --all-targets; \
-	  else echo "check: no crate yet, nothing to check"; fi
+	$(CARGO) check --workspace --all-targets
 
 # Checks test_one.sh's path handling (scripts/test_one_tests.sh); calls no cargo and runs no test.
 script-test:
@@ -29,7 +27,7 @@ test:
 # the test target accept (crates/cli/tests/accept) one at a time, and prints the report at $(ACCEPT_REPORT). Exits
 # with cargo test's status, or 1 when the Windows item fails. Its last item, "Windows run green at the commit", is
 # scripts/windows_run.sh at the checkout's HEAD; it adds its line to the report. make accept
-# is the orchestrator's (S-76: Done).
+# is the orchestrator's.
 ACCEPT_REPORT ?= $(CURDIR)/target/accept/report.txt
 accept:
 	$(CARGO) build -p cli --bins

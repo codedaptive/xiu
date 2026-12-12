@@ -1,6 +1,6 @@
 # Spec: what Code Chi Xiu asks Code Chi Ting
 
-For team Tessera (Ting), which builds these answers, and team Xiu, which calls them. Written 2026-11-28 by Bob's Claude chat session, signed as mine.
+For team Tessera (Ting), which builds these answers, and team Xiu, which calls them. Written 2026-11-28.
 
 Each answer is a Ting MCP tool and a `ccting` command with `--json`, answered from the asker's own working folder as it is now (Ting's "always true" 1). Every answer that names a file also carries that file's **hash**: the SHA-256, lowercase hex, of its bytes on disk when Ting read it. If Ting's index for the file is behind the disk, the answer says `stale: true` and gives the disk hash, never an old one.
 

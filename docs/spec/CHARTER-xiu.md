@@ -1,6 +1,6 @@
 # Charter: Code Chi Xiu
 
-Loop 1, 2026-11-28. New. Bob: "xiu is the new tool; it get's a charter based on exactly this set of edit tools" (Gortex's).
+Loop 1, 2026-11-28. New. The owner: "xiu is the new tool; it get's a charter based on exactly this set of edit tools" (Gortex's).
 
 ---
 
@@ -44,7 +44,7 @@ Loop 1, 2026-11-28. New. Bob: "xiu is the new tool; it get's a charter based on 
 - **Source.** Gortex's edit tools (github.com/zzet/gortex, Apache-2.0, `docs/mcp.md` L368-375, L662): `edit_symbol`, `edit_file`, `write_file`, `rename_symbol`, `move_symbol`, `inline_symbol`, `safe_delete_symbol` and `batch_edit`. The details carried over are line-ending tolerance, the whole-identifier rename, the refusal list for inline, the cascade on delete, and durable rollback receipts.
 - **Left out, as not edit tools:** `preview_edit` and `simulate_chain`. These are speculative edits on an overlay with an impact report, and that impact report is Ting's job. They could come later as `--dry-run` plus a question to Ting.
 - **Gortex limits these to Go:** `move` and `inline`. The charter states them for every language. Which languages come first is the team's call.
-- **Name:** Bob, 2026-11-28. 修 (xiū) means to trim and to repair, and is the "cultivate" of 修炼.
+- **Name:** the owner, 2026-11-28. 修 (xiū) means to trim and to repair, and is the "cultivate" of 修炼.
 - **When:** after Ting, because Xiu depends on Ting's symbol ids, line ranges and hashes. Until then, agents read only the symbol's lines (Read with an offset and limit, using the lines Ting gives) and then use their normal Edit. That is option 3 of 2026-11-28.
 - **My calls, least sure first:**
   - Exit code 4 for a changed file, kept apart from "refused" so a caller can re-fetch and retry.

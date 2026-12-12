@@ -1,0 +1,62 @@
+use super::language::Language;
+use super::skip_literal::skip_literal;
+use super::InlineParam;
+
+const RUST: &[&str] = &[
+    "line", "column", "file", "module_path", "include", "include_str", "include_bytes",
+    "panic", "assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne",
+    "todo", "unimplemented", "unreachable", "dbg",
+];
+const PYTHON: &[&str] = &["dir", "eval", "exec", "globals", "locals", "super", "vars"];
+
+fn word_char(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+fn rust_name(word: &str, after: &str) -> Option<String> {
+    if RUST.contains(&word) && after.starts_with('!') && !after.starts_with("!=") {
+        return Some(format!("{word}!"));
+    }
+    if word == "Location" {
+        let tail = after.strip_prefix("::")?.trim_start().strip_prefix("caller")?;
+        if !tail.starts_with(word_char) {
+            return Some("Location::caller".to_owned());
+        }
+    }
+    None
+}
+
+fn python_builtin(word: &str, before: &str, after: &str, params: &[InlineParam]) -> bool {
+    PYTHON.contains(&word)
+        && !before.trim_end().ends_with('.')
+        && !params.iter().any(|param| param.name.as_deref() == Some(word))
+        && (!after.starts_with('=') || after.starts_with("=="))
+}
+
+pub(super) fn place_dependent_name(body: &str, params: &[InlineParam], language: Language) -> Option<String> {
+    let mut at = 0;
+    while at < body.len() {
+        if let Some(end) = skip_literal(body.as_bytes(), at, language).ok()? {
+            at = end;
+            continue;
+        }
+        let rest = &body[at..];
+        let tail = rest.trim_start_matches(word_char);
+        let word = &rest[..rest.len() - tail.len()];
+        if word.is_empty() {
+            at += rest.chars().next()?.len_utf8();
+            continue;
+        }
+        let after = tail.trim_start();
+        let found = match (language, word) {
+            (_, "await") => Some(word.to_owned()),
+            (Language::Rust, _) => rust_name(word, after),
+            (Language::Python, _) => python_builtin(word, &body[..at], after, params).then(|| word.to_owned()),
+        };
+        if found.is_some() {
+            return found;
+        }
+        at += word.len();
+    }
+    None
+}

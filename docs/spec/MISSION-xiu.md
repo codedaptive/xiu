@@ -12,10 +12,7 @@ Do not reopen these.
 - **Platforms:** macOS, Linux and Windows, all from the first step. Run on Windows for real on gammaAI (`ssh gammaAI`, PowerShell, MSVC, rustc 1.100, git, `gh` logged in), with the script Tensile and Temperare use (`scripts/windows_run.sh`, `make windows-run`).
 - **Its own tools:** a `tao.toml` taking `standard@1` and `house@2`, a `jin.toml` with unit, zone and integration levels, and `ccjin` for every test run. The shared flags and exit-code rules come from `CLI-SPEC-codechi.md` v0.2.
 - **No index of its own.** Every question about the code goes to Code Chi Ting through `SPEC-ting-xiu.md`. Xiu writes files only. It writes no git history, so it has no `ccvcslib` dependency.
-- **Tokens saved.** Like every tool, it prints a tokens-saved line, counted the agreed way:
-  - each file is credited once per session, at most 8 files per call;
-  - the baseline is the file reads the agent did not make;
-  - nothing is counted unless an agent session called (`CODETEAM_SESSION` set).
+- **Tokens saved.** Like every tool, it records a tokens-saved estimate for every call and sums it in `ccxiu stats`. The line in the output is off by default (Bob, 2026-12-10). How it is counted and switched: `SPEC-xiu-surface.md`, "Tokens saved".
 - **First languages for `move` and `inline`:** Rust and Python. Others come later, one at a time. `edit`, `rename` and `delete` work for every language Ting answers for.
 
 ## Steps, one at a time

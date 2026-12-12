@@ -1,6 +1,6 @@
 # Code Chi CLI & Suite Specification (v0.2)
 
-v0.2, 2026-11-24: §4 exit codes amended at Bob's choice. 0, 1 and 2 are shared and 127 belongs to the launcher; codes 3 and up are each tool's own. v0.1 is in `loop1/`.
+v0.2, 2026-11-24: §4 exit codes amended at the owner's choice. 0, 1 and 2 are shared and 127 belongs to the launcher; codes 3 and up are each tool's own. v0.1 is in `loop1/`.
 
 ## 1. Purpose & Design Goal
 

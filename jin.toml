@@ -1,6 +1,6 @@
 # The root check, as on Jin. Each crate declares its own checks in crates/<crate>/jin.toml,
 # so ccjin run --level <level> crates/<crate> selects them (spec s6: a path selects the checks whose file is at or under
-# it). Levels (rule 11): unit = ZUT, zone = ZIT, integration = the acceptance drive across every crate.
+# it). Levels (rule 11): unit = unit tests, zone = zone tests, integration = the acceptance drive across every crate.
 
 # test_one.sh's own path tests (make script-test); no cargo, no test entries.
 [[check]]
@@ -9,3 +9,12 @@ kind   = "command"
 run    = "sh scripts/test_one_tests.sh"
 covers = ["scripts/"]
 level  = "unit"
+
+# Cross-crate check: Ting A1's disk-byte offsets (CRLF included) feed edits' symbol planner.
+# The prerequisite exits 127 when ccting is missing: Jin records not available, never a passing skipped test.
+[[check]]
+id     = "rit-symbol-crlf"
+kind   = "command"
+run    = "sh -c 'ccting --version && cargo test --manifest-path validation/rit/Cargo.toml --test symbol_crlf -- --nocapture'"
+covers = ["validation/rit", "crates/ting", "crates/edits", "crates/files", "Cargo.toml", "Cargo.lock"]
+level  = "integration"

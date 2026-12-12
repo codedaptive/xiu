@@ -1,0 +1,14 @@
+# cli's checks. cli-unit runs the library's unit tests (the sibling *_tests modules beside each source file).
+# cli-zone runs the binary-surface ZITs: the integration target tests/surface, which starts the built ccxiu on
+# throwaway repositories it makes.
+[[check]]
+id     = "cli-unit"
+run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
+covers = "package"
+level  = "unit"
+
+[[check]]
+id     = "cli-zone"
+run    = "cargo test --manifest-path Cargo.toml --test surface"
+covers = "package"
+level  = "zone"

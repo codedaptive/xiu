@@ -1,0 +1,60 @@
+mod delete;
+mod file_places;
+mod file_rewrite;
+mod imports;
+mod inline;
+mod line_of;
+mod matches_whole_name;
+mod order_places;
+mod place;
+mod place_kind;
+mod plan_refusal;
+mod refusal;
+mod remove_refusal;
+mod remove_refusal_display;
+mod remove_symbol_lines;
+mod removed_symbol;
+mod rename_test_name;
+mod rewrite_file;
+mod rewrite_plan;
+
+pub use delete::{
+    Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
+    delete_cascade,
+};
+pub use file_places::FilePlaces;
+pub use file_rewrite::FileRewrite;
+pub use imports::{
+    ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
+    TargetRefusal, import_edits, plan_target_file, python_import_edits, rust_import_edits,
+};
+pub use inline::{
+    CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
+    InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict, plan_inline,
+};
+pub use place::Place;
+pub use place_kind::PlaceKind;
+pub use plan_refusal::PlanRefusal;
+pub use refusal::Refusal;
+pub use remove_refusal::RemoveRefusal;
+pub use remove_symbol_lines::remove_symbol_lines;
+pub use removed_symbol::RemovedSymbol;
+pub use rewrite_file::rewrite_file;
+pub use rewrite_plan::rewrite_plan;
+
+#[cfg(test)]
+mod line_of_tests;
+#[cfg(test)]
+mod matches_whole_name_tests;
+#[cfg(test)]
+mod order_places_tests;
+#[cfg(test)]
+mod remove_refusal_display_tests;
+#[cfg(test)]
+mod remove_symbol_lines_tests;
+#[cfg(test)]
+mod rename_test_name_tests;
+#[cfg(test)]
+mod rewrite_file_tests;
+#[cfg(test)]
+mod rewrite_plan_tests;

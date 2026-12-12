@@ -3,13 +3,13 @@
 # (PLAN-finish-jin step 1). Usage: sh scripts/windows_run.sh [<commit>] (default develop). Below, <short> is the
 # commit's first 12 hex digits.
 #
-# The machine clones from GitHub (Bob-chat-session #2725): the commit is pushed to origin as a throwaway branch,
-# ci/<short> (#2739), so a commit on no branch (a request's) can be tested too; the branch is deleted after the
+# The machine clones from GitHub (a design decision): the commit is pushed to origin as a throwaway branch,
+# ci/<short>, so a commit on no branch (a request's) can be tested too; the branch is deleted after the
 # run. The machine clones xiu at the commit into <home>\xiu-ci\<short>\, under the home of the user ssh logs in as, and cargo fetches ccvcslib by
 # the tag Cargo.lock pins, through the git CLI. There it runs
 #   1. cargo test --workspace --locked over the unit and integration groups (not validation, which measures and runs
 #      in release on the quiet machine: scripts/test_one.sh);
-#   2. the ccjin it just built, on the same suite (ccjin run -- <the same command> --offline), so a Windows receipt is made
+#   2. the machine's installed ccjin, on the same suite (ccjin run -- <the same command> --offline), so a Windows receipt is made
 #      and the hang watch and process-tree stop run for real.
 # It brings back both outputs, both exit codes and the receipts into target/windows-run/<short>/out/, prints the failing
 # test names, and deletes the folder on the machine. Nothing else there is touched: cargo's home is inside the folder.
@@ -66,7 +66,7 @@ git -C src checkout -q $sha 2>&1 | Out-Null
 Set-Location src
 cmd /c "$suite --no-fail-fast > ..\\out\\cargo-test.txt 2>&1"
 \$test = \$LASTEXITCODE
-cmd /c "target\\debug\\ccjin.exe run --json -- $suite --offline > ..\\out\\ccjin-run.json 2> ..\\out\\ccjin-run.err"
+cmd /c "ccjin.exe run --json -- $suite --offline > ..\\out\\ccjin-run.json 2> ..\\out\\ccjin-run.err"
 \$jin = \$LASTEXITCODE
 if (Test-Path validation\\jin) { Copy-Item -Recurse validation\\jin ..\\out\\receipts }
 if (Test-Path .jin\\receipts) { Copy-Item -Recurse .jin\\receipts ..\\out\\store-receipts }

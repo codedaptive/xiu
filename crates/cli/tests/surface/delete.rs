@@ -1,0 +1,257 @@
+use super::support::Scratch;
+use serde_json::{json, Value};
+use std::fs;
+
+const ROOT: &str = "inside/root.py::root";
+const MID: &str = "inside/mid.py::mid";
+const LEAF: &str = "outside/leaf.py::leaf";
+
+pub(super) fn setup(s: &Scratch, command: &mut std::process::Command) {
+    fs::create_dir_all(s.repo.join("inside")).unwrap();
+    fs::create_dir_all(s.repo.join("outside")).unwrap();
+    let answers = s.repo.join("answers");
+    fs::create_dir_all(&answers).unwrap();
+    for (file, name, id) in [("inside/root.py", "root", ROOT), ("inside/mid.py", "mid", MID), ("outside/leaf.py", "leaf", LEAF)] {
+        let source = format!("def {name}():\n    pass\n");
+        fs::write(s.repo.join(file), &source).unwrap();
+        let symbol = json!({"id":id,"name":name,"kind":"function","file":file,"start_line":1,"end_line":2,"start_byte":0,"end_byte":source.len(),"hash":files::hash_bytes(source.as_bytes()),"source":source});
+        fs::write(answers.join(format!("symbol-{}", id.replace(['/', ':'], "_"))), symbol.to_string()).unwrap();
+    }
+    s.fake_ting(command, r#"{"parses":true}"#);
+    command.env("TING_DIR", &answers).env("TING_CHANGED", s.repo.join("changed.log"));
+    command.env("TING_REACHABLE", json!({"id":ROOT,"reached":false,"by":[],"from_outside":false,"files":[],"completeness":{"complete":true}}).to_string());
+    command.env("TING_ORPHANED_BY", json!({"ids":[ROOT],"orphaned":[
+        {"id":MID,"name":"mid","kind":"function","file":"inside/mid.py","start_line":1,"end_line":2},
+        {"id":LEAF,"name":"leaf","kind":"function","file":"outside/leaf.py","start_line":1,"end_line":2}],
+        "files":[],"completeness":{"complete":true}}).to_string());
+}
+
+fn reached(id: Option<&str>, kind: &str) -> String {
+    json!({"id":ROOT,"reached":true,"by":[{"id":id,"file":"caller.py","line":7,"kind":kind}],"from_outside":false,"files":[],"completeness":{"complete":true}}).to_string()
+}
+
+fn name_only(command: &mut std::process::Command, id: &str) -> String {
+    let status = json!({"complete":false,"reasons":[{"kind":"name-only","detail":"uses.py"}]});
+    command.env("TING_REFERENCES", json!({"id":id,"files":[],"completeness":status,
+        "places":[{"file":"uses.py","line":3,"col":4,"end_col":8,"kind":"use","verified":false}]}).to_string());
+    json!({"id":id,"reached":false,"by":[],"from_outside":false,"files":[],"completeness":status}).to_string()
+}
+
+fn stop_at_mid(s: &Scratch, command: &mut std::process::Command, row: &str) -> Option<&'static str> {
+    let (reach, expected) = match row {
+        "stopped" | "dry_stopped" => (reached(Some("caller.py::caller"), "call"), "caller.py::caller at caller.py:7"),
+        "dry_test_only" => (reached(Some("caller.py::test_mid"), "test"), "caller.py::test_mid"),
+        "dry_nested" => (reached(Some("inside/root.py::root.inner"), "call"), "inside/root.py::root.inner"),
+        "dry_from_outside" => (json!({"id":MID,"reached":true,"by":[],"from_outside":true,"files":[],
+            "completeness":{"complete":true}}).to_string(), "outside this repository"),
+        "name_only_stopped" | "dry_name_only" => (name_only(command, MID), "a name-only use at uses.py:3"),
+        _ => return None,
+    };
+    fs::write(s.repo.join("answers").join(format!("reachable-{}", MID.replace(['/', ':'], "_"))), reach).unwrap();
+    Some(expected)
+}
+
+fn check_stop(answer: &Value, expected: &str) {
+    assert_eq!(answer["removed"], json!([ROOT]));
+    let reason = answer["reason"].as_str().unwrap();
+    assert!(reason.starts_with(&format!("the cascade stopped at {MID}")));
+    assert!(reason.contains(expected), "{reason}");
+}
+
+fn delete_row(row: &str) {
+    let s = Scratch::new();
+    let mut command = s.command();
+    setup(&s, &mut command);
+    let stop = stop_at_mid(&s, &mut command, row);
+    let kept = (row == "kept").then(|| {
+        command.env("CODETEAM_ZONE_WALLS", "inside:outside");
+        super::rename::pending_overlap(&s, "inside/mid.py")
+    });
+    match row {
+        "call" => { command.env("TING_REACHABLE", reached(Some("caller.py::caller"), "call")); }
+        "tests" | "allow_tests" => { command.env("TING_REACHABLE", reached(Some("caller.py::test_root"), "test")); }
+        "file_use" => { command.env("TING_REACHABLE", reached(None, "reference")); }
+        "incomplete" => { command.env("TING_REACHABLE", json!({"id":ROOT,"reached":false,"by":[],"from_outside":false,"files":[],"completeness":{"complete":false,"reasons":[{"kind":"dynamic","detail":"dynamic calls"}]}}).to_string()); }
+        "name_only" => {
+            let reach = name_only(&mut command, ROOT);
+            command.env("TING_REACHABLE", reach);
+        }
+        "walls" => { command.env("CODETEAM_ZONE_WALLS", "inside"); }
+        _ => {}
+    }
+    command.args(["--json", "delete", ROOT]);
+    if row == "preview" { command.args(["--cascade", "preview"]); }
+    if matches!(row, "apply" | "walls" | "kept") || stop.is_some() { command.args(["--cascade", "apply"]); }
+    if row == "allow_tests" || row == "file_use" { command.arg("--allow-test-callers"); }
+    let out = command.output().unwrap();
+    let written = matches!(row, "off" | "apply" | "allow_tests") || stop.is_some();
+    let code = if written || row == "preview" { 0 } else { 1 };
+    assert_eq!(out.status.code(), Some(code), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(answer["outcome"], if code == 1 { "refused" } else if row == "preview" { "planned" } else { "written" });
+    match row {
+        "off" | "allow_tests" => assert_eq!(answer["removed"], json!([ROOT])),
+        "preview" => assert_eq!(answer["chain"], json!([ROOT, MID, LEAF])),
+        "apply" => assert_eq!(answer["removed"], json!([ROOT, MID, LEAF])),
+        "name_only" => {
+            assert_eq!(answer["removed"], Value::Null);
+            assert!(answer["reason"].as_str().unwrap().contains("a name-only use at uses.py:3"));
+        }
+        "call" => assert!(answer["reason"].as_str().unwrap().contains("caller.py::caller at caller.py:7")),
+        "tests" => assert!(answer["reason"].as_str().unwrap().contains("caller.py::test_root")),
+        "file_use" => assert!(answer["reason"].as_str().unwrap().contains("caller.py:7")),
+        "kept" => {
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains(&kept.unwrap()) && reason.contains("inside/mid.py"), "{answer}");
+            assert_eq!(answer["kept"][0]["paths"], json!(["held.txt"]));
+        }
+        "walls" => {
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains("outside/leaf.py") && reason.contains("walls"), "{reason}");
+        },
+        "incomplete" => { let reason = answer["reason"].as_str().unwrap(); assert!(reason.contains("dynamic") && reason.contains("dynamic calls")); }
+        _ => {}
+    }
+    if let Some(expected) = stop { check_stop(&answer, expected); }
+    if matches!(row, "name_only" | "name_only_stopped") {
+        assert_eq!(answer["unverified"], json!([{"file":"uses.py","line":3,"column":4}]));
+    }
+    for (file, name, removed) in [("inside/root.py", "root", written), ("inside/mid.py", "mid", row == "apply"), ("outside/leaf.py", "leaf", row == "apply")] {
+        assert_eq!(fs::read_to_string(s.repo.join(file)).unwrap(), if removed { String::new() } else { format!("def {name}():\n    pass\n") });
+    }
+    if written {
+        let calls = fs::read_to_string(s.repo.join("changed.log")).unwrap();
+        let lines: Vec<_> = calls.lines().collect();
+        let paths = if row == "apply" { vec!["inside/root.py", "inside/mid.py", "outside/leaf.py"] } else { vec!["inside/root.py"] };
+        assert_eq!(lines.len(), paths.len());
+        for (line, path) in lines.iter().zip(paths) { assert!(line.contains(path), "{line}"); }
+    }
+}
+
+fn delete_dry_row(row: &str) {
+    const ROOT_SOURCE: &str = "def root():\n    pass\n";
+    const MID_SOURCE: &str = "def mid():\n    pass\n";
+    const SHARED_MID: &str = "inside/root.py::mid";
+    let s = Scratch::new();
+    let mut command = s.command();
+    setup(&s, &mut command);
+    let stop = stop_at_mid(&s, &mut command, row);
+    let answers = s.repo.join("answers");
+    let root_content = if row == "dry" { format!("{ROOT_SOURCE}{MID_SOURCE}") } else { ROOT_SOURCE.to_string() };
+    if row == "dry" {
+        fs::write(s.repo.join("inside/root.py"), &root_content).unwrap();
+        let symbol = json!({"id":ROOT,"name":"root","kind":"function","file":"inside/root.py",
+            "start_line":1,"end_line":2,"start_byte":0,"end_byte":ROOT_SOURCE.len(),
+            "hash":files::hash_bytes(root_content.as_bytes()),"source":ROOT_SOURCE});
+        fs::write(answers.join(format!("symbol-{}", ROOT.replace(['/', ':'], "_"))), symbol.to_string()).unwrap();
+        command.env("TING_ORPHANED_BY", json!({"ids":[ROOT],"orphaned":[
+            {"id":SHARED_MID,"name":"mid","kind":"function","file":"inside/root.py","start_line":3,"end_line":4},
+            {"id":LEAF,"name":"leaf","kind":"function","file":"outside/leaf.py","start_line":1,"end_line":2}],
+            "files":[],"completeness":{"complete":true}}).to_string());
+        fs::write(answers.join(format!("reachable-{}", SHARED_MID.replace(['/', ':'], "_"))), reached(Some(ROOT), "call")).unwrap();
+    }
+    if row == "dry_walls" { command.env("CODETEAM_ZONE_WALLS", "inside"); }
+    let kept = (row == "dry_kept").then(|| {
+        command.env("CODETEAM_ZONE_WALLS", "inside:outside");
+        super::rename::pending_overlap(&s, "inside/mid.py")
+    });
+    if row == "dry_stale" {
+        command.env("TING_ORPHANED_BY", json!({"ids":[ROOT],"orphaned":[
+            {"id":MID,"name":"mid","kind":"function","file":"inside/mid.py","start_line":1,"end_line":2},
+            {"id":LEAF,"name":"leaf","kind":"function","file":"outside/leaf.py","start_line":1,"end_line":2}],
+            "files":[{"file":"inside/mid.py","hash":files::hash_bytes(MID_SOURCE.as_bytes()),"stale":true}],
+            "completeness":{"complete":true}}).to_string());
+    }
+    if row == "dry_parse" {
+        command.env("TING_ANSWER", json!({"parses":false,"errors":[{"line":1,"col":0,"message":"syntax error"}]}).to_string());
+    }
+    let batch_record = kept.as_ref().map(|id| s.repo.join(format!(".xiu/batches/{id}.json")));
+    let record_before = batch_record.as_ref().map(|path| fs::read(path).unwrap());
+    let out = command.args(["--json", "delete", ROOT, "--cascade", "apply", "--dry-run"]).output().unwrap();
+    for (file, content) in [("inside/root.py", root_content.as_str()), ("inside/mid.py", MID_SOURCE), ("outside/leaf.py", "def leaf():\n    pass\n")] {
+        assert_eq!(fs::read_to_string(s.repo.join(file)).unwrap(), content);
+    }
+    assert!(!s.repo.join("changed.log").exists());
+    let batches = s.repo.join(".xiu/batches");
+    if let Some(path) = batch_record {
+        assert_eq!(fs::read(path).unwrap(), record_before.unwrap());
+        assert_eq!(fs::read_dir(batches).unwrap().count(), 1);
+    } else {
+        assert!(!batches.exists() || fs::read_dir(batches).unwrap().next().is_none());
+    }
+    let (code, outcome) = match row {
+        "dry_stale" => (4, "stale"),
+        _ if row == "dry" || stop.is_some() => (0, "planned"),
+        _ => (1, "refused"),
+    };
+    assert_eq!(out.status.code(), Some(code), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(answer["outcome"], outcome);
+    if let Some(expected) = stop {
+        check_stop(&answer, expected);
+        if row == "dry_name_only" {
+            assert_eq!(answer["unverified"], json!([{"file":"uses.py","line":3,"column":4}]));
+        }
+        return;
+    }
+    match row {
+        "dry" => {
+            assert_eq!(answer["chain"], json!([ROOT, SHARED_MID, LEAF]));
+            assert_eq!(answer["removed"], json!([ROOT, SHARED_MID, LEAF]));
+            assert_eq!(answer["files"].as_array().unwrap().len(), 3);
+            assert_eq!(answer["files"][0]["path"], "inside/root.py");
+            assert_eq!(answer["files"][0]["old_hash"], files::hash_bytes(root_content.as_bytes()));
+            assert_eq!(answer["files"][1]["path"], "inside/root.py");
+            assert_eq!(answer["files"][1]["old_hash"], files::hash_bytes(MID_SOURCE.as_bytes()));
+            assert_eq!(answer["files"][1]["new_hash"], files::hash_bytes(b""));
+            assert_eq!(answer["files"][2]["path"], "outside/leaf.py");
+            assert!(answer["batch_id"].as_str().is_some_and(|id| !id.is_empty()));
+            assert!(!answer["next"].as_str().unwrap().contains("ting catch-up"));
+            fs::remove_file(answers.join(format!("reachable-{}", SHARED_MID.replace(['/', ':'], "_")))).unwrap();
+            let mut real = s.command();
+            real.envs(command.get_envs().filter_map(|(key, value)| value.map(|value| (key, value))));
+            let real = real.args(["--json", "delete", ROOT, "--cascade", "apply"]).output().unwrap();
+            assert_eq!(real.status.code(), Some(0), "{} {}", String::from_utf8_lossy(&real.stdout), String::from_utf8_lossy(&real.stderr));
+            let real: Value = serde_json::from_slice(&real.stdout).unwrap();
+            assert_eq!(real["outcome"], "written");
+            for field in ["chain", "removed", "files", "batch_id", "reason"] {
+                assert_eq!(answer[field], real[field], "{field}");
+            }
+        }
+        "dry_walls" => {
+            assert_eq!(answer["files"], json!([]));
+            assert_eq!(answer["removed"], Value::Null);
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains("outside/leaf.py") && reason.contains("walls"), "{reason}");
+        }
+        "dry_kept" => {
+            assert_eq!(answer["files"], json!([]));
+            assert_eq!(answer["removed"], Value::Null);
+            let reason = answer["reason"].as_str().unwrap();
+            assert!(reason.contains(&kept.unwrap()) && reason.contains("inside/mid.py"), "{answer}");
+            assert_eq!(answer["kept"][0]["paths"], json!(["held.txt"]));
+        }
+        "dry_stale" => {
+            assert_eq!(answer["removed"], json!([ROOT]));
+            assert!(answer["reason"].as_str().unwrap().contains("inside/mid.py"));
+        }
+        "dry_parse" => assert!(answer["reason"].as_str().unwrap().contains("would not parse")),
+        _ => unreachable!(),
+    }
+}
+
+macro_rules! delete_dry_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { delete_dry_row($row); })* }; }
+delete_dry_rows! {
+    delete_dry_test_only => "dry_test_only", delete_dry_from_outside => "dry_from_outside",
+    delete_dry_nested => "dry_nested", delete_dry_name_only => "dry_name_only",
+    delete_dry => "dry", delete_dry_stopped => "dry_stopped", delete_dry_walls => "dry_walls",
+    delete_dry_kept => "dry_kept", delete_dry_stale => "dry_stale", delete_dry_parse => "dry_parse",
+}
+
+macro_rules! delete_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { delete_row($row); })* }; }
+delete_rows! {
+    delete_name_only => "name_only", delete_name_only_stopped => "name_only_stopped",
+    delete_off => "off", delete_call => "call", delete_test_callers => "tests", delete_allow_test_callers => "allow_tests",
+    delete_file_use => "file_use", delete_preview => "preview", delete_apply => "apply", delete_stopped => "stopped",
+    delete_walls => "walls", delete_kept => "kept", delete_incomplete => "incomplete",
+}

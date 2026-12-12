@@ -1,0 +1,86 @@
+{
+  "build": "28a79434b5cbfe3303ad7f932cd6a928ea5a3a58",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": [
+        "scripts"
+      ],
+      "env": {},
+      "file": "jin.toml",
+      "fresh": null,
+      "id": "scripts-unit",
+      "ignore": [],
+      "kind": "command",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "sh",
+        "scripts/test_one_tests.sh"
+      ],
+      "runner": null,
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "0d50017a743807291e6f8cb8bfe5a68ed0b83a165d78f03893a1d39d9664f317",
+    "id": "scripts-unit",
+    "kind": "command",
+    "level": "unit"
+  },
+  "code": {
+    "after": "9420d2d3699f296fe2e19d236d428d6547acf35df18a5b447313010c9a368a7f",
+    "before": "9420d2d3699f296fe2e19d236d428d6547acf35df18a5b447313010c9a368a7f",
+    "clean": false,
+    "commit": "3ead3f4436a6a8dedee4fc238146fea0efe9f806",
+    "cover": "declared",
+    "files": {
+      "scripts/test_one.sh": "1c0660f2ac02ed88b658cd5724d4a0125e420bf6919e5cc62d4c81be816e2043",
+      "scripts/test_one_tests.sh": "93408f0d38ff61cffcbb9a27facfd6099acae8a9d8513f692ca671f55ff8f080",
+      "scripts/windows_run.sh": "0844e013e2e6279407c585e87fd532aad8269a76ea0deef3493caff3a7b17f1b"
+    },
+    "paths": [
+      "scripts"
+    ],
+    "sealed": false
+  },
+  "durations": {
+    "build": "not_observed",
+    "cpu": "measured",
+    "wall": "measured"
+  },
+  "id": "808cbf2de05c37df",
+  "log": {
+    "chars": 412,
+    "hash": "44b942521b1cf5a3b3413695d42eafc8af2e2d0be18f04515e1d05101c375548"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "80d33e3f927b0972d57a8507f11e615f16e52357d769d8e75cc1eeace489cfc9",
+  "tests": {
+    "earlier_list": null,
+    "failures": [],
+    "list": "e3b0c44298fc1c14",
+    "missing": [],
+    "not_counted": true
+  },
+  "time": {
+    "build_seconds": null,
+    "cpu_seconds": 0.01,
+    "load": null,
+    "started_ms": 1796960105176,
+    "wall_seconds": 1.418992792
+  },
+  "tools": {}
+}
