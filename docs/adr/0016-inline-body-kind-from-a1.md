@@ -11,9 +11,9 @@
 
 ## Why
 - **The problem.** Ting 1.0.0 takes `return` off a Python body (`def f(self): return 1` gives `1`), and C3 has no field
-  saying which kind of body it was. So `return x + 1` and a bare line `x + 1` look alike. Inlining a bare line as a
-  value would put `None`'s place-holder where a value is used, which is wrong. Holding A21 until Ting changes would
-  stall it.
+  saying which kind of body it was. So `return x + 1` and a bare line `x + 1` look alike. A function whose body is a
+  bare line returns `None`; inlined as a value, the call would give the line's own value instead. Holding A21 until
+  Ting changes would stall it.
 - **Three ways out.** Coord-refactor offered three: Ting keeps `return`, Ting adds a kind field to C3, or Xiu reads the
   definition itself. The first two are Tessera's work on a shipped contract. The mission says to build what does not
   wait on Ting.

@@ -25,7 +25,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
 
 **`install` and `uninstall` are CLI only.** They have no MCP tool and touch no repository, so they take no `--repo` and record no tokens saved. Their `--dry-run` lists what would be placed, wired or removed and changes nothing. Their contract is in "Install".
 
-**The paths a call will write** are its `path` and `target_path` arguments, plus every path in `items[]`. codeteam-jj's zone guard reads these from the MCP call before it runs. For `rename`, `move`, `inline` and `delete`, the paths are known only after Ting answers. So in a session where `CODETEAM_ZONE_WALLS` is set, Xiu itself refuses any write outside those walls (exit 1, the same text the zone guard prints) before writing anything.
+**The paths a call will write** are its `path` and `target_path` arguments, plus every path in `items[]`. The caller's zone guard reads these from the MCP call before it runs. For `rename`, `move`, `inline` and `delete`, the paths are known only after Ting answers. So in a session where `CODETEAM_ZONE_WALLS` is set, Xiu itself refuses any write outside those walls (exit 1, the same text the zone guard prints) before writing anything.
 
 ## Answer
 
@@ -587,9 +587,13 @@ the language gate below, `Refused` for everything else.
   that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs
   (exit table, A23). A symbol that is not a function (C3 `Unsupported` with an id) is refused.
 - **Ting's verdict.** `Refused` is refused with Ting's reason as Ting gives it (`Drop` order or `finally` under
-  defer, spawn, captures, multi-return). A call site with `side_effects` is refused, naming its file and line. A
-  parameter with no single name (a Rust pattern) is refused. A method called on a receiver (`x.f(a)`, `self.f(a)`) is
-  refused in this build.
+  defer, spawn, captures, multi-return), except for `side-effect-arg` when a call is flagged with `side_effects`.
+  In that case the refusal names the flagged call's file and line: the first file in request order with a flagged
+  call, and the call with the lowest start byte in that file, whether verified or not. The reason is `the call at
+  FILE line N has side effects in its arguments`. If no call is flagged, Ting's reason stands and the refusal names
+  the definition's file, with no line. A call site with `side_effects` is also refused when processing an inlinable
+  verdict, naming its file and line. A parameter with no single name (a Rust pattern) is refused. A method called on
+  a receiver (`x.f(a)`, `self.f(a)`) is refused in this build.
 - **The body** is one expression or one statement (CHARTER, "What it does" 5):
   - an expression: a Rust tail expression, or `return <expr>`, with or without `;`, in either language, which counts
     as `<expr>`;
@@ -782,7 +786,7 @@ Call-site columns span the called name. The kind is absent until Ting sends it. 
 
 `ccxiu --help` prints the commands and flags. See also `CLI-SPEC-codechi.md`. The shared flags on line 3
 come before the command. `-h`, `-q` and `--repo=<path>` are accepted. An unknown flag there exits 2.
-`--describe` prints one line, `ccxiu: change source code by name: ...`. `--version` prints `ccxiu 0.1.0`.
+`--describe` prints one line, `ccxiu: change source code by name: ...`. `--version` prints `ccxiu 0.1.0-gamma1`.
 
 For [Commands](#commands), lines 13–22, the first argument is positional except for `batch` and `stats`,
 which take no positional arguments. The second argument of `rename` and `move` is positional too.

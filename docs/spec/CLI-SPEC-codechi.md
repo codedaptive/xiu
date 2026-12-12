@@ -17,7 +17,7 @@ v0.2, 2026-11-24: §4 exit codes amended at Bob's choice. 0, 1 and 2 are shared 
 | Product Name | Direct Binary | Launcher Command | Origin | Role | Replaces |
 | --- | --- | --- | --- | --- | --- |
 | **Code Chi** | `codechi` | `codechi <verb>` | *Qi* (flow) | Umbrella product and thin subcommand launcher | `forge` |
-| **Code Chi Dan** | `ccdan` | `codechi team` | *Dantian* (center) | Harness holding the team, workflow, and orchestration | `codeteam-jj` |
+| **Code Chi Dan** | `ccdan` | `codechi team` | *Dantian* (center) | Harness holding the team, workflow, and orchestration | Earlier team harness |
 | **Code Chi Ting** | `ccting` | `codechi graph` | *Ting Jin* (sensing/reading structure) | Reads and inspects the codebase | `tessera` |
 | **Code Chi Tao** | `cctao` | `codechi rules` | *Tao* (standard / way) | Checks and hardens code against rules | `temperare` |
 | **Code Chi Jin** | `ccjin` | `codechi test` | *Jin* (trained force) | Proves code holds by running tests and builds | `tensile` |

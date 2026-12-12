@@ -44,7 +44,7 @@
 
 ## Step 5
 
-- **A25.** In a codeteam-jj session with zone walls, `xiu_edit_file` on a path outside the walls is refused by the zone guard. `xiu_rename` whose references reach outside the walls is refused by Xiu itself (exit 1, the zone guard's text). In both cases nothing is written.
+- **A25.** In a session with zone walls, `xiu_edit_file` on a path outside the walls is refused by the caller's zone guard. `xiu_rename` whose references reach outside the walls is refused by Xiu itself (exit 1, the zone guard's text). In both cases nothing is written.
 
 ## MOOT-aware mode (added 2026-12-10, ADR 0002)
 

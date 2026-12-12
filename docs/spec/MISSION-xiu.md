@@ -1,23 +1,23 @@
 # Mission: Code Chi Xiu
 
-From Bob's Claude chat session, 2026-11-28, signed as mine. The target is `../CHARTER-xiu.md`. Done means every line of the charter's "what it does" and "always true" has landed, `make accept` passes (`ACCEPT-xiu.md`), and `ccxiu` v0.1.0 is released.
+The target is `../CHARTER-xiu.md`. Done means every line of the charter's "what it does" and "always true" has landed, `make accept` passes (`ACCEPT-xiu.md`), and `ccxiu` v0.1.0 is released.
 
 ## Decided already
 
 Do not reopen these.
 
-- **Name:** Code Chi Xiu, binary `ccxiu`, launcher `codechi edit`. Bob named it on 2026-11-28. There is no second name.
+- **Name:** Code Chi Xiu, binary `ccxiu`, launcher `codechi edit`. There is no second name.
 - **Language and layout:** Rust, one Cargo workspace, one crate per lane (see `SETUP-xiu-team.md`), under the small-files rule.
-- **Repository:** `codedaptive/xiu`, private, checked out at `~/devlop/xiu`. Base branch `develop`; the Backporter moves `main`.
+- **Repository:** `codedaptive/xiu`. The development branch is `develop`; releases are published on `main`.
 - **Platforms:** macOS, Linux and Windows, all from the first step. Run on Windows for real on gammaAI (`ssh gammaAI`, PowerShell, MSVC, rustc 1.100, git, `gh` logged in), with the script Tensile and Temperare use (`scripts/windows_run.sh`, `make windows-run`).
 - **Its own tools:** a `tao.toml` taking `standard@1` and `house@2`, a `jin.toml` with unit, zone and integration levels, and `ccjin` for every test run. The shared flags and exit-code rules come from `CLI-SPEC-codechi.md` v0.2.
 - **No index of its own.** Every question about the code goes to Code Chi Ting through `SPEC-ting-xiu.md`. Xiu writes files only. It writes no git history, so it has no `ccvcslib` dependency.
-- **Tokens saved.** Like every tool, it records a tokens-saved estimate for every call and sums it in `ccxiu stats`. The line in the output is off by default (Bob, 2026-12-10). How it is counted and switched: `SPEC-xiu-surface.md`, "Tokens saved".
+- **Tokens saved.** Like every tool, it records a tokens-saved estimate for every call and sums it in `ccxiu stats`. The line in the output is off by default. How it is counted and switched: `SPEC-xiu-surface.md`, "Tokens saved".
 - **First languages for `move` and `inline`:** Rust and Python. Others come later, one at a time. `edit`, `rename` and `delete` work for every language Ting answers for.
 
 ## Steps, one at a time
 
-Report to Bob's chat session (sender `Bob-chat-session`) at the end of each step.
+Report progress at the end of each step.
 
 1. **Files, with no Ting needed.**
    - `edit-file`, `write`, and `batch` for string edits, file moves and file deletes.
@@ -42,10 +42,10 @@ Report to Bob's chat session (sender `Bob-chat-session`) at the end of each step
    - `inline`, with every refusal reason and `--delete`.
    - Items A19 to A24.
 5. **Release and wire in.**
-   - The Backporter tags v0.1.0, and creator installs `ccxiu`.
-   - codeteam-jj's zone guard checks the paths in Xiu's MCP calls the way it checks Edit and Write. A Xiu call outside the caller's walls is refused, with the same message.
-   - codeteam-jj's role text tells leads to change code with `ccxiu` and to read with Ting.
-   - codeteam-jj counts the effect with the transcript count, before and after.
+   - Tag v0.1.0 and install `ccxiu`.
+   - The caller's zone guard checks the paths in Xiu's MCP calls the way it checks Edit and Write. A Xiu call outside the caller's walls is refused, with the same message.
+   - Use `ccxiu` to change code and Ting to read it.
+   - Count the effect with the transcript count, before and after.
 
 Steps 2 to 4 each wait for the matching part of `SPEC-ting-xiu.md` to be on Ting's develop. While one waits, the team builds the next thing that does not need Ting, and uses no stand-in for Ting.
 
@@ -55,4 +55,4 @@ Steps 2 to 4 each wait for the matching part of `SPEC-ting-xiu.md` to be on Ting
 - **`move` and `inline` for languages other than Rust and Python.**
 - **Refactors Gortex lacks.**
 
-Each of these is proposed to Bob after v0.1.0.
+Each of these is proposed after v0.1.0.
