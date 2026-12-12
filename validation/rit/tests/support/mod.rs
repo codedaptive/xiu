@@ -1,3 +1,5 @@
+mod with_ccting_state;
 mod with_repo;
 
+pub use with_ccting_state::with_ccting_state;
 pub use with_repo::with_repo;
