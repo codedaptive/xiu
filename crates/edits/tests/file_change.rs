@@ -74,7 +74,7 @@ fn edit_file_crlf_round_trip() {
         path: "a.txt".into(), old_string: "b".into(), new_string: "B".into(),
         replace_all: false, base_hash: None, dry_run: false,
     };
-    let current = files::read_current(&target).unwrap();
+    let current = files::read_current_at(&dir.0, Path::new("a.txt")).unwrap();
     let plan = plan_edit_file(&dir.0, "a.txt", &request, current.as_deref(), &ting).unwrap();
     let result = apply_within(&dir.0, None, &target, &plan, &ting).unwrap();
     assert_eq!(fs::read(&target).unwrap(), b"a\r\nB\r\n");
@@ -101,7 +101,7 @@ fn check_write(case: WriteCase) {
         path: "a.txt".into(), content: "new content\n".into(),
         base_hash: Some(BaseHash::Absent), dry_run: false,
     };
-    let current = files::read_current(&target).unwrap();
+    let current = files::read_current_at(&dir.0, Path::new("a.txt")).unwrap();
     let plan = plan_write(&dir.0, "a.txt", &request, current.as_deref(), &ting).unwrap();
     assert!(plan.create);
     if matches!(case, WriteCase::NoPartA) {

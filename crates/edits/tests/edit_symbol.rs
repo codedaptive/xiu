@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use edits::{apply_within, plan_edit_symbol, plan_edit_symbol_within, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
+use edits::{apply_within, plan_edit_symbol_within, Applied, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
 use ting::{ChangedAnswer, FoundSymbol, ParseCheckAnswer, Part, SymbolAnswer, SymbolPlace, TingError};
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
@@ -11,10 +11,13 @@ const DISK: &[u8] = b"fn a() {\r\n    1\r\n}\r\n";
 
 #[cfg(unix)]
 fn lock(path: &Path) {
+    use std::io::Write;
     use std::os::unix::fs::PermissionsExt;
     fs::set_permissions(path, fs::Permissions::from_mode(0o000)).unwrap();
     match fs::read(path) {
-        Ok(_) => eprintln!("running as root: the never-read proof is skipped"),
+        Ok(_) => {
+            let _ = writeln!(std::io::stderr(), "running as root: the permission lock does not hold, so the never-read rows check only the outcome");
+        }
         Err(error) => assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied),
     }
 }
@@ -127,11 +130,7 @@ fn check_edit_symbol(case: Case) {
     };
     #[cfg(unix)]
     if let Some(path) = &locked { lock(path); }
-    let result = if matches!(case, Case::RoundTrip) {
-        plan_edit_symbol(&dir.0, &request, &ting)
-    } else {
-        plan_edit_symbol_within(&dir.0, walls, &request, &ting)
-    };
+    let result = plan_edit_symbol_within(&dir.0, walls, &request, &ting);
     #[cfg(unix)]
     if let Some(path) = &locked { unlock(path); }
     match case {
@@ -204,4 +203,43 @@ edit_symbol_cases! {
     edit_symbol_outside_walls: OutsideWalls,
     #[cfg(unix)]
     edit_symbol_link_out_of_root: LinkOutOfRoot,
+}
+
+fn check_resolve_edit_symbol(directory: bool) {
+    let dir = ScratchDir::new();
+    fs::create_dir(dir.0.join("src")).unwrap();
+    if directory {
+        fs::create_dir(dir.0.join("src/a.rs")).unwrap();
+    }
+    let ting = FakeTing {
+        answer: SymbolAnswer::Found(FoundSymbol {
+            place: SymbolPlace {
+                id: "src/a.rs::a".into(), name: "a".into(), kind: "function".into(),
+                file: "src/a.rs".into(), start_line: 1, end_line: 3,
+                start_byte: 0, end_byte: 18, hash: files::hash_bytes(DISK),
+            },
+            source: "fn a() {\r\n    1\r\n}".into(),
+        }),
+        calls: RefCell::new(vec![]),
+        parse_checks: Cell::new(0),
+    };
+    let request = EditSymbolRequest {
+        symbol: "src/a.rs::a".into(), old_source: "fn a() {\n    1\n}".into(),
+        new_source: "fn a() {\n    2\n}".into(), base_hash: None, dry_run: false,
+    };
+    let resolved = edits::resolve_edit_symbol(&dir.0, &request, &ting).unwrap();
+    assert_eq!(resolved.path(), "src/a.rs");
+    assert_eq!(ting.parse_checks.get(), 0);
+    assert!(ting.calls.borrow().is_empty());
+}
+
+macro_rules! resolve_edit_symbol_cases {
+    ($($name:ident: $directory:expr),+ $(,)?) => {
+        $(#[test] fn $name() { check_resolve_edit_symbol($directory); })+
+    };
+}
+
+resolve_edit_symbol_cases! {
+    resolve_edit_symbol_directory: true,
+    resolve_edit_symbol_absent: false,
 }

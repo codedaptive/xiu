@@ -11,3 +11,5 @@ edit_symbol_link_out_of_root
 edit_symbol_outside_walls
 edit_symbol_ting_hash_behind_disk
 edit_symbol_unreadable_file
+resolve_edit_symbol_absent
+resolve_edit_symbol_directory
