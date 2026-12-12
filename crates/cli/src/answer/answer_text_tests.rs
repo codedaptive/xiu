@@ -11,6 +11,9 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         batch_id: None,
         reason: None,
         candidates: Vec::new(),
+        unverified: Vec::new(),
+        chain: Vec::new(),
+        removed: Vec::new(),
         recovered: Vec::new(),
         kept: Vec::new(),
         next: "do this".to_string(),
@@ -54,6 +57,16 @@ fn answer_text_prints_each_part_on_its_line_with_next_last() {
         ..bare(Verb::Move, Outcome::Written)
     };
     let rows = [
+        (
+            Answer {
+                unverified: vec![super::Unverified { file: "a.rs".into(), line: 1, column: 0 }],
+                chain: vec!["a".into(), "b".into()],
+                removed: vec!["a".into()],
+                ..bare(Verb::Rename, Outcome::Written)
+            },
+            None,
+            "rename: written\nunverified: a.rs:1:0\nchain: a\nchain: b\nremoved: a\nnext: do this\n",
+        ),
         (bare(Verb::Edit, Outcome::Unavailable), None, "edit: unavailable\nnext: do this\n"),
         (bare(Verb::EditFile, Outcome::Planned), Some("[ccxiu] saved"), "edit-file: planned\n[ccxiu] saved\nnext: do this\n"),
         (

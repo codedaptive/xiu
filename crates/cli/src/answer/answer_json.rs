@@ -12,6 +12,16 @@ pub fn answer_json(answer: &Answer) -> Value {
     if !answer.candidates.is_empty() {
         object.insert("candidates".into(), answer.candidates.iter().map(candidate_json).collect());
     }
+    if !answer.unverified.is_empty() {
+        let places = answer.unverified.iter().map(|p| json!({"file":p.file,"line":p.line,"column":p.column}));
+        object.insert("unverified".into(), places.collect());
+    }
+    if !answer.chain.is_empty() {
+        object.insert("chain".into(), json!(answer.chain));
+    }
+    if !answer.removed.is_empty() {
+        object.insert("removed".into(), json!(answer.removed));
+    }
     if !answer.recovered.is_empty() {
         object.insert("recovered".into(), answer.recovered.iter().map(recovered_json).collect());
     }

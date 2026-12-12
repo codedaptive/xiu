@@ -1,8 +1,6 @@
 use super::{next_step, Answer, Outcome};
 use crate::args::Verb;
 
-/// The answer a symbol command gives when Code Chi Ting is not available or does not answer the part of its
-/// contract the command needs: unavailable, nothing written.
 pub fn ting_unavailable(verb: Verb) -> Answer {
     Answer {
         verb,
@@ -15,6 +13,9 @@ pub fn ting_unavailable(verb: Verb) -> Answer {
             verb.cli_name()
         )),
         candidates: Vec::new(),
+        unverified: Vec::new(),
+        chain: Vec::new(),
+        removed: Vec::new(),
         recovered: Vec::new(),
         kept: Vec::new(),
         next: next_step(Outcome::Unavailable).to_string(),

@@ -4,7 +4,6 @@ use crate::args::Verb;
 use edits::LinesChanged;
 use std::path::Path;
 
-/// A case: its name, the outcome, whether JSON, the env's variables, the tokens_saved set and the line given.
 type Row<'a> = (&'a str, Outcome, bool, &'a [(&'a str, &'a str)], u64, Option<&'a str>);
 
 fn answer(outcome: Outcome) -> Answer {
@@ -22,6 +21,9 @@ fn answer(outcome: Outcome) -> Answer {
         batch_id: None,
         reason: None,
         candidates: Vec::new(),
+        unverified: Vec::new(),
+        chain: Vec::new(),
+        removed: Vec::new(),
         recovered: Vec::new(),
         kept: Vec::new(),
         next: "n".to_string(),
@@ -30,13 +32,8 @@ fn answer(outcome: Outcome) -> Answer {
     }
 }
 
-/// The env has only what a row sets: no HOME, so no config is read and no log is written.
 #[test]
 fn settle_savings_sets_tokens_saved_and_gives_the_line() {
-    // Baseline: 4000 characters are 1000 tokens. Text without the line, "rename: written\nfile lib.rs h1\nnext: n\n",
-    // is 39 characters, 10 tokens. The JSON without tokens_saved,
-    // {"files":[{"lines_changed":[1,1],"new_hash":"h1","old_hash":"h0","path":"lib.rs"}],"next":"n","ok":true,"outcome":"written","verb":"rename"},
-    // is 140 characters, 35 tokens.
     let on: &[(&str, &str)] = &[("CCXIU_TOKENS_SAVED", "1")];
     let rows: [Row; 6] = [
         ("text, line off by default", Outcome::Written, false, &[], 990, None),
