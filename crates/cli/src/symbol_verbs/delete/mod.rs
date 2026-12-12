@@ -3,6 +3,10 @@ use delete_answer::delete_answer;
 #[cfg(test)]
 mod delete_answer_tests;
 mod delete_request;
+mod dry_view;
+use dry_view::DryView;
+#[cfg(test)]
+mod dry_view_tests;
 mod merge_member;
 use merge_member::merge_member;
 #[cfg(test)]
