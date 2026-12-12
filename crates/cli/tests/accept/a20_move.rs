@@ -1,4 +1,4 @@
-use crate::a19_move::{check, probe, python_fixture, rust_fixture};
+use crate::a19_move::{check, python_fixture, rust_fixture};
 use crate::support::{ccxiu, Item, Scratch, TingIndex};
 
 #[test]
@@ -9,7 +9,6 @@ fn a20_move_rust_new_file() {
     let s = Scratch::new("a20-move-rust");
     rust_fixture(&s, false);
     let s = TingIndex::init(s);
-    probe(&s, "src/source.rs", "src/target.rs", "src/consumer.rs", "rust");
     let result = ccxiu(&s, "move").positional("get").positional("src/target.rs").run();
     assert_eq!(result.code, 0, "{}", result.describe());
     assert_eq!(s.read("src/target.rs"), b"use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n");
@@ -28,7 +27,6 @@ fn a20_move_python_new_file() {
     s.write("pkg/placeholder.txt", b"");
     s.write("sibling/__init__.py", b"");
     let s = TingIndex::init(s);
-    probe(&s, "source.py", "pkg/target.py", "test_consumer.py", "python");
     let result = ccxiu(&s, "move").positional("get").positional("pkg/target.py").run();
     assert_eq!(result.code, 0, "{}", result.describe());
     assert_eq!(s.read("pkg/target.py"), b"from math import sqrt\n\ndef get():\n    return sqrt(4)\n");

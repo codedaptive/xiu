@@ -14,6 +14,7 @@ mod path_use;
 mod plan_move_files;
 mod read_move_files;
 mod run_move;
+mod stale;
 mod target_changes;
 mod top_level;
 
@@ -33,6 +34,7 @@ use path_use::path_use;
 use plan_move_files::plan_move_files;
 use read_move_files::read_move_files;
 pub use run_move::run_move;
+use stale::stale;
 use target_changes::target_changes;
 use top_level::top_level;
 
@@ -54,6 +56,10 @@ mod move_ting_answers_tests;
 mod moved_start_line_tests;
 #[cfg(test)]
 mod path_use_tests;
+#[cfg(test)]
+mod plan_move_files_tests;
+#[cfg(test)]
+mod stale_tests;
 #[cfg(test)]
 mod target_changes_tests;
 #[cfg(test)]

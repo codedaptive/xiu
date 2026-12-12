@@ -1,17 +1,15 @@
 use super::{apply_line_edits, check_move_places, header_lines, import_changes, move_error,
-    moved_start_line, read_move_files, target_changes, MoveAnswers};
+    moved_start_line, target_changes, MoveAnswers, MoveFiles};
 use crate::answer::{Answer, Outcome};
 use refactor::ImportEdit;
 use std::collections::{BTreeMap, HashSet};
-use std::path::Path;
 use ting::ReferencesAnswer;
 
 type Write = (String, Option<String>, u64, Vec<u8>, edits::LinesChanged, files::Eol);
 
 pub(super) fn plan_move_files(
-    repo: &Path, walls: Option<&str>, kept: &[files::Kept], a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
+    files: &MoveFiles, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
 ) -> Result<Vec<Write>, Box<Answer>> {
-    let files = read_move_files(repo, walls, kept, a, refs)?;
     let contents = &files.contents;
     let source = &a.source.file;
     let lines: Vec<_> = contents[source].lines().collect();
@@ -33,7 +31,7 @@ pub(super) fn plan_move_files(
         let changes = import_changes(a, file, &a.imports[file], &lines)?;
         edits.entry(file.clone()).or_default().extend(changes);
     }
-    target_changes(a, &files, &target, headers, moved, &mut edits)?;
+    target_changes(a, files, &target, headers, moved, &mut edits)?;
     let eol = files::detect_eol(&contents[source]);
     edits.into_iter().map(|(path, changes)| {
         let original = contents.get(&path);

@@ -1,4 +1,4 @@
-use super::{move_error, MoveAnswers, MoveFiles};
+use super::{move_error, stale, MoveAnswers, MoveFiles};
 use crate::answer::{files_error_answer, Answer, Outcome};
 use crate::args::Verb;
 use crate::kept::check_path_target;
@@ -52,9 +52,6 @@ fn read_file(repo: &Path, path: &str, a: &MoveAnswers<'_>, refs: &ReferencesAnsw
     String::from_utf8(bytes).map_err(|_| move_error(Outcome::Refused, format!("{path}: not UTF-8")))
 }
 
-fn stale(path: &str) -> Box<Answer> {
-    move_error(Outcome::Stale, format!("{path}: stale hash"))
-}
 
 fn package_facts(repo: &Path, target: &str, files: &mut MoveFiles) {
     let init = Path::new(target).with_file_name("__init__.py");

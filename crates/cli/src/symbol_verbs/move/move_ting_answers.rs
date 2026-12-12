@@ -1,4 +1,4 @@
-use super::{move_error, MoveAnswers};
+use super::{move_error, stale, MoveAnswers};
 use crate::answer::{Answer, Outcome};
 use crate::args::Verb;
 use crate::symbol_verbs::{lookup_refusal, PartCTing};
@@ -63,9 +63,6 @@ fn collect_imports(repo: &Path, ting: &dyn PartCTing, a: &mut MoveAnswers<'_>) -
     Ok(())
 }
 
-fn stale(file: &str) -> Box<Answer> {
-    move_error(Outcome::Stale, format!("{file}: stale hash"))
-}
 
 fn check_stale(files: Option<&[FileHash]>) -> Result<(), Box<Answer>> {
     if let Some(file) = files.unwrap_or_default().iter().find(|f| f.stale) {

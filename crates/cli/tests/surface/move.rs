@@ -89,6 +89,7 @@ fn move_row(row: &str) {
         assert_eq!(result["outcome"], outcome, "{result}");
         let reason = result["reason"].as_str().unwrap_or("");
         match row {
+            "same" => assert!(reason.contains("already the symbol's file"), "{result}"),
             "imports_missing" => assert!(reason.contains("consumer disappeared"), "{result}"),
             "module_missing" => assert!(reason.contains("target module missing"), "{result}"),
             "walls" => assert!(reason.contains("consumer.py") && reason.contains("walls"), "{result}"),
@@ -124,6 +125,19 @@ move_rows! {
     move_imports_missing => "imports_missing", move_module_missing => "module_missing",
     move_module_stale => "module_stale", move_imports_stale => "imports_stale", move_imports_no_hash => "imports_no_hash",
     move_incomplete => "incomplete", move_not_caught_up => "not_caught_up", move_importer_walls => "walls", move_target_walls => "target_walls",
+}
+
+#[test]
+fn move_outside_path_before_resolution() {
+    let s = Scratch::new();
+    let mut command = s.command();
+    setup(&s, &mut command);
+    let out = command.args(["--json", "move", ID, "../outside.rs"]).output().unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    let result: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert!(result["reason"].as_str().unwrap().contains("`../outside.rs` leads out"), "{result}");
+    let calls = fs::read_to_string(s.repo.join("calls.log")).unwrap_or_default();
+    assert!(!calls.lines().any(|line| line.starts_with("symbol ") || line.starts_with("module-path ")), "{calls}");
 }
 
 #[test]
@@ -212,8 +226,12 @@ fn move_python_more(row: &str) {
         assert_eq!(fs::read_to_string(s.repo.join("consumer.py")).unwrap(), "from target import get\nresult = get()\n");
         assert_eq!(fs::read_to_string(s.repo.join("target.py")).unwrap(), "from math import sqrt\nvalue = 1\n\n@staticmethod\ndef get():\n    return sqrt(4)\n");
     }
-    if row == "path" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("consumer.py") && reason.contains('2'), "{result}"); }
-    if row == "dependency" || row == "relative" { assert!(result["reason"].as_str().unwrap().contains("source.py"), "{result}"); }
+    if row == "path" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("consumer.py:2") && reason.contains("qualified use"), "{result}"); }
+    if row == "dependency" || row == "relative" {
+        let reason = result["reason"].as_str().unwrap();
+        let token = if row == "dependency" { "moved text uses helper" } else { "relative import" };
+        assert!(reason.contains("source.py") && reason.contains(token), "{result}");
+    }
     if row == "ambiguous" { assert_eq!(result["candidates"][0]["id"], ID); assert_eq!(result["candidates"][1]["id"], "other.py::get"); }
     if row == "new_package" {
         assert_eq!(fs::read_to_string(s.repo.join(target)).unwrap(), "from math import sqrt\n\n@staticmethod\ndef get():\n    return sqrt(4)\n");
@@ -257,7 +275,7 @@ fn move_rust_row(row: &str) {
     let importer_hash = files::hash_bytes(importer.as_bytes());
     command.env("TING_SYMBOL", json!({"id":id,"name":"get","kind":"function","file":"src/source.rs","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.len(),"hash":source_hash,"source":&source[start..]}).to_string());
     command.env("TING_REFERENCES", json!({"id":id,"places":[{"file":"src/source.rs","line":3,"col":if row == "private" { 3 } else { 7 },"end_col":if row == "private" { 6 } else { 10 },"kind":"definition","verified":true},
-        {"file":"src/consumer.rs","line":3,"col":25,"end_col":28,"kind":"use","verified":true}],"files":[{"file":"src/source.rs","hash":source_hash,"stale":false},{"file":"src/consumer.rs","hash":importer_hash,"stale":false}],"completeness":{"complete":true,"reasons":[]}}).to_string());
+        {"file":"src/consumer.rs","line":3,"col":24,"end_col":27,"kind":"use","verified":true}],"files":[{"file":"src/source.rs","hash":source_hash,"stale":false},{"file":"src/consumer.rs","hash":importer_hash,"stale":false}],"completeness":{"complete":true,"reasons":[]}}).to_string());
     for (file, hash, module, parent_path) in [
         ("src/source.rs", Some(source_hash.as_str()), "crate::source", Some("src/lib.rs")),
         ("src/consumer.rs", Some(importer_hash.as_str()), "crate::consumer", Some("src/lib.rs")),
@@ -270,18 +288,37 @@ fn move_rust_row(row: &str) {
     answer(&s, &mut command, "imports", "src_source.rs", json!({"file":"src/source.rs","hash":source_hash,"imports":[source_import]}));
     let import_line = importer.lines().next().unwrap();
     answer(&s, &mut command, "imports", "src_consumer.rs", json!({"file":"src/consumer.rs","hash":importer_hash,"imports":[{"line":1,"text":import_line,"names":if row == "glob" { vec!["*"] } else { vec!["get"] },"from":"crate::source"}]}));
+    if row == "group" {
+        let target = "use std::cmp::{max, min};\n";
+        let hash = files::hash_bytes(target.as_bytes());
+        fs::write(s.repo.join("src/target.rs"), target).unwrap();
+        answer(&s, &mut command, "module-path", "src_target.rs_rust", json!({"file":"src/target.rs","hash":hash,
+            "language":"rust","module_path":"crate::target","crate":"sample","parent":"src/lib.rs"}));
+        answer(&s, &mut command, "imports", "src_target.rs", json!({"file":"src/target.rs","hash":hash,
+            "imports":[{"line":1,"text":"use std::cmp::{max, min};","names":["max","min"],"from":"std::cmp"}]}));
+        answer(&s, &mut command, "symbols-in", "src_target.rs", json!({"file":"src/target.rs","hash":hash,"symbols":[]}));
+    }
     let out = command.args(["--json", "move", id, "src/target.rs"]).output().unwrap();
-    let written = row == "new";
+    let written = matches!(row, "new" | "group");
     assert_eq!(out.status.code(), Some(if written { 0 } else { 1 }), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let result: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(result["outcome"], if written { "written" } else { "refused" }, "{result}");
     if row == "glob" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("src/consumer.rs") && reason.contains("line 1: a glob import cannot be rewritten safely; nothing was changed"), "{result}"); }
     if row == "clash" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("src/lib.rs") && reason.contains("line 3: the parent module already declares mod target; nothing was changed"), "{result}"); }
-    if row == "private" { assert!(result["reason"].as_str().unwrap().contains("src/consumer.rs"), "{result}"); }
-    if row == "relative" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("src/source.rs") && reason.contains('1'), "{result}"); }
+    if row == "private" {
+        let reason = result["reason"].as_str().unwrap();
+        assert!(reason.contains("src/consumer.rs") && reason.contains("move would hide get"), "{result}");
+    }
+    if row == "relative" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("src/source.rs:1") && reason.contains("relative import"), "{result}"); }
     if written {
-        assert_eq!(fs::read_to_string(s.repo.join("src/target.rs")).unwrap(), "use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n");
-        assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), "pub mod source;\npub mod consumer;\npub(crate) mod target;\n");
+        let target = fs::read_to_string(s.repo.join("src/target.rs")).unwrap();
+        if row == "group" {
+            assert_eq!(target, "use std::cmp::{max, min};\n\npub fn get() -> i32 { max(1, 2) }\n");
+            assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), parent);
+        } else {
+            assert_eq!(target, "use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n");
+            assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), "pub mod source;\npub mod consumer;\npub(crate) mod target;\n");
+        }
         assert_eq!(fs::read_to_string(s.repo.join("src/consumer.rs")).unwrap(), "use crate::target::get;\n\npub fn value() -> i32 { get() }\n");
         assert_eq!(fs::read_to_string(s.repo.join("src/source.rs")).unwrap(), "use std::cmp::max;\n\n");
         assert!(result["batch_id"].as_str().is_some());
@@ -292,11 +329,14 @@ fn move_rust_row(row: &str) {
     let calls = fs::read_to_string(s.repo.join("calls.log")).unwrap();
     let changed: Vec<_> = calls.lines().filter(|line| line.starts_with("changed ")).collect();
     assert_eq!(changed.len(), usize::from(written), "{calls}");
-    if written { for path in ["src/source.rs", "src/lib.rs", "src/consumer.rs", "src/target.rs"] { assert!(changed[0].contains(path), "{calls}"); } }
+    if written {
+        for path in ["src/source.rs", "src/consumer.rs", "src/target.rs"] { assert!(changed[0].contains(path), "{calls}"); }
+        assert_eq!(changed[0].contains("src/lib.rs"), row == "new", "{calls}");
+    }
 }
 
 macro_rules! move_rust_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { move_rust_row($row); })* }; }
-move_rust_rows! { move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
+move_rust_rows! { move_existing_group_import => "group", move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
 
 #[test]
 fn move_go_unsupported() {
