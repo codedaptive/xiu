@@ -52,3 +52,12 @@
   - with the mode off, nothing is called;
   - with `CCXIU_MOOT=1`, a refused `edit-file` makes one call whose JSON has the refusal's kind and no path or text, and a clean write makes none;
   - a stand-in that fails or hangs changes neither the answer nor the exit code, and the call ends within the 5-second limit.
+
+## Install (added 2026-12-11, ADR 0005)
+
+- **A27.** With a temporary home and stand-in `claude`, `codex` and `grok` programs first on the `PATH`, each recording its arguments:
+  - `ccxiu install --target grok` places `ccxiu` in the home's `.local/bin`, makes one `grok mcp add ccxiu -- ccxiu serve --mcp` call, writes `.grok/skills/ccxiu/`, and touches neither Claude Code nor Codex;
+  - with no terminal and neither `--target` nor `-y`, install wires no harness;
+  - `--target cursor` exits 2, and nothing is written under `.cursor`;
+  - a file at the skill path that install did not place is kept;
+  - `ccxiu uninstall` makes one `grok mcp remove ccxiu` call and leaves the home as it was before install, with the kept file still there.
