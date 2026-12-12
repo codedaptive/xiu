@@ -44,7 +44,8 @@ fn item(tokens: &[Token], explicit: &mut [bool], i: usize) {
     match word {
         "use" => {
             let end = stop(tokens, start, depth, &[";"]);
-            if matches!(&tokens[start..end], [("super" | "self", _), ("::", _), ("*", _)]) {
+            if matches!(&tokens[start..end], [("self", _), ("::", _), ("*", _)])
+                || (depth > 0 && matches!(&tokens[start..end], [("super", _), ("::", _), ("*", _)])) {
                 return;
             }
             for j in start..end {

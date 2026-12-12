@@ -6,6 +6,7 @@ fn rust_bindings() {
         ("const STEP: i32 = 1;", vec!["STEP"]),
         ("use my::Vec;", vec!["Vec"]),
         ("use other::*;", vec!["*"]),
+        ("use super::*;", vec!["*"]),
         ("mod t { use super::*; }", vec!["t"]),
         ("mod t { use self::*; }", vec!["t"]),
         ("type Vec<T> = X;", vec!["Vec"]),
