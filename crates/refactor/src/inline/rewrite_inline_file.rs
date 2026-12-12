@@ -95,6 +95,21 @@ fn verified_call(
     })
 }
 
+fn check_names(text: &str, params: &[InlineParam], language: Language, site: &str) -> Result<(), String> {
+    for span in free_identifiers(text, language).map_err(|f| format!("cannot be read safely: {f}"))? {
+        let tail = text[span.end..].trim_start();
+        let macro_call = language == Language::Rust && tail.starts_with('!') && !tail.starts_with("!=");
+        let id = &text[span];
+        if !macro_call && params.iter().any(|p| p.name.as_deref() == Some(id)) {
+            continue;
+        }
+        if !known_name(id, macro_call, language) {
+            return Err(format!("names `{id}`, which may not be in scope at {site}"));
+        }
+    }
+    Ok(())
+}
+
 fn replacement(
     body: &InlineBody,
     params: &[InlineParam],
@@ -105,19 +120,13 @@ fn replacement(
     site: &str,
 ) -> Result<String, String> {
     let (InlineBody::Value(text) | InlineBody::Statement(text)) = body;
-    let unreadable = |f| format!("cannot be read safely: {f}");
     if !definition {
-        for span in free_identifiers(text, language).map_err(unreadable)? {
-            let id = &text[span];
-            if !params.iter().any(|p| p.name.as_deref() == Some(id)) && !known_name(id, language) {
-                return Err(format!("names `{id}`, which may not be in scope at {site}"));
-            }
-        }
+        check_names(text, params, language, site)?;
     }
     if !statement && matches!(body, InlineBody::Statement(_)) {
         return Err(format!("is a statement and the call at {site} uses its value"));
     }
-    let value = substitute(text, params, bound, language).map_err(unreadable)?;
+    let value = substitute(text, params, bound, language).map_err(|f| format!("cannot be read safely: {f}"))?;
     if !statement && !is_atomic(&value, language) {
         return Ok(format!("({value})"));
     }

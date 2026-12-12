@@ -11,10 +11,13 @@ const RUST: &[&str] = &[
     "FromIterator", "IntoIterator", "DoubleEndedIterator", "ExactSizeIterator", "Extend", "Into", "From", "TryInto",
     "TryFrom", "AsRef", "AsMut", "Fn", "FnMut", "FnOnce", "Send", "Sync", "Sized", "Unpin", "drop",
     "std", "core", "alloc",
+];
+
+const RUST_MACROS: &[&str] = &[
     "format", "vec", "println", "print", "eprintln", "eprint", "assert", "assert_eq", "assert_ne",
     "debug_assert", "panic", "matches", "write", "writeln", "todo", "unimplemented", "unreachable",
     "concat", "stringify", "dbg", "debug_assert_eq", "debug_assert_ne", "format_args", "include",
-    "include_bytes", "include_str", "env", "option_env", "line", "column", "file", "module_path",
+    "include_bytes", "include_str", "env", "option_env",
     "cfg", "compile_error", "thread_local", "is_x86_feature_detected", "try",
 ];
 
@@ -29,8 +32,8 @@ const PYTHON: &[&str] = &[
     "reversed", "round", "set", "setattr", "slice", "sorted", "staticmethod", "str", "sum", "super",
     "tuple", "type", "vars", "zip", "aiter", "anext", "breakpoint", "compile", "delattr", "eval",
     "exec", "globals", "locals", "memoryview", "open", "copyright", "credits", "exit", "help",
-    "license", "quit", "__build_class__", "__debug__", "__doc__", "__file__", "__import__",
-    "__loader__", "__name__", "__package__", "__spec__", "Ellipsis", "NotImplemented",
+    "license", "quit", "__build_class__", "__debug__", "__import__",
+    "Ellipsis", "NotImplemented",
     "BaseException", "BaseExceptionGroup", "Exception", "ExceptionGroup", "GeneratorExit",
     "KeyboardInterrupt", "SystemExit", "ArithmeticError", "FloatingPointError", "OverflowError",
     "ZeroDivisionError", "AssertionError", "AttributeError", "BufferError", "EOFError", "ImportError",
@@ -46,8 +49,9 @@ const PYTHON: &[&str] = &[
     "ResourceWarning", "RuntimeWarning", "SyntaxWarning", "UnicodeWarning", "UserWarning",
 ];
 
-pub(super) fn known_name(name: &str, language: Language) -> bool {
+pub(super) fn known_name(name: &str, macro_call: bool, language: Language) -> bool {
     match language {
+        Language::Rust if macro_call => RUST_MACROS.contains(&name),
         Language::Rust => RUST.contains(&name),
         Language::Python => PYTHON.contains(&name),
     }

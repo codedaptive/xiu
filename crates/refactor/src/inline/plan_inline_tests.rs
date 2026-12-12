@@ -109,6 +109,12 @@ fn plan_inline_rows() {
         })),
         ("different scope", InlineRequest { definition_path: "b.rs".into(), ..outside.clone() },
             refused(Some(1), "the body of `inc` names `STEP`, which may not be in scope at a.rs line 1")),
+        ("bare line across files", InlineRequest {
+            definition_path: "b.rs".into(), ..request("inc", "x + line", &["x"], "inc(y);")
+        }, refused(Some(1), "the body of `inc` names `line`, which may not be in scope at a.rs line 1")),
+        ("spaced macro and inequality", InlineRequest {
+            definition_path: "b.rs".into(), ..request("cmp", "vec ![x != 0]", &["x"], "cmp(y);")
+        }, ok("vec ![y != 0];", &[1])),
         ("same scope", outside, ok("x = (y + STEP);", &[1])),
         ("unverified kept", unknown, Ok(vec![InlineRewrite {
             unverified: vec![first, last], ..rewritten("add(1,2);\n3 + 4;\nadd(5,6);", &[2])
