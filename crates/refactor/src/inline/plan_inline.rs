@@ -1,6 +1,49 @@
-use super::{InlineRefusal, InlineRequest, InlineRewrite};
+use super::free_identifiers::free_identifiers;
+use super::inline_body::InlineBody;
+use super::language::Language;
+use super::read_body::read_body;
+use super::rewrite_inline_file::rewrite_inline_file;
+use super::{InlineRefusal, InlineRequest, InlineRewrite, InlineVerdict};
+use crate::line_of::line_of;
 
 pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, InlineRefusal> {
-    let _ = request;
-    todo!()
+    let refuse = |reason| InlineRefusal { path: None, line: None, reason };
+    let language = match request.language.as_str() {
+        "rust" => Language::Rust,
+        "python" => Language::Python,
+        other => return Err(refuse(format!("not supported for {other} yet"))),
+    };
+    let name = &request.name;
+    let (body, params) = match &request.verdict {
+        InlineVerdict::Refused { reason } => return Err(refuse(format!("Ting refuses to inline `{name}`: {reason}"))),
+        InlineVerdict::Inlinable { body, params } => (body, params),
+    };
+    let body = read_body(body, language)
+        .map_err(|f| refuse(format!("the body of `{name}` is not one expression: {f}")))?;
+    let (InlineBody::Value(text) | InlineBody::Statement(text)) = &body;
+    free_identifiers(text, language)
+        .map_err(|f| refuse(format!("the body of `{name}` cannot be read safely: {f}")))?;
+    if request.delete.is_some() && !request.files.iter().any(|file| file.path == request.definition_path) {
+        return Err(InlineRefusal {
+            path: Some(request.definition_path.clone()),
+            line: None,
+            reason: format!("the definition file {} was not given", request.definition_path),
+        });
+    }
+    if request.delete.is_some() {
+        for file in &request.files {
+            if let Some(call) = file.calls.iter().filter(|call| !call.verified).min_by_key(|call| call.start_byte) {
+                let line = line_of(&file.content, call.start_byte);
+                return Err(InlineRefusal {
+                    path: Some(file.path.clone()),
+                    line: Some(line),
+                    reason: format!("the call at {} line {line} is unverified, so `{name}` cannot be deleted", file.path),
+                });
+            }
+        }
+    }
+    request.files.iter().map(|file| {
+        let definition = file.path == request.definition_path;
+        rewrite_inline_file(file, name, &body, params, language, definition, request.delete.filter(|_| definition))
+    }).collect()
 }

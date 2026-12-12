@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 mod bind_args;
 mod call_place;
 mod call_text;
