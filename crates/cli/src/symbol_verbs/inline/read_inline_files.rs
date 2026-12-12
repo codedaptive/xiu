@@ -19,6 +19,7 @@ pub(super) fn read_inline_files(
     for site in &answer.call_sites {
         targets.entry(&site.file).or_default().push(site);
     }
+    targets.retain(|_, sites| sites.iter().any(|site| site.verified));
     if delete {
         targets.entry(&place.file).or_default();
     }

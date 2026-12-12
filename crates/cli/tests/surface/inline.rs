@@ -5,6 +5,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 const ID: &str = "definition.rs::plus_one";
+const OTHER: &str = "pub fn other() -> i32 { plus_one(4) }\n";
 const DEFINITION: &str = "pub fn plus_one(x: i32) -> i32 { x + 1 }\n";
 const CALLS: &str = "pub fn run() -> i32 { plus_one(2 + 3) }\npub fn other() -> i32 { plus_one(4) }\n";
 const INLINED: &str = "pub fn run() -> i32 { ((2 + 3) + 1) }\npub fn other() -> i32 { (4 + 1) }\n";
@@ -45,7 +46,19 @@ fn inline_row(row: &str) {
         "not_found" => answer = json!({"candidates":[],"not_found":"symbol disappeared"}),
         "ambiguous" => answer = json!({"candidates":[{"id":ID,"name":"plus_one","kind":"function","file":"definition.rs","start_line":1,"end_line":1,"start_byte":0,"end_byte":40,"hash":files::hash_bytes(DEFINITION.as_bytes())},{"id":"other.rs::plus_one","name":"plus_one","kind":"function","file":"other.rs","start_line":1,"end_line":1,"start_byte":0,"end_byte":40,"hash":files::hash_bytes(DEFINITION.as_bytes())}]}),
         "incomplete" => answer["completeness"] = json!({"complete":false,"reasons":[{"kind":"unresolved","detail":"unknown call"}]}),
-        "unverified" | "delete_unverified" => {
+        "unverified" | "delete_unverified" | "unverified_outside_walls" => {
+            if row == "unverified_outside_walls" {
+                let first = "pub fn run() -> i32 { plus_one(2 + 3) }\n";
+                fs::write(s.repo.join("caller.rs"), first).unwrap();
+                fs::write(s.repo.join("other.rs"), OTHER).unwrap();
+                answer["files"][1]["hash"] = json!(files::hash_bytes(first.as_bytes()));
+                answer["files"].as_array_mut().unwrap().push(json!({
+                    "file":"other.rs","hash":files::hash_bytes(OTHER.as_bytes()),"stale":false
+                }));
+                answer["call_sites"][1]["file"] = json!("other.rs");
+                answer["call_sites"][1]["line"] = json!(1);
+                command.env("CODETEAM_ZONE_WALLS", "definition.rs:caller.rs");
+            }
             answer["call_sites"][1]["verified"] = json!(false);
             answer["completeness"] = json!({"complete":false,"reasons":[{"kind":"name-only","detail":"name only"}]});
         }
@@ -58,7 +71,7 @@ fn inline_row(row: &str) {
     if row == "dry" { command.arg("--dry-run"); }
     let out = command.output().unwrap();
     let code = match row {
-        "success" | "delete" | "dry" | "unverified" => 0,
+        "success" | "delete" | "dry" | "unverified" | "unverified_outside_walls" => 0,
         "language" | "unsupported_language" | "not_caught_up" => 3,
         "stale" | "file_stale" | "hash" => 4,
         _ => 1,
@@ -71,7 +84,7 @@ fn inline_row(row: &str) {
     for token in match row {
         "language" | "unsupported_language" => & ["not supported for go yet"][..],
         "unsupported_symbol" => &["not a function"], "refused" => &["defer"],
-        "side_effects" => &["caller.rs", "1"], "not_found" => &["symbol disappeared"],
+        "side_effects" => &["caller.rs line 1 has side effects"], "not_found" => &["symbol disappeared"],
         "incomplete" => &["unresolved"], "walls" => &["caller.rs", "walls"], _ => &[],
     } { assert!(reason.contains(token), "{row}: {result}"); }
     if row == "ambiguous" {
@@ -81,12 +94,21 @@ fn inline_row(row: &str) {
     if row == "unverified" || row == "delete_unverified" {
         assert_eq!(result["unverified"], json!([{"file":"caller.rs","line":2,"column":24}]));
     }
-    let expected_caller = match row { "success" | "delete" => INLINED, "unverified" => PARTIAL, _ => CALLS };
+    let expected_caller = match row {
+        "success" | "delete" => INLINED,
+        "unverified" => PARTIAL,
+        "unverified_outside_walls" => {
+            assert_eq!(result["unverified"], json!([{"file":"other.rs","line":1,"column":24}]));
+            assert_eq!(fs::read_to_string(s.repo.join("other.rs")).unwrap(), OTHER);
+            "pub fn run() -> i32 { ((2 + 3) + 1) }\n"
+        }
+        _ => CALLS,
+    };
     assert_eq!(fs::read_to_string(s.repo.join("caller.rs")).unwrap(), expected_caller, "{row}");
     assert_eq!(fs::read_to_string(s.repo.join("definition.rs")).unwrap(), if row == "delete" { "" } else { DEFINITION }, "{row}");
     let calls = fs::read_to_string(s.repo.join("calls.log")).unwrap_or_default();
     if row == "language" { assert!(!calls.contains("inline-check"), "{calls}"); }
-    if matches!(row, "success" | "delete" | "unverified") {
+    if matches!(row, "success" | "delete" | "unverified" | "unverified_outside_walls") {
         let changed = fs::read_to_string(s.repo.join("changed.log")).unwrap();
         assert!(changed.contains("caller.rs"), "{changed}");
         if row == "delete" { assert!(changed.contains("definition.rs"), "{changed}"); }
@@ -103,6 +125,7 @@ inline_rows! {
     inline_side_effects => "side_effects", inline_stale => "stale", inline_file_stale => "file_stale",
     inline_hash => "hash", inline_not_caught_up => "not_caught_up", inline_not_found => "not_found", inline_ambiguous => "ambiguous",
     inline_incomplete => "incomplete", inline_unverified => "unverified",
+    inline_unverified_outside_walls => "unverified_outside_walls",
     inline_delete_unverified => "delete_unverified", inline_walls => "walls",
 }
 

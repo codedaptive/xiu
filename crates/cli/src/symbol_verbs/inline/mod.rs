@@ -1,4 +1,5 @@
 mod call_place;
+mod delete_unverified;
 mod inline_error;
 mod inline_refusal_answer;
 mod inline_request;
@@ -10,6 +11,7 @@ mod run_inline;
 mod unverified_calls;
 
 use call_place::call_place;
+use delete_unverified::delete_unverified;
 use inline_error::inline_error;
 use inline_refusal_answer::inline_refusal_answer;
 pub use inline_request::InlineRequest;
@@ -22,6 +24,8 @@ use unverified_calls::unverified_calls;
 
 #[cfg(test)]
 mod call_place_tests;
+#[cfg(test)]
+mod delete_unverified_tests;
 #[cfg(test)]
 mod inline_refusal_answer_tests;
 #[cfg(test)]

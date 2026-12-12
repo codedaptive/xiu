@@ -13,7 +13,6 @@ pub struct FakeTing {
     pub reachable: HashMap<String, Result<Lookup<ReachableAnswer>, TingError>>,
     pub orphaned_by: HashMap<Vec<String>, Result<Lookup<OrphanedByAnswer>, TingError>>,
     pub module_paths: HashMap<(String, String), Result<ModulePathAnswer, TingError>>,
-    pub inline_checks: HashMap<String, Result<ting::InlineCheckLookup, TingError>>,
     pub imports: HashMap<String, Result<ImportsAnswer, TingError>>,
     pub symbols_in: HashMap<String, Result<SymbolsInAnswer, TingError>>,
     pub parse: Option<Result<ParseCheckAnswer, TingError>>,

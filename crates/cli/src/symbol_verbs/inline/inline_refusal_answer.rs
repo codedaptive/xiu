@@ -7,5 +7,9 @@ pub(super) fn inline_refusal_answer(refusal: InlineRefusal) -> Box<Answer> {
         InlineRefusalKind::UnsupportedLanguage => Outcome::Unavailable,
         InlineRefusalKind::Refused => Outcome::Refused,
     };
-    inline_error(outcome, refusal.reason)
+    inline_error(outcome, match (refusal.path, refusal.line) {
+        (Some(path), Some(line)) => format!("{path}:{line}: {}", refusal.reason),
+        (Some(path), None) => format!("{path}: {}", refusal.reason),
+        (None, _) => refusal.reason,
+    })
 }
