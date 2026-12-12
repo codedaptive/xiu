@@ -71,7 +71,18 @@ fn plan_inline_rows() {
     let mut inside = add("fn add(a: i32, b: i32) -> i32 {\n add(a,b)\n}\n");
     inside.files[0].calls = vec![call(33)];
     inside.delete = Some(DefinitionLines { start_line: 1, end_line: 3 });
+    let mut qualified = request("pos", "std::line!()", &[], "pos();");
+    qualified.files[0].path = "b.rs".into();
     let rows = [
+        ("qualified line", qualified,
+            refused(None, "the body of `pos` uses `line!`, whose value depends on where it is written")),
+        ("same file line", request("pos", "line!()", &[], "\npos();"),
+            refused(None, "the body of `pos` uses `line!`, whose value depends on where it is written")),
+        ("spaced file", request("pos", "core::file !()", &[], "pos();"),
+            refused(None, "the body of `pos` uses `file!`, whose value depends on where it is written")),
+        ("format", request("fmt", "format!(\"{}\", a)", &["a"], "fmt(x);"), ok("format!(\"{}\", x);", &[1])),
+        ("literal", request("pos", "\"line!()\"", &[], "pos();"), ok("\"line!()\";", &[1])),
+        ("comparison", request("pos", "line != 0", &["line"], "pos(x);"), ok("x != 0;", &[1])),
         ("Rust addition", base.clone(), ok("let x = (1 + y);", &[1])),
         ("atomic", request("get", "a", &["a"], "x = get(y);"), ok("x = y;", &[1])),
         ("Python keyword", python, Ok(vec![InlineRewrite {

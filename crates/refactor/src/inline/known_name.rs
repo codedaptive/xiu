@@ -16,8 +16,8 @@ const RUST: &[&str] = &[
 const RUST_MACROS: &[&str] = &[
     "format", "vec", "println", "print", "eprintln", "eprint", "assert", "assert_eq", "assert_ne",
     "debug_assert", "panic", "matches", "write", "writeln", "todo", "unimplemented", "unreachable",
-    "concat", "stringify", "dbg", "debug_assert_eq", "debug_assert_ne", "format_args", "include",
-    "include_bytes", "include_str", "env", "option_env",
+    "concat", "stringify", "dbg", "debug_assert_eq", "debug_assert_ne", "format_args",
+      "env", "option_env",
     "cfg", "compile_error", "thread_local", "is_x86_feature_detected", "try",
 ];
 
@@ -26,12 +26,12 @@ const PYTHON: &[&str] = &[
     "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise",
     "return", "try", "while", "with", "yield",
     "abs", "all", "any", "ascii", "bin", "bool", "bytearray", "bytes", "callable", "chr", "classmethod",
-    "complex", "dict", "dir", "divmod", "enumerate", "filter", "float", "format", "frozenset", "getattr",
+    "complex", "dict", "divmod", "enumerate", "filter", "float", "format", "frozenset", "getattr",
     "hasattr", "hash", "hex", "id", "input", "int", "isinstance", "issubclass", "iter", "len", "list",
     "map", "max", "min", "next", "object", "oct", "ord", "pow", "print", "property", "range", "repr",
-    "reversed", "round", "set", "setattr", "slice", "sorted", "staticmethod", "str", "sum", "super",
-    "tuple", "type", "vars", "zip", "aiter", "anext", "breakpoint", "compile", "delattr", "eval",
-    "exec", "globals", "locals", "memoryview", "open", "copyright", "credits", "exit", "help",
+    "reversed", "round", "set", "setattr", "slice", "sorted", "staticmethod", "str", "sum",
+    "tuple", "type", "zip", "aiter", "anext", "breakpoint", "compile", "delattr",
+    "memoryview", "open", "copyright", "credits", "exit", "help",
     "license", "quit", "__build_class__", "__debug__", "__import__",
     "Ellipsis", "NotImplemented",
     "BaseException", "BaseExceptionGroup", "Exception", "ExceptionGroup", "GeneratorExit",
