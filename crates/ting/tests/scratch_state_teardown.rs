@@ -3,6 +3,7 @@
 mod scratch_state;
 
 use scratch_state::ScratchState;
+#[cfg(unix)]
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
@@ -38,16 +39,32 @@ fn teardown_sends_stop_for_lone_builder() {
     assert!(printed.contains("No Ting server running"), "{printed}");
 }
 
+#[cfg(unix)]
 #[test]
 fn drop_with_marker_left_keeps_folder_and_panics_naming_it() {
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
     let _path = hold_path();
     let state = ScratchState::new();
     let folder = PathBuf::from(std::env::var_os("CCTING_STATE_DIR").unwrap());
     std::fs::write(folder.join("builder.pid"), "not-a-pid").unwrap();
-    let empty_bin = folder.join("empty-bin");
-    std::fs::create_dir(&empty_bin).unwrap();
+    let bin = PathBuf::from(format!(
+        "/tmp/ting-stub-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+    ));
+    std::fs::create_dir(&bin).unwrap();
+    let stub = bin.join("ccting");
+    std::fs::write(
+        &stub,
+        "#!/bin/sh\nprintf '%s\\n%s\\n' \"$CCTING_STATE_DIR\" \"$*\" > \"${0%/*}/stop-reached\"\nexit 0\n",
+    ).unwrap();
+    std::fs::set_permissions(&stub, std::fs::Permissions::from_mode(0o755)).unwrap();
     let path = std::env::var_os("PATH");
-    std::env::set_var("PATH", &empty_bin);
+    let paths = std::iter::once(bin.clone()).chain(path.iter().flat_map(std::env::split_paths));
+    std::env::set_var("PATH", std::env::join_paths(paths).unwrap());
+    std::env::remove_var("CCTING_STATE_DIR");
 
     let raised = catch_unwind(AssertUnwindSafe(|| drop(state)));
     match path {
@@ -55,15 +72,14 @@ fn drop_with_marker_left_keeps_folder_and_panics_naming_it() {
         None => std::env::remove_var("PATH"),
     }
     let kept = folder.join("builder.pid").exists();
+    let recorded = std::fs::read_to_string(bin.join("stop-reached"));
+    remove_left(&bin);
     remove_left(&folder);
-    let message = raised.unwrap_err().downcast::<String>().unwrap();
     assert!(kept);
-    assert!(
-        message.starts_with(&format!("failed to clean up {}: ", folder.display())),
-        "{message}"
-    );
-    assert!(
-        message.ends_with("; markers still present: builder.pid; folder kept"),
-        "{message}"
+    assert_eq!(recorded.unwrap(), format!("{}\ndaemon --stop\n", folder.display()));
+    let message = raised.unwrap_err().downcast::<String>().unwrap();
+    assert_eq!(
+        *message,
+        format!("failed to clean up {}: markers still present: builder.pid; folder kept", folder.display())
     );
 }

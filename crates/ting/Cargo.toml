@@ -9,3 +9,9 @@ publish.workspace = true
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+[features]
+test-support = []
+
+[dev-dependencies]
+ting = { path = ".", features = ["test-support"] }

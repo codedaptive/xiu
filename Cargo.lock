@@ -205,6 +205,7 @@ version = "0.1.0-gamma1"
 dependencies = [
  "serde",
  "serde_json",
+ "ting",
 ]
 
 [[package]]

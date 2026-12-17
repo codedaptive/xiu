@@ -80,6 +80,12 @@ mod symbol_place;
 mod symbols_in;
 mod symbols_in_answer;
 mod syntax_error;
+#[cfg(feature = "test-support")]
+mod teardown_report;
+#[cfg(feature = "test-support")]
+mod teardown_state_dir;
+#[cfg(feature = "test-support")]
+mod teardown_with;
 mod ting_error;
 mod ting_error_display;
 mod wait_error;
@@ -131,6 +137,10 @@ pub use symbol_place::SymbolPlace;
 pub use symbols_in::symbols_in;
 pub use symbols_in_answer::SymbolsInAnswer;
 pub use syntax_error::SyntaxError;
+#[cfg(feature = "test-support")]
+pub use teardown_report::TeardownReport;
+#[cfg(feature = "test-support")]
+pub use teardown_state_dir::teardown_state_dir;
 pub use ting_error::TingError;
 
 #[cfg(test)]
