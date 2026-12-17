@@ -24,7 +24,7 @@ pub(super) fn check_move_places(
                 source.file, item.start_line, item.name)));
         }
     }
-    if answers.language == "rust" && !visible(moved) {
+    if answers.language == "rust" && !visible(moved, source.start_line, start) {
         if let Some(place) = refs.places.iter().find(|p| p.kind != PlaceKind::Definition && p.file != answers.target) {
             return Err(move_error(Outcome::Refused, format!("{}:{}: move would hide {}",
                 place.file, place.line, source.name)));
@@ -33,9 +33,8 @@ pub(super) fn check_move_places(
     Ok(())
 }
 
-fn visible(moved: &[&str]) -> bool {
-    let code = moved.iter().map(|s| s.trim_start()).find(|s| {
-        !s.is_empty() && !["#[", "///", "@"].iter().any(|prefix| s.starts_with(prefix))
-    });
-    code.is_some_and(|s| s.starts_with("pub ") || s.starts_with("pub(crate)"))
+fn visible(moved: &[&str], start_line: u32, start: usize) -> bool {
+    moved.get(usize::try_from(start_line).unwrap_or(usize::MAX).saturating_sub(start))
+        .map(|line| line.trim_start())
+        .is_some_and(|s| s.starts_with("pub ") || s.starts_with("pub(crate)"))
 }

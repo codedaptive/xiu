@@ -9,7 +9,6 @@ mod move_error;
 mod move_files;
 mod move_request;
 mod move_ting_answers;
-mod moved_start_line;
 mod path_use;
 mod plan_move_files;
 mod read_move_files;
@@ -29,7 +28,6 @@ use move_error::move_error;
 use move_files::MoveFiles;
 pub use move_request::MoveRequest;
 use move_ting_answers::move_ting_answers;
-use moved_start_line::moved_start_line;
 use path_use::path_use;
 use plan_move_files::plan_move_files;
 use read_move_files::read_move_files;
@@ -52,8 +50,6 @@ mod import_changes_tests;
 mod move_completeness_tests;
 #[cfg(test)]
 mod move_ting_answers_tests;
-#[cfg(test)]
-mod moved_start_line_tests;
 #[cfg(test)]
 mod path_use_tests;
 #[cfg(test)]
