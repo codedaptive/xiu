@@ -1,4 +1,4 @@
-use super::language::Language;
+use crate::language::Language;
 use super::scan_bound_names::scan;
 
 type Token<'a> = (&'a str, usize);

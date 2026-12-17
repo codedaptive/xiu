@@ -1,6 +1,6 @@
 // codechi:test zut
+use crate::language::Language::{Python, Rust};
 use super::closes_unopened;
-use crate::inline::Language::{Python, Rust};
 
 #[test]
 fn closes_unopened_rows() {

@@ -1,6 +1,6 @@
+use crate::language::Language;
 use super::free_identifiers::free_identifiers;
 use super::is_atomic::is_atomic;
-use super::language::Language;
 use super::InlineParam;
 
 pub(super) fn substitute(

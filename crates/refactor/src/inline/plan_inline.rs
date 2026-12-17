@@ -1,6 +1,6 @@
+use crate::language::Language;
 use super::free_identifiers::free_identifiers;
 use super::inline_body::InlineBody;
-use super::language::Language;
 use super::place_dependent_name::place_dependent_name;
 use super::read_body::read_body;
 use super::rewrite_inline_file::rewrite_inline_file;

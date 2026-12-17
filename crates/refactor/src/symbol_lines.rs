@@ -1,4 +1,4 @@
-use crate::inline::Language;
+use crate::language::Language;
 use crate::symbol_run::{LineKind, classify_line, closes_unopened};
 use crate::{SymbolLineRange, SymbolLinesRefusal};
 

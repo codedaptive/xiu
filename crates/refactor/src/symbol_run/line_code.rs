@@ -1,5 +1,6 @@
 use crate::imports::rust_line_code;
-use crate::inline::{Language, skip_literal};
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 
 pub(crate) fn line_code(line: &str, language: Option<Language>) -> Option<String> {
     match language {

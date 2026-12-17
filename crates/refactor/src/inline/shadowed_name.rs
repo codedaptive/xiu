@@ -1,6 +1,6 @@
+use crate::language::Language;
 use super::bound_names::bound_names;
 use super::free_identifiers::free_identifiers;
-use super::language::Language;
 use super::InlineParam;
 
 pub(super) fn shadowed_name(

@@ -18,7 +18,6 @@ mod inline_rewrite;
 mod inline_verdict;
 mod is_atomic;
 mod known_name;
-mod language;
 mod match_line_endings;
 mod place_dependent_name;
 mod plan_inline;
@@ -34,7 +33,6 @@ mod scan_args;
 mod scan_bound_names;
 mod shadowed_name;
 mod side_effects_reason;
-mod skip_literal;
 mod substitute;
 
 pub use call_place::CallPlace;
@@ -47,9 +45,7 @@ pub use inline_refusal_reason::InlineRefusalReason;
 pub use inline_request::InlineRequest;
 pub use inline_rewrite::InlineRewrite;
 pub use inline_verdict::InlineVerdict;
-pub(crate) use language::Language;
 pub use plan_inline::plan_inline;
-pub(crate) use skip_literal::skip_literal;
 
 #[cfg(test)]
 mod bind_args_tests;
@@ -95,7 +91,5 @@ mod scan_args_tests;
 mod scan_bound_names_tests;
 #[cfg(test)]
 mod shadowed_name_tests;
-#[cfg(test)]
-mod skip_literal_tests;
 #[cfg(test)]
 mod substitute_tests;

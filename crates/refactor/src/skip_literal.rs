@@ -1,4 +1,4 @@
-use super::language::Language;
+use crate::language::Language;
 
 pub(crate) fn skip_literal(text: &[u8], at: usize, language: Language) -> Result<Option<usize>, ()> {
     let Some(rest) = text.get(at..) else {

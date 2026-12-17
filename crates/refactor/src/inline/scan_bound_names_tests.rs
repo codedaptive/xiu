@@ -1,5 +1,5 @@
 // codechi:test zut
-use super::language::Language::{Python, Rust};
+use crate::language::Language::{Python, Rust};
 use super::scan_bound_names::scan;
 
 #[test]

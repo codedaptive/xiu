@@ -1,6 +1,6 @@
 // codechi:test zit
+use crate::language::Language;
 use super::bound_names::bound_names;
-use super::language::Language;
 
 #[test]
 fn dispatches_by_language() {

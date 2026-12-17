@@ -1,4 +1,5 @@
-use crate::inline::{Language, skip_literal};
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 
 pub(crate) fn closes_unopened(code: &str, language: Option<Language>) -> Option<bool> {
     let bytes = code.as_bytes();

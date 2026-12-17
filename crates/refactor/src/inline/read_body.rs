@@ -1,6 +1,6 @@
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 use super::inline_body::InlineBody;
-use super::language::Language;
-use super::skip_literal::skip_literal;
 
 pub(super) fn read_body(body: &str, language: Language) -> Result<InlineBody, String> {
     let body = body.trim();

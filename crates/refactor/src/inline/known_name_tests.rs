@@ -1,6 +1,6 @@
 // codechi:test zut
+use crate::language::Language::{Python, Rust};
 use super::known_name::known_name;
-use super::language::Language::{Python, Rust};
 
 #[test]
 fn known_name_rows() {

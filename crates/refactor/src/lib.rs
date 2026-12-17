@@ -3,6 +3,7 @@ mod file_places;
 mod file_rewrite;
 mod imports;
 mod inline;
+mod language;
 mod line_of;
 mod matches_whole_name;
 mod order_places;
@@ -17,6 +18,7 @@ mod removed_symbol;
 mod rename_test_name;
 mod rewrite_file;
 mod rewrite_plan;
+mod skip_literal;
 mod symbol_line_range;
 mod symbol_lines;
 mod symbol_lines_refusal;
@@ -66,6 +68,8 @@ mod rename_test_name_tests;
 mod rewrite_file_tests;
 #[cfg(test)]
 mod rewrite_plan_tests;
+#[cfg(test)]
+mod skip_literal_tests;
 #[cfg(test)]
 mod symbol_lines_refusal_display_tests;
 #[cfg(test)]

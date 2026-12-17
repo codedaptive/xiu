@@ -1,7 +1,7 @@
 use std::ops::Range;
 
-use super::language::Language;
-use super::skip_literal::skip_literal;
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 
 pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Range<usize>>, String> {
     let bytes = text.as_bytes();

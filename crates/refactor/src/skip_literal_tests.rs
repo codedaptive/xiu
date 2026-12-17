@@ -1,6 +1,6 @@
 // codechi:test zut
-use super::language::Language::{Python, Rust};
-use super::skip_literal::skip_literal;
+use crate::language::Language::{Python, Rust};
+use crate::skip_literal::skip_literal;
 
 #[test]
 fn skip_literal_rows() {

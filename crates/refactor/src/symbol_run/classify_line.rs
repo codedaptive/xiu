@@ -1,5 +1,5 @@
+use crate::language::Language;
 use super::{LineKind, closes_unopened, line_code};
-use crate::inline::Language;
 
 pub(crate) fn classify_line(line: &str, language: Option<Language>) -> LineKind {
     let trimmed = line.trim();

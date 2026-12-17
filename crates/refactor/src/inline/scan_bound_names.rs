@@ -1,5 +1,5 @@
-use super::language::Language;
-use super::skip_literal::skip_literal;
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 use std::collections::HashSet;
 
 type MarkBindings = fn(bool, &[(&str, usize)], &mut [bool], &mut [bool]);

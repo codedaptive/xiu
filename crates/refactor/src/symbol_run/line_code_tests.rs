@@ -1,6 +1,6 @@
 // codechi:test zut
+use crate::language::Language::{Python, Rust};
 use super::line_code;
-use crate::inline::Language::{Python, Rust};
 
 #[test]
 fn line_code_rows() {

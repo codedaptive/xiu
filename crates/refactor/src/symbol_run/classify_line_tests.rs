@@ -1,6 +1,6 @@
 // codechi:test zut
+use crate::language::Language::{Python, Rust};
 use super::{LineKind::*, classify_line};
-use crate::inline::Language::{Python, Rust};
 
 #[test]
 fn classify_line_rows() {

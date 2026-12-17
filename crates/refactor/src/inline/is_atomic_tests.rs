@@ -1,6 +1,6 @@
 // codechi:test zut
+use crate::language::Language::{Python, Rust};
 use super::is_atomic::is_atomic;
-use super::language::Language::{Python, Rust};
 
 #[test]
 fn is_atomic_rows() {

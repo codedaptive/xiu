@@ -1,6 +1,6 @@
+use crate::language::Language;
 use super::free_identifiers::free_identifiers;
 use super::known_name::known_name;
-use super::language::Language;
 use super::InlineParam;
 
 pub(super) fn check_names(text: &str, params: &[InlineParam], language: Language, site: &str) -> Result<(), String> {

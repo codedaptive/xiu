@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::language::Language::{Python, Rust};
+use crate::language::Language::{Python, Rust};
 use super::place_dependent_name::place_dependent_name;
 use super::InlineParam;
 

@@ -1,3 +1,4 @@
+use crate::language::Language;
 use super::bind_args::bind_args;
 use super::bound_names::bound_names;
 use super::call_text::CallText;
@@ -5,7 +6,6 @@ use super::captured_name::captured_name;
 use super::check_names::check_names;
 use super::inline_body::InlineBody;
 use super::is_atomic::is_atomic;
-use super::language::Language;
 use super::match_line_endings::match_line_endings;
 use super::read_call::read_call;
 use super::shadowed_name::shadowed_name;

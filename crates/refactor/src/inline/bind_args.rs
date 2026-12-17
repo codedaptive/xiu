@@ -1,4 +1,4 @@
-use super::language::Language;
+use crate::language::Language;
 use super::InlineParam;
 
 pub(super) fn bind_args(

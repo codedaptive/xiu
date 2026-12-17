@@ -1,6 +1,6 @@
 // codechi:test zut
+use crate::language::Language::{Python, Rust};
 use super::captured_name::captured_name;
-use super::language::Language::{Python, Rust};
 
 #[test]
 fn captured_name_rows() {

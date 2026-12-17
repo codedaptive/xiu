@@ -1,6 +1,6 @@
 // codechi:test zit
+use crate::language::Language::{Python, Rust};
 use super::call_text::CallText;
-use super::language::Language::{Python, Rust};
 use super::read_call::read_call;
 use super::CallPlace;
 

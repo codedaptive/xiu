@@ -1,7 +1,7 @@
 use std::ops::Range;
 
-use super::language::Language;
-use super::skip_literal::skip_literal;
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 
 pub(super) fn scan_args(
     content: &[u8],

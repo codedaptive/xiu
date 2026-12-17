@@ -1,6 +1,6 @@
 // codechi:test zit
+use crate::language::Language::{Python, Rust};
 use super::inline_body::InlineBody;
-use super::language::Language::{Python, Rust};
 use super::rewrite_inline_file::rewrite_inline_file;
 use super::{CallPlace, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind, InlineRewrite};
 

@@ -1,7 +1,7 @@
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 use super::call_text::CallText;
-use super::language::Language;
 use super::scan_args::scan_args;
-use super::skip_literal::skip_literal;
 use super::CallPlace;
 use crate::matches_whole_name::matches_whole_name;
 

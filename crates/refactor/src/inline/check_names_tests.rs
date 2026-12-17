@@ -1,6 +1,6 @@
 // codechi:test zit
+use crate::language::Language;
 use super::check_names::check_names;
-use super::language::Language;
 use super::InlineParam;
 
 #[test]
