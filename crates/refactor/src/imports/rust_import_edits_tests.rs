@@ -1,3 +1,4 @@
+// codechi:test zit
 // tests for rust_import_edits.rs
 
 use crate::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, rust_import_edits};

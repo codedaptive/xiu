@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::classify;
 use crate::FilesError;
 use std::io::{self, ErrorKind};

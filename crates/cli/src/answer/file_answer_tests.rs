@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{file_answer, next_step, Answer, FileChange, Outcome};
 use crate::args::Verb;
 use edits::LinesChanged;

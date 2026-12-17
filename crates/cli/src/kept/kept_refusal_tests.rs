@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::kept_refusal;
 use crate::answer::Outcome;
 use crate::args::Verb;

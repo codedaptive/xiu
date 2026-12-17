@@ -1,3 +1,4 @@
+// codechi:test zit
 //! create_link reports whether an existing destination is a folder.
 
 use super::scratch_dir_tests::ScratchDir;

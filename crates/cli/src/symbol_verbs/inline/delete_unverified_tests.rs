@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::delete_unverified;
 use crate::answer::Outcome;
 use ting::{CallSite, InlineCheckAnswer, InlineVerdict};

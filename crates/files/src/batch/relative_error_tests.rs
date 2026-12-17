@@ -1,3 +1,4 @@
+// codechi:test zit
 //! relative_error: paths under the root lose the root prefix and take "/" separators, the root becomes ".", other
 //! relative paths take "/" unless they climb or name no file; absolute paths outside the root and the other fields
 //! are kept.

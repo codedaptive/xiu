@@ -1,3 +1,4 @@
+// codechi:test zit
 //! SPEC-xiu-surface (a repeated batch is recognised by its id): a completed batch is safe to repeat without writes.
 
 mod support;

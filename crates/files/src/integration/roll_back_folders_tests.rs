@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test zit
 
 use super::scratch_dir_tests::ScratchDir;
 use crate::batch::remove_made_folders;

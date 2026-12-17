@@ -1,3 +1,4 @@
+// codechi:test zit
 //! ACCEPT A6: a stale fourth item leaves the entire batch untouched.
 
 mod support;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::scratch_dir_tests::ScratchDir;
 use crate::{read_current_at, FilesError};
 use std::fs;

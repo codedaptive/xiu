@@ -1,3 +1,4 @@
+// codechi:test zit
 // Zone integration test: a real PATH holding one empty directory makes Ting unavailable for every part.
 // This exercises the real environment and filesystem without a ccting executable.
 use std::time::{SystemTime, UNIX_EPOCH};

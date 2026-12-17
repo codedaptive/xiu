@@ -1,3 +1,4 @@
+// codechi:test zut
 // tests for rust_insert_after.rs
 
 use super::rust_insert_after::rust_insert_after;

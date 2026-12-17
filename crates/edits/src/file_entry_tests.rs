@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::{FileEntry, LinesChanged};
 use files::Eol;
 use serde_json::json;

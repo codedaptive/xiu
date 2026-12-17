@@ -1,3 +1,4 @@
+// codechi:test zit
 mod support;
 
 use support::{assert_hash, Repo};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::move_ting_answers_tests::{answers, refs, source};
 use super::{plan_move_files, MoveFiles};
 

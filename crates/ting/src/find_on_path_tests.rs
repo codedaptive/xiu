@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::find_on_path::find_on_path;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

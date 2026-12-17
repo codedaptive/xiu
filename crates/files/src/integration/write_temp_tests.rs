@@ -1,3 +1,4 @@
+// codechi:test zit
 //! write_temp: the temp file's place, name and bytes, and no temp left behind when it fails.
 
 use super::scratch_dir_tests::ScratchDir;

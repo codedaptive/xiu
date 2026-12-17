@@ -1,3 +1,4 @@
+// codechi:test zit
 //! create_atomic_with: after a good link, failure to remove the temp still returns Ok and leaves the temp under
 //! .<name>.xiu-tmp-<pid>-<n>.
 

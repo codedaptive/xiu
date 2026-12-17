@@ -1,3 +1,4 @@
+// codechi:test zit
 //! FilesError::refused builds Refused from a &str or a String reason.
 
 use super::FilesError;

@@ -1,3 +1,4 @@
+// codechi:test zit
 // tests for parse_python_from.rs
 
 use super::import_name::ImportName;

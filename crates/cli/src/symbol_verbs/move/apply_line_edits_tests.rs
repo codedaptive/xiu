@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::apply_line_edits;
 use files::Eol::{Crlf, Lf};
 use refactor::ImportEdit::{Delete, InsertAfter, Replace};

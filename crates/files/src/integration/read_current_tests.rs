@@ -1,3 +1,4 @@
+// codechi:test zit
 //! read_current on files, a missing path and a path that cannot be read as a file.
 
 use super::scratch_dir_tests::ScratchDir;

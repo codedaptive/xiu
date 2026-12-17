@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::scratch_dir_tests::ScratchDir;
 use crate::{apply_batch_within, done_changes_within, BatchItem, FileChange, FilesError, RecordOp};
 use std::fs;

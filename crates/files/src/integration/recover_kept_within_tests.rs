@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test zit
 
 use super::scratch_dir_tests::ScratchDir;
 use crate::{plan_recovery_within, recover_within, FilesError, Kept, KeptOp, KeptSide, Recovered, RecoveryAction};

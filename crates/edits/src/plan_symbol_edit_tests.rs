@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::{plan_symbol_edit, LinesChanged, StringEditPlan, SymbolRefusal};
 
 #[test]

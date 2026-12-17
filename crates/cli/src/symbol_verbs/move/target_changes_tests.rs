@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::move_ting_answers_tests::{answers, source};
 use super::{apply_line_edits, target_changes, MoveFiles};
 use std::collections::BTreeMap;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::listed_commands::listed_commands;
 
 // An excerpt of the installed ccting's `--help`: an option table, then a Commands table with wrapped description

@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::{BaseHash, WriteRequest};
 use serde_json::json;
 

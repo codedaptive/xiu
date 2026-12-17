@@ -1,3 +1,4 @@
+// codechi:test zit
 //! restore_record: a write, a create, a delete and a move put back; a repeat, a Stale and a dry run touch nothing.
 
 use crate::record::{restore_record, BatchRecord, BatchState, FileChange, RecordFile, RecordOp};

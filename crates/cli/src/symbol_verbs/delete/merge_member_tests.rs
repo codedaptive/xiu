@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::merge_member;
 use crate::answer::{file_answer, ting_catch_up, FileChange, Outcome};
 use crate::args::Verb;

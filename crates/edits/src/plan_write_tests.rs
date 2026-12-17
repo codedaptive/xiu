@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::fake_ting::FakeTing;
 use crate::{plan_write, BaseHash, FileEntry, FileRefusal, LinesChanged, Outcome, PlannedWrite, WriteRequest};
 use files::Eol;

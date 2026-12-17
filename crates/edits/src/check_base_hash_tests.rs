@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::{check_base_hash, BaseHash, GuardDecision};
 
 // (base_hash, current_hash, expected variant, tokens the reason must carry)

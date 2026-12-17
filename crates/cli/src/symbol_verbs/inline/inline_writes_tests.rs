@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::inline_writes;
 use edits::LinesChanged;
 use files::Eol;

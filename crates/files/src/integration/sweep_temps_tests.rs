@@ -1,3 +1,4 @@
+// codechi:test zit
 //! sweep_temps: only the `.<name>.xiu-tmp-*` entries beside the named file go; a missing folder is fine.
 
 use crate::batch::sweep_temps;

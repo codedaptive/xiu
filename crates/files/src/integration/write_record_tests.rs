@@ -1,3 +1,4 @@
+// codechi:test zit
 //! write_record: the record saved where it lives, `.xiu/.gitignore` created holding `*` and an existing one kept.
 
 use crate::batch::write_record;

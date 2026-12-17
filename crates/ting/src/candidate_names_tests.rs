@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::candidate_names::candidate_names;
 
 #[test]

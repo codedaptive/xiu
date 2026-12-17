@@ -1,3 +1,4 @@
+// codechi:test zit
 //! FilesError's source: the io error for Disk, none for the others.
 
 use super::FilesError;

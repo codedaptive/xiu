@@ -1,3 +1,4 @@
+// codechi:test zut
 // tests for has_word.rs
 
 use super::has_word::has_word;

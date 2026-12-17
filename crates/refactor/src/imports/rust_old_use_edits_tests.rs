@@ -1,3 +1,4 @@
+// codechi:test zit
 // Tests for rust_old_use_edits.
 
 use super::ImportEdit;

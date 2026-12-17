@@ -1,3 +1,4 @@
+// codechi:test zit
 use serde_json::json;
 
 use super::{stats_json, RepoStats};

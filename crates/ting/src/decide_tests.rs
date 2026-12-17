@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::decide::decide;
 use crate::probe_exit::ProbeExit::{Other, UnknownCommand, Zero};
 

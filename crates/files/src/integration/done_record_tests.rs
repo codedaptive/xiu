@@ -1,3 +1,4 @@
+// codechi:test zit
 //! done_record: a done record read; a malformed id, no record and a pending record refused with their reasons.
 
 use crate::batch::done_record;

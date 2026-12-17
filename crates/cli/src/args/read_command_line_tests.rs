@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{read_command_line, CommandLine, SharedFlags};
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zut
 // Tests for rust_line_code.
 
 use super::rust_line_code::rust_line_code;

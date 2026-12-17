@@ -1,3 +1,4 @@
+// codechi:test zit
 //! apply_item: a create in a new folder, a replace, a move into a new folder and a delete, each new folder handed
 //! back in `made`; a create onto a file and a move without its old bytes are refused.
 

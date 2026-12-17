@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{files_error_answer, Outcome};
 use crate::args::Verb;
 use files::FilesError;

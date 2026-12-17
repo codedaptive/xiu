@@ -1,3 +1,4 @@
+// codechi:test zit
 //! pending_records: only pending `*.json` records, in path order; a missing folder gives none; a bad record is refused.
 
 use crate::batch::pending_records;

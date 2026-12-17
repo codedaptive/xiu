@@ -1,3 +1,4 @@
+// codechi:test zit
 // tests for bound_name.rs
 
 use super::bound_name::bound_name;

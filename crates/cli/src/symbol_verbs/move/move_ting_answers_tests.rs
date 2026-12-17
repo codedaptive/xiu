@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{move_ting_answers, MoveAnswers};
 use crate::answer::Outcome;
 use crate::symbol_verbs::FakeTing;

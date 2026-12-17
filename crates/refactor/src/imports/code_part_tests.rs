@@ -1,3 +1,4 @@
+// codechi:test zut
 // Tests for code_part.
 
 use super::code_part::code_part;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::fake_ting::FakeTing;
 use crate::resolve_symbol::resolve_symbol;
 use crate::{Candidate, EditSymbolRefusal, Outcome};

@@ -1,3 +1,4 @@
+// codechi:test zit
 // tests for rust_read_touching.rs
 
 use super::import_name::ImportName;

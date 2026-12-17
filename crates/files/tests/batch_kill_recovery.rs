@@ -1,3 +1,4 @@
+// codechi:test zit
 //! ACCEPT A7: a killed batch is undone and its pending record removed.
 
 mod support;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{edit_refusal_answer, Outcome};
 use crate::args::Verb;
 use edits::{Candidate, EditSymbolRefusal};

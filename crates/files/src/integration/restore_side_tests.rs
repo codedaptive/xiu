@@ -1,3 +1,4 @@
+// codechi:test zit
 //! restore_side: old bytes written back (folders made as needed), or the file deleted when it was absent before.
 
 use crate::record::{restore_side, Side};

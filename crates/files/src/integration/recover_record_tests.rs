@@ -1,3 +1,4 @@
+// codechi:test zit
 //! recover_record: a pending move undone with the temps beside both sides swept and the record deleted; a dry run
 //! touches nothing; a file at neither side is refused naming the record, and nothing is touched.
 

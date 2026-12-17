@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::fake_ting::FakeTing;
 use crate::plan_found_symbol::plan_found_symbol;
 use crate::{EditSymbolRefusal, EditSymbolRequest, FileEntry, LinesChanged, Outcome, PlannedWrite};

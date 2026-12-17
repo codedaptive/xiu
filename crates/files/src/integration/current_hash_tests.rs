@@ -1,3 +1,4 @@
+// codechi:test zit
 //! current_hash: a file's hash, None when absent, a Disk error when it cannot be read.
 
 use crate::record::current_hash;

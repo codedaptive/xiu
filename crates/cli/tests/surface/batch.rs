@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::sha256;
 use super::support::{entries, field, Scratch};
 use serde_json::{json, Value};

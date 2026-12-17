@@ -1,3 +1,4 @@
+// codechi:test zit
 // tests for parse_rust_use.rs
 
 use super::import_name::ImportName;

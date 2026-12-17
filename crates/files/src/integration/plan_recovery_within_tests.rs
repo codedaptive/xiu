@@ -1,3 +1,4 @@
+// codechi:test zit
 //! plan_recovery_within with no walls: a pending batch is reported as it would be undone, and a refusal is reported
 //! after the earlier successes, with every file and record left as it is.
 

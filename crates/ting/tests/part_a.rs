@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use ting::{changed, parse_check, symbol, symbols_in, ParseCheckAnswer, SymbolAnswer, SymbolsInAnswer, TingError};

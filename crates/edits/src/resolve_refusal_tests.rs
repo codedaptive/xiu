@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::resolve_refusal::resolve_refusal;
 use crate::{EditSymbolRefusal, Outcome};
 use files::FilesError;

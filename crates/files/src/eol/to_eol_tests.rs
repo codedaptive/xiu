@@ -1,3 +1,4 @@
+// codechi:test zit
 //! to_eol on mixed endings and lone CRs, and that converting twice gives the same text as once.
 
 use super::{to_eol, Eol};

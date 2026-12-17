@@ -1,3 +1,4 @@
+// codechi:test zit
 //! kept_sides: one side per write and delete, source then destination per move, link carried to every side of a
 //! link's file, all in record order.
 

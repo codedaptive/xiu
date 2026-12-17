@@ -1,3 +1,4 @@
+// codechi:test zit
 //! delete_file on a folder: a Disk error with action "delete", the folder and its child kept.
 
 use super::scratch_dir_tests::ScratchDir;

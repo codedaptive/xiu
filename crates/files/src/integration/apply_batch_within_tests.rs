@@ -1,3 +1,4 @@
+// codechi:test zit
 //! apply_batch_within: paths across and above the walls, links in and out of the root, a disk failure rolled back,
 //! and invalid paths refused before any write or record.
 

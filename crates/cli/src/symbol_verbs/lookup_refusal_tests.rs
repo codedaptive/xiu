@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::lookup_refusal;
 use crate::{Outcome, Verb};
 use ting::{Completeness, Lookup, SymbolPlace, TingError};

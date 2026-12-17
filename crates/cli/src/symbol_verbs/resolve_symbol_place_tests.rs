@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{resolve_symbol_place, FakeTing};
 use crate::{Outcome, Verb};
 use std::path::Path;

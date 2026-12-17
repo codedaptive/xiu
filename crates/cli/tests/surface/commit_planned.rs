@@ -1,3 +1,4 @@
+// codechi:test rit
 use cli::{commit_planned, Outcome, Verb};
 use edits::{FileEntry, LinesChanged, PlannedWrite, TingClient};
 use files::Eol;

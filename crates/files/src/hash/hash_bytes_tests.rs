@@ -1,3 +1,4 @@
+// codechi:test zut
 //! hash_bytes against the published SHA-256 values.
 
 use super::hash_bytes;

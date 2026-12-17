@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::TingReachAnswers;
 use crate::answer::{Outcome, Unverified};
 use crate::symbol_verbs::FakeTing;

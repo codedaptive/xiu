@@ -1,3 +1,4 @@
+// codechi:test zut
 //! slash_path: names joined with "/" on every platform, "." for nothing, climbing and absolute paths as given.
 
 use super::slash_path;

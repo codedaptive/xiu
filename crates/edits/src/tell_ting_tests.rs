@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::fake_ting::FakeTing;
 use crate::tell_ting::tell_ting;
 use std::path::Path;

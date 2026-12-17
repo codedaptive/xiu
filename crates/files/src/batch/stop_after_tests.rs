@@ -1,3 +1,4 @@
+// codechi:test zut
 //! stop_after: a positive integer stops after that many items; unset, zero or anything else has no effect.
 
 use super::stop_after;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! hash_file on files with known hashes, a missing path and a path that cannot be read as a file.
 
 use super::scratch_dir_tests::ScratchDir;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::lists_part::lists_part;
 
 const PART_A: &[&str] = &["symbol", "symbols-in", "parse-check", "changed"];

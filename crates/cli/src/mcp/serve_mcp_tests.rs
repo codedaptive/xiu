@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::serve_mcp;
 use crate::args::{UsageError, VerbCall};
 use serde_json::{json, Value};

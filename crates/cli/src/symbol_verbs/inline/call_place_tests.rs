@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::call_place;
 use crate::answer::Outcome;
 use refactor::CallPlace;

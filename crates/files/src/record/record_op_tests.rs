@@ -1,3 +1,4 @@
+// codechi:test zut
 //! RecordOp's JSON names: "write", "move", "delete", both ways.
 
 use super::RecordOp;

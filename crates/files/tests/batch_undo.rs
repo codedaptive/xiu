@@ -1,3 +1,4 @@
+// codechi:test zit
 //! ACCEPT A8: undo restores a completed write, move and delete.
 
 mod support;
