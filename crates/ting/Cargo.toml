@@ -15,3 +15,8 @@ test-support = []
 
 [dev-dependencies]
 ting = { path = ".", features = ["test-support"] }
+
+[[bin]]
+name = "ccting-stub"
+path = "tests/support/ccting_stub.rs"
+required-features = ["test-support"]

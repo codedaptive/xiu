@@ -1,3 +1,4 @@
+// codechi:test zut
 // The sibling unit tests of part B's files, declared here so lib.rs stays within 150 lines. Each file stays beside
 // the code it tests; `#[path]` names it there.
 

@@ -3,7 +3,6 @@
 mod scratch_state;
 
 use scratch_state::ScratchState;
-#[cfg(unix)]
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
@@ -39,28 +38,25 @@ fn teardown_sends_stop_for_lone_builder() {
     assert!(printed.contains("No Ting server running"), "{printed}");
 }
 
-#[cfg(unix)]
 #[test]
 fn drop_with_marker_left_keeps_folder_and_panics_naming_it() {
-    use std::os::unix::fs::PermissionsExt;
     use std::time::{SystemTime, UNIX_EPOCH};
 
     let _path = hold_path();
     let state = ScratchState::new();
     let folder = PathBuf::from(std::env::var_os("CCTING_STATE_DIR").unwrap());
     std::fs::write(folder.join("builder.pid"), "not-a-pid").unwrap();
-    let bin = PathBuf::from(format!(
-        "/tmp/ting-stub-{}-{}",
+    let bin = std::env::temp_dir().join(format!(
+        "ting-stub-{}-{}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
     ));
     std::fs::create_dir(&bin).unwrap();
-    let stub = bin.join("ccting");
-    std::fs::write(
-        &stub,
-        "#!/bin/sh\nprintf '%s\\n%s\\n' \"$CCTING_STATE_DIR\" \"$*\" > \"${0%/*}/stop-reached\"\nexit 0\n",
-    ).unwrap();
-    std::fs::set_permissions(&stub, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::copy(
+        env!("CARGO_BIN_EXE_ccting-stub"),
+        bin.join(format!("ccting{}", std::env::consts::EXE_SUFFIX)),
+    )
+    .unwrap();
     let path = std::env::var_os("PATH");
     let paths = std::iter::once(bin.clone()).chain(path.iter().flat_map(std::env::split_paths));
     std::env::set_var("PATH", std::env::join_paths(paths).unwrap());

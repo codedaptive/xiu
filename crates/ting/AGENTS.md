@@ -18,10 +18,12 @@ Five ZIT files run under `jin check ting-zone`:
 - `tests/part_a.rs` runs the real `ccting` in a throwaway repository it makes and removes;
 - `tests/part_b.rs` does the same for part B's three calls;
 - `tests/part_c.rs` does the same for part C's three calls;
-- `tests/scratch_state_teardown.rs` proves the private-state teardown: a stop for a lone `builder.pid`, and, with a stand-in `ccting` first on PATH, that the stop reaches the throwaway folder and that a marker left behind keeps the folder and fails naming it (Unix only for now).
+- `tests/scratch_state_teardown.rs` proves the private-state teardown: a stop for a lone `builder.pid`, and, with a stand-in `ccting` first on PATH, that the stop reaches the throwaway folder and that a marker left behind keeps the folder and fails naming it (macOS, Linux and Windows).
 
 `tests/support/remove_repo.rs` is the teardown the three real-`ccting` files share: `ccting uninit -f`, then remove the folder.
 
 The private-`ccting` teardown is `src/teardown_state_dir.rs` (with `src/teardown_with.rs` and `TeardownReport`), compiled only with the `test-support` feature. When `server.pid` or `builder.pid` exists, it runs `ccting daemon --stop` with `CCTING_STATE_DIR` set on that command. A marker left afterwards keeps the folder; otherwise the folder is removed. It never kills a pid read from a file. The crate's own tests turn the feature on through a dev-dependency on the crate itself; `tests/support/scratch_state` calls it.
+
+The keep-and-fail test uses `ccting-stub`, a test-only binary (`[[bin]]` in `crates/ting/Cargo.toml`, built only with the `test-support` feature). The test copies it into a throwaway folder as `ccting` (`ccting.exe` on Windows) and puts that folder first on PATH. The stub writes its `CCTING_STATE_DIR` and arguments to `stop-reached` beside itself, exits 0, and the test removes the folder afterwards.
 
 Build and test only through `make zone-test-one` or `ccjin`. The root `Cargo.lock` is Orc-Xiu's.

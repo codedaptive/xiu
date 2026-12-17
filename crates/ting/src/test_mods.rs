@@ -1,3 +1,4 @@
+// codechi:test zut
 // Declares the crate's unit-test modules, each a sibling `<name>_tests.rs` of its source file,
 // except part_b_tests.rs, which declares five of part B's.
 
