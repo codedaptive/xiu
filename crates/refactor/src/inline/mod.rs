@@ -47,7 +47,9 @@ pub use inline_refusal_reason::InlineRefusalReason;
 pub use inline_request::InlineRequest;
 pub use inline_rewrite::InlineRewrite;
 pub use inline_verdict::InlineVerdict;
+pub(crate) use language::Language;
 pub use plan_inline::plan_inline;
+pub(crate) use skip_literal::skip_literal;
 
 #[cfg(test)]
 mod bind_args_tests;

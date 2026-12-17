@@ -1,0 +1,25 @@
+// codechi:test zut
+use super::{LineKind::*, classify_line};
+use crate::inline::Language::{Python, Rust};
+
+#[test]
+fn classify_line_rows() {
+    for (case, line, lang, want) in [
+        ("rust blank", " ", Some(Rust), Blank),
+        ("empty block", "/**/", Some(Rust), Comment),
+        ("stars", "/*** note */", Some(Rust), Comment),
+        ("doc", " /// note", Some(Rust), Run),
+        ("attribute", " #[a(\"]\")] // tail", Some(Rust), Run),
+        ("two attributes", "#[a] #[b]", Some(Rust), Code("#[a] #[b]".into())),
+        ("doc block", "/** d */", Some(Rust), BlockComment),
+        ("python blank", "", Some(Python), Blank),
+        ("hash", " # note", Some(Python), Comment),
+        ("decorator", " @a", Some(Python), Run),
+        ("statement", " x # note", Some(Python), Code("x".into())),
+        ("open literal", "'open", Some(Python), Unreadable),
+        ("other blank", "\t", None, Blank),
+        ("other marker", " @a", None, Code("@a".into())),
+    ] {
+        assert_eq!(classify_line(line, lang), want, "{case}");
+    }
+}

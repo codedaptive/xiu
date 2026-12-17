@@ -1,0 +1,72 @@
+// codechi:test zut
+use crate::{SymbolLineRange, SymbolLinesRefusal::*, symbol_lines};
+
+#[test]
+fn accepted_ranges() {
+    for (case, lang, text, start, end, first) in [
+        ("line one", "rust", "fn f() {\n}\n", 1, 2, 1),
+        ("no run", "rust", "fn g() {}\nfn f() {}", 2, 2, 2),
+        ("docs", "rust", "/// d\n/// e\nfn f() {}", 3, 3, 1),
+        ("attribute", "rust", "#[a] // note\nfn f() {}", 2, 2, 1),
+        ("mixed", "rust", "fn g() {}\n/// d\n#[a]\nfn f() {\n}", 4, 5, 2),
+        ("method", "rust", "impl A {\n    #[a]\n    fn f() {}\n}", 3, 3, 2),
+        ("kept comment", "rust", "fn g() {}\n// about g\n#[a]\nfn f() {}", 4, 4, 3),
+        ("inner", "rust", "#![allow(x)]\nfn f() {}", 2, 2, 2),
+        ("inner doc", "rust", "//! d\nfn f() {}", 2, 2, 2),
+        ("four slashes", "rust", "//// d\nfn f() {}", 2, 2, 2),
+        ("brace", "rust", "}\nfn f() {}", 2, 2, 2),
+        ("brace statement", "rust", "};\nfn f() {}", 2, 2, 2),
+        ("array statement", "rust", "];\nfn f() {}", 2, 2, 2),
+        ("call statement", "rust", "});\nfn f() {}", 2, 2, 2),
+        ("same line", "rust", "#[inline] fn f() {}", 1, 1, 1),
+        ("crlf", "rust", "#[a]\r\nfn f() {\r\n}\r\n", 2, 3, 1),
+        ("short block", "rust", "/* c */\nfn f() {}", 2, 2, 2),
+        ("string tail", "rust", "let s = \"a\nb\";\nfn f() {}", 3, 3, 3),
+        ("balanced index", "rust", "let a = v[0]\nfn f() {}", 2, 2, 2),
+        ("balanced call rust", "rust", "foo(a)\nfn f() {}", 2, 2, 2),
+        ("python first", "python", "def f(): pass", 1, 1, 1),
+        ("balanced index python", "python", "x = a[0]\ndef f(): pass", 2, 2, 2),
+        ("kept comment python", "python", "x = 1\n# c\n@a\ndef f(): pass", 4, 4, 3),
+        ("crlf python", "python", "@a\r\ndef f():\r\n    pass\r\n", 2, 3, 1),
+        ("balanced call", "python", "x = foo(a) # tail\ndef f(): pass", 2, 2, 2),
+        ("decorators", "python", "x = 1\n@a\n@b('#') # d\ndef f(): pass", 4, 4, 2),
+        ("class method", "python", "class C:\n    @a\n    def f(): pass", 3, 3, 2),
+        ("other first", "go", "func f() {}", 1, 1, 1),
+        ("other code", "go", "package p\nfunc f() {}", 2, 2, 2),
+        ("other raw comment", "go", "@a\n// note\nfunc f() {}", 3, 3, 3),
+    ] {
+        let want = SymbolLineRange { start_line: first, end_line: end };
+        assert_eq!(symbol_lines(text, start, end, lang), Ok(want), "{case}");
+    }
+}
+
+#[test]
+fn refused_ranges() {
+    for (case, lang, text, start, end, want) in [
+        ("blank", "rust", "#[a]\n\nfn f() {}", 3, 3, PartedRun { line: 1 }),
+        ("plain", "rust", "#[a]\n// c\nfn f() {}", 3, 3, PartedRun { line: 1 }),
+        ("short block", "rust", "/// d\n/* c */\nfn f() {}", 3, 3, PartedRun { line: 1 }),
+        ("split", "rust", "#[a]\n\n#[b]\nfn f() {}", 4, 4, PartedRun { line: 1 }),
+        ("item", "rust", "#[derive(Clone)] struct A;\nfn f() {}", 2, 2, PartedRun { line: 1 }),
+        ("tail", "rust", "#[a(\n)] // c\nfn f() {}", 3, 3, MultiLineAttribute { line: 2 }),
+        ("above run", "rust", "#[a(\n)]\n/// d\nfn f() {}", 4, 4, MultiLineAttribute { line: 2 }),
+        ("block", "rust", "/* a\nb */\nfn f() {}", 3, 3, BlockComment { line: 2 }),
+        ("doc block", "rust", "/** d */\nfn f() {}", 2, 2, BlockComment { line: 1 }),
+        ("inner block", "rust", "/*! d */\nfn f() {}", 2, 2, BlockComment { line: 1 }),
+        ("rust literal", "rust", "let s = \"open)\nfn f() {}", 2, 2, Unreadable { line: 1 }),
+        ("decorator gap", "python", "@a\n\ndef f(): pass", 3, 3, PartedRun { line: 1 }),
+        ("split python", "python", "@a\n\n@b\ndef f(): pass", 4, 4, PartedRun { line: 1 }),
+        ("hash gap", "python", "@a\n# c\ndef f(): pass", 3, 3, PartedRun { line: 1 }),
+        ("decorator tail", "python", "@a(\n) # c\ndef f(): pass", 3, 3, MultiLineAttribute { line: 2 }),
+        ("triple", "python", "'''open\ndef f(): pass", 2, 2, Unreadable { line: 1 }),
+        ("override", "go", "@Override\n\nfunc f() {}", 3, 3, Annotation { line: 1 }),
+        ("bracket", "go", "[Attr]\nfunc f() {}", 2, 2, Annotation { line: 1 }),
+        ("hash", "go", "#[x]\nfunc f() {}", 2, 2, Annotation { line: 1 }),
+        ("other tail", "go", "foo)\nfunc f() {}", 2, 2, MultiLineAttribute { line: 1 }),
+        ("zero", "go", "f", 0, 1, OutsideFile { start_line: 0, end_line: 1, line_count: 1 }),
+        ("reverse", "rust", "a\nb", 2, 1, OutsideFile { start_line: 2, end_line: 1, line_count: 2 }),
+        ("past", "python", "f\n", 1, 2, OutsideFile { start_line: 1, end_line: 2, line_count: 1 }),
+    ] {
+        assert_eq!(symbol_lines(text, start, end, lang), Err(want), "{case}");
+    }
+}

@@ -1,6 +1,6 @@
 use super::language::Language;
 
-pub(super) fn skip_literal(text: &[u8], at: usize, language: Language) -> Result<Option<usize>, ()> {
+pub(crate) fn skip_literal(text: &[u8], at: usize, language: Language) -> Result<Option<usize>, ()> {
     let Some(rest) = text.get(at..) else {
         return Ok(None);
     };

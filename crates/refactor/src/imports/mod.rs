@@ -50,6 +50,7 @@ pub use plan_target_file::plan_target_file;
 pub use python_import_edits::python_import_edits;
 pub use reference_site::ReferenceSite;
 pub use rust_import_edits::rust_import_edits;
+pub(crate) use rust_line_code::rust_line_code;
 pub use target_facts::TargetFacts;
 pub use target_file::TargetFile;
 pub use target_refusal::TargetRefusal;

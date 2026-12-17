@@ -17,6 +17,11 @@ mod removed_symbol;
 mod rename_test_name;
 mod rewrite_file;
 mod rewrite_plan;
+mod symbol_line_range;
+mod symbol_lines;
+mod symbol_lines_refusal;
+mod symbol_lines_refusal_display;
+mod symbol_run;
 
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
@@ -41,6 +46,9 @@ pub use remove_symbol_lines::remove_symbol_lines;
 pub use removed_symbol::RemovedSymbol;
 pub use rewrite_file::rewrite_file;
 pub use rewrite_plan::rewrite_plan;
+pub use symbol_line_range::SymbolLineRange;
+pub use symbol_lines::symbol_lines;
+pub use symbol_lines_refusal::SymbolLinesRefusal;
 
 #[cfg(test)]
 mod line_of_tests;
@@ -58,3 +66,7 @@ mod rename_test_name_tests;
 mod rewrite_file_tests;
 #[cfg(test)]
 mod rewrite_plan_tests;
+#[cfg(test)]
+mod symbol_lines_refusal_display_tests;
+#[cfg(test)]
+mod symbol_lines_tests;
