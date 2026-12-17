@@ -1,11 +1,14 @@
 // codechi:test zut
-// Tests for rust_line_code.
-
 use super::rust_line_code::rust_line_code;
 
 #[test]
 fn rust_line_code_rows() {
-    let rows: [(&str, &str, Option<&str>); 11] = [
+    let rows: [(&str, &str, Option<&str>); 16] = [
+        ("raw string ending in backslash", r#"r"a\" // c"#, Some(r#"r"a\""#)),
+        ("raw doc attribute", r#"#[doc = r"a\"] // note"#, Some(r#"#[doc = r"a\"]"#)),
+        ("comment inside hashed raw string", r##"r#"a" // x"#"##, Some(r##"r#"a" // x"#"##)),
+        ("raw byte string ending in backslash", r#"br"a\" // x"#, Some(r#"br"a\""#)),
+        ("unterminated string", r#"let s = "abc // x"#, Some(r#"let s = "abc // x"#)),
         ("a trailing line comment", "use a::b; // c", Some("use a::b;")),
         ("a `//` inside a string", "#[doc = \"http://x\"]", Some("#[doc = \"http://x\"]")),
         ("a trailing block comment", "#[cfg(test)] /* n */", Some("#[cfg(test)]")),

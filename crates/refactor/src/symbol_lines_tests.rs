@@ -8,6 +8,7 @@ fn accepted_ranges() {
         ("no run", "rust", "fn g() {}\nfn f() {}", 2, 2, 2),
         ("docs", "rust", "/// d\n/// e\nfn f() {}", 3, 3, 1),
         ("attribute", "rust", "#[a] // note\nfn f() {}", 2, 2, 1),
+        ("raw doc attribute", "rust", "#[doc = r\"a\\\"] // note\nfn f() {}", 2, 2, 1),
         ("mixed", "rust", "fn g() {}\n/// d\n#[a]\nfn f() {\n}", 4, 5, 2),
         ("method", "rust", "impl A {\n    #[a]\n    fn f() {}\n}", 3, 3, 2),
         ("kept comment", "rust", "fn g() {}\n// about g\n#[a]\nfn f() {}", 4, 4, 3),
