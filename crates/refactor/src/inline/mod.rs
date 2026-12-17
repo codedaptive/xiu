@@ -16,6 +16,7 @@ mod inline_refusal_reason_display;
 mod inline_request;
 mod inline_rewrite;
 mod inline_verdict;
+mod inline_verdict_default;
 mod is_atomic;
 mod known_name;
 mod match_line_endings;

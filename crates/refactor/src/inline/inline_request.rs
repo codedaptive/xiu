@@ -1,6 +1,6 @@
 use super::{DefinitionLines, InlineFile, InlineVerdict};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct InlineRequest {
     pub name: String,
     pub language: String,

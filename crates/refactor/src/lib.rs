@@ -1,3 +1,4 @@
+mod after_outer_attributes;
 mod delete;
 mod file_places;
 mod file_rewrite;
@@ -23,8 +24,11 @@ mod symbol_line_range;
 mod symbol_lines;
 mod symbol_lines_refusal;
 mod symbol_lines_refusal_display;
+mod symbol_lines_refusal_line;
+mod symbol_lines_refusal_reason;
 mod symbol_run;
 
+pub use after_outer_attributes::after_outer_attributes;
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
     delete_cascade,
@@ -53,6 +57,8 @@ pub use symbol_lines::symbol_lines;
 pub use symbol_lines_refusal::SymbolLinesRefusal;
 
 #[cfg(test)]
+mod after_outer_attributes_tests;
+#[cfg(test)]
 mod line_of_tests;
 #[cfg(test)]
 mod matches_whole_name_tests;
@@ -72,5 +78,9 @@ mod rewrite_plan_tests;
 mod skip_literal_tests;
 #[cfg(test)]
 mod symbol_lines_refusal_display_tests;
+#[cfg(test)]
+mod symbol_lines_refusal_line_tests;
+#[cfg(test)]
+mod symbol_lines_refusal_reason_tests;
 #[cfg(test)]
 mod symbol_lines_tests;

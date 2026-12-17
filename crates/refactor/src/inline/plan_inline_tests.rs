@@ -158,6 +158,10 @@ fn plan_inline_rows() {
             deleted_lines: delete, ..rewritten("let x = (1 + 2);\nlet y = (3 + 4);\n", &[1,5])
         }])),
         ("inside definition", inside, refused(Some(2), "the call at a.rs line 2 is inside the definition of `add`")),
+        ("default request", InlineRequest { language: "rust".into(), ..Default::default() }, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some(String::new()), line: None,
+            reason: "Ting refuses to inline ``: ".into(),
+        })),
     ];
     for (label, input, expected) in rows {
         assert_eq!(plan_inline(&input), expected, "{label}");
