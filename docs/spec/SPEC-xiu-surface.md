@@ -604,7 +604,10 @@ that line:
 - in Rust, ends a `/** */` or `/*! */` doc block, or a block comment over several lines, which may hide an attribute;
 - in any other language, starts with `@`, `#[` or `[`: an annotation or attribute Xiu does not read yet.
 
-Where it cannot tell, it refuses: a line holding a literal that does not close on it is not read.
+Where it cannot tell, it refuses. The nearest code line is refused when, read alone, it holds a literal that does not
+close on it, whatever the line ends with: such a line is most often the tail of a literal opened above, so its code
+and its comments cannot be told apart (`b"] // note`, the last line of `#[doc = "a` ... `b"] // note`). This also
+refuses a symbol right under a string over several lines; that cost is accepted.
 
 `symbol_lines(text, start_line, end_line, language)` takes `language` as "A file's language" names it: `rust`,
 `python` or any other name. It returns a `SymbolLineRange` (`start_line`, `end_line`, 1-based and inclusive) or a
@@ -636,6 +639,10 @@ site's line and columns to the byte span of the called name, as for rename; refa
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
 the language gate below, `Refused` for everything else.
+
+`InlineVerdict::default()` is `Refused` with `InlineRefusalReason::Other` containing an empty string.
+`InlineRequest::default()` has empty `name`, `language` and `definition_path` strings, that default verdict, an
+empty `files` list and no `delete` lines.
 
 - **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
   that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs

@@ -28,6 +28,10 @@
   had its own copy of refactor's literal reader to skip an attribute on that line. Exporting the literal reader and
   its language type would have given refactor a second way to name a language beside the `&str` its functions take,
   and left cli reading Rust brackets; one function that reads past the attributes leaves cli no Rust reading at all.
+- Then the open-literal refusal says "whatever the line ends with". refactor read a Rust line with an open literal
+  as code unless it ended with `)` or `]`, so `#[doc = "a` ... `b"] // note` above a `fn` was accepted and the
+  attribute left behind. Reading such a line as code up to the literal, refactor's other pick, keeps that hole. A
+  symbol right under a string over several lines is refused with it, a cost accepted as the others are.
 
 ## Why
 - **A1 leaves the run out.** `ccting symbol adjacent_outer_lines` answers `start_line` 4 for a function with
