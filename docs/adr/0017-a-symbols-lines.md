@@ -48,7 +48,10 @@
 - **Other languages.** MISSION has `delete` work in every language Ting answers for, so `delete` cannot refuse a
   language outright. Applying Rust's markers to TypeScript or Java would leave their `@` lines behind. So another
   language takes no run, and `delete` refuses when the line above starts with `@`, `#[` or `[`, an annotation or
-  attribute Xiu does not read yet.
+  attribute Xiu does not read yet. The bracket check holds there too (cli #2797): an annotation over several lines in
+  TypeScript, Java, C#, Kotlin or Swift ends with `)` or `]`, and its `@` line is not the line above. Go's `)` closing
+  an `import`, `const` or `var` block is refused with it, a cost accepted as Python's is; reading such block closers
+  as code is on Bob's review list.
 - **One entry for inline.** `plan_inline(&InlineRequest)` keeps its name, with the definition's source as a field of
   the request. A second entry beside it would leave one with no caller, since every inline now needs the source
   (ADR 0016).

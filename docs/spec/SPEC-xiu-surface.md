@@ -596,18 +596,19 @@ a `/* */` closing on the line in Rust, `#` in Python) is left out when the line 
 that line:
 - starts with `#[` or `///` (Rust) or `@` (Python): an attribute, decorator or doc line parted from the symbol, or an
   attributed item on one line (`#[derive(Clone)] struct A;`);
-- ends with a `)` or `]` that closes a bracket the line does not open: the last line of an attribute or decorator
-  written over several lines. An attribute's last line ends with `]` and a decorator's with `)` or `]`, never with
-  `}` or `;`, so a line closing an earlier item (`}`, `];`, `});`) is not refused. In Python this also refuses the
-  last line of an ordinary statement over several lines; that cost is accepted;
+- in every language, ends with a `)` or `]` that closes a bracket the line does not open: the last line of an
+  attribute, decorator or annotation written over several lines. An attribute's last line ends with `]` and a
+  decorator's or annotation's with `)` or `]`, never with `}` or `;`, so a line closing an earlier item (`}`, `];`,
+  `});`) is not refused. This also refuses the last line of an ordinary statement or block over several lines, in
+  Python and in other languages (Go's `)` closing an `import` block); that cost is accepted;
 - in Rust, ends a `/** */` or `/*! */` doc block, or a block comment over several lines, which may hide an attribute;
 - in any other language, starts with `@`, `#[` or `[`: an annotation or attribute Xiu does not read yet.
 
 Where it cannot tell, it refuses: a line holding a literal that does not close on it is not read.
 
 `symbol_lines(text, start_line, end_line, language)` takes `language` as "A file's language" names it: `rust`,
-`python` or any other name. It returns a `SymbolLineRange` (`start_line`, `end_line`) or a `SymbolLinesRefusal`. Each
-refusal kind displays one sentence, and each but `OutsideFile` names the line it refused:
+`python` or any other name. It returns a `SymbolLineRange` (`start_line`, `end_line`, 1-based and inclusive) or a
+`SymbolLinesRefusal`. Each refusal kind displays one sentence, and each but `OutsideFile` names the line it refused:
 - `PartedRun`: an attribute, decorator or doc line parted from the symbol, or an attributed item on one line;
 - `MultiLineAttribute`: the last line of an attribute or decorator over several lines (a `)` or `]` closing a bracket
   the line does not open);
@@ -616,13 +617,6 @@ refusal kind displays one sentence, and each but `OutsideFile` names the line it
 - `Annotation`: in any other language, a line starting with `@`, `#[` or `[`;
 - `OutsideFile`: A1's lines are not in the text (`start_line` 0, `end_line` before `start_line` or past the last
   line). It carries `start_line`, `end_line` and the text's `line_count`.
-
-The public result is `SymbolLineRange { start_line, end_line }`, with 1-based inclusive lines. An invalid input range
-(start at zero, end before start, or end past the file) returns `SymbolLinesRefusal::OutsideFile` with the requested
-lines and the file's line count. Other `SymbolLinesRefusal` variants carry the line that caused the refusal:
-`PartedRun`, `MultiLineAttribute`, `BlockComment`, `Unreadable`, and `Annotation`. Each refusal displays its location
-and reason. The language strings `rust` and `python` select their respective readers; other strings use the
-other-language rules above.
 
 ### Inline
 
