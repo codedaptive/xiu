@@ -622,6 +622,10 @@ A refusal's `line()` gives the line it names: `Some` for each kind but `OutsideF
 `reason()` gives its sentence without the line. It displays as `line N: ` followed by `reason()`, or `reason()` alone
 for `OutsideFile`. A caller that names the file builds its text from `line()` and `reason()`, never from the display.
 
+`after_outer_attributes(line)` gives a Rust line's text after the outer attributes it starts with: each `#[` ... `]`
+that closes on the line, with the literals in it read as literals, and the whitespace after it. When one does not
+close on the line, it gives the text from that attribute's `#[` on. Leading whitespace is skipped first.
+
 ### Inline
 
 The caller (cli) passes Ting's C3 answer, the definition's source, each calling file's bytes and the language
@@ -796,18 +800,6 @@ A relative repository is relative to the caller's working directory. `TingError`
 - The cli maps `Failed`, `NotAvailable` and `Unreadable` to exit 3 and `OutsideRepo` to exit 1 (refused).
 - `ccting` answers from the nearest index at or above `--path`, so every typed call except `parse_check` (its answer has no `indexState`) refuses an answer whose top-level `indexState` names no folder equal to the canonical `repo`. On Windows both are compared in plain form: the `\\?\` verbatim prefix (`\\?\UNC\` included) is dropped and the drive letter's case is ignored.
 
-### Private Ting state teardown
-
-With the `test-support` feature, ting exports `teardown_state_dir(folder)` and `TeardownReport` for a private Ting
-state folder. If `server.pid` or `builder.pid` exists, it runs `ccting daemon --stop` with `CCTING_STATE_DIR` set
-on that command to `folder`. It checks both markers again: if either remains, it keeps the folder; otherwise it
-attempts to remove the folder, even if the stop failed. It does not kill a process by reading a pid file or change
-the caller's environment.
-
-The report's `stop` is absent when no stop was attempted, or holds the command output or launch error; `remaining`
-lists the markers still present, and `removed` holds the removal result. When markers remain, removal is not
-attempted and `removed` is `Ok(())`.
-
 ### Answers
 
 `not_found` and `NotCaughtUp` are answers, not errors. Lines are 1-based and inclusive. `end_byte` is exclusive.
@@ -853,9 +845,9 @@ state folder (`CCTING_STATE_DIR`) that a test made; every test that runs `ccting
 keeping its own.
 
 `teardown_state_dir(folder)` runs `ccting daemon --stop` with `CCTING_STATE_DIR` set to `folder` on that command
-only, and only when `folder` holds `server.pid` or `builder.pid`. If neither remains afterwards it removes `folder`;
-if one remains it keeps `folder`. It never kills a process by a pid read from a file, and it never panics. It returns
-a `TeardownReport`:
+only, and only when `folder` holds `server.pid` or `builder.pid`. If neither remains afterwards it attempts to remove
+`folder`, even if the stop failed; if one remains it keeps `folder`. It does not change the caller's environment,
+never kills a process by a pid read from a file, and never panics. It returns a `TeardownReport`:
 - `stop`: absent when no marker was there; else the stop command's output, or why it could not run;
 - `remaining`: the markers still there after the stop;
 - `removed`: the removal's result, `Ok` when `folder` was kept.
@@ -1067,7 +1059,8 @@ Ting is told of each path (A4).
   - a target whose extension is another language than the source's (see "A file's language"), checked after A1
     and before Ting is asked anything more;
   - in Rust, a symbol that is not `pub` or `pub(crate)` and has a place outside the target file, since the move
-    would hide it from that place. A name-only place counts;
+    would hide it from that place. A name-only place counts. The visibility is read from A1's first line after its
+    outer attributes, which refactor's `after_outer_attributes` gives (see "Symbol lines");
   - a header line with a relative path (`super::`, `self::` or a leading `::`, or Python's `from .`);
   - a header line that binds a name the existing target already binds to something else
     (`a different item of the same name`), or that binds only part of what the target already imports from it, since

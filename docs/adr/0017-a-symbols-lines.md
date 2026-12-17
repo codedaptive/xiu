@@ -24,6 +24,10 @@
   and the six `SymbolLinesRefusal` kinds. The review of refactor's change found them public and unnamed. Nothing it
   does changed: `Unreadable` is one case of "where it cannot tell, it refuses". A refusal's `line()` and `reason()`
   followed, so cli builds `file:N: reason` through the interface instead of cutting `line ` from the display text.
+- Then `after_outer_attributes`, in "Symbol lines", and move's visibility check reads A1's first line through it. cli
+  had its own copy of refactor's literal reader to skip an attribute on that line. Exporting the literal reader and
+  its language type would have given refactor a second way to name a language beside the `&str` its functions take,
+  and left cli reading Rust brackets; one function that reads past the attributes leaves cli no Rust reading at all.
 
 ## Why
 - **A1 leaves the run out.** `ccting symbol adjacent_outer_lines` answers `start_line` 4 for a function with
