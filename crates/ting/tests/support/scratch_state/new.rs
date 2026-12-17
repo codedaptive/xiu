@@ -20,6 +20,6 @@ impl ScratchState {
         ));
         std::fs::create_dir(&path).unwrap();
         std::env::set_var("CCTING_STATE_DIR", &path);
-        Self { path, _lock: lock }
+        Self { path, torn_down: false, _lock: lock }
     }
 }
