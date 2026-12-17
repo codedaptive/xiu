@@ -20,6 +20,9 @@
   - the definition's source that cli passes is the text of the definition's lines, not A1's source alone;
   - a new bullet refuses a definition with a Python decorator or a Rust outer attribute;
   - `delete` removes the definition's lines.
+- Later the same day, "Symbol lines" names the surface refactor built: `symbol_lines`' arguments, `SymbolLineRange`
+  and the six `SymbolLinesRefusal` kinds. The review of refactor's change found them public and unnamed. Nothing it
+  does changed: `Unreadable` is one case of "where it cannot tell, it refuses".
 
 ## Why
 - **A1 leaves the run out.** `ccting symbol adjacent_outer_lines` answers `start_line` 4 for a function with
