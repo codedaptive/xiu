@@ -72,7 +72,7 @@ impl Scratch {
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        let problems = super::stop_scratch_server::stop_scratch_server(&self.home);
+        let problems = super::teardown_problems::teardown_problems(&self.home);
         make_writable(&self.base);
         let _ = fs::remove_dir_all(&self.base);
         if problems.is_empty() {

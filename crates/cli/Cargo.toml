@@ -21,3 +21,6 @@ files = { path = "../files" }
 refactor = { path = "../refactor" }
 serde_json.workspace = true
 ting = { path = "../ting" }
+
+[dev-dependencies]
+ting = { path = "../ting", features = ["test-support"] }

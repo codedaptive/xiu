@@ -33,7 +33,7 @@ impl Drop for TingIndex {
     fn drop(&mut self) {
         let Some(scratch) = self.scratch.take() else { return };
         let repo = scratch.repo();
-        let mut problems = super::stop_scratch_server::stop_scratch_server(scratch.home());
+        let mut problems = Vec::new();
         let mut command = Command::new("ccting");
         super::scratch_env::scratch_env(&mut command, scratch.home());
         match command.args(["uninit", "-f"]).arg(repo).output() {
@@ -44,9 +44,10 @@ impl Drop for TingIndex {
             Ok(_) => {}
         }
         check_folders(repo, "after uninit", &mut problems);
-        let lsof = check_handles(repo, &mut problems);
         check_registration(repo, scratch.home(), &mut problems);
         check_folders(repo, "after project list", &mut problems);
+        problems.extend(super::teardown_problems::teardown_problems(scratch.home()));
+        let lsof = check_handles(repo, &mut problems);
         if problems.is_empty() {
             return;
         }

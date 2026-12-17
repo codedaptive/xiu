@@ -15,7 +15,7 @@ mod scratch;
 mod scratch_env;
 mod sha256;
 mod snapshot;
-mod stop_scratch_server;
+mod teardown_problems;
 mod ting_index;
 
 pub use call::Call;
