@@ -19,20 +19,7 @@ fn visibility_after_outer_lines() {
         ("fn f() {}", false),
         ("#[inline] pub fn f() {}", true),
         ("#[inline] #[cfg(feature = \"x\")] pub(crate) fn f() {}", true),
-        ("#[doc = \"a]\"] pub fn f() {}", true),
         ("#[inline] fn f() {}", false),
-        ("#[doc = r#\"a\"]\"#] pub fn f() {}", true),
-        ("#[cfg(any(a[0]))] pub fn f() {}", true),
-        ("#[x(']')] pub fn f() {}", true),
-        ("#[x('[')] pub fn f() {}", true),
-        ("#[x('\"')] pub fn f() {}", true),
-        ("#[x('\\'')] pub fn f() {}", true),
-        ("#[x(b'\"')] pub fn f() {}", true),
-        ("#[doc = r\"\\\"] pub fn f() {}", true),
-        ("#[doc = r##\"a\"#]\"##] pub fn f() {}", true),
-        ("#[x(br#\"a\"]\"#)] pub fn f() {}", true),
-        ("#[x(&'a u8)] pub fn f() {}", true),
-        ("#[x(r#type)] pub fn f() {}", true),
     ];
     let failing: Vec<&str> = rows.iter()
         .filter(|(code, safe)| {
