@@ -576,8 +576,10 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 
 ### Inline
 
-The caller (cli) passes Ting's C3 answer, the definition's A1 source, each calling file's bytes and the language
-(see "A file's language" in "Zone promises: cli"). The caller maps each call
+The caller (cli) passes Ting's C3 answer, the definition's source, each calling file's bytes and the language
+(see "A file's language" in "Zone promises: cli"). The definition's source is the text of the definition's lines,
+which "A symbol's lines" in "Zone promises: cli" gives: A1's lines with the attribute, decorator and `///` lines
+directly above them. The caller maps each call
 site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
@@ -594,15 +596,18 @@ the language gate below, `Refused` for everything else.
   the definition's file, with no line. A call site with `side_effects` is also refused when processing an inlinable
   verdict, naming its file and line. A parameter with no single name (a Rust pattern) is refused. A method called on
   a receiver (`x.f(a)`, `self.f(a)`) is refused in this build.
+- **A decorated definition.** A definition's source holding a Python decorator (`@`) or a Rust outer attribute (`#[`)
+  above its `def` or `fn` is refused in this build: the inlined body would lose what the decorator or attribute does,
+  and an attribute macro rewrites the body as a decorator does. `///` lines are not refused.
 - **The body** is one expression or one statement (CHARTER, "What it does" 5):
   - an expression: a Rust tail expression, or `return <expr>`, with or without `;`, in either language, which counts
     as `<expr>`;
   - a statement: one expression statement, `<expr>;` in Rust or an expression line in Python, whose value is
     discarded.
 
-  Which of the two a body is comes from the definition's A1 source, as written: `return`, or a Rust tail with no
+  Which of the two a body is comes from the definition's source, as written: `return`, or a Rust tail with no
   `;`, makes it an expression. C3's body gives the text that is substituted, since Ting may take `return` off it.
-  When the A1 source cannot be read as one of the two, the body is refused.
+  When the definition's source cannot be read as one of the two, the body is refused.
 
   Anything else is refused as not one statement or expression: a `let`, an assignment, a loop, several statements.
   A body holding a form that binds a name is refused in this build, though it is one expression: a closure, a
@@ -648,7 +653,7 @@ the language gate below, `Refused` for everything else.
   counts as binding every name, except Rust `use self::*` and `use super::*` directly inside a module in the file.
   Where refactor cannot tell, it refuses.
 - **Unverified call sites** are listed in `unverified` and never changed, as for rename.
-- **`delete`.** The caller passes the definition's start and end lines from A1. They are removed as
+- **`delete`.** The caller passes the first and last of the definition's lines. They are removed as
   `remove_symbol_lines` removes lines, once every call is inlined. If an unverified call site is listed, `delete` is
   refused, since the definition would still be called.
 - **Line endings.** A body over several lines is written with the calling file's own line endings.
@@ -858,7 +863,9 @@ applies answers, in this order, for `edit` and a batch `edit` item alike:
 `inline` asks A1 for the definition, determines its language and asks C3 for the inline verdict and call sites. It
 lists unverified sites without changing them; `--delete` refuses if any are present, before checking paths. Only files
 with a verified call site, plus the definition file under `--delete`, are checked against the root, walls and kept
-records and then read. Their hashes are checked against Ting's answers. The refactor crate plans the rewrite as
+records and then read. The definition file is also read, inside the root, for the definition's lines (see "A
+symbol's lines" under "Rename and delete"), whether or not it changes. Their hashes are checked against Ting's
+answers. The refactor crate plans the rewrite as
 under [Inline](#inline); changed files are written in one batch and Ting is told of them (A4). Unsupported language
 or an unavailable Ting answer exits 3, a stale answer or hash exits 4, and an inline refusal exits 1.
 
@@ -919,6 +926,16 @@ or the extension itself when the table has none. The table serves this text only
   - `chain` lists the ids `--cascade preview` or `apply` found, root first.
   - `removed` lists the ids removed, in order.
 - **A caller with no id**, a use at file level, blocks a delete like any caller, named `<file>:<line>`.
+- **A symbol's lines** are its A1 lines with the run of lines directly above them that belong to it: Rust outer
+  attribute lines (`#[`) and `///` lines, and Python decorator lines (`@`), each read after its indentation. A1 leaves
+  that run out. `delete` removes a symbol's lines, and so do `inline --delete` and `move`, so no attribute, decorator
+  or doc line is left to fall onto the next item or to end a file. Refused in this build (exit 1), naming the line,
+  when the nearest code line above the run (above the A1 lines when there is no run), blank lines and plain comment
+  lines skipped, starts with `#[`, `@` or `///`, or closes a bracket it does not open: an attribute, decorator or doc
+  line parted from the symbol, or one written over several lines, whose start cannot be read safely. Where cli cannot
+  tell, it refuses. In `--cascade apply`, the root's run is checked before the first write and each later member's
+  when that member is reached. A refusal there is a failure part-way (see "Where a cascade stops"): exit 1, naming the
+  line, with the members already removed staying removed. `--dry-run` finds it without writing.
 - **Before the first write,** every file the call will change is checked against the root, the walls and kept
   records. For a cascade, that is every file of the chain.
 - **Batch ids.** A `rename` or `delete` is recorded under the SHA-256 of its canonical `{verb, symbol, args}`. Each
@@ -950,8 +967,8 @@ Ting is told of each path (A4).
   - C2 for the imports of the source file, each importing file and an existing target.
 - **Completeness** is judged as for `rename` (see "Rename and delete"). Unverified places are listed in `unverified`
   and left untouched.
-- **The moved text** is the symbol's A1 lines, with the outer attribute lines (`#[`), decorator lines (`@`) and `///`
-  lines directly above them, kept as written. The source loses the same lines, as `remove_symbol_lines` removes lines.
+- **The moved text** is the symbol's lines (see "A symbol's lines" under "Rename and delete"), kept as written. The
+  source loses the same lines, as `remove_symbol_lines` removes lines.
 - **Header lines** are the source file's C2 imports whose names the moved text uses as a whole word. Each keeps its own
   lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
   the Rust import writer spells it.
