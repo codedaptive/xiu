@@ -23,4 +23,4 @@ fix = "Move each public function, type or trait but one into its own file named 
 # Stopgap for Tao ADR 0051 (Jin 2's codechi:test line is not a comment): remove at standard@3.
 [[override]]
 rule = "tm-change-adds-comment-rust"
-exclude = ["crates/*/tests/**/*.rs", "**/*_tests.rs", "validation/**/*.rs"]
+exclude = ["crates/*/tests/**/*.rs", "**/*_tests.rs", "**/test_mods.rs", "validation/**/*.rs"]

@@ -22,7 +22,8 @@
   - `delete` removes the definition's lines.
 - Later the same day, "Symbol lines" names the surface refactor built: `symbol_lines`' arguments, `SymbolLineRange`
   and the six `SymbolLinesRefusal` kinds. The review of refactor's change found them public and unnamed. Nothing it
-  does changed: `Unreadable` is one case of "where it cannot tell, it refuses".
+  does changed: `Unreadable` is one case of "where it cannot tell, it refuses". A refusal's `line()` and `reason()`
+  followed, so cli builds `file:N: reason` through the interface instead of cutting `line ` from the display text.
 
 ## Why
 - **A1 leaves the run out.** `ccting symbol adjacent_outer_lines` answers `start_line` 4 for a function with

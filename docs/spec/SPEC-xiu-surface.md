@@ -618,6 +618,10 @@ Where it cannot tell, it refuses: a line holding a literal that does not close o
 - `OutsideFile`: A1's lines are not in the text (`start_line` 0, `end_line` before `start_line` or past the last
   line). It carries `start_line`, `end_line` and the text's `line_count`.
 
+A refusal's `line()` gives the line it names: `Some` for each kind but `OutsideFile`, which gives `None`. Its
+`reason()` gives its sentence without the line. It displays as `line N: ` followed by `reason()`, or `reason()` alone
+for `OutsideFile`. A caller that names the file builds its text from `line()` and `reason()`, never from the display.
+
 ### Inline
 
 The caller (cli) passes Ting's C3 answer, the definition's source, each calling file's bytes and the language
@@ -792,6 +796,18 @@ A relative repository is relative to the caller's working directory. `TingError`
 - The cli maps `Failed`, `NotAvailable` and `Unreadable` to exit 3 and `OutsideRepo` to exit 1 (refused).
 - `ccting` answers from the nearest index at or above `--path`, so every typed call except `parse_check` (its answer has no `indexState`) refuses an answer whose top-level `indexState` names no folder equal to the canonical `repo`. On Windows both are compared in plain form: the `\\?\` verbatim prefix (`\\?\UNC\` included) is dropped and the drive letter's case is ignored.
 
+### Private Ting state teardown
+
+With the `test-support` feature, ting exports `teardown_state_dir(folder)` and `TeardownReport` for a private Ting
+state folder. If `server.pid` or `builder.pid` exists, it runs `ccting daemon --stop` with `CCTING_STATE_DIR` set
+on that command to `folder`. It checks both markers again: if either remains, it keeps the folder; otherwise it
+attempts to remove the folder, even if the stop failed. It does not kill a process by reading a pid file or change
+the caller's environment.
+
+The report's `stop` is absent when no stop was attempted, or holds the command output or launch error; `remaining`
+lists the markers still present, and `removed` holds the removal result. When markers remain, removal is not
+attempted and `removed` is `Ok(())`.
+
 ### Answers
 
 `not_found` and `NotCaughtUp` are answers, not errors. Lines are 1-based and inclusive. `end_byte` is exclusive.
@@ -828,6 +844,24 @@ C3 treats ids as opaque. A checked answer uses B's lookup rules. Stale gives onl
 An inlinable verdict gives the body and parameters. Rust patterns have no parameter name. Refusal reasons are
 `Defer`, `Spawn`, `Captures`, `MultiReturn`, `SideEffectArg`, `NotSingleStatement` or `Other` for unknown kinds.
 Call-site columns span the called name. The kind is absent until Ting sends it. Completeness is optional.
+
+### Test support
+
+`teardown_state_dir` and `TeardownReport` are test surface: they exist only with the crate's `test-support` feature,
+which only tests turn on (a dev-dependency), so `ccxiu` carries neither. They are the one teardown of a private Ting
+state folder (`CCTING_STATE_DIR`) that a test made; every test that runs `ccting` under one calls it rather than
+keeping its own.
+
+`teardown_state_dir(folder)` runs `ccting daemon --stop` with `CCTING_STATE_DIR` set to `folder` on that command
+only, and only when `folder` holds `server.pid` or `builder.pid`. If neither remains afterwards it removes `folder`;
+if one remains it keeps `folder`. It never kills a process by a pid read from a file, and it never panics. It returns
+a `TeardownReport`:
+- `stop`: absent when no marker was there; else the stop command's output, or why it could not run;
+- `remaining`: the markers still there after the stop;
+- `removed`: the removal's result, `Ok` when `folder` was kept.
+
+The caller decides what a report fails: a marker left behind is a server still running, and the test fails naming
+the folder it kept.
 
 ## Zone promises: cli
 
@@ -976,8 +1010,9 @@ or the extension itself when the table has none. The table serves this text only
   A1's lines with the attribute, decorator and doc lines directly above them, which A1 leaves out. `delete` removes a
   symbol's lines, and so do `inline --delete` and `move`, so no attribute, decorator or doc line is left to fall onto
   the next item or to end a file. cli reads the file and calls `symbol_lines` for `delete` and `move`, and passes its
-  range to `plan_inline` for `inline --delete`. A `symbol_lines` refusal answers exit 1, naming the line. In
-  `--cascade apply`, the root's run is checked before the first write and each later member's when that member is
+  range to `plan_inline` for `inline --delete`. For `delete` and `move`, a `symbol_lines` refusal answers exit 1 as
+  `<file>:<line>: <reason>`; an outside-file range instead gives `<file>: <reason>` with the requested range and file
+  line count. In `--cascade apply`, the root's run is checked before the first write and each later member's when that member is
   reached. A refusal there is a failure part-way (see "Where a cascade stops"): exit 1, naming the
   line, with the members already removed staying removed. `--dry-run` finds it without writing.
 - **Before the first write,** every file the call will change is checked against the root, the walls and kept

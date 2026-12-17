@@ -35,10 +35,15 @@ out="$repo/target/windows-run/$short"
 
 # The unit and integration groups: every crate's library and binaries, and each test target in a crate's tests/
 # except `validation`.
-targets=$(git -C "$repo" ls-tree -r --name-only "$sha" crates \
-  | sed -n -e 's|^crates/[^/]*/tests/\([^/]*\)\.rs$|\1|p' -e 's|^crates/[^/]*/tests/\([^/]*\)/main\.rs$|\1|p' \
-  | grep -v '^validation$' | sort -u | sed 's/^/--test /' | tr '\n' ' ')
-suite="cargo test --workspace --locked --lib --bins $targets"
+if [ -n "${WINDOWS_TESTS:-}" ]; then
+  targets=$(printf '%s\n' $WINDOWS_TESTS | sed 's/^/--test /' | tr '\n' ' ')
+  suite="cargo test --workspace --locked $targets"
+else
+  targets=$(git -C "$repo" ls-tree -r --name-only "$sha" crates \
+    | sed -n -e 's|^crates/[^/]*/tests/\([^/]*\)\.rs$|\1|p' -e 's|^crates/[^/]*/tests/\([^/]*\)/main\.rs$|\1|p' \
+    | grep -v '^validation$' | sort -u | sed 's/^/--test /' | tr '\n' ' ')
+  suite="cargo test --workspace --locked --lib --bins $targets"
+fi
 
 # Pushed from a throwaway bare repository that borrows this one's objects (alternates), so the push and the delete
 # write nothing in the shared repository: a push from it, even by URL, was followed by a jj import in an open request

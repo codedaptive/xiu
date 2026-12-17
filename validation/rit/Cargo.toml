@@ -7,4 +7,6 @@ publish = false
 
 [dependencies]
 edits = { path = "../../crates/edits" }
-ting = { path = "../../crates/ting" }
+
+[dev-dependencies]
+ting = { path = "../../crates/ting", features = ["test-support"] }
