@@ -1,7 +1,11 @@
+use super::state_dir::state_dir;
 use std::path::Path;
 
 pub fn teardown_problems(home: &Path) -> Vec<String> {
-    let folder = home.join(".local/state/ccting");
+    let folder = state_dir(home);
+    if !folder.exists() {
+        return Vec::new();
+    }
     let report = ting::teardown_state_dir(&folder);
     let mut problems = Vec::new();
     match report.stop {
@@ -17,6 +21,9 @@ pub fn teardown_problems(home: &Path) -> Vec<String> {
             folder.display(),
             report.remaining.join(", ")
         ));
+    }
+    if let Err(e) = report.removed {
+        problems.push(format!("failed to remove {}: {e}", folder.display()));
     }
     problems
 }

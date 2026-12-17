@@ -73,12 +73,12 @@ impl Scratch {
 impl Drop for Scratch {
     fn drop(&mut self) {
         let problems = super::teardown_problems::teardown_problems(&self.home);
-        make_writable(&self.base);
-        let _ = fs::remove_dir_all(&self.base);
         if problems.is_empty() {
+            make_writable(&self.base);
+            let _ = fs::remove_dir_all(&self.base);
             return;
         }
-        let message = format!("Scratch teardown failed for {}:\n{}", self.base.display(), problems.join("\n"));
+        let message = format!("Scratch teardown failed; folder kept: {}\n{}", self.base.display(), problems.join("\n"));
         eprintln!("{message}");
         if !std::thread::panicking() {
             panic!("{message}");

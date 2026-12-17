@@ -15,6 +15,7 @@ mod scratch;
 mod scratch_env;
 mod sha256;
 mod snapshot;
+mod state_dir;
 mod teardown_problems;
 mod ting_index;
 
