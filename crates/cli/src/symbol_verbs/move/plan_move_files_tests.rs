@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::move_ting_answers_tests::{answers, refs, source};
 use super::{plan_move_files, MoveFiles};
 
@@ -26,4 +26,17 @@ fn move_bytes_follow_destination_endings() {
         assert_eq!(bytes("b.rs"), expected.as_bytes(), "{target:?}");
         if target.is_none() { assert_eq!(bytes("lib.rs"), b"mod a;\nmod b;\n"); }
     }
+}
+
+#[test]
+fn move_refuses_a_parted_run() {
+    let mut symbol = source();
+    symbol.start_line = 3;
+    symbol.end_line = 3;
+    let mut files = MoveFiles::default();
+    files.contents.insert("a.rs".into(), "#[inline]\n\npub fn f() {}\n".into());
+    files.contents.insert("lib.rs".into(), "mod a;\n".into());
+    let error = plan_move_files(&files, &answers(&symbol), &refs()).unwrap_err();
+    assert_eq!(error.outcome, crate::answer::Outcome::Refused);
+    assert!(error.reason.unwrap().contains("a.rs:1:"));
 }

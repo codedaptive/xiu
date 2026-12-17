@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::move_ting_answers_tests::{answers, refs, source};
 use super::check_move_places;
 use std::collections::{BTreeMap, HashSet};
@@ -6,7 +6,9 @@ use ting::{PlaceKind, ReferencePlace};
 
 #[test]
 fn visibility_after_outer_lines() {
-    let symbol = source();
+    let mut symbol = source();
+    symbol.start_line = 3;
+    symbol.end_line = 3;
     let a = answers(&symbol);
     let mut refs = refs();
     refs.places.push(ReferencePlace { file: "c.rs".into(), line: 1, col: 8, end_col: 9,
