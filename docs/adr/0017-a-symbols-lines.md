@@ -6,6 +6,9 @@
 
 ## What changed in the spec
 `SPEC-xiu-surface.md`:
+- "Zone promises: refactor", a new section, "Symbol lines": `symbol_lines` gives a symbol's lines, or refuses. It
+  says what counts as a run line in Rust, in Python and in any other language, which comment lines are skipped above
+  the run, and which line refuses.
 - "Zone promises: cli", "Rename and delete": a new bullet, "A symbol's lines". They are A1's lines with the run of
   `#[`, `@` and `///` lines directly above them. `delete`, `inline --delete` and `move` remove them. An attribute,
   decorator or doc line parted from the symbol, or written over several lines, is refused. In `--cascade apply`, the
@@ -31,7 +34,18 @@
   Inert Rust attributes such as `#[inline]` and `#[must_use]` are refused too in this build, which keeps the rule
   short. Allowing them is on Bob's review list.
 - **Runs over several lines, or parted by a blank line, are refused.** Where such a run starts cannot be read line by
-  line, and a guess either leaves part of an attribute behind or takes a line that is not the symbol's.
+  line, and a guess either leaves part of an attribute behind or takes a line that is not the symbol's. The line
+  above is judged by its end (Coord-cli #2641): only a `)` or `]` that closes a bracket the line does not open can
+  end an attribute or decorator. The first wording, any line closing a bracket it does not open, would have refused
+  nearly every symbol, since the item above it ends with `}`.
+- **One `symbol_lines`, in refactor (Coord-cli #2670).** Delete and move in cli, and inline's delete, need the same
+  run. refactor already holds the line reading it takes (comments, strings, characters, lifetimes), so the rule is
+  one pure function there, in "Zone promises: refactor", "Symbol lines". Coord-cli's picks stand for what counts as a
+  run line, the comment lines skipped, doc blocks and one-line attributed items.
+- **Other languages.** MISSION has `delete` work in every language Ting answers for, so `delete` cannot refuse a
+  language outright. Applying Rust's markers to TypeScript or Java would leave their `@` lines behind. So another
+  language takes no run, and `delete` refuses when the line above starts with `@`, `#[` or `[`, an annotation or
+  attribute Xiu does not read yet.
 - **One entry for inline.** `plan_inline(&InlineRequest)` keeps its name, with the definition's source as a field of
   the request. A second entry beside it would leave one with no caller, since every inline now needs the source
   (ADR 0016).

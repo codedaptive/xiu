@@ -574,12 +574,43 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 `remove_symbol_lines` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns the removed range with the resulting content.
 `EmptyRange`, `OutsideFile` (start at 0 or end past the last line) and `NameNotInRange` each display one sentence.
 
+### Symbol lines
+
+`symbol_lines` gives a symbol's lines from its file's text, its A1 first and last lines and the file's language (see
+"A file's language" in "Zone promises: cli"), or refuses, naming the line and why. A1 leaves out the lines above a
+symbol that belong to it. Read upward from the line above A1's first line, these form its run:
+- **Rust:** a whole-line outer attribute (its code, comment left out, starts with `#[` and ends with the `]` that
+  closes it) or a `///` doc line. A `////` line is a plain comment.
+- **Python:** a whole-line decorator (`@`).
+- **Any other language:** no run.
+
+Each line is read after its indentation. The symbol's lines run from the run's first line, or A1's first line when
+there is no run, to A1's last line. An attribute or decorator on A1's first line itself (`#[inline] fn f() {}`) is
+part of A1's lines, not of the run. Comment lines are never part of a symbol's lines: they are only skipped to find
+the nearest code line, so a comment above that belongs to the item before stays.
+
+Above the run, or above A1's first line when there is no run, the nearest code line is found. Blank lines and plain
+comment lines are skipped to find it: in Rust, `//` lines other than `///` and lines whose only code is a `/* */`
+that closes on the line; in Python, `#` lines; in any other language, blank lines only. A comment after code (`//` or
+a `/* */` closing on the line in Rust, `#` in Python) is left out when the line is read. `symbol_lines` refuses when
+that line:
+- starts with `#[` or `///` (Rust) or `@` (Python): an attribute, decorator or doc line parted from the symbol, or an
+  attributed item on one line (`#[derive(Clone)] struct A;`);
+- ends with a `)` or `]` that closes a bracket the line does not open: the last line of an attribute or decorator
+  written over several lines. An attribute's last line ends with `]` and a decorator's with `)` or `]`, never with
+  `}` or `;`, so a line closing an earlier item (`}`, `];`, `});`) is not refused. In Python this also refuses the
+  last line of an ordinary statement over several lines; that cost is accepted;
+- in Rust, ends a `/** */` or `/*! */` doc block, or a block comment over several lines, which may hide an attribute;
+- in any other language, starts with `@`, `#[` or `[`: an annotation or attribute Xiu does not read yet.
+
+Where it cannot tell, it refuses.
+
 ### Inline
 
 The caller (cli) passes Ting's C3 answer, the definition's source, each calling file's bytes and the language
 (see "A file's language" in "Zone promises: cli"). The definition's source is the text of the definition's lines,
-which "A symbol's lines" in "Zone promises: cli" gives: A1's lines with the attribute, decorator and `///` lines
-directly above them. The caller maps each call
+which `symbol_lines` gives (see "Symbol lines"): A1's lines with the attribute, decorator and `///` lines directly
+above them. A `symbol_lines` refusal refuses the inline. The caller maps each call
 site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
@@ -597,7 +628,7 @@ the language gate below, `Refused` for everything else.
   verdict, naming its file and line. A parameter with no single name (a Rust pattern) is refused. A method called on
   a receiver (`x.f(a)`, `self.f(a)`) is refused in this build.
 - **A decorated definition.** A definition's source holding a Python decorator (`@`) or a Rust outer attribute (`#[`)
-  above its `def` or `fn` is refused in this build: the inlined body would lose what the decorator or attribute does,
+  before its `def` or `fn`, on a line of its own or on the same line, is refused in this build: the inlined body would lose what the decorator or attribute does,
   and an attribute macro rewrites the body as a decorator does. `///` lines are not refused.
 - **The body** is one expression or one statement (CHARTER, "What it does" 5):
   - an expression: a Rust tail expression, or `return <expr>`, with or without `;`, in either language, which counts
@@ -901,10 +932,12 @@ in [Writing](#writing), lines 92–94.
 
 ### A file's language
 
-No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan_target_file` and C1 each take one.
+No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan_target_file`, `symbol_lines` and C1
+each take one.
 cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py` and `.pyi` are
 `python`. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
-asking Ting anything more. `<language>` is the name Ting's language table gives that extension (`go`, `typescript`),
+asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust and
+Python runs and takes none in any other. `<language>` is the name Ting's language table gives that extension (`go`, `typescript`),
 or the extension itself when the table has none. The table serves this text only.
 
 ### Rename and delete
@@ -926,15 +959,13 @@ or the extension itself when the table has none. The table serves this text only
   - `chain` lists the ids `--cascade preview` or `apply` found, root first.
   - `removed` lists the ids removed, in order.
 - **A caller with no id**, a use at file level, blocks a delete like any caller, named `<file>:<line>`.
-- **A symbol's lines** are its A1 lines with the run of lines directly above them that belong to it: Rust outer
-  attribute lines (`#[`) and `///` lines, and Python decorator lines (`@`), each read after its indentation. A1 leaves
-  that run out. `delete` removes a symbol's lines, and so do `inline --delete` and `move`, so no attribute, decorator
-  or doc line is left to fall onto the next item or to end a file. Refused in this build (exit 1), naming the line,
-  when the nearest code line above the run (above the A1 lines when there is no run), blank lines and plain comment
-  lines skipped, starts with `#[`, `@` or `///`, or closes a bracket it does not open: an attribute, decorator or doc
-  line parted from the symbol, or one written over several lines, whose start cannot be read safely. Where cli cannot
-  tell, it refuses. In `--cascade apply`, the root's run is checked before the first write and each later member's
-  when that member is reached. A refusal there is a failure part-way (see "Where a cascade stops"): exit 1, naming the
+- **A symbol's lines** are what refactor's `symbol_lines` gives (see "Symbol lines" in "Zone promises: refactor"):
+  A1's lines with the attribute, decorator and doc lines directly above them, which A1 leaves out. `delete` removes a
+  symbol's lines, and so do `inline --delete` and `move`, so no attribute, decorator or doc line is left to fall onto
+  the next item or to end a file. cli reads the file and calls `symbol_lines` for `delete` and `move`, and passes its
+  range to `plan_inline` for `inline --delete`. A `symbol_lines` refusal answers exit 1, naming the line. In
+  `--cascade apply`, the root's run is checked before the first write and each later member's when that member is
+  reached. A refusal there is a failure part-way (see "Where a cascade stops"): exit 1, naming the
   line, with the members already removed staying removed. `--dry-run` finds it without writing.
 - **Before the first write,** every file the call will change is checked against the root, the walls and kept
   records. For a cascade, that is every file of the chain.
