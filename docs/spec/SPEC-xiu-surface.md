@@ -592,8 +592,9 @@ the nearest code line, so a comment above that belongs to the item before stays.
 Above the run, or above A1's first line when there is no run, the nearest code line is found. Blank lines and plain
 comment lines are skipped to find it: in Rust, `//` lines other than `///` and lines whose only code is a `/* */`
 that closes on the line; in Python, `#` lines; in any other language, blank lines only. A comment after code (`//` or
-a `/* */` closing on the line in Rust, `#` in Python) is left out when the line is read. `symbol_lines` refuses when
-that line:
+a `/* */` closing on the line in Rust, `#` in Python) is left out when the line is read. Rust raw and raw byte
+strings are read as literals, so a backslash does not escape their closing quote and a following comment is left out.
+`symbol_lines` refuses when that line:
 - starts with `#[` or `///` (Rust) or `@` (Python): an attribute, decorator or doc line parted from the symbol, or an
   attributed item on one line (`#[derive(Clone)] struct A;`);
 - in every language, ends with a `)` or `]` that closes a bracket the line does not open: the last line of an
