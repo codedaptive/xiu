@@ -28,6 +28,7 @@ pub fn run_inline(
             delete_unverified(&c3, &place.name)?;
         }
         let (files, hashes) = read_inline_files(repo, walls, kept, &place, &c3, request.delete)?;
+        #[allow(clippy::needless_update)]
         let input = refactor::InlineRequest {
             name: place.name,
             language: language.into(),
@@ -38,6 +39,7 @@ pub fn run_inline(
                 start_line: usize::try_from(place.start_line).unwrap_or(usize::MAX),
                 end_line: usize::try_from(place.end_line).unwrap_or(usize::MAX),
             }),
+            ..Default::default()
         };
         let plan = plan_inline(&input).map_err(inline_refusal_answer)?;
         let writes = inline_writes(input.files, hashes, plan);
