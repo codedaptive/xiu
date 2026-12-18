@@ -31,6 +31,7 @@ mod prepare_batch_tests;
 mod read_current_tests;
 mod read_current_at_tests;
 mod read_record_tests;
+mod real_disk_tests;
 mod recover_kept_within_tests;
 mod recover_record_tests;
 mod recover_within_tests;
