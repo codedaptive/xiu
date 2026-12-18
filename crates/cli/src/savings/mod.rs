@@ -1,14 +1,12 @@
-//! The tokens-saved line, its log, and the `stats` sums over that log.
-//!
-//! Every decision is a pure function; `count_savings` is the file-system glue that reads the config and the log
-//! and appends the log line, with `read_savings_config` and `append_savings_log`, and `read_savings_stats` is the
-//! glue that reads the log for `stats`.
-
 mod append_savings_log;
 mod count_savings;
+mod counted;
+#[cfg(test)]
+mod counted_tests;
 mod credit_files;
 #[cfg(test)]
 mod credit_files_tests;
+mod day_summary;
 mod days_from_civil;
 #[cfg(test)]
 mod days_from_civil_tests;
@@ -24,7 +22,6 @@ mod plain_session_tests;
 mod read_savings_config;
 mod read_savings_stats;
 mod repo_stats;
-// The file is named after its one public symbol, the type that shares the module's name.
 #[allow(clippy::module_inception)]
 mod savings;
 mod savings_config;
@@ -55,6 +52,9 @@ mod stats_sum_tests;
 mod stats_text;
 #[cfg(test)]
 mod stats_text_tests;
+mod sum_day;
+#[cfg(test)]
+mod sum_day_tests;
 mod tokens_of;
 #[cfg(test)]
 mod tokens_of_tests;
@@ -66,7 +66,9 @@ mod with_commas;
 mod with_commas_tests;
 
 pub use count_savings::count_savings;
+pub(crate) use counted::counted;
 pub use credit_files::credit_files;
+pub use day_summary::DaySummary;
 pub use days_from_civil::days_from_civil;
 pub use line_switched_on::line_switched_on;
 pub use parse_since::parse_since;
@@ -85,5 +87,6 @@ pub use seen_files::seen_files;
 pub use stats_json::stats_json;
 pub use stats_sum::stats_sum;
 pub use stats_text::stats_text;
+pub use sum_day::sum_day;
 pub use tokens_of::tokens_of;
 pub use utc_timestamp::utc_timestamp;

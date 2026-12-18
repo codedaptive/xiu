@@ -1,4 +1,5 @@
-use super::{DaySummary, MootContext};
+use super::MootContext;
+use crate::savings::DaySummary;
 use serde_json::{json, Value};
 
 pub fn summary_memory(day: &str, summary: &DaySummary, context: &MootContext) -> String {

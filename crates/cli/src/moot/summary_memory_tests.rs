@@ -1,5 +1,6 @@
 // codechi:test zut
-use super::{summary_memory, DaySummary, MootContext};
+use super::{summary_memory, MootContext};
+use crate::savings::DaySummary;
 
 #[test]
 fn summary_has_only_day_counts_and_common_fields() {
