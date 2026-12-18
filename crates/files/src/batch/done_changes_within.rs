@@ -1,10 +1,6 @@
-//! done_changes_within: the file changes a finished batch made, read from its done record held to the root and the
-//! walls, for a caller's repeat check.
-
-use super::{file_changes, read_held_record, relative_error};
+use super::{file_changes, read_held_record, relative_error, resolve_sides};
 use crate::record::{record_path, record_sides, side_hash, BatchRecord, BatchState, FileChange};
 use crate::walls::Fence;
-use crate::write::resolve_target::resolve_target;
 use crate::FilesError;
 use std::path::Path;
 
@@ -25,9 +21,7 @@ fn done_record_within(root: &Path, fence: Fence<'_>, batch_id: &str) -> Result<O
         return Ok(None);
     }
     let sides = record_sides(&record)?;
-    for side in &sides {
-        resolve_target(root, fence.walls, &side.path, !side.link_hashed)?;
-    }
+    resolve_sides(root, fence.walls, &sides)?;
     for side in &sides {
         if side_hash(root, fence, side)? != side.new_hash {
             return Ok(None);

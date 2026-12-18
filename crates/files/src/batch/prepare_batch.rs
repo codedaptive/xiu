@@ -1,15 +1,12 @@
-//! prepare_batch: refuse a path check_batch_path refuses, or one outside the root or walls, under a file, or needing
-//! a folder above the walls, then recognise a repeat, or check every item against the disk and build the batch's
-//! pending record.
-
 use super::{finished_record, BatchItem, BatchOutcome};
 use crate::read::classify;
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
-use crate::write::link_unsupported::link_unsupported;
-use crate::write::check_parents::check_parents;
 use crate::write::found_at::found_at;
+use crate::write::is_link::is_link;
+use crate::write::link_unsupported::link_unsupported;
+use crate::write::resolve_checked::resolve_checked;
 use crate::write::resolve_target::resolve_target;
 use crate::hash::link_hash;
 use crate::{hash_bytes, FilesError, TargetOp};
@@ -37,7 +34,6 @@ pub(crate) fn prepare_batch(
     Ok((record, BatchOutcome { batch_id, files: changes, already_done: false }))
 }
 
-/// A Move's file keeps its hash, so its old and new hash are both the one the caller expects.
 fn item_change(item: &BatchItem) -> FileChange {
     let (op, path, destination, old_hash, new_hash) = match item {
         BatchItem::Write { path, old_hash, bytes } => (RecordOp::Write, path, None, old_hash, Some(hash_bytes(bytes))),
@@ -49,20 +45,11 @@ fn item_change(item: &BatchItem) -> FileChange {
     FileChange { op, path: path.clone(), destination, old_hash: old_hash.clone(), new_hash }
 }
 
-/// A written path is followed through a symlink to the file it would reach; a Move's source and a Delete's path are
-/// removed themselves, so only their own location is checked. A Move destination is checked at its own location,
-/// never followed: nothing is written through it, since record_file answers Exists for any path already there (a
-/// symlink included) and a moved link is made at that location. Each resolved location's parents are then checked
-/// as apply's forms check them: a parent that is a file is Refused, and for a Write or a Move destination a folder
-/// it would make above the walls is Refused. Only the parents are checked here, so what is at each path is still
-/// answered by record_file.
 fn resolve_change(root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
-    let (follow, op) = if change.op == RecordOp::Write { (true, TargetOp::Write) } else { (false, TargetOp::Delete) };
-    let target = resolve_target(root, walls, &change.path, follow)?;
-    check_parents(root, walls, &change.path, &target, op)?;
+    let op = if change.op == RecordOp::Write { TargetOp::Write } else { TargetOp::Delete };
+    resolve_checked(root, walls, &change.path, op)?;
     change.destination.iter().try_for_each(|destination| {
-        let target = resolve_target(root, walls, destination, false)?;
-        check_parents(root, walls, destination, &target, TargetOp::Create).map(drop)
+        resolve_checked(root, walls, destination, TargetOp::Create).map(drop)
     })
 }
 
@@ -120,7 +107,7 @@ fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<Rec
 }
 
 fn read_old(location: &Path, named: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
-    let is_link = std::fs::symlink_metadata(location).is_ok_and(|metadata| metadata.file_type().is_symlink());
+    let is_link = is_link(location);
     if op == RecordOp::Write || !is_link {
         return Ok((classify(named, std::fs::read(location))?, None));
     }

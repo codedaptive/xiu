@@ -2,7 +2,7 @@
 #![cfg(unix)]
 
 use super::scratch_dir_tests::ScratchDir;
-use crate::batch::remove_made_folders;
+use crate::write::remove_made_folders::remove_made_folders;
 use crate::{apply_batch_within, BatchItem, FilesError};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;

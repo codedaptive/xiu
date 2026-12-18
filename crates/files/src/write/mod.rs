@@ -1,8 +1,4 @@
-//! Writing a file whole or not at all, creating one or a symlink without clobbering, and deleting one; the
-//! `_within` forms first resolve a symlink, check the root, the zone walls and what is at the path, and, for Write
-//! and Create, make missing parent folders; `check_target` gives the answer they would give without writing, and
-//! `check_new_folders` whether the folders a write would make lie inside the walls.
-
+pub(crate) mod canonical_root;
 pub(crate) mod check_missing_walls;
 mod check_new_folders;
 pub(crate) mod check_parents;
@@ -14,11 +10,13 @@ mod create_atomic;
 pub(crate) mod create_atomic_made;
 pub(crate) mod create_atomic_with;
 mod create_atomic_within;
+pub(crate) mod create_error;
 pub(crate) mod create_link;
 pub(crate) mod create_link_within;
 mod delete_file;
 mod delete_file_within;
 pub(crate) mod found_at;
+pub(crate) mod is_link;
 pub(crate) mod link_text_location;
 pub(crate) mod link_unsupported;
 pub(crate) mod locate;
@@ -27,9 +25,17 @@ pub(crate) mod outside_root;
 #[cfg(test)]
 mod outside_root_tests;
 pub(crate) mod prepare_target;
+pub(crate) mod rekey_error;
+#[cfg(test)]
+mod rekey_error_tests;
+pub(crate) mod remove_made_folders;
+pub(crate) mod resolve_checked;
 mod resolve_path;
 pub(crate) mod resolve_target;
 mod target_op;
+pub(crate) mod temp_prefix;
+#[cfg(test)]
+mod temp_prefix_tests;
 pub(crate) mod under_a_file;
 pub(crate) mod write_atomic;
 pub(crate) mod write_atomic_made;

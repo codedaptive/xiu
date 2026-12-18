@@ -1,5 +1,3 @@
-//! Batches: several file changes made whole or not at all, recovery after a kill, and undo of a finished batch.
-
 mod apply_batch_within;
 mod apply_fenced;
 mod apply_item;
@@ -30,7 +28,7 @@ mod recovery_action;
 mod recovery_report;
 mod recovery_report_new;
 mod relative_error;
-mod remove_made_folders;
+mod resolve_sides;
 mod restore_done;
 mod stop_after;
 mod sweep_temps;
@@ -88,7 +86,7 @@ pub(crate) use prepare_batch::prepare_batch;
 pub(crate) use read_held_record::read_held_record;
 pub(crate) use recover_record::recover_record;
 pub(crate) use relative_error::relative_error;
-pub(crate) use remove_made_folders::remove_made_folders;
+pub(crate) use resolve_sides::resolve_sides;
 pub(crate) use restore_done::restore_done;
 pub(crate) use stop_after::stop_after;
 pub(crate) use sweep_temps::sweep_temps;

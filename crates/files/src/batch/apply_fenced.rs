@@ -1,9 +1,7 @@
-//! apply_fenced: the body of apply_batch_within; every item's change or none, behind a pending record that recovery
-//! can undo after a kill.
-
-use super::{apply_item, prepare_batch, remove_made_folders, stop_after, write_record, BatchItem, BatchOutcome};
+use super::{apply_item, prepare_batch, stop_after, write_record, BatchItem, BatchOutcome};
 use crate::record::{from_hex, record_path, restore_record, BatchRecord, BatchState};
 use crate::walls::Fence;
+use crate::write::remove_made_folders::remove_made_folders;
 use crate::{delete_file_within, FilesError};
 use std::path::{Path, PathBuf};
 
