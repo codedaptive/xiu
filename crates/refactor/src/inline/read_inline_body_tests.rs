@@ -1,5 +1,6 @@
 // codechi:test zut
 use crate::language::Language::{Python, Rust};
+use super::body_error::BodyError;
 use super::inline_body::InlineBody::{Statement, Value};
 use super::read_inline_body::read_inline_body;
 
@@ -11,10 +12,13 @@ fn read_inline_body_rows() {
         (Python, "def f(x): return x + 1", "x + 1", Ok(Value("x + 1".into()))),
         (Python, "def f(x): x + 1", "x + 1", Ok(Statement("x + 1".into()))),
         (Rust, "", "x", Err("a definition whose body cannot be read")),
-        (Rust, "#[inline]\nfn f() { x }", "x", Err("a decorated definition")),
         (Rust, "fn f() { let a = 1; }", "let a = 1;", Err("a declaration or control statement")),
         (Rust, "", "let a = 1;", Err("a definition whose body cannot be read")),
     ] {
-        assert_eq!(read_inline_body(source, body, language), expected.map_err(String::from), "{source:?} / {body:?}");
+        assert_eq!(
+            read_inline_body(source, body, language),
+            expected.map_err(|text| BodyError::Unreadable(text.into())),
+            "{source:?} / {body:?}"
+        );
     }
 }

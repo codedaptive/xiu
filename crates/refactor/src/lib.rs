@@ -1,4 +1,6 @@
 mod after_outer_attributes;
+mod block_comment_close;
+mod block_comment_end;
 mod delete;
 mod file_places;
 mod file_rewrite;
@@ -59,6 +61,10 @@ pub use symbol_lines_refusal::SymbolLinesRefusal;
 
 #[cfg(test)]
 mod after_outer_attributes_tests;
+#[cfg(test)]
+mod block_comment_close_tests;
+#[cfg(test)]
+mod block_comment_end_tests;
 #[cfg(test)]
 mod identifier_byte_tests;
 #[cfg(test)]

@@ -1,5 +1,5 @@
 use crate::language::Language;
-use crate::identifier_byte::identifier_byte;
+use super::word::word;
 use crate::skip_literal::skip_literal;
 
 pub(super) fn read_body(body: &str, language: Language) -> Result<String, String> {
@@ -19,10 +19,6 @@ pub(super) fn read_body(body: &str, language: Language) -> Result<String, String
     }
     validate(text, language)?;
     Ok(text.into())
-}
-
-fn word(text: &str) -> &str {
-    &text[..text.bytes().take_while(|&b| identifier_byte(b)).count()]
 }
 
 fn declaration(first: &str, language: Language) -> bool {

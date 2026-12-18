@@ -44,9 +44,8 @@ fn check_code(code: &str, language: Option<Language>, line: usize) -> Result<(),
         }
         _ => {}
     }
-    match closes_unopened(code, language) {
-        Some(true) => Err(SymbolLinesRefusal::MultiLineAttribute { line }),
-        None => Err(SymbolLinesRefusal::Unreadable { line }),
-        Some(false) => Ok(()),
+    if closes_unopened(code, language) == Some(true) {
+        return Err(SymbolLinesRefusal::MultiLineAttribute { line });
     }
+    Ok(())
 }

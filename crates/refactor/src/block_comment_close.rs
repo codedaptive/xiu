@@ -1,5 +1,4 @@
-pub(super) fn block_comment_end(bytes: &[u8]) -> Option<usize> {
-    let mut depth = 1;
+pub(crate) fn block_comment_close(bytes: &[u8], mut depth: usize) -> Result<usize, usize> {
     let mut at = 0;
     while at < bytes.len() {
         match &bytes[at..] {
@@ -12,8 +11,8 @@ pub(super) fn block_comment_end(bytes: &[u8]) -> Option<usize> {
         }
         at += 2;
         if depth == 0 {
-            return Some(at);
+            return Ok(at);
         }
     }
-    None
+    Err(depth)
 }

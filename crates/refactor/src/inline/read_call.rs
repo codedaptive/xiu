@@ -1,4 +1,4 @@
-use super::block_comment_end::block_comment_end;
+use crate::block_comment_end::block_comment_end;
 use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;

@@ -1,5 +1,5 @@
 // codechi:test zut
-use super::block_comment_end::block_comment_end;
+use crate::block_comment_end::block_comment_end;
 
 #[test]
 fn block_comment_end_rows() {

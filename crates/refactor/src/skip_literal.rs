@@ -1,10 +1,11 @@
+use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 
 pub(crate) fn skip_literal(text: &[u8], at: usize, language: Language) -> Result<Option<usize>, ()> {
     let Some(rest) = text.get(at..) else {
         return Ok(None);
     };
-    let prefix = at == 0 || !matches!(text[at - 1], b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | 128..);
+    let prefix = at == 0 || !identifier_byte(text[at - 1]);
     let end = match language {
         Language::Rust => rust_literal(rest, prefix),
         Language::Python => python_literal(rest, prefix),

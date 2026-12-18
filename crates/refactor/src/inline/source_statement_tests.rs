@@ -1,5 +1,7 @@
 // codechi:test zut
 use crate::language::Language::{Python, Rust};
+use super::body_error::BodyError;
+use super::decorated::DECORATED;
 use super::source_statement::source_statement;
 
 #[test]
@@ -54,6 +56,13 @@ fn source_statement_rows() {
         (Python, "def f():\n    # return\n\n    f() # ;", Ok(true)),
         (Python, "def f(): # return", Err("an empty body")),
     ] {
-        assert_eq!(source_statement(source, language), expected.map_err(String::from), "{source}");
+        assert_eq!(
+            source_statement(source, language).map_err(|e| match e {
+                BodyError::Decorated => DECORATED.into(),
+                BodyError::Unreadable(text) => text,
+            }),
+            expected.map_err(String::from),
+            "{source}"
+        );
     }
 }

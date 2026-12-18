@@ -1,5 +1,5 @@
 use crate::language::Language;
-use super::decorated::DECORATED;
+use super::body_refusal::body_refusal;
 use super::free_identifiers::free_identifiers;
 use super::inline_body::InlineBody;
 use super::place_dependent_name::place_dependent_name;
@@ -44,8 +44,8 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
             .unwrap_or_else(|| refuse(format!("Ting refuses to inline `{name}`: {reason}")))),
         InlineVerdict::Inlinable { body, params } => (body, params),
     };
-    let unreadable = |f: String| refuse(if f == DECORATED { f } else { format!("the body of `{name}` is not one expression: {f}") });
-    let body = read_inline_body(&request.definition_source, body, language).map_err(unreadable)?;
+    let body = read_inline_body(&request.definition_source, body, language)
+        .map_err(|e| refuse(body_refusal(name, e)))?;
     let (InlineBody::Value(text) | InlineBody::Statement(text)) = &body;
     if let Some(found) = place_dependent_name(text, params, language) {
         return Err(refuse(format!("the body of `{name}` uses `{found}`, whose value depends on where it is written")));

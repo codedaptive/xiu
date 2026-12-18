@@ -1,5 +1,6 @@
 mod bind_args;
-mod block_comment_end;
+mod body_error;
+mod body_refusal;
 mod bound_names;
 mod call_place;
 mod call_text;
@@ -40,6 +41,7 @@ mod side_effects_reason;
 mod source_statement;
 mod substitute;
 mod unverified_delete_refusal;
+mod word;
 
 pub use call_place::CallPlace;
 pub use definition_lines::DefinitionLines;
@@ -56,7 +58,7 @@ pub use plan_inline::plan_inline;
 #[cfg(test)]
 mod bind_args_tests;
 #[cfg(test)]
-mod block_comment_end_tests;
+mod body_refusal_tests;
 #[cfg(test)]
 mod bound_names_tests;
 #[cfg(test)]
@@ -107,3 +109,5 @@ mod source_statement_tests;
 mod substitute_tests;
 #[cfg(test)]
 mod unverified_delete_refusal_tests;
+#[cfg(test)]
+mod word_tests;

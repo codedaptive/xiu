@@ -1,5 +1,5 @@
-use super::block_comment_end::block_comment_end;
-use crate::identifier_byte::identifier_byte;
+use super::word::word;
+use crate::block_comment_end::block_comment_end;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 use std::collections::HashSet;
@@ -71,9 +71,9 @@ fn tokenize(text: &str, language: Language) -> Result<Vec<(&str, usize)>, String
 }
 
 fn next_token(tail: &str, language: Language) -> &str {
-    let len = tail.bytes().take_while(|b| identifier_byte(*b)).count();
-    if len > 0 {
-        return &tail[..len];
+    let token = word(tail);
+    if !token.is_empty() {
+        return token;
     }
     let pair = match language {
         Language::Rust => ["::", "=>", "==", "->", ".."],

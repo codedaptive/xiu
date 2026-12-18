@@ -1,17 +1,17 @@
-use crate::identifier_byte::identifier_byte;
+use crate::block_comment_end::block_comment_end;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
-use super::block_comment_end::block_comment_end;
-use super::decorated::DECORATED;
+use super::body_error::BodyError;
+use super::word::word;
 
 const UNREADABLE: &str = "a definition whose body cannot be read";
 const EMPTY: &str = "an empty body";
 
-fn definition(mut source: &str) -> Result<&str, String> {
+fn definition(mut source: &str) -> Result<&str, BodyError> {
     for line in source.split_inclusive('\n') {
         let prefix = line.trim_start();
         if prefix.starts_with('@') || prefix.starts_with("#[") {
-            return Err(DECORATED.into());
+            return Err(BodyError::Decorated);
         }
         if !prefix.starts_with("///") {
             break;
@@ -21,8 +21,11 @@ fn definition(mut source: &str) -> Result<&str, String> {
     Ok(source)
 }
 
-pub(super) fn source_statement(source: &str, language: Language) -> Result<bool, String> {
-    let source = definition(source)?.trim();
+pub(super) fn source_statement(source: &str, language: Language) -> Result<bool, BodyError> {
+    classify(definition(source)?.trim(), language).map_err(BodyError::Unreadable)
+}
+
+fn classify(source: &str, language: Language) -> Result<bool, String> {
     let mut brackets = Vec::new();
     let mut tokens = Vec::new();
     let mut at = 0;
@@ -80,7 +83,7 @@ fn token_end(source: &str, at: usize, language: Language) -> Result<usize, Strin
         }
         (Language::Python, [b'\\', b'\n', ..]) => Ok(at + 2),
         (Language::Python, [b'\\', b'\r', b'\n', ..]) => Ok(at + 3),
-        _ => Ok(at + rest.bytes().take_while(|&b| identifier_byte(b)).count().max(1)),
+        _ => Ok(at + word(rest).len().max(1)),
     }
 }
 
