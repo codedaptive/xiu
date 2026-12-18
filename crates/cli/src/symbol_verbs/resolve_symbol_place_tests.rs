@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{resolve_symbol_place, FakeTing};
 use crate::answer::RefusalKind;
 use crate::{Outcome, Verb};
