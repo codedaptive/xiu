@@ -1,7 +1,3 @@
-// codechi:test zut
-// Declares the crate's unit-test modules, each a sibling `<name>_tests.rs` of its source file,
-// except part_b_tests.rs, which declares five of part B's.
-
 #[path = "answers_with_tests.rs"]
 mod answers_with_tests;
 #[path = "available_with_tests.rs"]
@@ -28,6 +24,8 @@ mod inline_verdict_try_from_tests;
 mod listed_commands_tests;
 #[path = "lists_part_tests.rs"]
 mod lists_part_tests;
+#[path = "not_found_or_candidates_tests.rs"]
+mod not_found_or_candidates_tests;
 #[path = "parse_answer_tests.rs"]
 mod parse_answer_tests;
 #[path = "parse_imports_tests.rs"]

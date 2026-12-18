@@ -3,7 +3,7 @@
 # directory, and part_a, part_b and part_c, which run the real ccting in throwaway repositories they make.
 [[check]]
 id     = "ting-unit"
-run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
+run    = "cargo test --manifest-path Cargo.toml --lib"
 covers = "package"
 level  = "unit"
 
