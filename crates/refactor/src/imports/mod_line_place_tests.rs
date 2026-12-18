@@ -11,10 +11,23 @@ fn mod_line_place_literal_rows() {
         ("R1 trailing backslash", ["fn f() -> &'static str { r\"x\\\" }", "mod a;"], Ok(2)),
         ("R2 embedded quote", ["const S: &str = r#\"a\"{\"#;", "mod a;"], Ok(2)),
         ("R3 module clash", ["const S: &str = r#\"a\"{\"#;", "mod receipt;"], Err(clash)),
+        ("bracket in attribute literal", ["", r#"#[doc = "]"] mod a;"#], Ok(2)),
+        ("module after comment close", ["/* a", "*/ mod a;"], Ok(2)),
+        ("stray close leaves no depth", ["*/", "mod a;"], Ok(2)),
+        ("literal before open comment", [r#"const S: &str = "/*"; /*"#, "*/ mod a;"], Ok(2)),
         ("raw string", ["const S: &str = r\"{\";", "mod a;"], Ok(2)),
         ("char", ["fn c() -> char { '{' }", "mod a;"], Ok(2)),
         ("unterminated string", ["let s = \"abc {", "mod a;"], Ok(2)),
         ("unterminated raw string", ["const S: &str = r#\"abc {", "mod a;"], Ok(2)),
+    ] {
+        let actual = mod_line_place("receipt", &lines);
+        if actual != expected {
+            failures.push(format!("{case}: expected {expected:?}, got {actual:?}"));
+        }
+    }
+    for (case, lines, expected) in [
+        ("nested block comment", ["/* a /* b", "*/", "mod receipt;", "*/"], Ok(0)),
+        ("comment reopened after close", ["/* a", "*/ /* b", "mod receipt;", "*/ mod a;"], Ok(4)),
     ] {
         let actual = mod_line_place("receipt", &lines);
         if actual != expected {

@@ -1,20 +1,20 @@
 use super::TargetRefusal;
 use super::rust_insert_after::rust_insert_after;
-use crate::rust_line_code::rust_line_code;
+use crate::after_outer_attributes;
+use crate::block_comment_close::block_comment_close;
 use crate::language::Language;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::rust_line_code::rust_line_code;
 use crate::skip_literal::skip_literal;
+use crate::unclosed::Unclosed;
 
 pub(crate) fn mod_line_place(name: &str, parent_lines: &[&str]) -> Result<usize, TargetRefusal> {
     let mut depth = 0isize;
-    let mut in_block_comment = false;
+    let mut comment_depth = 0;
     let mut last = None;
     for (at, line) in parent_lines.iter().enumerate() {
-        if in_block_comment {
-            in_block_comment = !line.contains("*/");
-            continue;
-        }
-        let Some(code) = rust_line_code(line) else {
-            in_block_comment = opens_block_comment(line);
+        let Some(code) = module_line_code(line, &mut comment_depth) else {
             continue;
         };
         let declared = if depth == 0 { mod_declaration(&code) } else { None };
@@ -30,19 +30,41 @@ pub(crate) fn mod_line_place(name: &str, parent_lines: &[&str]) -> Result<usize,
     Ok(last.unwrap_or_else(|| rust_insert_after(parent_lines)))
 }
 
-// Whether `line`, which rust_line_code cannot judge alone, opens a block comment it does not close: its last `/*`
-// comes after its last `*/`. A line that only closes one opened above (`a /* b */ c */`) opens none.
-fn opens_block_comment(line: &str) -> bool {
-    match (line.rfind("/*"), line.rfind("*/")) {
-        (Some(open), Some(close)) => open > close,
-        (open, _) => open.is_some(),
+fn module_line_code(mut line: &str, depth: &mut usize) -> Option<String> {
+    if *depth > 0 {
+        match block_comment_close(line.as_bytes(), *depth) {
+            Ok(end) => {
+                *depth = 0;
+                line = &line[end..];
+            }
+            Err(d) => {
+                *depth = d;
+                return None;
+            }
+        }
     }
+    let code = rust_line_code(line);
+    if code.is_none() {
+        *depth = open_comment_depth(line.as_bytes());
+    }
+    code
 }
 
-// The declared module's name, and whether it is a file module (`;`) rather than an inline block (`{`), when `code`
-// is a module declaration after its outer attributes and visibility.
+fn open_comment_depth(bytes: &[u8]) -> usize {
+    let mut at = 0;
+    while at < bytes.len() {
+        match lexeme_at(bytes, at, Language::Rust) {
+            Err(Unclosed::BlockComment(depth)) => return depth,
+            Ok(Some(Lexeme::Literal(end) | Lexeme::BlockComment(end))) => at = end,
+            Ok(None) if !bytes[at..].starts_with(b"*/") => at += 1,
+            _ => break,
+        }
+    }
+    0
+}
+
 fn mod_declaration(code: &str) -> Option<(&str, bool)> {
-    let rest = strip_visibility(strip_attributes(code)?);
+    let rest = strip_visibility(after_outer_attributes(code));
     let rest = rest.strip_prefix("mod")?;
     if !rest.starts_with(char::is_whitespace) {
         return None;
@@ -57,25 +79,6 @@ fn mod_declaration(code: &str) -> Option<(&str, bool)> {
     }
 }
 
-// `code` after its leading outer attributes (`#[...]`, brackets matched), trimmed; None when one is not closed.
-fn strip_attributes(code: &str) -> Option<&str> {
-    let mut rest = code.trim_start();
-    while rest.starts_with("#[") {
-        let mut depth = 0usize;
-        let close = rest.char_indices().find_map(|(at, c)| {
-            match c {
-                '[' => depth += 1,
-                ']' => depth -= 1,
-                _ => {}
-            }
-            (c == ']' && depth == 0).then_some(at)
-        })?;
-        rest = rest[close + 1..].trim_start();
-    }
-    Some(rest)
-}
-
-// `code` after a leading `pub` or `pub(...)`, trimmed; `code` itself when it has none.
 fn strip_visibility(code: &str) -> &str {
     let Some(rest) = code.strip_prefix("pub") else {
         return code;
