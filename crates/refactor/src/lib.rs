@@ -39,7 +39,7 @@ pub use file_places::FilePlaces;
 pub use file_rewrite::FileRewrite;
 pub use imports::{
     ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
-    TargetRefusal, import_edits, plan_target_file, python_import_edits, rust_import_edits,
+    TargetRefusal, import_edits, plan_target_file,
 };
 pub use inline::{
     CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
