@@ -1,7 +1,8 @@
 // codechi:test zit
 // tests for python_import_edits.rs
 
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, python_import_edits};
+use super::python_import_edits;
+use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
 const NEW: &str = "from pkg.new import receipt";
 const BACKSLASH: &str = "a backslash continuation";

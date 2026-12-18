@@ -1,5 +1,4 @@
 mod bind_args;
-mod block_comment_end;
 mod body_error;
 mod body_refusal;
 mod bound_names;

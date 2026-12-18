@@ -1,4 +1,4 @@
-use crate::identifier_byte::identifier_byte;
+use crate::matches_whole_name::matches_whole_name;
 use crate::{RemoveRefusal, RemovedSymbol};
 
 /// Removes lines `start_line..=end_line` of `content`, each with its own line ending (LF or CRLF), and keeps
@@ -27,7 +27,7 @@ pub fn remove_symbol_lines(
     let before: usize = lines[..start_line - 1].iter().map(|l| l.len()).sum();
     let removed: usize = lines[start_line - 1..end_line].iter().map(|l| l.len()).sum();
     let after = before + removed;
-    if !has_whole_identifier(&content[before..after], name.as_bytes()) {
+    if !has_whole_identifier(&content[before..after], name) {
         return Err(RemoveRefusal::NameNotInRange {
             name: name.to_string(),
             start_line,
@@ -43,13 +43,6 @@ pub fn remove_symbol_lines(
     })
 }
 
-fn has_whole_identifier(text: &[u8], name: &[u8]) -> bool {
-    if name.is_empty() || name.len() > text.len() {
-        return false;
-    }
-    (0..=text.len() - name.len()).any(|at| {
-        text[at..].starts_with(name)
-            && (at == 0 || !identifier_byte(text[at - 1]))
-            && text.get(at + name.len()).is_none_or(|b| !identifier_byte(*b))
-    })
+fn has_whole_identifier(text: &[u8], name: &str) -> bool {
+    !name.is_empty() && (0..text.len()).any(|at| matches_whole_name(text, at, at + name.len(), name))
 }

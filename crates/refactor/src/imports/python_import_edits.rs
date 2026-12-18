@@ -1,6 +1,5 @@
-// The Python import writer.
-
-use super::code_part::code_part;
+use crate::language::Language;
+use crate::line_comment_start::line_comment_start;
 use super::has_word::has_word;
 use super::import_text_at::import_text_at;
 use super::parse_python_from::parse_python_from;
@@ -13,23 +12,7 @@ use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
 const FUTURE: &str = "__future__";
 
-/// The Python import writer: the line edits that leave the file importing `item` from `new_module` and no longer
-/// from `old_module`; or a refusal, and then nothing is edited. `imports` is Ting's C2 answer for the file, never a
-/// stale one (the caller answers that as stale), and `file_lines` every line of the file, in order: each import's text
-/// is read from the file's own lines at its line, as import_text_at answers, so its indentation and trailing comment
-/// are the file's. Each import from `old_module` keeps its own binding, its alias else the item's name: when that name
-/// is already bound, by an unindented `from <new_module>` import of the item or an earlier import from `old_module`, it
-/// loses the item; else it is replaced in place by `from <new_module> import <item>` with its alias, or, when the item
-/// shares it with other names, loses the item and that line is added after the last unindented import. With no import
-/// from `old_module`, the line is added unless the item's name is already bound. Plain `import m` lines are never
-/// edited, but count as imports when a line is placed. An import touches the item when its C2 names or its code (its
-/// text before any `#` comment, as a whole word) name the item or a name an old import binds it to, or it is a glob
-/// from `old_module`. Refused: an import whose line in the file does not match C2; an import touching the item in a
-/// form it cannot rewrite safely (one it cannot read, a glob from `old_module`, a relative or `__future__` import, one
-/// inside a block, a backslash continuation or a moved name sharing a line of a multi-line import); any import, plain
-/// ones included, binding a name the item is bound by with an entry that is not the item itself; and, as UnsafeMove, a
-/// move from or to `__future__`.
-pub fn python_import_edits(
+pub(crate) fn python_import_edits(
     item: &str,
     old_module: &ModulePath,
     new_module: &ModulePath,
@@ -79,8 +62,6 @@ pub fn python_import_edits(
     Ok(edits)
 }
 
-/// A refusal for the first `from` import, in file order, that touches `words` or globs `old` in a form the writer
-/// will not rewrite; `read` holds each `from` import with what parse_python_from answered for it.
 fn refuse_touching(
     words: &[&str],
     old: &str,
@@ -88,8 +69,9 @@ fn refuse_touching(
     read: &[(&ImportLine, Result<PythonFrom, ImportRefusal>)],
 ) -> Result<(), ImportRefusal> {
     for (import, parsed) in read {
-        let code: Vec<&str> = import.text.split('\n').map(|line| code_part(line, "#")).collect();
-        let code = code.join("\n");
+        let code = import.text.split('\n')
+            .map(|line| &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())])
+            .collect::<Vec<_>>().join("\n");
         let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_word(&code, w));
         if by_name || parsed.as_ref().is_ok_and(|f| f.module == old && is_glob(f)) {
             check_touching(import, parsed, old, new)?;

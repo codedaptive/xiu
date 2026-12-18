@@ -1,16 +1,19 @@
-use super::block_comment_end::block_comment_end;
 use crate::language::Language;
-use crate::skip_literal::skip_literal;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::rust_line_code::rust_line_code;
 use super::body_error::BodyError;
 use super::word::word;
 
 const UNREADABLE: &str = "a definition whose body cannot be read";
 const EMPTY: &str = "an empty body";
 
-fn definition(mut source: &str) -> Result<&str, BodyError> {
+fn definition(mut source: &str, language: Language) -> Result<&str, BodyError> {
     for line in source.split_inclusive('\n') {
         let prefix = line.trim_start();
-        if prefix.starts_with('@') || prefix.starts_with("#[") {
+        if prefix.starts_with('@') || prefix.starts_with("#[")
+            || (language == Language::Rust && rust_line_code(prefix).is_some_and(|code| code.starts_with("#[")))
+        {
             return Err(BodyError::Decorated);
         }
         if !prefix.starts_with("///") {
@@ -22,7 +25,7 @@ fn definition(mut source: &str) -> Result<&str, BodyError> {
 }
 
 pub(super) fn source_statement(source: &str, language: Language) -> Result<bool, BodyError> {
-    classify(definition(source)?.trim(), language).map_err(BodyError::Unreadable)
+    classify(definition(source, language)?.trim(), language).map_err(BodyError::Unreadable)
 }
 
 fn classify(source: &str, language: Language) -> Result<bool, String> {
@@ -70,17 +73,13 @@ fn significant(token: &str, language: Language) -> bool {
 }
 
 fn token_end(source: &str, at: usize, language: Language) -> Result<usize, String> {
-    if let Some(end) = skip_literal(source.as_bytes(), at, language).map_err(|_| UNREADABLE)? {
-        return Ok(end);
+    if let Some(lexeme) = lexeme_at(source.as_bytes(), at, language).map_err(|_| UNREADABLE)? {
+        return match lexeme {
+            Lexeme::Literal(end) | Lexeme::LineComment(end) | Lexeme::BlockComment(end) => Ok(end),
+        };
     }
     let rest = &source[at..];
     match (language, rest.as_bytes()) {
-        (Language::Rust, [b'/', b'/', ..]) | (Language::Python, [b'#', ..]) => {
-            Ok(at + rest.find(['\r', '\n']).unwrap_or(rest.len()))
-        }
-        (Language::Rust, [b'/', b'*', ..]) => {
-            Ok(at + 2 + block_comment_end(&rest.as_bytes()[2..]).ok_or(UNREADABLE)?)
-        }
         (Language::Python, [b'\\', b'\n', ..]) => Ok(at + 2),
         (Language::Python, [b'\\', b'\r', b'\n', ..]) => Ok(at + 3),
         _ => Ok(at + word(rest).len().max(1)),

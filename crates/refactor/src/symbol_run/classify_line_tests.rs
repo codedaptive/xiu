@@ -10,6 +10,8 @@ fn classify_line_rows() {
         ("stars", "/*** note */", Some(Rust), Comment),
         ("doc", " /// note", Some(Rust), Run),
         ("attribute", " #[a(\"]\")] // tail", Some(Rust), Run),
+        ("nested brackets", "#[a([1, 2])] /* tail */", Some(Rust), Run),
+        ("unclosed outer bracket", "#[a[b]", Some(Rust), Code("#[a[b]".into())),
         ("two attributes", "#[a] #[b]", Some(Rust), Code("#[a] #[b]".into())),
         ("doc block", "/** d */", Some(Rust), BlockComment),
         ("rust open tail", "#[doc = \"a", Some(Rust), Unreadable),
