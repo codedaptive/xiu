@@ -2,6 +2,7 @@
 //! integration group, not the unit group.
 
 mod answer_tests;
+mod apply_batch_with_stop_tests;
 mod apply_batch_within_tests;
 mod apply_item_tests;
 mod assert_answer_tests;
