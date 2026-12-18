@@ -6,17 +6,20 @@ use std::path::Path;
 
 #[test]
 fn module_path_with_rows() {
-    let text = r#"{"file":"src/lib.rs","hash":"abc","language":"rust","module_path":"crate","crate":"fixture","parent":null,"indexState":[]}"#;
-    let rows = [(Ok(text.to_string()), true), (Err(TingError::NotAvailable), false)];
-    for (answer, available) in rows {
+    let rows = [
+        (Ok("reply".to_string()), Some("reply"), Ok("parsed reply".to_string())),
+        (Err(TingError::NotAvailable), None, Err(TingError::NotAvailable)),
+    ];
+    for (answer, input, expected) in rows {
         let runner = StandInRunner { answer, calls: Default::default() };
-        let result = module_path_with(&runner, Path::new("repo"), "src/lib.rs", "rust");
+        let mut received = None;
+        let result = module_path_with(&runner, Path::new("repo"), "src/lib.rs", "rust", |text| {
+            received = Some(text.to_string());
+            Ok(format!("parsed {text}"))
+        });
         let operands = ["src/lib.rs", "rust"].map(String::from);
         assert_eq!(runner.calls.into_inner(), [("repo".into(), "module-path".into(), operands.into(), None)]);
-        if available {
-            assert!(matches!(result, Ok(crate::ModulePathAnswer::Found(value)) if value.module_path.as_deref() == Some("crate")));
-        } else {
-            assert_eq!(result, Err(TingError::NotAvailable));
-        }
+        assert_eq!(received.as_deref(), input);
+        assert_eq!(result, expected);
     }
 }

@@ -6,17 +6,20 @@ use std::path::Path;
 
 #[test]
 fn symbols_in_with_rows() {
-    let text = r#"{"file":"src/lib.rs","hash":"abc","symbols":[]}"#;
-    let rows = [(Ok(text.to_string()), true), (Err(TingError::NotAvailable), false)];
-    for (answer, available) in rows {
+    let rows = [
+        (Ok("reply".to_string()), Some("reply"), Ok("parsed reply".to_string())),
+        (Err(TingError::NotAvailable), None, Err(TingError::NotAvailable)),
+    ];
+    for (answer, input, expected) in rows {
         let runner = StandInRunner { answer, calls: Default::default() };
-        let result = symbols_in_with(&runner, Path::new("repo"), "src/lib.rs");
+        let mut received = None;
+        let result = symbols_in_with(&runner, Path::new("repo"), "src/lib.rs", |text| {
+            received = Some(text.to_string());
+            Ok(format!("parsed {text}"))
+        });
         let operands = ["src/lib.rs"].map(String::from);
         assert_eq!(runner.calls.into_inner(), [("repo".into(), "symbols-in".into(), operands.into(), None)]);
-        if available {
-            assert!(matches!(result, Ok(crate::SymbolsInAnswer::Found(value)) if value.hash == "abc"));
-        } else {
-            assert_eq!(result, Err(TingError::NotAvailable));
-        }
+        assert_eq!(received.as_deref(), input);
+        assert_eq!(result, expected);
     }
 }

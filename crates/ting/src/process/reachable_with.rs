@@ -1,14 +1,12 @@
-use crate::lookup::Lookup;
-use crate::parse::parse_lookup;
 use crate::process::CctingRunner;
-use crate::reachable_answer::ReachableAnswer;
 use crate::ting_error::TingError;
 use std::path::Path;
 
-pub(crate) fn reachable_with(
+pub(crate) fn reachable_with<T>(
     runner: &dyn CctingRunner,
     repo: &Path,
     id_or_name: &str,
-) -> Result<Lookup<ReachableAnswer>, TingError> {
-    parse_lookup(&runner.run(repo, "reachable", &[id_or_name], None)?)
+    parse: impl FnOnce(&str) -> Result<T, TingError>,
+) -> Result<T, TingError> {
+    parse(&runner.run(repo, "reachable", &[id_or_name], None)?)
 }

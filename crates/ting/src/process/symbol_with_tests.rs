@@ -6,17 +6,20 @@ use std::path::Path;
 
 #[test]
 fn symbol_with_rows() {
-    let text = r#"{"id":"src/lib.rs::check","name":"check","kind":"function","file":"src/lib.rs","start_line":3,"end_line":5,"start_byte":20,"end_byte":61,"hash":"abc","source":"fn check() {}"}"#;
-    let rows = [(Ok(text.to_string()), true), (Err(TingError::NotAvailable), false)];
-    for (answer, available) in rows {
+    let rows = [
+        (Ok("reply".to_string()), Some("reply"), Ok("parsed reply".to_string())),
+        (Err(TingError::NotAvailable), None, Err(TingError::NotAvailable)),
+    ];
+    for (answer, input, expected) in rows {
         let runner = StandInRunner { answer, calls: Default::default() };
-        let result = symbol_with(&runner, Path::new("repo"), "check");
+        let mut received = None;
+        let result = symbol_with(&runner, Path::new("repo"), "check", |text| {
+            received = Some(text.to_string());
+            Ok(format!("parsed {text}"))
+        });
         let operands = ["check"].map(String::from);
         assert_eq!(runner.calls.into_inner(), [("repo".into(), "symbol".into(), operands.into(), None)]);
-        if available {
-            assert!(matches!(result, Ok(crate::SymbolAnswer::Found(value)) if value.source == "fn check() {}"));
-        } else {
-            assert_eq!(result, Err(TingError::NotAvailable));
-        }
+        assert_eq!(received.as_deref(), input);
+        assert_eq!(result, expected);
     }
 }

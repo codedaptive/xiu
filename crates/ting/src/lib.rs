@@ -87,6 +87,8 @@ pub use process::{TeardownReport, teardown_state_dir};
 #[cfg(test)]
 mod changed_answer_tests;
 #[cfg(test)]
+mod inline_check_answer_tests;
+#[cfg(test)]
 mod orphaned_by_answer_tests;
 #[cfg(test)]
 mod reachable_answer_tests;
