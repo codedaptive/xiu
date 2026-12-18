@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use ting::{CallSite, InlineCheckAnswer, SymbolPlace};
 
+type InlineInputs = (Vec<InlineFile>, Vec<String>, Vec<u8>);
+
 pub(super) fn read_inline_files(
     repo: &Path,
     walls: Option<&str>,
@@ -14,7 +16,7 @@ pub(super) fn read_inline_files(
     place: &SymbolPlace,
     answer: &InlineCheckAnswer,
     delete: bool,
-) -> Result<(Vec<InlineFile>, Vec<String>), Box<Answer>> {
+) -> Result<InlineInputs, Box<Answer>> {
     let mut targets: BTreeMap<&str, Vec<&CallSite>> = BTreeMap::new();
     for site in &answer.call_sites {
         targets.entry(&site.file).or_default().push(site);
@@ -28,9 +30,7 @@ pub(super) fn read_inline_files(
     }
     let mut expected: HashMap<_, _> = answer.files.iter().map(|f| (f.file.as_str(), f.hash.as_ref())).collect();
     expected.entry(&place.file).or_insert(Some(&place.hash));
-    let mut inputs = Vec::new();
-    let mut hashes = Vec::new();
-    for path in targets.keys().copied() {
+    let read_checked = |path: &str| {
         let stale = || inline_error(Outcome::Stale, format!("{path}: stale hash"));
         let hash = expected.get(path).copied().flatten().ok_or_else(stale)?;
         let content = files::read_current_at(repo, Path::new(path))
@@ -38,13 +38,23 @@ pub(super) fn read_inline_files(
         if files::hash_bytes(&content) != *hash {
             return Err(stale());
         }
+        Ok((content, hash))
+    };
+    let mut inputs = Vec::new();
+    let mut hashes = Vec::new();
+    for path in targets.keys().copied() {
+        let (content, hash) = read_checked(path)?;
         hashes.push(hash.clone());
         inputs.push(InlineFile { path: path.into(), content, calls: vec![] });
     }
+    let definition = match inputs.iter().find(|file| file.path == place.file) {
+        Some(file) => file.content.clone(),
+        None => read_checked(&place.file)?.0,
+    };
     for file in &mut inputs {
         for site in &targets[file.path.as_str()] {
             file.calls.push(call_place(&file.content, site)?);
         }
     }
-    Ok((inputs, hashes))
+    Ok((inputs, hashes, definition))
 }
