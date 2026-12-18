@@ -1,6 +1,6 @@
 // codechi:test zit
-//! done_record: a done record read; a malformed id, no record and a pending record refused with their reasons.
 
+use crate::disk::RealDisk;
 use crate::batch::done_record;
 use crate::record::BatchState;
 use super::scratch_dir::ScratchDir;
@@ -25,7 +25,7 @@ fn done_record_cases() {
             fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
             fs::write(dir.path().join(format!(".xiu/batches/{ID}.json")), text).unwrap();
         }
-        let found = done_record(dir.path(), id).map(|record| (record.batch_id, record.state)).map_err(|error| match error {
+        let found = done_record(&RealDisk, dir.path(), id).map(|record| (record.batch_id, record.state)).map_err(|error| match error {
             FilesError::Refused { reason, .. } => reason,
             other => format!("{other:?}"),
         });

@@ -1,6 +1,6 @@
 // codechi:test zit
-//! read_record: a record parsed, no file as None, bad JSON refused, a folder as a Disk read error.
 
+use crate::disk::RealDisk;
 use crate::record::{read_record, BatchRecord, BatchState};
 use super::scratch_dir::ScratchDir;
 use crate::FilesError;
@@ -24,7 +24,7 @@ fn read_record_cases() {
             Some(text) => fs::write(&path, text).unwrap(),
             None => {}
         }
-        let outcome = read_record(&path).map_err(|error| match error {
+        let outcome = read_record(&RealDisk, &path).map_err(|error| match error {
             FilesError::Refused { path: at, reason } if at == path => format!("refused {reason}"),
             FilesError::Disk { path: at, action, .. } if at == path => format!("disk {action}"),
             other => format!("{other:?}"),

@@ -1,5 +1,5 @@
 use super::{finished_record, BatchItem, BatchOutcome};
-use crate::disk::RealDisk;
+use crate::disk::Disk;
 use crate::read::classify;
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
@@ -15,6 +15,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 pub(crate) fn prepare_batch(
+    disk: &dyn Disk,
     root: &Path,
     fence: Fence<'_>,
     canonical: &[u8],
@@ -24,13 +25,13 @@ pub(crate) fn prepare_batch(
     for change in &changes {
         std::iter::once(&change.path).chain(&change.destination).try_for_each(|path| check_batch_path(path))?;
     }
-    changes.iter().try_for_each(|change| resolve_change(root, fence.walls, change))?;
+    changes.iter().try_for_each(|change| resolve_change(disk, root, fence.walls, change))?;
     let batch_id = hash_bytes(canonical);
-    if let Some(record) = finished_record(root, fence, &batch_id)? {
+    if let Some(record) = finished_record(disk, root, fence, &batch_id)? {
         return Ok((record, BatchOutcome { batch_id, files: changes, already_done: true }));
     }
     refuse_named_twice(&changes)?;
-    let files = changes.iter().map(|change| record_file(root, fence, change)).collect::<Result<_, _>>()?;
+    let files = changes.iter().map(|change| record_file(disk, root, fence, change)).collect::<Result<_, _>>()?;
     let record = BatchRecord { batch_id: batch_id.clone(), state: BatchState::Pending, files };
     Ok((record, BatchOutcome { batch_id, files: changes, already_done: false }))
 }
@@ -46,11 +47,11 @@ fn item_change(item: &BatchItem) -> FileChange {
     FileChange { op, path: path.clone(), destination, old_hash: old_hash.clone(), new_hash }
 }
 
-fn resolve_change(root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
+fn resolve_change(disk: &dyn Disk, root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
     let op = if change.op == RecordOp::Write { TargetOp::Write } else { TargetOp::Delete };
-    resolve_checked(&RealDisk, root, walls, &change.path, op)?;
+    resolve_checked(disk, root, walls, &change.path, op)?;
     change.destination.iter().try_for_each(|destination| {
-        resolve_checked(&RealDisk, root, walls, destination, TargetOp::Create).map(drop)
+        resolve_checked(disk, root, walls, destination, TargetOp::Create).map(drop)
     })
 }
 
@@ -82,17 +83,17 @@ fn check_old(change: &FileChange, old_bytes: Option<&[u8]>, link: Option<&Path>)
     Ok(())
 }
 
-fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
+fn record_file(disk: &dyn Disk, root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
     let write = change.op == RecordOp::Write;
-    let location = resolve_target(&RealDisk, root, fence.walls, &change.path, write)?;
-    if write && found_at(&RealDisk, &location).map_err(|source| disk_read(&change.path, source))? == Some(true) {
+    let location = resolve_target(disk, root, fence.walls, &change.path, write)?;
+    if write && found_at(disk, &location).map_err(|source| disk_read(&change.path, source))? == Some(true) {
         return Err(FilesError::refused(&change.path, "is a folder"));
     }
-    let (old_bytes, link) = read_old(&location, &change.path, change.op)?;
+    let (old_bytes, link) = read_old(disk, &location, &change.path, change.op)?;
     check_old(change, old_bytes.as_deref(), link.as_deref())?;
     if let Some(destination) = &change.destination {
         let that_location = root.join(destination);
-        if let Some(folder) = found_at(&RealDisk, &that_location).map_err(|source| disk_read(destination, source))? {
+        if let Some(folder) = found_at(disk, &that_location).map_err(|source| disk_read(destination, source))? {
             return Err(FilesError::Exists { path: destination.clone(), folder });
         }
     }
@@ -107,12 +108,17 @@ fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<Rec
     })
 }
 
-fn read_old(location: &Path, named: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
-    let is_link = is_link(&RealDisk, location);
+fn read_old(
+    disk: &dyn Disk,
+    location: &Path,
+    named: &Path,
+    op: RecordOp,
+) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
+    let is_link = is_link(disk, location);
     if op == RecordOp::Write || !is_link {
-        return Ok((classify(named, std::fs::read(location))?, None));
+        return Ok((classify(named, disk.read(location))?, None));
     }
-    let text = std::fs::read_link(location).map_err(|source| disk_read(named, source))?;
+    let text = disk.read_link(location).map_err(|source| disk_read(named, source))?;
     Ok((None, Some(text)))
 }
 
