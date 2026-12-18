@@ -317,3 +317,52 @@ fn apply_batch_within_path_cases() {
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
+
+#[test]
+fn batch_hash_boundaries() {
+    let move_item = |old_hash| BatchItem::Move { path: "gone".into(), destination: "dest".into(), old_hash };
+    let write = |path: &str, old_hash| BatchItem::Write { path: path.into(), old_hash, bytes: b"new".to_vec() };
+    for (name, item, expected, found) in [
+        ("move missing", move_item(None), None, None),
+        ("move stale", move_item(Some(OLD.into())), Some(OLD), None),
+        ("delete stale", BatchItem::Delete { path: "gone".into(), old_hash: Some(OLD.into()) }, Some(OLD), None),
+        ("write stale", write("gone", Some(OLD.into())), Some(OLD), None),
+        ("create occupied", write("here", None), None, Some(OLD)),
+    ] {
+        let dir = ScratchDir::new();
+        let root = dir.path();
+        fs::write(root.join("here"), b"old\n").unwrap();
+        for call in [plan_batch_within, apply_batch_within] {
+            match call(root, None, b"batch", std::slice::from_ref(&item)) {
+                Err(FilesError::Missing { path }) if expected.is_none() && found.is_none() => {
+                    assert_eq!(path, PathBuf::from("gone"), "{name}");
+                }
+                Err(FilesError::Stale { path, expected: want, found: got }) if expected != found => {
+                    assert_eq!(path, PathBuf::from(if found.is_some() { "here" } else { "gone" }), "{name}");
+                    assert_eq!((want.as_deref(), got.as_deref()), (expected, found), "{name}");
+                }
+                other => panic!("{name}: {other:?}"),
+            }
+            assert_eq!(fs::read(root.join("here")).unwrap(), b"old\n", "{name}");
+            assert_eq!(fs::read_dir(root).unwrap().count(), 1, "{name}");
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn batch_read_failure_names_link() {
+    let dir = ScratchDir::new();
+    let root = dir.path();
+    let target = root.join("target");
+    fs::write(&target, b"old\n").unwrap();
+    symlink("target", root.join("link")).unwrap();
+    fs::set_permissions(&target, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read(&target).is_ok() {
+        return;
+    }
+    let item = BatchItem::Write { path: "link".into(), old_hash: Some(OLD.into()), bytes: vec![] };
+    let result = apply_batch_within(root, None, b"batch", &[item]);
+    assert!(matches!(result, Err(FilesError::Disk { path, action: "read", .. }) if path == std::path::Path::new("link")));
+    assert!(!root.join(".xiu").exists());
+}

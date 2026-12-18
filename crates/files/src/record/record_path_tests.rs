@@ -1,5 +1,4 @@
 // codechi:test zut
-//! record_path: a 64-lowercase-hex id names `.xiu/batches/<id>.json`; any other id is refused.
 
 use super::record_path;
 use crate::FilesError;
@@ -12,6 +11,8 @@ fn record_path_cases() {
         ("well formed", good.clone(), Ok(format!("/r/.xiu/batches/{good}.json"))),
         ("uppercase", good.to_uppercase(), Err(format!("/r/.xiu/batches/{}.json", good.to_uppercase()))),
         ("too short", good[..63].to_string(), Err(format!("/r/.xiu/batches/{}.json", &good[..63]))),
+        ("too long", format!("{good}0"), Err(format!("/r/.xiu/batches/{good}0.json"))),
+        ("non-hex", "g".repeat(64), Err(format!("/r/.xiu/batches/{}.json", "g".repeat(64)))),
         ("path trick", "../x".to_string(), Err("/r/.xiu/batches/../x.json".to_string())),
         ("empty", String::new(), Err("/r/.xiu/batches/.json".to_string())),
     ];

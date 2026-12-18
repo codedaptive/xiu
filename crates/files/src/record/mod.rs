@@ -29,8 +29,6 @@ mod from_hex_tests;
 #[cfg(test)]
 mod record_file_tests;
 #[cfg(test)]
-mod record_op_tests;
-#[cfg(test)]
 mod record_path_tests;
 #[cfg(test)]
 mod record_sides_tests;

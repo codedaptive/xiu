@@ -39,8 +39,6 @@ mod undo_batch_within;
 mod undo_pending;
 mod write_record;
 #[cfg(test)]
-mod file_changes_tests;
-#[cfg(test)]
 mod kept_new_tests;
 #[cfg(test)]
 mod kept_op_tests;

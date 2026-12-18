@@ -23,4 +23,10 @@ fn plan_undo_within_cases() {
     fs::write(dir.path().join("a.txt"), "old\n").unwrap();
     let expected = BatchOutcome { batch_id: ID.to_string(), files: vec![], already_done: true };
     assert_eq!(plan_undo_within(dir.path(), None, ID).unwrap(), expected);
+    fs::write(dir.path().join("a.txt"), b"other").unwrap();
+    assert!(matches!(plan_undo_within(dir.path(), None, ID),
+        Err(crate::FilesError::Stale { path, .. }) if path == std::path::Path::new("a.txt")));
+    assert!(matches!(plan_undo_within(dir.path(), Some("inside"), ID),
+        Err(crate::FilesError::Refused { path, .. }) if path == std::path::Path::new("a.txt")));
+    assert_eq!(fs::read(dir.path().join("a.txt")).unwrap(), b"other");
 }
