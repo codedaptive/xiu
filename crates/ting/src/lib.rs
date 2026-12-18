@@ -1,14 +1,6 @@
-mod answers;
-mod answers_with;
+mod client;
 mod call_site;
-mod candidate_names;
-mod candidates;
-mod ccting_args;
-mod ccting_command;
-mod ccting_runner;
-mod changed;
 mod changed_answer;
-mod check_index_root;
 mod completeness;
 mod completeness_reason;
 mod file_hash;
@@ -16,82 +8,38 @@ mod file_imports;
 mod file_module_path;
 mod file_symbol;
 mod file_symbols;
-mod find_on_path;
 mod found_symbol;
-mod host;
 mod import_line;
-mod imports;
 mod imports_answer;
-mod inline_check;
 mod inline_check_answer;
 mod inline_check_lookup;
 mod inline_param;
 mod inline_verdict;
-mod inline_verdict_try_from;
-mod listed_commands;
-mod lists_part;
-mod live_host;
-mod live_runner;
-mod live_spawner;
-mod live_ting;
-mod locate_ccting;
 mod lookup;
-mod module_path;
 mod module_path_answer;
-mod not_found_or_candidates;
 mod orphan;
-mod orphaned_by;
 mod orphaned_by_answer;
-mod parse_answer;
-mod parse_check;
+mod parse;
 mod parse_check_answer;
-mod parse_imports;
-mod parse_inline_check;
-mod parse_lookup;
-mod parse_module_path;
-mod parse_parse_check;
-mod parse_symbol;
-mod parse_symbols_in;
-mod part;
-mod part_commands;
 mod place_kind;
-mod probe_args;
-mod raw_verdict;
+mod process;
 mod reach_kind;
-mod reachable;
 mod reachable_answer;
 mod reached_by;
-mod read_help;
-mod read_output;
 mod reason_kind;
-mod reason_kind_from_string;
 mod reference_place;
-mod references;
 mod references_answer;
 mod refusal_reason;
-mod refusal_reason_from;
 mod refused_path;
-mod run_ccting;
-mod spawn_output;
-mod spawner;
 mod stale_hash;
-mod symbol;
 mod symbol_answer;
 mod symbol_place;
-mod symbols_in;
 mod symbols_in_answer;
 mod syntax_error;
-#[cfg(feature = "test-support")]
-mod test_support;
-mod ting;
 mod ting_error;
 mod ting_error_display;
-mod typed_calls_with;
-mod wait_error;
 
-pub use answers::answers;
 pub use call_site::CallSite;
-pub use changed::changed;
 pub use changed_answer::ChangedAnswer;
 pub use completeness::Completeness;
 pub use completeness_reason::CompletenessReason;
@@ -102,46 +50,47 @@ pub use file_symbol::FileSymbol;
 pub use file_symbols::FileSymbols;
 pub use found_symbol::FoundSymbol;
 pub use import_line::ImportLine;
-pub use imports::imports;
 pub use imports_answer::ImportsAnswer;
-pub use inline_check::inline_check;
 pub use inline_check_answer::InlineCheckAnswer;
 pub use inline_check_lookup::InlineCheckLookup;
 pub use inline_param::InlineParam;
 pub use inline_verdict::InlineVerdict;
-pub use live_ting::LiveTing;
 pub use lookup::Lookup;
-pub use module_path::module_path;
 pub use module_path_answer::ModulePathAnswer;
 pub use orphan::Orphan;
-pub use orphaned_by::orphaned_by;
 pub use orphaned_by_answer::OrphanedByAnswer;
-pub use parse_check::parse_check;
 pub use parse_check_answer::ParseCheckAnswer;
-pub use part::Part;
 pub use place_kind::PlaceKind;
 pub use reach_kind::ReachKind;
-pub use reachable::reachable;
 pub use reachable_answer::ReachableAnswer;
 pub use reached_by::ReachedBy;
 pub use reason_kind::ReasonKind;
 pub use reference_place::ReferencePlace;
-pub use references::references;
 pub use references_answer::ReferencesAnswer;
 pub use refusal_reason::RefusalReason;
 pub use refused_path::RefusedPath;
-pub use symbol::symbol;
 pub use symbol_answer::SymbolAnswer;
 pub use symbol_place::SymbolPlace;
-pub use symbols_in::symbols_in;
 pub use symbols_in_answer::SymbolsInAnswer;
 pub use syntax_error::SyntaxError;
-#[cfg(all(test, feature = "test-support"))]
-use test_support::teardown_with;
-#[cfg(feature = "test-support")]
-pub use test_support::{CONTRACT_REPO, FakeTing, TeardownReport, teardown_state_dir, ting_contract};
-pub use ting::Ting;
 pub use ting_error::TingError;
+pub use client::{LiveTing, Part, Ting, answers};
+#[cfg(feature = "test-support")]
+pub use client::{CONTRACT_REPO, FakeTing, ting_contract};
+pub use process::{
+    changed, imports, inline_check, module_path, orphaned_by, parse_check, reachable, references,
+    symbol, symbols_in,
+};
+#[cfg(feature = "test-support")]
+pub use process::{TeardownReport, teardown_state_dir};
 
 #[cfg(test)]
-mod test_mods;
+mod changed_answer_tests;
+#[cfg(test)]
+mod orphaned_by_answer_tests;
+#[cfg(test)]
+mod reachable_answer_tests;
+#[cfg(test)]
+mod references_answer_tests;
+#[cfg(test)]
+mod ting_error_display_tests;
