@@ -1,4 +1,5 @@
 mod after_outer_attributes;
+mod attribute_close;
 mod block_comment_close;
 mod delete;
 mod file_places;
@@ -7,6 +8,9 @@ mod identifier_byte;
 mod imports;
 mod inline;
 mod language;
+mod lexeme;
+mod lexeme_at;
+mod line_comment_start;
 mod line_of;
 mod matches_whole_name;
 mod order_places;
@@ -21,6 +25,7 @@ mod removed_symbol;
 mod rename_test_name;
 mod rewrite_file;
 mod rewrite_plan;
+mod rust_line_code;
 mod skip_literal;
 mod symbol_line_range;
 mod symbol_lines;
@@ -29,6 +34,7 @@ mod symbol_lines_refusal_display;
 mod symbol_lines_refusal_line;
 mod symbol_lines_refusal_reason;
 mod symbol_run;
+mod unclosed;
 
 pub use after_outer_attributes::after_outer_attributes;
 pub use delete::{
@@ -61,9 +67,17 @@ pub use symbol_lines_refusal::SymbolLinesRefusal;
 #[cfg(test)]
 mod after_outer_attributes_tests;
 #[cfg(test)]
+mod attribute_close_tests;
+#[cfg(test)]
 mod block_comment_close_tests;
 #[cfg(test)]
 mod identifier_byte_tests;
+#[cfg(test)]
+mod lexeme_tests;
+#[cfg(test)]
+mod lexeme_at_tests;
+#[cfg(test)]
+mod line_comment_start_tests;
 #[cfg(test)]
 mod line_of_tests;
 #[cfg(test)]
@@ -81,6 +95,8 @@ mod rewrite_file_tests;
 #[cfg(test)]
 mod rewrite_plan_tests;
 #[cfg(test)]
+mod rust_line_code_tests;
+#[cfg(test)]
 mod skip_literal_tests;
 #[cfg(test)]
 mod symbol_lines_refusal_display_tests;
@@ -90,3 +106,5 @@ mod symbol_lines_refusal_line_tests;
 mod symbol_lines_refusal_reason_tests;
 #[cfg(test)]
 mod symbol_lines_tests;
+#[cfg(test)]
+mod unclosed_tests;
