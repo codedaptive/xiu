@@ -33,6 +33,7 @@ mod lists_part;
 mod live_host;
 mod live_runner;
 mod live_spawner;
+mod live_ting;
 mod locate_ccting;
 mod lookup;
 mod module_path;
@@ -82,6 +83,7 @@ mod symbols_in_answer;
 mod syntax_error;
 #[cfg(feature = "test-support")]
 mod test_support;
+mod ting;
 mod ting_error;
 mod ting_error_display;
 mod typed_calls_with;
@@ -107,6 +109,7 @@ pub use inline_check_answer::InlineCheckAnswer;
 pub use inline_check_lookup::InlineCheckLookup;
 pub use inline_param::InlineParam;
 pub use inline_verdict::InlineVerdict;
+pub use live_ting::LiveTing;
 pub use lookup::Lookup;
 pub use module_path::module_path;
 pub use module_path_answer::ModulePathAnswer;
@@ -136,7 +139,8 @@ pub use syntax_error::SyntaxError;
 #[cfg(all(test, feature = "test-support"))]
 use test_support::teardown_with;
 #[cfg(feature = "test-support")]
-pub use test_support::{TeardownReport, teardown_state_dir};
+pub use test_support::{CONTRACT_REPO, FakeTing, TeardownReport, teardown_state_dir, ting_contract};
+pub use ting::Ting;
 pub use ting_error::TingError;
 
 #[cfg(test)]

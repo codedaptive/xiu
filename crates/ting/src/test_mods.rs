@@ -47,6 +47,9 @@ mod refusal_reason_from_tests;
 #[cfg(feature = "test-support")]
 #[path = "teardown_with_tests.rs"]
 mod teardown_with_tests;
+#[cfg(feature = "test-support")]
+#[path = "ting_contract_tests.rs"]
+mod ting_contract_tests;
 #[path = "ting_error_display_tests.rs"]
 mod ting_error_display_tests;
 #[path = "wait_error_tests.rs"]

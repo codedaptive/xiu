@@ -73,6 +73,7 @@ impl Drop for Repo {
     }
 }
 
+#[allow(dead_code, reason = "the shared contract does not check disk hashes")]
 pub fn assert_hash(hash: Option<&str>) {
     let hash = hash.expect("missing disk hash");
     assert!(hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)), "invalid hash: {hash}");
