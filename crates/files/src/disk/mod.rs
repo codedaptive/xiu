@@ -7,6 +7,10 @@ mod entry_kind;
 #[cfg(test)]
 mod memory_disk;
 #[cfg(test)]
+mod memory_disk_node;
+#[cfg(test)]
+mod memory_disk_ops;
+#[cfg(test)]
 mod memory_disk_tests;
 mod real_disk;
 

@@ -1,0 +1,116 @@
+use super::memory_disk_node::MemoryDiskNode as Node;
+use super::{Disk, DiskEntry, EntryKind, MemoryDisk};
+use std::ffi::OsString;
+use std::io::{self, ErrorKind};
+use std::path::{Path, PathBuf};
+
+impl Disk for MemoryDisk {
+    fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        match &*self.node(&self.resolve(path)?)? {
+            Node::File { bytes, .. } => Ok(bytes.clone()),
+            _ => Err(ErrorKind::IsADirectory.into()),
+        }
+    }
+
+    fn read_link(&self, path: &Path) -> io::Result<PathBuf> {
+        match &*self.node(&self.location(path)?)? {
+            Node::Symlink { text } => Ok(text.clone()),
+            _ => Err(ErrorKind::InvalidInput.into()),
+        }
+    }
+
+    fn symlink_metadata(&self, path: &Path) -> io::Result<DiskEntry> {
+        Ok(self.node(&self.location(path)?)?.entry())
+    }
+
+    fn metadata(&self, path: &Path) -> io::Result<DiskEntry> {
+        Ok(self.node(&self.resolve(path)?)?.entry())
+    }
+
+    fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
+        self.resolve(path)
+    }
+
+    fn read_dir(&self, path: &Path) -> io::Result<Vec<OsString>> {
+        let folder = self.resolve(path)?;
+        if self.node(&folder)?.entry().kind != EntryKind::Dir {
+            return Err(ErrorKind::NotADirectory.into());
+        }
+        Ok(self.nodes.borrow().keys()
+            .filter(|key| key.parent() == Some(&folder))
+            .filter_map(|key| key.file_name().map(OsString::from))
+            .collect())
+    }
+
+    fn create_dir(&self, path: &Path) -> io::Result<()> {
+        self.insert(path, Node::Dir { mode: 0o755 })
+    }
+
+    fn create_dir_all(&self, path: &Path) -> io::Result<()> {
+        let mut prefix = PathBuf::new();
+        for part in path.components() {
+            prefix.push(part);
+            if let Err(error) = self.create_dir(&prefix) {
+                if error.kind() != ErrorKind::AlreadyExists || self.metadata(&prefix)?.kind != EntryKind::Dir {
+                    return Err(error);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn remove_dir(&self, path: &Path) -> io::Result<()> {
+        let folder = self.location(path)?;
+        if self.node(&folder)?.entry().kind != EntryKind::Dir {
+            return Err(ErrorKind::NotADirectory.into());
+        }
+        let mut nodes = self.nodes.borrow_mut();
+        if nodes.keys().any(|key| key.parent() == Some(&folder)) {
+            return Err(ErrorKind::DirectoryNotEmpty.into());
+        }
+        nodes.remove(&folder);
+        Ok(())
+    }
+
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        let location = self.location(path)?;
+        if self.node(&location)?.entry().kind == EntryKind::Dir {
+            return Err(ErrorKind::IsADirectory.into());
+        }
+        self.nodes.borrow_mut().remove(&location);
+        Ok(())
+    }
+
+    fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
+        let source = self.location(from)?;
+        let destination = self.location(to)?;
+        let mut nodes = self.nodes.borrow_mut();
+        let node = nodes.remove(&source).ok_or(ErrorKind::NotFound)?;
+        nodes.insert(destination, node);
+        Ok(())
+    }
+
+    fn hard_link(&self, original: &Path, link: &Path) -> io::Result<()> {
+        let node = self.node(&self.location(original)?)?.clone();
+        self.insert(link, node)
+    }
+
+    fn symlink(&self, text: &Path, link: &Path) -> io::Result<()> {
+        self.insert(link, Node::Symlink { text: text.to_owned() })
+    }
+
+    fn set_mode(&self, path: &Path, mode: u32) -> io::Result<()> {
+        let location = self.resolve(path)?;
+        match self.nodes.borrow_mut().get_mut(&location) {
+            Some(Node::File { mode: bits, .. } | Node::Dir { mode: bits }) => {
+                *bits = mode & 0o7777;
+                Ok(())
+            }
+            _ => Err(ErrorKind::NotFound.into()),
+        }
+    }
+
+    fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.insert(path, Node::File { bytes: bytes.to_vec(), mode: 0o644 })
+    }
+}
