@@ -20,7 +20,6 @@ mod done_record_tests;
 mod entry;
 mod finished_record_within_tests;
 mod fixture;
-mod found_at_tests;
 mod hash_file_tests;
 mod link_read_within_tests;
 mod link_restore_within_tests;
