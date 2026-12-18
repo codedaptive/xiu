@@ -1,6 +1,5 @@
-// The Python import writer.
-
-use super::code_part::code_part;
+use crate::language::Language;
+use crate::line_comment_start::line_comment_start;
 use super::has_word::has_word;
 use super::import_text_at::import_text_at;
 use super::parse_python_from::parse_python_from;
@@ -63,8 +62,6 @@ pub(crate) fn python_import_edits(
     Ok(edits)
 }
 
-/// A refusal for the first `from` import, in file order, that touches `words` or globs `old` in a form the writer
-/// will not rewrite; `read` holds each `from` import with what parse_python_from answered for it.
 fn refuse_touching(
     words: &[&str],
     old: &str,
@@ -72,8 +69,9 @@ fn refuse_touching(
     read: &[(&ImportLine, Result<PythonFrom, ImportRefusal>)],
 ) -> Result<(), ImportRefusal> {
     for (import, parsed) in read {
-        let code: Vec<&str> = import.text.split('\n').map(|line| code_part(line, "#")).collect();
-        let code = code.join("\n");
+        let code = import.text.split('\n')
+            .map(|line| &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())])
+            .collect::<Vec<_>>().join("\n");
         let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_word(&code, w));
         if by_name || parsed.as_ref().is_ok_and(|f| f.module == old && is_glob(f)) {
             check_touching(import, parsed, old, new)?;
