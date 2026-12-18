@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::disk::{disk_contract::run_contract, Disk, RealDisk};
 
 #[test]
