@@ -13,7 +13,7 @@ fn closes_unopened_rows() {
         ("raw opener", "'(')", None, Some(false)),
         ("brace", "}", Some(Rust), Some(false)),
         ("literal", "\"open)", Some(Rust), None),
-        ("string tail", "two\";", Some(Rust), Some(false)),
+        ("string tail", "two\";", Some(Rust), None),
         ("mismatch", "(]", None, Some(true)),
     ] {
         assert_eq!(closes_unopened(code, lang), want, "{case}");

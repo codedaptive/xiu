@@ -32,6 +32,9 @@ fn rust_kind(line: &str) -> LineKind {
     if code.is_empty() {
         return LineKind::Comment;
     }
+    if closes_unopened(&code, Some(Language::Rust)).is_none() {
+        return LineKind::Unreadable;
+    }
     if let Some(body) = code.strip_prefix("#[") {
         if body.ends_with(']') && closes_unopened(body, Some(Language::Rust)) == Some(true) {
             return LineKind::Run;

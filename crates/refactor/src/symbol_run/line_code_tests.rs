@@ -9,6 +9,7 @@ fn line_code_rows() {
         ("quoted hash", " @a('#') # note", Some(Python), Some("@a('#')")),
         ("triple quote", "\"\"\"open", Some(Python), None),
         ("rust tail", " #[a] // note", Some(Rust), Some("#[a]")),
+        ("rust open tail", "b\"] // note", Some(Rust), Some("b\"] // note")),
         ("other raw", "  x // note ", None, Some("x // note")),
     ] {
         assert_eq!(line_code(line, lang).as_deref(), want, "{case}");

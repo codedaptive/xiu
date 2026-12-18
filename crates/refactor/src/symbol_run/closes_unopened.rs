@@ -3,9 +3,6 @@ use crate::skip_literal::skip_literal;
 
 pub(crate) fn closes_unopened(code: &str, language: Option<Language>) -> Option<bool> {
     let bytes = code.as_bytes();
-    if !matches!(bytes.last(), Some(b')' | b']')) {
-        return Some(false);
-    }
     let mut stack = Vec::new();
     let mut at = 0;
     while at < bytes.len() {
