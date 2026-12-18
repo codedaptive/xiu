@@ -484,7 +484,11 @@ create the file (`write` with base_hash `absent`), and the parse check's note wh
 is the file's character count before the change (UTF-8, each invalid sequence counted as one character), 0 when it did
 not exist. It is the tokens-saved baseline.
 
-`FileRefusal` explains why a plan wrote nothing: `outcome` is `Refused` (exit 1) or `Stale` (exit 4), and `reason` is the one-sentence reason.
+`FileRefusal` explains why a plan wrote nothing: `outcome` is `Refused` (exit 1) or `Stale` (exit 4), and `reason` is the one-sentence reason. `FileRefusal::new(outcome, reason)` keeps both arguments; its `Default` has outcome `Refused` and an empty reason.
+
+`EditSymbolRefusal::answer(outcome, reason, candidates)` makes an `Answer` with those values. Converting a `FileRefusal` into an `EditSymbolRefusal` preserves its outcome and reason and gives it an empty candidate list.
+
+`RefusalCause` is a public enum with variants `OldTextNotFound`, `OldTextEmpty`, `OldTextAmbiguous`, `OldSourceNotFound`, `SymbolNotFound`, `SymbolAmbiguous`, `IndexBehind`, `SpanStale`, `StaleHash`, `FileExists`, `FileMissing`, `NotUtf8`, `ParseError`, `OtherFolderIndex`, `TingUnavailable` and `PathRefused`. It implements `Debug`, `Clone`, `Copy`, `PartialEq` and `Eq`. Refusal values do not yet carry a cause.
 
 `apply_within` writes the whole plan under the caller's root and walls, then tells Ting (line 99).
 For write and create checks see [Zone promises: files](#zone-promises-files). Even a create gives `Refused`
