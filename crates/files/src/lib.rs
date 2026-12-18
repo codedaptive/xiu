@@ -1,6 +1,8 @@
 //! The hash, reading a file's current bytes, atomic writes, line endings, file errors, the zone-walls check, and the batch record behind batches, recovery and undo.
 
 mod batch;
+#[allow(dead_code, unused_imports)]
+mod disk;
 mod eol;
 mod error;
 mod hash;
