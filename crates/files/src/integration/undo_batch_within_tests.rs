@@ -109,3 +109,28 @@ fn undo_batch_within_refuses_done_record_behind_xiu_link() {
     assert_eq!(fs::read_dir(outside.path().join("batches")).unwrap().count(), 1);
     assert_eq!(fs::read_to_string(record_file).unwrap(), record);
 }
+
+#[cfg(not(unix))]
+#[test]
+fn undo_refuses_link_restoration() {
+    let dir = ScratchDir::new();
+    let root = dir.path();
+    let record = root.join(format!(".xiu/batches/{ID}.json"));
+    fs::create_dir_all(root.join(".xiu/batches")).unwrap();
+    fs::write(root.join("first"), b"new\n").unwrap();
+    let json = serde_json::json!({"batch_id":ID, "state":"done", "files":[
+        {"op":"write", "path":"first", "destination":null, "old_content":"6f6c640a", "old_hash":OLD, "new_hash":NEW},
+        {"op":"delete", "path":"link", "destination":null, "old_content":null,
+         "old_hash":crate::link_hash(std::path::Path::new("target")), "new_hash":null, "link":"target"}
+    ]});
+    let saved = serde_json::to_vec(&json).unwrap();
+    fs::write(&record, &saved).unwrap();
+    let calls = [crate::plan_undo_within, undo_batch_within];
+    for (name, call) in ["plan", "undo"].into_iter().zip(calls) {
+        let result = call(root, None, ID);
+        assert!(matches!(result, Err(FilesError::Refused { path, .. }) if path == std::path::Path::new("link")), "{name}");
+        assert_eq!(fs::read(root.join("first")).unwrap(), b"new\n", "{name}");
+        assert_eq!(fs::symlink_metadata(root.join("link")).unwrap_err().kind(), std::io::ErrorKind::NotFound, "{name}");
+        assert_eq!(fs::read(&record).unwrap(), saved, "{name}");
+    }
+}

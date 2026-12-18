@@ -354,15 +354,37 @@ fn batch_hash_boundaries() {
 fn batch_read_failure_names_link() {
     let dir = ScratchDir::new();
     let root = dir.path();
-    let target = root.join("target");
-    fs::write(&target, b"old\n").unwrap();
-    symlink("target", root.join("link")).unwrap();
-    fs::set_permissions(&target, fs::Permissions::from_mode(0o000)).unwrap();
-    if fs::read(&target).is_ok() {
-        return;
-    }
+    let _socket = std::os::unix::net::UnixDatagram::bind(root.join("t")).unwrap();
+    symlink("t", root.join("link")).unwrap();
     let item = BatchItem::Write { path: "link".into(), old_hash: Some(OLD.into()), bytes: vec![] };
     let result = apply_batch_within(root, None, b"batch", &[item]);
     assert!(matches!(result, Err(FilesError::Disk { path, action: "read", .. }) if path == std::path::Path::new("link")));
     assert!(!root.join(".xiu").exists());
+}
+
+#[cfg(windows)]
+#[test]
+fn batch_refuses_link_removal() {
+    let dir = ScratchDir::new();
+    let root = dir.path();
+    fs::write(root.join("target"), b"old\n").unwrap();
+    std::os::windows::fs::symlink_file("target", root.join("link")).unwrap();
+    let old_hash = Some(crate::link_hash(std::path::Path::new("target")));
+    let delete = BatchItem::Delete { path: "link".into(), old_hash: old_hash.clone() };
+    let moved = BatchItem::Move { path: "link".into(), destination: "dest".into(), old_hash };
+    type Call = fn(&std::path::Path, Option<&str>, &[u8], &[BatchItem]) -> Result<crate::BatchOutcome, FilesError>;
+    let cases: [(&str, Call, &BatchItem); 4] = [
+        ("plan delete", plan_batch_within, &delete),
+        ("apply delete", apply_batch_within, &delete),
+        ("plan move", plan_batch_within, &moved),
+        ("apply move", apply_batch_within, &moved),
+    ];
+    for (name, call, item) in cases {
+        let items = [BatchItem::Write { path: "first".into(), old_hash: None, bytes: vec![1] }, item.clone()];
+        let result = call(root, None, b"batch", &items);
+        assert!(matches!(result, Err(FilesError::Refused { path, .. }) if path == std::path::Path::new("link")), "{name}");
+        assert_eq!(fs::read_link(root.join("link")).unwrap(), PathBuf::from("target"), "{name}");
+        assert_eq!(fs::read(root.join("target")).unwrap(), b"old\n", "{name}");
+        assert_eq!(fs::read_dir(root).unwrap().count(), 2, "{name}");
+    }
 }

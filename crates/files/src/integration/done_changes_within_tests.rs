@@ -14,6 +14,7 @@ fn done_changes_within_refused_cases() {
         ("outside walls", "outside/a.txt"),
         #[cfg(unix)]
         ("outward folder link", "inside/escape/a.txt"),
+        #[cfg(unix)]
         ("dangling link", "inside/dangling"),
     ] {
         if std::panic::catch_unwind(|| {
@@ -26,6 +27,7 @@ fn done_changes_within_refused_cases() {
             fs::write(outside.path().join("a.txt"), b"new\n").unwrap();
             #[cfg(unix)]
             std::os::unix::fs::symlink(outside.path(), root.join("inside/escape")).unwrap();
+            #[cfg(unix)]
             std::os::unix::fs::symlink("missing", root.join("inside/dangling")).unwrap();
             let id = "4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae";
             let record = format!(r#"{{"batch_id":"{id}","state":"done","files":[{{"op":"write","path":"inside/missing.txt","destination":null,"old_content":null,"old_hash":null,"new_hash":"{NEW}"}},{{"op":"write","path":"{path}","destination":null,"old_content":null,"old_hash":null,"new_hash":"{NEW}"}}]}}"#);
