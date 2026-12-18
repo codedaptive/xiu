@@ -1,8 +1,9 @@
 // codechi:test zit
-use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use ting::{changed, parse_check, symbol, symbols_in, ParseCheckAnswer, SymbolAnswer, SymbolsInAnswer, TingError};
 
+#[path = "support/init_repo.rs"]
+mod init_repo;
 #[path = "support/remove_repo.rs"]
 mod remove_repo;
 #[path = "support/scratch_state.rs"]
@@ -39,16 +40,7 @@ fn part_a_real_ccting() {
         ).map_err(|e| e.to_string())?;
         std::fs::write(repo.join("src/other.rs"), "pub fn repeated() {}\n")
             .map_err(|e| e.to_string())?;
-        let git = Command::new("git").arg("init").arg("-q").arg(&repo)
-            .output().map_err(|e| format!("could not run git: {e}"))?;
-        if !git.status.success() {
-            return Err(format!("git init failed: {}", String::from_utf8_lossy(&git.stderr)));
-        }
-        let init = Command::new("ccting").arg("init").arg("-y").arg(&repo)
-            .output().map_err(|e| format!("ccting must be on PATH: {e}"))?;
-        if !init.status.success() {
-            return Err(format!("ccting init failed: {}", String::from_utf8_lossy(&init.stderr)));
-        }
+        init_repo::init_repo(&repo)?;
         let cwd = std::env::current_dir().and_then(std::fs::canonicalize).map_err(|e| e.to_string())?;
         let absolute_repo = std::fs::canonicalize(&repo).map_err(|e| e.to_string())?;
         let common = cwd.components().zip(absolute_repo.components())
