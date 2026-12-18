@@ -642,8 +642,8 @@ and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusal
 the language gate below, `Refused` for everything else.
 
 `InlineVerdict::default()` is `Refused` with `InlineRefusalReason::Other` containing an empty string.
-`InlineRequest::default()` has empty `name`, `language` and `definition_path` strings, that default verdict, an
-empty `files` list and no `delete` lines.
+`InlineRequest::default()` has empty `name`, `language`, `definition_path` and `definition_source` strings, that
+default verdict, an empty `files` list and no `delete` lines.
 
 - **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
   that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs
@@ -775,7 +775,8 @@ target file that does not exist, as data. It writes nothing; the caller applies 
 - **Rust:** `lines` are the new file's `use` lines and nothing else (no `//!`
   doc). `parent_edit` is one `ImportEdit::InsertAfter` adding `mod <name>;` to the parent:
   - after the parent's last top-level `mod <name>;` declaration, so that declaration's attribute lines stay with it;
-    inline `mod x { }` blocks don't count;
+    inline `mod x { }` blocks don't count. Braces inside Rust literals, including raw strings and character literals,
+    do not change the nesting depth;
   - with no such declaration, after the leading inner block, as above;
   - with the least visibility the references need: private when all are in the parent file, `pub(crate)` when any is
     elsewhere in the crate, `pub` when another crate refers.
