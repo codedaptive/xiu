@@ -8,5 +8,5 @@ pub fn apply_batch_within(
     canonical: &[u8],
     items: &[BatchItem],
 ) -> Result<BatchOutcome, FilesError> {
-    apply_batch_with_stop(root, walls, canonical, items, Some(&EnvStopHook::from_env()))
+    apply_batch_with_stop(root, walls, canonical, items, Some(&EnvStopHook))
 }
