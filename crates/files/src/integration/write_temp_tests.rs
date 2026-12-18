@@ -1,6 +1,4 @@
 // codechi:test zit
-//! write_temp: the temp file's place, name and bytes, and no temp left behind when it fails.
-
 use super::scratch_dir_tests::ScratchDir;
 use crate::write::write_temp::write_temp;
 use crate::FilesError;
@@ -11,6 +9,7 @@ fn write_temp_outcomes() {
     let dir = ScratchDir::new();
     let cases = [
         ("beside the target", "target", "written .target.xiu-tmp-"),
+        ("leading dot kept", ".env", "written ..env.xiu-tmp-"),
         ("folder missing", "absent/target", "disk write"),
     ];
     for (name, file, expected) in cases {
@@ -21,7 +20,8 @@ fn write_temp_outcomes() {
                 assert_eq!(fs::read(&temp).unwrap(), b"new bytes\n", "{name}");
                 let temp_name = temp.file_name().unwrap().to_string_lossy().into_owned();
                 fs::remove_file(&temp).unwrap();
-                format!("written {}", &temp_name[..".target.xiu-tmp-".len()])
+                let prefix_end = temp_name.find(".xiu-tmp-").unwrap() + ".xiu-tmp-".len();
+                format!("written {}", &temp_name[..prefix_end])
             }
             Err(FilesError::Disk { path, action, .. }) if path == target => format!("disk {action}"),
             Err(other) => format!("{other:?}"),

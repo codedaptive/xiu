@@ -34,8 +34,6 @@ mod resolve_path;
 pub(crate) mod resolve_target;
 mod target_op;
 pub(crate) mod temp_prefix;
-#[cfg(test)]
-mod temp_prefix_tests;
 pub(crate) mod under_a_file;
 pub(crate) mod write_atomic;
 pub(crate) mod write_atomic_made;
