@@ -1,0 +1,14 @@
+use crate::language::Language;
+use super::inline_body::InlineBody;
+use super::read_body::read_body;
+use super::source_statement::source_statement;
+
+pub(super) fn read_inline_body(source: &str, body: &str, language: Language) -> Result<InlineBody, String> {
+    let statement = source_statement(source, language)?;
+    let text = read_body(body, language)?;
+    if statement {
+        Ok(InlineBody::Statement(text))
+    } else {
+        Ok(InlineBody::Value(text))
+    }
+}

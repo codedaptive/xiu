@@ -1,12 +1,11 @@
 use crate::language::Language;
+use crate::identifier_byte::identifier_byte;
 use crate::skip_literal::skip_literal;
-use super::inline_body::InlineBody;
 
-pub(super) fn read_body(body: &str, language: Language) -> Result<InlineBody, String> {
+pub(super) fn read_body(body: &str, language: Language) -> Result<String, String> {
     let body = body.trim();
     let returns = word(body) == "return";
     let text = if returns { body[6..].trim() } else { body };
-    let statement = !returns && (language == Language::Python || text.ends_with(';'));
     let text = if returns || language == Language::Rust {
         text.strip_suffix(';').unwrap_or(text).trim_end()
     } else {
@@ -19,16 +18,11 @@ pub(super) fn read_body(body: &str, language: Language) -> Result<InlineBody, St
         return Err("a declaration or control statement".into());
     }
     validate(text, language)?;
-    if statement {
-        Ok(InlineBody::Statement(text.into()))
-    } else {
-        Ok(InlineBody::Value(text.into()))
-    }
+    Ok(text.into())
 }
 
 fn word(text: &str) -> &str {
-    let len = text.bytes().take_while(|b| b.is_ascii_alphanumeric() || *b == b'_' || *b >= 128).count();
-    &text[..len]
+    &text[..text.bytes().take_while(|&b| identifier_byte(b)).count()]
 }
 
 fn declaration(first: &str, language: Language) -> bool {
@@ -96,6 +90,8 @@ fn keyword_separator(rest: &str) -> usize {
 fn operator(rest: &[u8], language: Language, depth: usize) -> Result<usize, String> {
     match (language, rest) {
         (Language::Rust, [b'/', b'/' | b'*', ..]) | (Language::Python, [b'#', ..]) => Err("a comment".into()),
+        (Language::Python, [b'\\', b'\n', ..]) => Ok(2),
+        (Language::Python, [b'\\', b'\r', b'\n', ..]) => Ok(3),
         (_, [b';', ..]) | (Language::Python, [b'\r' | b'\n', ..]) if depth == 0 => Err("more than one statement".into()),
         (Language::Rust, [b'?', ..]) => Err("an early return".into()),
         (Language::Python, [b':', b'=', ..]) => Err("a binding form".into()),

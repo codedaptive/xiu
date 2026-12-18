@@ -1,5 +1,6 @@
 use std::ops::Range;
 
+use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 
@@ -52,10 +53,6 @@ fn punctuation(bytes: &[u8], language: Language, closes: &mut Vec<u8>) -> Result
         _ => {}
     }
     Ok(())
-}
-
-fn identifier_byte(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_' || b >= 128
 }
 
 fn check_word(content: &[u8], start: usize, name: &str, language: Language) -> Result<usize, String> {

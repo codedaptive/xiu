@@ -2,6 +2,7 @@ mod after_outer_attributes;
 mod delete;
 mod file_places;
 mod file_rewrite;
+mod identifier_byte;
 mod imports;
 mod inline;
 mod language;
@@ -58,6 +59,8 @@ pub use symbol_lines_refusal::SymbolLinesRefusal;
 
 #[cfg(test)]
 mod after_outer_attributes_tests;
+#[cfg(test)]
+mod identifier_byte_tests;
 #[cfg(test)]
 mod line_of_tests;
 #[cfg(test)]

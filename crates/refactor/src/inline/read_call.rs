@@ -1,3 +1,5 @@
+use super::block_comment_end::block_comment_end;
+use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 use super::call_text::CallText;
@@ -45,8 +47,8 @@ fn through_last_code(bytes: &[u8], language: Language) -> &[u8] {
                 at += bytes[at..].iter().take_while(|b| **b != b'\n').count();
                 continue;
             }
-            (Language::Rust, [b'/', b'*', ..]) => {
-                at = block_end(bytes, at + 2);
+            (Language::Rust, [b'/', b'*', rest @ ..]) => {
+                at += 2 + block_comment_end(rest).unwrap_or(rest.len());
                 continue;
             }
             _ => {}
@@ -63,22 +65,6 @@ fn through_last_code(bytes: &[u8], language: Language) -> &[u8] {
         last = at;
     }
     &bytes[..last]
-}
-
-fn block_end(bytes: &[u8], mut at: usize) -> usize {
-    let mut depth = 1;
-    while at < bytes.len() && depth > 0 {
-        match &bytes[at..] {
-            [b'/', b'*', ..] => depth += 1,
-            [b'*', b'/', ..] => depth -= 1,
-            _ => {
-                at += 1;
-                continue;
-            }
-        }
-        at += 2;
-    }
-    at
 }
 
 fn python_statement(before: &[u8]) -> bool {
@@ -124,7 +110,7 @@ fn next(bytes: &[u8], at: usize) -> usize {
 
 fn path_start(mut prefix: &[u8]) -> usize {
     while let Some(left) = prefix.strip_suffix(b"::") {
-        let len = left.iter().rev().take_while(|b| b.is_ascii_alphanumeric() || **b == b'_' || **b >= 128).count();
+        let len = left.iter().rev().take_while(|b| identifier_byte(**b)).count();
         let start = left.len() - len;
         if len == 0 || left[start].is_ascii_digit() {
             break;

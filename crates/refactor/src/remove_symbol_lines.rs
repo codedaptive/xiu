@@ -1,5 +1,4 @@
-// Removes one symbol's lines from a file's content, after checking the range and the name against it.
-
+use crate::identifier_byte::identifier_byte;
 use crate::{RemoveRefusal, RemovedSymbol};
 
 /// Removes lines `start_line..=end_line` of `content`, each with its own line ending (LF or CRLF), and keeps
@@ -44,20 +43,13 @@ pub fn remove_symbol_lines(
     })
 }
 
-/// Whether `name` occurs in `text` with no identifier byte joined to either side. An empty name is never found.
 fn has_whole_identifier(text: &[u8], name: &[u8]) -> bool {
     if name.is_empty() || name.len() > text.len() {
         return false;
     }
     (0..=text.len() - name.len()).any(|at| {
         text[at..].starts_with(name)
-            && (at == 0 || !is_identifier_byte(text[at - 1]))
-            && text.get(at + name.len()).is_none_or(|b| !is_identifier_byte(*b))
+            && (at == 0 || !identifier_byte(text[at - 1]))
+            && text.get(at + name.len()).is_none_or(|b| !identifier_byte(*b))
     })
-}
-
-/// A byte that may be part of an identifier. A byte of 0x80 or more may belong to a Unicode identifier, so it
-/// counts as joined: the check refuses rather than match inside a longer name.
-fn is_identifier_byte(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_' || b >= 0x80
 }

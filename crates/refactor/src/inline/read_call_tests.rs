@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::language::Language::{Python, Rust};
 use super::call_text::CallText;
 use super::read_call::read_call;
@@ -27,6 +27,7 @@ fn read_call_rows() {
     for (label, language, input, start, end, arg, statement) in [
         ("range", Rust, "x = 0..f(1)", 7, 11, 9..10, false),
         ("rust comment", Rust, "// Double it.\nf(x);", 14, 18, 16..17, true),
+        ("unclosed block comment", Rust, "/* x .\nf(1)", 7, 11, 9..10, false),
         ("comment after equals", Rust, "let v = // note;\nf(1);", 17, 21, 19..20, false),
         ("python comment", Python, "# Log it.\nf(x)", 10, 14, 12..13, true),
     ] {

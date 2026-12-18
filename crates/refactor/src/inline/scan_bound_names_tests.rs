@@ -6,6 +6,7 @@ use super::scan_bound_names::scan;
 fn scan_rows() {
     for (language, input, expected) in [
         (Rust, "obj.x + a::b + k /* hidden */ + \"string\" // tail", Ok(vec!["obj", "k"])),
+        (Rust, "k /* open", Ok(vec!["k"])),
         (Python, "'text' + obj.x + name # hidden", Ok(vec!["obj", "name"])),
         (Python, "'open", Err("an unclosed string".to_owned())),
     ] {

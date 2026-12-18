@@ -1,3 +1,4 @@
+use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 
@@ -43,7 +44,7 @@ fn identifier(bytes: &[u8], at: usize) -> Option<usize> {
     if bytes.get(at)?.is_ascii_digit() {
         return None;
     }
-    let len = bytes[at..].iter().take_while(|b| b.is_ascii_alphanumeric() || **b == b'_' || **b >= 128).count();
+    let len = bytes[at..].iter().take_while(|b| identifier_byte(**b)).count();
     (len > 0).then_some(at + len)
 }
 

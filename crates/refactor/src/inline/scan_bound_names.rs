@@ -1,3 +1,5 @@
+use super::block_comment_end::block_comment_end;
+use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 use std::collections::HashSet;
@@ -69,7 +71,7 @@ fn tokenize(text: &str, language: Language) -> Result<Vec<(&str, usize)>, String
 }
 
 fn next_token(tail: &str, language: Language) -> &str {
-    let len = tail.bytes().take_while(|b| b.is_ascii_alphanumeric() || *b == b'_' || *b >= 128).count();
+    let len = tail.bytes().take_while(|b| identifier_byte(*b)).count();
     if len > 0 {
         return &tail[..len];
     }
@@ -88,28 +90,13 @@ fn trivia(tail: &str, language: Language) -> Option<usize> {
         return Some(1);
     }
     match language {
-        Language::Rust if tail.starts_with("/*") => Some(block_end(tail.as_bytes())),
+        Language::Rust if tail.starts_with("/*") => {
+            Some(2 + block_comment_end(&tail.as_bytes()[2..]).unwrap_or(tail.len() - 2))
+        }
         Language::Rust if tail.starts_with("//") => Some(tail.find('\n').unwrap_or(tail.len())),
         Language::Python if tail.starts_with('#') => Some(tail.find('\n').unwrap_or(tail.len())),
         Language::Python if tail.starts_with("\\\n") => Some(2),
         Language::Python if tail.starts_with("\\\r\n") => Some(3),
         _ => None,
     }
-}
-
-fn block_end(bytes: &[u8]) -> usize {
-    let mut depth = 1;
-    let mut at = 2;
-    while at < bytes.len() && depth > 0 {
-        match &bytes[at..] {
-            [b'/', b'*', ..] => depth += 1,
-            [b'*', b'/', ..] => depth -= 1,
-            _ => {
-                at += 1;
-                continue;
-            }
-        }
-        at += 2;
-    }
-    at
 }

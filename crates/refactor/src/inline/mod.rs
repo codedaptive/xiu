@@ -1,9 +1,11 @@
 mod bind_args;
+mod block_comment_end;
 mod bound_names;
 mod call_place;
 mod call_text;
 mod captured_name;
 mod check_names;
+mod decorated;
 mod definition_lines;
 mod free_identifiers;
 mod inline_body;
@@ -25,6 +27,7 @@ mod plan_inline;
 mod python_bound_names;
 mod read_body;
 mod read_call;
+mod read_inline_body;
 mod rewrite_inline_file;
 mod rust_bound_names;
 mod rust_candidate;
@@ -36,6 +39,7 @@ mod shadowed_name;
 mod side_effects_reason;
 mod source_statement;
 mod substitute;
+mod unverified_delete_refusal;
 
 pub use call_place::CallPlace;
 pub use definition_lines::DefinitionLines;
@@ -51,6 +55,8 @@ pub use plan_inline::plan_inline;
 
 #[cfg(test)]
 mod bind_args_tests;
+#[cfg(test)]
+mod block_comment_end_tests;
 #[cfg(test)]
 mod bound_names_tests;
 #[cfg(test)]
@@ -78,6 +84,8 @@ mod read_body_tests;
 #[cfg(test)]
 mod read_call_tests;
 #[cfg(test)]
+mod read_inline_body_tests;
+#[cfg(test)]
 mod rewrite_inline_file_tests;
 #[cfg(test)]
 mod rust_bound_names_tests;
@@ -97,3 +105,5 @@ mod shadowed_name_tests;
 mod source_statement_tests;
 #[cfg(test)]
 mod substitute_tests;
+#[cfg(test)]
+mod unverified_delete_refusal_tests;

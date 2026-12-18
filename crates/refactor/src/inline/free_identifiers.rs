@@ -1,5 +1,6 @@
 use std::ops::Range;
 
+use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 
@@ -53,10 +54,6 @@ fn bracket(bytes: &[u8], language: Language, groups: &mut Vec<bool>, headers: &m
         }
         _ => {}
     }
-}
-
-fn identifier_byte(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_' || b >= 128
 }
 
 fn token_end(bytes: &[u8], at: usize) -> usize {

@@ -1,5 +1,8 @@
+use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
+use super::block_comment_end::block_comment_end;
+use super::decorated::DECORATED;
 
 const UNREADABLE: &str = "a definition whose body cannot be read";
 const EMPTY: &str = "an empty body";
@@ -8,7 +11,7 @@ fn definition(mut source: &str) -> Result<&str, String> {
     for line in source.split_inclusive('\n') {
         let prefix = line.trim_start();
         if prefix.starts_with('@') || prefix.starts_with("#[") {
-            return Err(UNREADABLE.into());
+            return Err(DECORATED.into());
         }
         if !prefix.starts_with("///") {
             break;
@@ -58,6 +61,7 @@ fn pair_bracket(stack: &mut Vec<&'static str>, token: &str) -> Result<(), String
 fn significant(token: &str, language: Language) -> bool {
     match language {
         Language::Rust => !token.starts_with("//") && !token.starts_with("/*") && !token.trim().is_empty(),
+        Language::Python if matches!(token, "\\\n" | "\\\r\n") => false,
         Language::Python => !token.starts_with('#') && (matches!(token, "\n" | "\r") || !token.trim().is_empty()),
     }
 }
@@ -71,32 +75,13 @@ fn token_end(source: &str, at: usize, language: Language) -> Result<usize, Strin
         (Language::Rust, [b'/', b'/', ..]) | (Language::Python, [b'#', ..]) => {
             Ok(at + rest.find(['\r', '\n']).unwrap_or(rest.len()))
         }
-        (Language::Rust, [b'/', b'*', ..]) => Ok(at + block_end(rest.as_bytes())?),
-        _ => {
-            let word = rest.bytes().take_while(|b| b.is_ascii_alphanumeric() || *b == b'_' || *b >= 128).count();
-            Ok(at + word.max(1))
+        (Language::Rust, [b'/', b'*', ..]) => {
+            Ok(at + 2 + block_comment_end(&rest.as_bytes()[2..]).ok_or(UNREADABLE)?)
         }
+        (Language::Python, [b'\\', b'\n', ..]) => Ok(at + 2),
+        (Language::Python, [b'\\', b'\r', b'\n', ..]) => Ok(at + 3),
+        _ => Ok(at + rest.bytes().take_while(|&b| identifier_byte(b)).count().max(1)),
     }
-}
-
-fn block_end(bytes: &[u8]) -> Result<usize, String> {
-    let mut depth = 1;
-    let mut at = 2;
-    while at < bytes.len() {
-        match &bytes[at..] {
-            [b'/', b'*', ..] => depth += 1,
-            [b'*', b'/', ..] => depth -= 1,
-            _ => {
-                at += 1;
-                continue;
-            }
-        }
-        at += 2;
-        if depth == 0 {
-            return Ok(at);
-        }
-    }
-    Err(UNREADABLE.into())
 }
 
 fn rust_body(tokens: &[(usize, &str)]) -> Result<bool, String> {
@@ -122,8 +107,9 @@ fn python_body(tokens: &[(usize, &str)]) -> Result<bool, String> {
         }
         match token {
             "\r" | "\n" => ended = first.is_some(),
-            ";" if first.is_some() && !ended => ended = true,
-            _ if ended || token == ";" => return Err("more than one statement".into()),
+            _ if ended => return Err("more than one statement".into()),
+            ";" if first.is_none() => return Err(EMPTY.into()),
+            ";" => ended = true,
             _ => {
                 first.get_or_insert(token);
             }

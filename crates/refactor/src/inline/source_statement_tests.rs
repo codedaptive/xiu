@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::language::Language::{Python, Rust};
 use super::source_statement::source_statement;
 
@@ -7,12 +7,14 @@ fn source_statement_rows() {
     let unreadable = Err("a definition whose body cannot be read");
     for (language, source, expected) in [
         (Rust, "fn f(x: i32) -> i32 { x + 1 }", Ok(false)),
-        (Rust, "#[inline]\nfn f(x: i32) -> i32 { x + 1 }", unreadable),
+        (Rust, "#[inline]\nfn f(x: i32) -> i32 { x + 1 }", Err("a decorated definition")),
+        (Rust, "#[inline] fn f() { x }", Err("a decorated definition")),
         (Rust, "/// doc\nfn f(x: i32) -> i32 { return x + 1; }", Ok(false)),
-        (Rust, "/// doc\n#[inline]\nfn f(x: i32) -> i32 { x + 1 }", unreadable),
+        (Rust, "/// doc\n#[inline]\nfn f(x: i32) -> i32 { x + 1 }", Err("a decorated definition")),
         (Rust, "fn f() { return x + 1; }", Ok(false)),
         (Rust, "fn f() { return x + 1 }", Ok(false)),
         (Rust, "fn f() { x + 1; }", Ok(true)),
+        (Rust, "fn f(x: i32) { touch(x); }", Ok(true)),
         (Rust, "fn f();", unreadable),
         (Rust, "fn f() { { x }", unreadable),
         (Rust, "fn f() { (x] }", unreadable),
@@ -27,12 +29,20 @@ fn source_statement_rows() {
         (Python, "def bump(x): return x + 1;", Ok(false)),
         (Python, "def bump(x): return x + 1;\n", Ok(false)),
         (Python, "def f(x): return x;;", Err("more than one statement")),
-        (Python, "def f(x): ;", Err("more than one statement")),
+        (Python, "def f(x): ;", Err("an empty body")),
+        (Python, "def f(x):", Err("an empty body")),
+        (Python, "def f(x): return x + \\\n    1", Ok(false)),
+        (Python, "def f(x): x + \\\r\n    1", Ok(true)),
         (Python, "def f(x): x + 1", Ok(true)),
+        (Python, "def f(x): print(x)", Ok(true)),
+        (Python, "def f(x): f(key = x)", Ok(true)),
+        (Python, "def f(x): f(k==x)", Ok(true)),
+        (Python, "def f(x): f(\nx\n)", Ok(true)),
+        (Python, "def f(): passage()", Ok(true)),
         (Python, "def bump(x):\n    return x + 1", Ok(false)),
         (Python, "def f():\n    '''doc'''\n    return 1", Err("more than one statement")),
-        (Python, "@decorator\ndef f(x): return x + 1", unreadable),
-        (Python, "    @decorator\n    def m(self): return 1", unreadable),
+        (Python, "@decorator\ndef f(x): return x + 1", Err("a decorated definition")),
+        (Python, "    @decorator\n    def m(self): return 1", Err("a decorated definition")),
         (Python, "async def f(): return 1", unreadable),
         (Python, "def f(x: int)", unreadable),
         (Python, "def f(x: dict[str, int] = {}) -> int: return 1", Ok(false)),
