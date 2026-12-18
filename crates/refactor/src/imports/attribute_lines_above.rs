@@ -1,7 +1,7 @@
 // The outer attribute lines directly above a Rust use.
 
 use super::ImportRefusal;
-use super::rust_line_code::rust_line_code;
+use crate::rust_line_code::rust_line_code;
 
 /// The 1-based numbers, in ascending order, of the run of outer attribute lines directly above line `line` of
 /// `file_lines` (every line of the file, in order). Each line is judged by its code, as rust_line_code answers: its

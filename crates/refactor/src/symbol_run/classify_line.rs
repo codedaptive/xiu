@@ -1,4 +1,5 @@
 use crate::language::Language;
+use crate::rust_line_code::rust_line_code;
 use super::{LineKind, closes_unopened, line_code};
 
 pub(crate) fn classify_line(line: &str, language: Option<Language>) -> LineKind {
@@ -26,7 +27,7 @@ fn rust_kind(line: &str) -> LineKind {
     {
         return LineKind::BlockComment;
     }
-    let Some(code) = line_code(line, Some(Language::Rust)) else {
+    let Some(code) = rust_line_code(line) else {
         return LineKind::BlockComment;
     };
     if code.is_empty() {

@@ -1,4 +1,4 @@
-use super::rust_line_code::rust_line_code;
+use crate::rust_line_code::rust_line_code;
 use crate::block_comment_close::block_comment_close;
 
 pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {

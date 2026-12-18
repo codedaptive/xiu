@@ -3,7 +3,6 @@
 
 mod attribute_lines_above;
 mod bound_name;
-mod code_part;
 mod has_word;
 mod import_edit;
 mod import_edits;
@@ -28,7 +27,6 @@ mod python_target_file;
 mod reference_site;
 mod rust_import_edits;
 mod rust_insert_after;
-mod rust_line_code;
 mod rust_old_use_edits;
 mod rust_read_touching;
 mod rust_refuse_clash;
@@ -50,7 +48,6 @@ pub use plan_target_file::plan_target_file;
 pub(crate) use python_import_edits::python_import_edits;
 pub use reference_site::ReferenceSite;
 pub(crate) use rust_import_edits::rust_import_edits;
-pub(crate) use rust_line_code::rust_line_code;
 pub use target_facts::TargetFacts;
 pub use target_file::TargetFile;
 pub use target_refusal::TargetRefusal;
@@ -59,8 +56,6 @@ pub use target_refusal::TargetRefusal;
 mod attribute_lines_above_tests;
 #[cfg(test)]
 mod bound_name_tests;
-#[cfg(test)]
-mod code_part_tests;
 #[cfg(test)]
 mod has_word_tests;
 #[cfg(test)]
@@ -93,8 +88,6 @@ mod python_target_file_tests;
 mod rust_import_edits_tests;
 #[cfg(test)]
 mod rust_insert_after_tests;
-#[cfg(test)]
-mod rust_line_code_tests;
 #[cfg(test)]
 mod rust_old_use_edits_tests;
 #[cfg(test)]

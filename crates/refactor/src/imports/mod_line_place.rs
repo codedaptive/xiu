@@ -1,6 +1,6 @@
 use super::TargetRefusal;
 use super::rust_insert_after::rust_insert_after;
-use super::rust_line_code::rust_line_code;
+use crate::rust_line_code::rust_line_code;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 

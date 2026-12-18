@@ -35,6 +35,7 @@ fn accepted_ranges() {
         ("other first", "go", "func f() {}", 1, 1, 1),
         ("other code", "go", "package p\nfunc f() {}", 2, 2, 2),
         ("other raw comment", "go", "@a\n// note\nfunc f() {}", 3, 3, 3),
+        ("nested block on one line", "rust", "/* a /* b */ c */\nfn f() {}\n", 2, 2, 2),
     ] {
         let want = SymbolLineRange { start_line: first, end_line: end };
         assert_eq!(symbol_lines(text, start, end, lang), Ok(want), "{case}");
