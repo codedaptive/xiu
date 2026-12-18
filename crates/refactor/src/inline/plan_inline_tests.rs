@@ -15,6 +15,7 @@ fn request(name: &str, body: &str, params: &[&str], input: &str) -> InlineReques
     }).collect();
     InlineRequest {
         name: name.into(), language: "rust".into(), definition_path: "a.rs".into(), delete: None,
+        definition_source: format!("fn {name}() {{ {body} }}"),
         verdict: InlineVerdict::Inlinable { body: body.into(), params },
         files: vec![InlineFile { path: "a.rs".into(), content: input.as_bytes().to_vec(), calls: vec![call(at)] }],
     }
@@ -31,6 +32,18 @@ fn ok(content: &str, lines: &[usize]) -> Answer {
 fn refused(line: Option<usize>, reason: &str) -> Answer {
     Err(InlineRefusal { kind: InlineRefusalKind::Refused, path: Some("a.rs".into()), line, reason: reason.into() })
 }
+fn python_request(name: &str, body: &str, source: &str, input: &str) -> InlineRequest {
+    let mut python = request(name, body, &["x"], input);
+    python.language = "python".into();
+    python.definition_source = source.into();
+    python.definition_path = "b.py".into();
+    python.files[0].path = "b.py".into();
+    python.files[0].calls[0].end_byte = python.files[0].calls[0].start_byte + name.len();
+    python
+}
+fn python_refused(line: Option<usize>, reason: &str) -> Answer {
+    Err(InlineRefusal { kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line, reason: reason.into() })
+}
 #[test]
 fn plan_inline_rows() {
     let add = |input| request("add", "a + b", &["a: i32", "b: i32"], input);
@@ -38,6 +51,7 @@ fn plan_inline_rows() {
     let base = add("let x = add(1, y);");
     let mut python = request("dbl", "return a * 2", &["a"], "x = dbl(a=y)\n");
     python.language = "python".into();
+    python.definition_source = "def dbl(a): return a * 2".into();
     python.files[0].path = "b.py".into();
     python.definition_path = "b.py".into();
     let mut effects = add("\nadd(x(), 2);");
@@ -71,6 +85,7 @@ fn plan_inline_rows() {
     let mut qualified = request("pos", "std::line!()", &[], "pos();");
     qualified.files[0].path = "b.rs".into();
     let mut scope = InlineRequest { language: "python".into(), definition_path: "b.py".into(),
+        definition_source: "def ctx(): return locals()".into(),
         ..request("ctx", "return locals()", &[], "x = ctx()\n") };
     scope.files[0].path = "b.py".into();
     let rows = [
@@ -98,6 +113,12 @@ fn plan_inline_rows() {
         ("literal", request("pos", "\"line!()\"", &[], "pos();"), ok("\"line!()\";", &[1])),
         ("comparison", request("pos", "line != 0", &["line"], "pos(x);"), ok("x != 0;", &[1])),
         ("Rust addition", base.clone(), ok("let x = (1 + y);", &[1])),
+        ("empty source, expression", InlineRequest { definition_source: String::new(), ..base.clone() },
+            ok("let x = (1 + y);", &[1])),
+        ("empty source, statement", InlineRequest { definition_source: String::new(), ..log("let y = log(x);") },
+            refused(Some(1), "the body of `log` is a statement and the call at a.rs line 1 uses its value")),
+        ("empty source, Python statement", python_request("f", "x + 1", "", "y = f(z)\n"),
+            python_refused(Some(1), "the body of `f` is a statement and the call at b.py line 1 uses its value")),
         ("atomic", request("get", "a", &["a"], "x = get(y);"), ok("x = y;", &[1])),
         ("Python keyword", python, Ok(vec![InlineRewrite {
             path: "b.py".into(), ..rewritten("x = (y * 2)\n", &[1])
@@ -107,6 +128,30 @@ fn plan_inline_rows() {
         ("statement as value", log("let y = log(x);"),
             refused(Some(1), "the body of `log` is a statement and the call at a.rs line 1 uses its value")),
         ("explicit return", request("dbl", "return a * 2;", &["a"], "x = dbl(y);"), ok("x = (y * 2);", &[1])),
+        ("stripped return", python_request("bump", "x + 1", "def bump(x): return x + 1", "y = bump(z)\n"),
+            Ok(vec![InlineRewrite { path: "b.py".into(), ..rewritten("y = (z + 1)\n", &[1]) }])),
+        ("bare line", python_request("f", "x + 1", "def f(x): x + 1", "y = f(z)\n"),
+            python_refused(Some(1), "the body of `f` is a statement and the call at b.py line 1 uses its value")),
+        ("docstring", python_request("f", "x + 1", "def f(x):\n    '''doc'''\n    return x + 1", "y = f(z)\n"),
+            python_refused(None, "the body of `f` is not one expression: more than one statement")),
+        ("decorator", python_request("f", "x + 1", "@dec\ndef f(x): return x + 1", "y = f(z)\n"),
+            python_refused(None, "the body of `f` is not one expression: a definition whose body cannot be read")),
+        ("return in string", python_request("f", "\"return\"", "def f(x): \"return\"", "y = f(z)\n"),
+            python_refused(Some(1), "the body of `f` is a statement and the call at b.py line 1 uses its value")),
+        ("no body", InlineRequest { definition_source: "fn add();".into(), ..base.clone() },
+            refused(None, "the body of `add` is not one expression: a definition whose body cannot be read")),
+        ("attribute", InlineRequest { definition_source: "#[inline]\nfn add(a: i32, b: i32) -> i32 { a + b }".into(), ..base.clone() },
+            refused(None, "the body of `add` is not one expression: a definition whose body cannot be read")),
+        ("doc line", InlineRequest { definition_source: "/// adds\nfn add(a: i32, b: i32) -> i32 { a + b }".into(), ..base.clone() },
+            ok("let x = (1 + y);", &[1])),
+        ("unpaired block", InlineRequest { definition_source: "fn add() { { a + b }".into(), ..base.clone() },
+            refused(None, "the body of `add` is not one expression: a definition whose body cannot be read")),
+        ("return in comment", InlineRequest { definition_source: "fn add() { // return\n a + b; }".into(), ..base.clone() },
+            refused(Some(1), "the body of `add` is a statement and the call at a.rs line 1 uses its value")),
+        ("verdict before source", InlineRequest {
+            verdict: InlineVerdict::Refused { reason: InlineRefusalReason::Captures },
+            definition_source: "fn add();".into(), ..base.clone()
+        }, refused(None, "Ting refuses to inline `add`: captures")),
         ("language", InlineRequest { language: "go".into(), ..base.clone() }, Err(InlineRefusal {
             kind: InlineRefusalKind::UnsupportedLanguage, path: None, line: None,
             reason: "not supported for go yet".into(),

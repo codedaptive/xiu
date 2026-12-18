@@ -5,6 +5,7 @@ use super::place_dependent_name::place_dependent_name;
 use super::read_body::read_body;
 use super::rewrite_inline_file::rewrite_inline_file;
 use super::side_effects_reason::side_effects_reason;
+use super::source_statement::source_statement;
 use super::{InlineRefusal, InlineRefusalKind, InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict};
 use crate::line_of::line_of;
 
@@ -42,8 +43,14 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
             .unwrap_or_else(|| refuse(format!("Ting refuses to inline `{name}`: {reason}")))),
         InlineVerdict::Inlinable { body, params } => (body, params),
     };
-    let body = read_body(body, language)
-        .map_err(|f| refuse(format!("the body of `{name}` is not one expression: {f}")))?;
+    let unreadable = |f: String| refuse(format!("the body of `{name}` is not one expression: {f}"));
+    let body = if request.definition_source.is_empty() {
+        read_body(body, language).map_err(unreadable)?
+    } else {
+        let statement = source_statement(&request.definition_source, language).map_err(unreadable)?;
+        let (InlineBody::Value(text) | InlineBody::Statement(text)) = read_body(body, language).map_err(unreadable)?;
+        if statement { InlineBody::Statement(text) } else { InlineBody::Value(text) }
+    };
     let (InlineBody::Value(text) | InlineBody::Statement(text)) = &body;
     if let Some(found) = place_dependent_name(text, params, language) {
         return Err(refuse(format!("the body of `{name}` uses `{found}`, whose value depends on where it is written")));

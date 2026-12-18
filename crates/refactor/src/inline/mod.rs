@@ -34,6 +34,7 @@ mod scan_args;
 mod scan_bound_names;
 mod shadowed_name;
 mod side_effects_reason;
+mod source_statement;
 mod substitute;
 
 pub use call_place::CallPlace;
@@ -92,5 +93,7 @@ mod scan_args_tests;
 mod scan_bound_names_tests;
 #[cfg(test)]
 mod shadowed_name_tests;
+#[cfg(test)]
+mod source_statement_tests;
 #[cfg(test)]
 mod substitute_tests;

@@ -1,5 +1,28 @@
+// codechi:test zut
 use super::TargetRefusal;
+use super::mod_line_place::mod_line_place;
 use super::plan_target_file_tests::{Row, rust};
+
+#[test]
+fn mod_line_place_literal_rows() {
+    let clash = TargetRefusal::ModClash { line: 2, name: "receipt".into() };
+    let mut failures = Vec::new();
+    for (case, lines, expected) in [
+        ("R1 trailing backslash", ["fn f() -> &'static str { r\"x\\\" }", "mod a;"], Ok(2)),
+        ("R2 embedded quote", ["const S: &str = r#\"a\"{\"#;", "mod a;"], Ok(2)),
+        ("R3 module clash", ["const S: &str = r#\"a\"{\"#;", "mod receipt;"], Err(clash)),
+        ("raw string", ["const S: &str = r\"{\";", "mod a;"], Ok(2)),
+        ("char", ["fn c() -> char { '{' }", "mod a;"], Ok(2)),
+        ("unterminated string", ["let s = \"abc {", "mod a;"], Ok(2)),
+        ("unterminated raw string", ["const S: &str = r#\"abc {", "mod a;"], Ok(2)),
+    ] {
+        let actual = mod_line_place("receipt", &lines);
+        if actual != expected {
+            failures.push(format!("{case}: expected {expected:?}, got {actual:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
 
 pub(super) fn rows() -> Vec<Row> {
     vec![

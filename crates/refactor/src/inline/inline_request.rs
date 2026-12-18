@@ -8,4 +8,5 @@ pub struct InlineRequest {
     pub definition_path: String,
     pub files: Vec<InlineFile>,
     pub delete: Option<DefinitionLines>,
+    pub definition_source: String,
 }

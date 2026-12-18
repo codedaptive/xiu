@@ -1,18 +1,9 @@
-// Where a new mod line goes in a parent module file.
-
 use super::TargetRefusal;
 use super::rust_insert_after::rust_insert_after;
 use super::rust_line_code::rust_line_code;
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 
-/// The 1-based line a new `mod <name>;` goes after in the parent module file `parent_lines` (every line, in order);
-/// 0 puts it before the first line. Each line is judged by its code as rust_line_code answers. A line it cannot
-/// judge that opens a `/*` not closed on the line starts a block comment, and every line through the next one
-/// holding `*/` is skipped. Brace depth counts each `{` and `}` in the code outside `"..."` strings and the char
-/// literals `'{'`, `'}'`, `'"'` and `'\"'`. At depth 0, a line is a module declaration when its code, after any outer attributes
-/// (`#[...]`) and a visibility (`pub`, `pub(...)`), is `mod <ident>` then `;` (a file module) or `{` (an inline
-/// block). The answer is the last top-level file module's line, so attribute lines above it stay with it; inline
-/// blocks and what is inside them never count. With none, the answer is rust_insert_after's, after the inner block.
-/// A declaration of `name` itself, file module or inline block, is refused as a clash at its line, the first one.
 pub(crate) fn mod_line_place(name: &str, parent_lines: &[&str]) -> Result<usize, TargetRefusal> {
     let mut depth = 0isize;
     let mut in_block_comment = false;
@@ -98,37 +89,25 @@ fn strip_visibility(code: &str) -> &str {
     code
 }
 
-// The change in brace depth across `code`: +1 per `{`, -1 per `}`, outside `"..."` strings (with `\` escapes) and
-// the char literals `'{'`, `'}'`, `'"'` and `'\"'`.
 fn brace_change(code: &str) -> isize {
+    let bytes = code.as_bytes();
     let mut change = 0;
-    let mut chars = code.chars();
-    while let Some(c) = chars.next() {
-        match c {
-            '"' => skip_string(&mut chars),
-            '\'' if matches!(chars.as_str().as_bytes(), [b'{' | b'}' | b'"', b'\'', ..]) => {
-                chars.nth(1);
+    let mut at = 0;
+    while at < bytes.len() {
+        match skip_literal(bytes, at, Language::Rust) {
+            Ok(Some(end)) => {
+                at = end;
+                continue;
             }
-            '\'' if matches!(chars.as_str().as_bytes(), [b'\\', b'"', b'\'', ..]) => {
-                chars.nth(2);
-            }
-            '{' => change += 1,
-            '}' => change -= 1,
+            Err(()) => return change,
+            Ok(None) => {}
+        }
+        match bytes[at] {
+            b'{' => change += 1,
+            b'}' => change -= 1,
             _ => {}
         }
+        at += 1;
     }
     change
-}
-
-// Advances `chars` past the closing quote of the string literal just opened, or to the end of the code.
-fn skip_string(chars: &mut std::str::Chars<'_>) {
-    while let Some(c) = chars.next() {
-        match c {
-            '\\' => {
-                chars.next();
-            }
-            '"' => return,
-            _ => {}
-        }
-    }
 }

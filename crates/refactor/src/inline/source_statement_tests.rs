@@ -1,0 +1,49 @@
+// codechi:test zit
+use crate::language::Language::{Python, Rust};
+use super::source_statement::source_statement;
+
+#[test]
+fn source_statement_rows() {
+    let unreadable = Err("a definition whose body cannot be read");
+    for (language, source, expected) in [
+        (Rust, "fn f(x: i32) -> i32 { x + 1 }", Ok(false)),
+        (Rust, "#[inline]\nfn f(x: i32) -> i32 { x + 1 }", unreadable),
+        (Rust, "/// doc\nfn f(x: i32) -> i32 { return x + 1; }", Ok(false)),
+        (Rust, "/// doc\n#[inline]\nfn f(x: i32) -> i32 { x + 1 }", unreadable),
+        (Rust, "fn f() { return x + 1; }", Ok(false)),
+        (Rust, "fn f() { return x + 1 }", Ok(false)),
+        (Rust, "fn f() { x + 1; }", Ok(true)),
+        (Rust, "fn f();", unreadable),
+        (Rust, "fn f() { { x }", unreadable),
+        (Rust, "fn f() { (x] }", unreadable),
+        (Rust, "fn f() { /* }", unreadable),
+        (Rust, "fn f() { }", Err("an empty body")),
+        (Rust, "fn f() { \"return\"; }", Ok(true)),
+        (Rust, "fn f() { // return }\n x + 1 }", Ok(false)),
+        (Rust, "fn f() { /* return */ x; /* } */ }", Ok(true)),
+        (Rust, "fn f<'a>(x: &'a str) { return x; }", Ok(false)),
+        (Rust, "fn f<T>() -> T where T: Default { T::default() }", Ok(false)),
+        (Python, "def bump(x): return x + 1", Ok(false)),
+        (Python, "def bump(x): return x + 1;", Ok(false)),
+        (Python, "def bump(x): return x + 1;\n", Ok(false)),
+        (Python, "def f(x): return x;;", Err("more than one statement")),
+        (Python, "def f(x): ;", Err("more than one statement")),
+        (Python, "def f(x): x + 1", Ok(true)),
+        (Python, "def bump(x):\n    return x + 1", Ok(false)),
+        (Python, "def f():\n    '''doc'''\n    return 1", Err("more than one statement")),
+        (Python, "@decorator\ndef f(x): return x + 1", unreadable),
+        (Python, "    @decorator\n    def m(self): return 1", unreadable),
+        (Python, "async def f(): return 1", unreadable),
+        (Python, "def f(x: int)", unreadable),
+        (Python, "def f(x: dict[str, int] = {}) -> int: return 1", Ok(false)),
+        (Python, "def f(x): return 'a:b'", Ok(false)),
+        (Python, "def f(): \"return\"", Ok(true)),
+        (Python, "def f(x): returning(x)", Ok(true)),
+        (Python, "def f(x): return x; g()", Err("more than one statement")),
+        (Python, "def m(self):\n        return 1", Ok(false)),
+        (Python, "def f():\n    # return\n\n    f() # ;", Ok(true)),
+        (Python, "def f(): # return", Err("an empty body")),
+    ] {
+        assert_eq!(source_statement(source, language), expected.map_err(String::from), "{source}");
+    }
+}
