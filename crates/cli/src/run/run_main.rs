@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::io::{BufRead, Write};
 use std::path::Path;
 
@@ -10,6 +11,7 @@ use crate::exit::exit_code_for;
 use edits::LiveTing;
 use crate::help::{describe_line, help_text, version_line};
 use crate::mcp::serve_mcp;
+use crate::moot::{moot_after_call, ProcessMootRunner};
 use crate::savings::read_savings_stats;
 
 pub fn run_main(
@@ -85,7 +87,9 @@ fn run_command(
     let savings = settle_savings(&mut answer, settings.json, &settings.repo, env, now_secs, &mut warn);
     let text = render_answer(&answer, settings.json, savings.as_deref());
     let _ = stdout.write_all(text.as_bytes());
-    exit_code_for(answer.outcome).number()
+    let code = exit_code_for(answer.outcome).number();
+    moot_after_call(&answer, code, &settings.repo, env, now_secs, &mut ProcessMootRunner);
+    code
 }
 
 fn serve(
@@ -97,6 +101,7 @@ fn serve(
     now_secs: u64,
 ) -> i32 {
     let mut warn = warner(settings.quiet, stderr);
+    let pending = RefCell::new(None);
     let mut run = |call: VerbCall| -> Result<Value, UsageError> {
         if call.verb == Verb::Stats {
             let since = call.args.get("since").and_then(Value::as_str);
@@ -104,9 +109,15 @@ fn serve(
         }
         let mut answer = answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing)?;
         settle_savings(&mut answer, true, &settings.repo, env, now_secs, &mut warn);
+        pending.replace(Some((answer.clone(), exit_code_for(answer.outcome).number())));
         Ok(answer_json(&answer))
     };
-    match serve_mcp(stdin, stdout, &mut run) {
+    let mut after = || {
+        if let Some((answer, code)) = pending.take() {
+            moot_after_call(&answer, code, &settings.repo, env, now_secs, &mut ProcessMootRunner);
+        }
+    };
+    match serve_mcp(stdin, stdout, &mut run, &mut after) {
         Ok(()) => 0,
         Err(_) => 5,
     }
