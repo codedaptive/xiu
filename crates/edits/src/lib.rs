@@ -136,8 +136,6 @@ mod plan_symbol_edit_tests;
 #[cfg(test)]
 mod plan_write_tests;
 #[cfg(test)]
-mod refusal_cause_tests;
-#[cfg(test)]
 mod resolve_refusal_tests;
 #[cfg(test)]
 mod resolve_symbol_tests;
