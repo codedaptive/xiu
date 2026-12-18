@@ -1,6 +1,7 @@
 use super::remove_made_folders::remove_made_folders;
 use super::resolve_target::resolve_target;
 use super::under_a_file::UNDER_A_FILE;
+use crate::disk::RealDisk;
 use crate::FilesError;
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -16,7 +17,7 @@ pub(crate) fn write_with_parents(
 ) -> Result<Vec<PathBuf>, FilesError> {
     let mut made = Vec::new();
     let result = make_parents(path, missing, &mut made)
-        .and_then(|()| resolve_target(root, walls, path, follow))
+        .and_then(|()| resolve_target(&RealDisk, root, walls, path, follow))
         .and_then(|target| write(&target));
     if let Err(error) = result {
         remove_made_folders(&made);

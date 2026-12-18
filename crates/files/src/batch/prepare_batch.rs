@@ -1,4 +1,5 @@
 use super::{finished_record, BatchItem, BatchOutcome};
+use crate::disk::RealDisk;
 use crate::read::classify;
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
@@ -47,9 +48,9 @@ fn item_change(item: &BatchItem) -> FileChange {
 
 fn resolve_change(root: &Path, walls: Option<&str>, change: &FileChange) -> Result<(), FilesError> {
     let op = if change.op == RecordOp::Write { TargetOp::Write } else { TargetOp::Delete };
-    resolve_checked(root, walls, &change.path, op)?;
+    resolve_checked(&RealDisk, root, walls, &change.path, op)?;
     change.destination.iter().try_for_each(|destination| {
-        resolve_checked(root, walls, destination, TargetOp::Create).map(drop)
+        resolve_checked(&RealDisk, root, walls, destination, TargetOp::Create).map(drop)
     })
 }
 
@@ -83,15 +84,15 @@ fn check_old(change: &FileChange, old_bytes: Option<&[u8]>, link: Option<&Path>)
 
 fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
     let write = change.op == RecordOp::Write;
-    let location = resolve_target(root, fence.walls, &change.path, write)?;
-    if write && found_at(&location).map_err(|source| disk_read(&change.path, source))? == Some(true) {
+    let location = resolve_target(&RealDisk, root, fence.walls, &change.path, write)?;
+    if write && found_at(&RealDisk, &location).map_err(|source| disk_read(&change.path, source))? == Some(true) {
         return Err(FilesError::refused(&change.path, "is a folder"));
     }
     let (old_bytes, link) = read_old(&location, &change.path, change.op)?;
     check_old(change, old_bytes.as_deref(), link.as_deref())?;
     if let Some(destination) = &change.destination {
         let that_location = root.join(destination);
-        if let Some(folder) = found_at(&that_location).map_err(|source| disk_read(destination, source))? {
+        if let Some(folder) = found_at(&RealDisk, &that_location).map_err(|source| disk_read(destination, source))? {
             return Err(FilesError::Exists { path: destination.clone(), folder });
         }
     }
@@ -107,7 +108,7 @@ fn record_file(root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<Rec
 }
 
 fn read_old(location: &Path, named: &Path, op: RecordOp) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
-    let is_link = is_link(location);
+    let is_link = is_link(&RealDisk, location);
     if op == RecordOp::Write || !is_link {
         return Ok((classify(named, std::fs::read(location))?, None));
     }

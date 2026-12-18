@@ -1,6 +1,5 @@
-//! recover_record: undo one pending batch record, clear the temps a kill left beside its files, then delete it.
-
 use super::{sweep_temps, Recovered, RecoveryAction};
+use crate::disk::RealDisk;
 use crate::error::slash_path;
 use crate::record::{restore_record, BatchRecord};
 use crate::walls::Fence;
@@ -51,22 +50,16 @@ pub(crate) fn recover_record(
     })
 }
 
-/// The paths whose temps are swept for one record path. The path is resolved and held to the root and walls first, so a
-/// parent symlink out of the root can never send the sweep outside it; the link's location is swept, and so is its
-/// target when it differs, since a write through a link puts its temp beside the target. A location with nothing there
-/// (a missing file, or a dangling link after an undo deleted its target) has no target to sweep; every other refusal is
-/// returned. Without `follow` (a record entry that is a link) only the link's own location is swept: a restored link is
-/// never written through, and its target may lie outside the root.
 fn sweep_locations(
     root: &Path,
     Fence { walls }: Fence<'_>,
     path: &Path,
     follow: bool,
 ) -> Result<Vec<PathBuf>, FilesError> {
-    let location = resolve_target(root, walls, path, false)?;
+    let location = resolve_target(&RealDisk, root, walls, path, false)?;
     if !follow || std::fs::metadata(&location).is_err_and(|error| error.kind() == ErrorKind::NotFound) {
         return Ok(vec![location]);
     }
-    let target = resolve_target(root, walls, path, true)?;
+    let target = resolve_target(&RealDisk, root, walls, path, true)?;
     Ok(if target == location { vec![location] } else { vec![location, target] })
 }

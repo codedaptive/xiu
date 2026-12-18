@@ -4,26 +4,27 @@ use super::link_text_location::link_text_location;
 use super::locate::locate;
 use super::outside_root::outside_root;
 use super::rekey_error::rekey_error;
+use crate::disk::Disk;
 use crate::error::slash_path;
 use crate::{check_walls, FilesError};
-use std::fs;
 use std::path::{Path, PathBuf};
 
 pub(crate) fn resolve_target(
+    disk: &dyn Disk,
     root: &Path,
     walls: Option<&str>,
     path: &Path,
     follow: bool,
 ) -> Result<PathBuf, FilesError> {
-    let canonical_root = canonical_root(root)?;
-    let location = locate(root, &canonical_root, path)?;
+    let canonical_root = canonical_root(disk, root)?;
+    let location = locate(disk, root, &canonical_root, path)?;
     check_inside(&canonical_root, root, walls, path, &location)?;
-    let is_link = is_link(&location);
+    let is_link = is_link(disk, &location);
     if !follow || !is_link {
         return Ok(location);
     }
-    let Ok(target) = fs::canonicalize(&location) else {
-        link_text_location(root, &canonical_root, path, &location)?;
+    let Ok(target) = disk.canonicalize(&location) else {
+        link_text_location(disk, root, &canonical_root, path, &location)?;
         return Err(FilesError::refused(path, "is a dangling symlink"));
     };
     check_inside(&canonical_root, root, walls, path, &target)?;

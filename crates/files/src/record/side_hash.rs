@@ -1,6 +1,5 @@
-//! side_hash: a side's hash now, None when nothing is at its path; a link-hashed side is observed without following.
-
 use super::{current_hash, Side};
+use crate::disk::RealDisk;
 use crate::hash::link_hash;
 use crate::walls::Fence;
 use crate::write::resolve_target::resolve_target;
@@ -10,9 +9,9 @@ use std::path::Path;
 
 pub(crate) fn side_hash(root: &Path, fence: Fence<'_>, side: &Side) -> Result<Option<String>, FilesError> {
     if !side.link_hashed {
-        return current_hash(&resolve_target(root, fence.walls, &side.path, true)?);
+        return current_hash(&resolve_target(&RealDisk, root, fence.walls, &side.path, true)?);
     }
-    let path = resolve_target(root, fence.walls, &side.path, false)?;
+    let path = resolve_target(&RealDisk, root, fence.walls, &side.path, false)?;
     match std::fs::symlink_metadata(&path) {
         Err(source) if source.kind() == ErrorKind::NotFound => Ok(None),
         Err(source) => Err(FilesError::Disk { path, action: "read", source }),

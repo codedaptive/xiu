@@ -1,4 +1,5 @@
 use super::{record_sides, restore_side, side_hash, undo_steps, BatchRecord, FileChange, RecordOp};
+use crate::disk::RealDisk;
 use crate::walls::Fence;
 use crate::write::link_unsupported::link_unsupported;
 use crate::write::resolve_checked::resolve_checked;
@@ -18,7 +19,7 @@ pub(crate) fn restore_record(
             (None, Some(_)) => TargetOp::Create,
             (None, None) => TargetOp::Delete,
         };
-        resolve_checked(root, fence.walls, &side.path, op)?;
+        resolve_checked(&RealDisk, root, fence.walls, &side.path, op)?;
     }
     let steps = undo_steps(sides, |side| side_hash(root, fence, side))?;
     if let Some(side) = steps.iter().find(|side| cfg!(not(unix)) && side.link.is_some()) {

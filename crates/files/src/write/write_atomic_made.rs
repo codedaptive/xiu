@@ -3,6 +3,7 @@ use super::rekey_error::rekey_error;
 use super::target_op::TargetOp;
 use super::write_atomic::write_atomic;
 use super::write_with_parents;
+use crate::disk::RealDisk;
 use crate::FilesError;
 use std::path::{Path, PathBuf};
 
@@ -12,7 +13,7 @@ pub(crate) fn write_atomic_made(
     path: &Path,
     bytes: &[u8],
 ) -> Result<Vec<PathBuf>, FilesError> {
-    let (_, missing) = prepare_target(root, walls, path, TargetOp::Write)?;
+    let (_, missing) = prepare_target(&RealDisk, root, walls, path, TargetOp::Write)?;
     write_with_parents(root, walls, path, &missing, true, |target| {
         write_atomic(target, bytes).map_err(|err| rekey_error(path, err))
     })
