@@ -1,5 +1,6 @@
 // codechi:test zit
 use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::write::write_temp::write_temp;
 use crate::FilesError;
 use std::fs;
@@ -14,7 +15,7 @@ fn write_temp_outcomes() {
     ];
     for (name, file, expected) in cases {
         let target = dir.path().join(file);
-        let outcome = match write_temp(&target, b"new bytes\n") {
+        let outcome = match write_temp(&RealDisk, &target, b"new bytes\n") {
             Ok(temp) => {
                 assert_eq!(temp.parent(), target.parent(), "{name}");
                 assert_eq!(fs::read(&temp).unwrap(), b"new bytes\n", "{name}");

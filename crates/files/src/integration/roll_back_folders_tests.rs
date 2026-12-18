@@ -2,6 +2,7 @@
 #![cfg(unix)]
 
 use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::write::remove_made_folders::remove_made_folders;
 use crate::{apply_batch_within, BatchItem, FilesError};
 use std::fs;
@@ -44,7 +45,7 @@ fn remove_made_folders_keeps_non_empty_and_existing() {
         fs::create_dir(folder).unwrap();
     }
     fs::write(root.join("pre/a/foreign.txt"), b"x\n").unwrap();
-    remove_made_folders(&made);
+    remove_made_folders(&RealDisk, &made);
     assert!(!root.join("pre/a/b/c").exists(), "pre/a/b/c remains");
     assert!(!root.join("pre/a/b").exists(), "pre/a/b remains");
     assert!(root.join("pre/a").is_dir(), "pre/a removed");

@@ -1,4 +1,5 @@
 use super::{apply_item, prepare_batch, write_record, BatchItem, BatchOutcome, StopHook};
+use crate::disk::RealDisk;
 use crate::record::{from_hex, record_path, restore_record, BatchRecord, BatchState};
 use crate::walls::Fence;
 use crate::write::remove_made_folders::remove_made_folders;
@@ -32,16 +33,11 @@ pub(crate) fn apply_fenced(
     Ok(outcome)
 }
 
-/// Puts back what the batch wrote so far, then removes the empty folders its writes made (`made`, in creation order)
-/// deepest first, then drops its record, deleted held to the root, not the walls. If the restore fails, the record
-/// stays pending and the folders stay with it: the next call's recovery puts the files back but does not remove
-/// folders. The item's error is the one the caller gets either way.
 fn roll_back(root: &Path, fence: Fence<'_>, record: &BatchRecord, made: &[PathBuf]) {
     if restore_record(root, fence, record, false).is_err() {
         return;
     }
-    remove_made_folders(made);
-    // Ignored: the files are back as they were, and a record left behind is recovered as a no-op.
+    remove_made_folders(&RealDisk, made);
     if let Ok(path) = record_path(root, &record.batch_id) {
         let _ = delete_file_within(root, None, &path);
     }

@@ -1,8 +1,8 @@
-use std::fs;
+use crate::disk::Disk;
 use std::path::PathBuf;
 
-pub(crate) fn remove_made_folders(made: &[PathBuf]) {
+pub(crate) fn remove_made_folders(disk: &dyn Disk, made: &[PathBuf]) {
     for folder in made.iter().rev() {
-        let _ = fs::remove_dir(folder);
+        let _ = disk.remove_dir(folder);
     }
 }

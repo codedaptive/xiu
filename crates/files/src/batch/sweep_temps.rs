@@ -1,3 +1,4 @@
+use crate::disk::RealDisk;
 use crate::write::temp_prefix::temp_prefix;
 use crate::{delete_file, FilesError};
 use std::io::ErrorKind;
@@ -17,7 +18,7 @@ pub(crate) fn sweep_temps(target: &Path) -> Result<(), FilesError> {
     for entry in entries {
         let entry = entry.map_err(disk)?;
         if entry.file_name().as_encoded_bytes().starts_with(prefix.as_encoded_bytes()) {
-            delete_file(&entry.path())?;
+            delete_file(&RealDisk, &entry.path())?;
         }
     }
     Ok(())
