@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zit
+#![cfg(unix)]
 
 use super::scratch_dir_tests::ScratchDir;
 use crate::{check_target, resolve_path, FilesError, TargetOp};

@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zit
+#![cfg(unix)]
 
 use super::scratch_dir_tests::ScratchDir;
 use crate::{apply_batch_within, BatchItem, FilesError};

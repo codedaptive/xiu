@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zit
+#![cfg(unix)]
 
 use super::scratch_dir_tests::ScratchDir;
 use crate::record::{restore_record, BatchRecord, BatchState, RecordFile, RecordOp};

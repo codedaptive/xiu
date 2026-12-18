@@ -36,7 +36,7 @@ mod integration {
             .args(["integration::killed_batch_is_recovered", "--exact", "--nocapture", "--test-threads=1"])
             .env("XIU_TEST_STOP_AFTER", "2")
             .env("XIU_FILES_ZIT_CHILD", root)
-            .status().unwrap();
+            .output().unwrap().status;
         assert_eq!(status.code(), Some(9));
         for (index, (path, old, new)) in FILES.iter().enumerate() {
             assert_eq!(read(root, path).as_deref(), Some(if index < 2 { *new } else { *old }), "{path}");
