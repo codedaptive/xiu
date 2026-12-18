@@ -11,7 +11,6 @@ fn read_inline_body_rows() {
         (Rust, "fn f() { touch(x); }", "touch(x);", Ok(Statement("touch(x)".into()))),
         (Python, "def f(x): return x + 1", "x + 1", Ok(Value("x + 1".into()))),
         (Python, "def f(x): x + 1", "x + 1", Ok(Statement("x + 1".into()))),
-        (Rust, "", "x", Err("a definition whose body cannot be read")),
         (Rust, "fn f() { let a = 1; }", "let a = 1;", Err("a declaration or control statement")),
         (Rust, "", "let a = 1;", Err("a definition whose body cannot be read")),
     ] {

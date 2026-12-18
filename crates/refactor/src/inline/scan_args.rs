@@ -1,5 +1,6 @@
 use std::ops::Range;
 
+use super::word_len::word_len;
 use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
@@ -56,7 +57,7 @@ fn punctuation(bytes: &[u8], language: Language, closes: &mut Vec<u8>) -> Result
 }
 
 fn check_word(content: &[u8], start: usize, name: &str, language: Language) -> Result<usize, String> {
-    let end = start + content[start..].iter().take_while(|b| identifier_byte(**b)).count();
+    let end = start + word_len(&content[start..]);
     let after = content[end..].trim_ascii_start();
     if after.starts_with(b"(") && &content[start..end] == name.as_bytes() {
         return Err(format!("another call of `{name}`"));

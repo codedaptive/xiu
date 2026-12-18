@@ -1,5 +1,5 @@
 use super::word::word;
-use crate::block_comment_end::block_comment_end;
+use super::block_comment_end::block_comment_end;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 use std::collections::HashSet;

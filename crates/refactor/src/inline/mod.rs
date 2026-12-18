@@ -1,4 +1,5 @@
 mod bind_args;
+mod block_comment_end;
 mod body_error;
 mod body_refusal;
 mod bound_names;
@@ -40,8 +41,10 @@ mod shadowed_name;
 mod side_effects_reason;
 mod source_statement;
 mod substitute;
+mod trailing_word_len;
 mod unverified_delete_refusal;
 mod word;
+mod word_len;
 
 pub use call_place::CallPlace;
 pub use definition_lines::DefinitionLines;
@@ -108,6 +111,10 @@ mod source_statement_tests;
 #[cfg(test)]
 mod substitute_tests;
 #[cfg(test)]
+mod trailing_word_len_tests;
+#[cfg(test)]
 mod unverified_delete_refusal_tests;
+#[cfg(test)]
+mod word_len_tests;
 #[cfg(test)]
 mod word_tests;

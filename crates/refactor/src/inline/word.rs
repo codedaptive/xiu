@@ -1,5 +1,5 @@
-use crate::identifier_byte::identifier_byte;
+use super::word_len::word_len;
 
 pub(super) fn word(text: &str) -> &str {
-    &text[..text.bytes().take_while(|&b| identifier_byte(b)).count()]
+    &text[..word_len(text.as_bytes())]
 }

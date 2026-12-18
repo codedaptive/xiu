@@ -1,5 +1,5 @@
-use crate::block_comment_end::block_comment_end;
-use crate::identifier_byte::identifier_byte;
+use super::block_comment_end::block_comment_end;
+use super::trailing_word_len::trailing_word_len;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 use super::call_text::CallText;
@@ -110,7 +110,7 @@ fn next(bytes: &[u8], at: usize) -> usize {
 
 fn path_start(mut prefix: &[u8]) -> usize {
     while let Some(left) = prefix.strip_suffix(b"::") {
-        let len = left.iter().rev().take_while(|b| identifier_byte(**b)).count();
+        let len = trailing_word_len(left);
         let start = left.len() - len;
         if len == 0 || left[start].is_ascii_digit() {
             break;

@@ -1,5 +1,7 @@
 use std::ops::Range;
 
+use super::trailing_word_len::trailing_word_len;
+use super::word_len::word_len;
 use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
@@ -57,10 +59,10 @@ fn bracket(bytes: &[u8], language: Language, groups: &mut Vec<bool>, headers: &m
 }
 
 fn token_end(bytes: &[u8], at: usize) -> usize {
-    let mut end = at + bytes[at..].iter().take_while(|b| identifier_byte(**b)).count();
+    let mut end = at + word_len(&bytes[at..]);
     if bytes[at].is_ascii_digit() && matches!(bytes[end..], [b'.', b'0'..=b'9', ..]) {
         end += 1;
-        end += bytes[end..].iter().take_while(|b| identifier_byte(**b)).count();
+        end += word_len(&bytes[end..]);
     }
     end
 }
@@ -84,8 +86,7 @@ fn struct_name(prefix: &[u8]) -> bool {
             }
         }
     }
-    name.iter().rev().take_while(|b| identifier_byte(**b))
-        .last().is_some_and(u8::is_ascii_uppercase)
+    name[name.len() - trailing_word_len(name)..].first().is_some_and(u8::is_ascii_uppercase)
 }
 
 fn free(text: &str, at: usize, end: usize, language: Language, groups: &[bool]) -> Result<bool, String> {
