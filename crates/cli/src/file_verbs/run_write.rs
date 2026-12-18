@@ -20,8 +20,6 @@ pub fn run_write(request: &WriteRequest, repo: &Path, walls: Option<&str>, ting:
     };
     match plan_write(repo, &path, request, current.as_deref(), ting) {
         Ok(plan) => commit_planned(Verb::Write, plan, request.dry_run, repo, walls, ting),
-        Err(refusal) => edit_refusal_answer(Verb::Write, edits::EditSymbolRefusal::Answer {
-            outcome: refusal.outcome, reason: refusal.reason, candidates: vec![],
-        }),
+        Err(refusal) => edit_refusal_answer(Verb::Write, refusal.into()),
     }
 }

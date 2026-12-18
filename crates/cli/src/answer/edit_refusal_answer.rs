@@ -4,7 +4,7 @@ use edits::EditSymbolRefusal;
 
 pub fn edit_refusal_answer(verb: Verb, refusal: EditSymbolRefusal) -> Answer {
     match refusal {
-        EditSymbolRefusal::Answer { outcome, reason, candidates } => {
+        EditSymbolRefusal::Answer { outcome, reason, candidates, .. } => {
             let outcome = Outcome::from(outcome);
             let kind = match outcome {
                 Outcome::Refused if candidates.is_empty() => Some(edits_refusal_kind(&reason)),
