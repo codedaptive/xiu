@@ -2,8 +2,9 @@
 //! recover_within with no walls: finished records stay, pending records with escaping paths or links out of the root
 //! are refused unchanged, and a refusal keeps the records undone before it.
 
-use super::recovery_fixture_tests::{assert_partial_report, pending_records_fixture, FIRST_RECORD, SECOND_RECORD};
-use super::scratch_dir_tests::ScratchDir;
+use super::assert_partial_report::assert_partial_report;
+use super::pending_records_fixture::{pending_records_fixture, FIRST_RECORD, SECOND_RECORD};
+use super::scratch_dir::ScratchDir;
 use crate::{recover_within, FilesError};
 #[cfg(unix)]
 use crate::{Recovered, RecoveryAction};

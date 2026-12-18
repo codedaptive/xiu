@@ -1,7 +1,7 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::write::remove_made_folders::remove_made_folders;
 use crate::{apply_batch_within, BatchItem, FilesError};
 use std::fs;

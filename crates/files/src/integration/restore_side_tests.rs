@@ -3,7 +3,7 @@
 
 use crate::record::{restore_side, Side};
 use crate::walls::Fence;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use std::fs;
 use std::path::PathBuf;
 

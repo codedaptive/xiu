@@ -2,7 +2,7 @@
 //! read_record: a record parsed, no file as None, bad JSON refused, a folder as a Disk read error.
 
 use crate::record::{read_record, BatchRecord, BatchState};
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::FilesError;
 use std::fs;
 

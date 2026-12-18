@@ -1,7 +1,7 @@
 // codechi:test zit
 //! create_link reports whether an existing destination is a folder.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::write::create_link::create_link;
 use crate::FilesError;
 use std::fs;

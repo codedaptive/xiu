@@ -1,4 +1,4 @@
-use super::{entry_tests::Entry, fixture_tests::Fixture};
+use super::{entry::Entry, fixture::Fixture};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};

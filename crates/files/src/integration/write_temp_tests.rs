@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::write::write_temp::write_temp;
 use crate::FilesError;
 use std::fs;

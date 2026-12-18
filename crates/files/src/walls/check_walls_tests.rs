@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! check_walls: no walls allow all; whole-component cover; "." the whole repo; climbing out and absolute paths
 //! refused; absolute and drive walls cover nothing; the first outside path in input order refused with its
 //! reason; '\' a separator only on Windows.

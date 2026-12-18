@@ -3,7 +3,7 @@
 
 use crate::batch::done_record;
 use crate::record::BatchState;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::FilesError;
 use std::fs;
 

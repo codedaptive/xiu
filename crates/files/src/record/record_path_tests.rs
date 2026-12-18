@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! record_path: a 64-lowercase-hex id names `.xiu/batches/<id>.json`; any other id is refused.
 
 use super::record_path;

@@ -1,7 +1,7 @@
 // codechi:test zit
 //! found_at reports what is at a location without following the final symlink.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::write::found_at::found_at;
 use std::fs;
 

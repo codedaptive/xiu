@@ -1,7 +1,7 @@
 // codechi:test zit
 //! read_current on files, a missing path and a path that cannot be read as a file.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{read_current, FilesError};
 use std::fs;
 

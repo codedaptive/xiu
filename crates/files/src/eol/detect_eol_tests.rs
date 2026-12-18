@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! detect_eol: the first line break decides; no break means LF.
 
 use super::{detect_eol, Eol};

@@ -1,7 +1,7 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::record::{restore_record, BatchRecord, BatchState, RecordFile, RecordOp};
 use crate::walls::Fence;
 use crate::write::under_a_file::UNDER_A_FILE;

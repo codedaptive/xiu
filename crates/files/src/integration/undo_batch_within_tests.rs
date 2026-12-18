@@ -2,7 +2,7 @@
 //! undo_batch_within with no walls: stale files, invalid record paths and a done record behind a `.xiu` link leave
 //! the record untouched; an unknown id names a relative record.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{undo_batch_within, FilesError};
 use std::fs;
 #[cfg(unix)]

@@ -2,7 +2,7 @@
 //! create_atomic_with: after a good link, failure to remove the temp still returns Ok and leaves the temp under
 //! .<name>.xiu-tmp-<pid>-<n>.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::write::create_atomic_with::create_atomic_with;
 use std::fs;
 use std::io;

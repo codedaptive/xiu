@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! BatchRecord's JSON, the contract's example: written in that shape and parsed back equal.
 
 use super::{BatchRecord, BatchState, RecordFile, RecordOp};

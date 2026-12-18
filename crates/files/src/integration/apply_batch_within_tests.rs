@@ -2,7 +2,7 @@
 //! apply_batch_within: paths across and above the walls, links in and out of the root, a disk failure rolled back,
 //! and invalid paths refused before any write or record.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::write::under_a_file::UNDER_A_FILE;
 use crate::{apply_batch_within, plan_batch_within, BatchItem, FilesError};
 use std::fs;

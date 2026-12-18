@@ -1,7 +1,7 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{check_target, resolve_path, FilesError, TargetOp};
 use std::fs;
 use std::os::unix::fs::symlink;

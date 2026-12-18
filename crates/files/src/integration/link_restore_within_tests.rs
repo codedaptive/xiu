@@ -1,7 +1,7 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::hash::link_hash;
 use crate::{apply_batch_within, recover_within, undo_batch_within, BatchItem, Recovered, RecoveryAction};
 use std::fs;

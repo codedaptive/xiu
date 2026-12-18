@@ -2,7 +2,7 @@
 //! sweep_temps: only the `.<name>.xiu-tmp-*` entries beside the named file go; a missing folder is fine.
 
 use crate::batch::sweep_temps;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use std::fs;
 
 #[test]

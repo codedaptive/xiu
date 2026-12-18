@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! outside_root names an absolute path relative to the root, else the canonical root, when under it, else as given,
 //! and keeps the path field.
 

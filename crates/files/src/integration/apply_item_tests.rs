@@ -4,7 +4,7 @@
 
 use crate::batch::{apply_item, BatchItem};
 use crate::walls::Fence;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::FilesError;
 use std::fs;
 use std::path::PathBuf;

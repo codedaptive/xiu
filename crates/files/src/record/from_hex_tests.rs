@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! from_hex: lowercase hex to bytes; odd lengths, uppercase and other characters give None; to_hex round-trips.
 
 use super::{from_hex, to_hex};

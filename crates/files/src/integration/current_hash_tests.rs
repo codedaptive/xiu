@@ -2,7 +2,7 @@
 //! current_hash: a file's hash, None when absent, a Disk error when it cannot be read.
 
 use crate::record::current_hash;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::FilesError;
 use std::fs;
 

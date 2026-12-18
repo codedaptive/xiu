@@ -1,7 +1,7 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{plan_recovery_within, recover_within, FilesError, Kept, KeptOp, KeptSide, Recovered, RecoveryAction};
 use std::fs;
 use std::os::unix::fs::symlink;

@@ -2,7 +2,7 @@
 //! recover_record: a pending move undone with the temps beside both sides swept and the record deleted; a dry run
 //! touches nothing; a file at neither side is refused naming the record, and nothing is touched.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::batch::{recover_record, Recovered, RecoveryAction};
 use crate::walls::Fence;
 use crate::record::{BatchRecord, BatchState, RecordFile, RecordOp};
