@@ -26,6 +26,7 @@ mod read_output;
 mod references;
 mod references_with;
 mod run_ccting;
+mod spawn_error;
 mod spawn_output;
 mod spawner;
 #[cfg(test)]
@@ -59,8 +60,8 @@ pub(crate) use self::{
     locate_ccting::locate_ccting, module_path_with::module_path_with,
     orphaned_by_with::orphaned_by_with, parse_check_with::parse_check_with,
     reachable_with::reachable_with, read_output::read_output, references_with::references_with,
-    run_ccting::run_ccting, spawn_output::SpawnOutput, spawner::Spawner, symbol_with::symbol_with,
-    symbols_in_with::symbols_in_with, wait_error::wait_error,
+    run_ccting::run_ccting, spawn_error::spawn_error, spawn_output::SpawnOutput, spawner::Spawner,
+    symbol_with::symbol_with, symbols_in_with::symbols_in_with, wait_error::wait_error,
 };
 #[cfg(all(test, feature = "test-support"))]
 pub(crate) use self::{teardown_with::teardown_with};
@@ -95,6 +96,8 @@ mod read_output_tests;
 mod references_with_tests;
 #[cfg(test)]
 mod run_ccting_tests;
+#[cfg(test)]
+mod spawn_error_tests;
 #[cfg(test)]
 mod symbol_with_tests;
 #[cfg(test)]

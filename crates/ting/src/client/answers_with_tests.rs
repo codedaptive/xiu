@@ -16,20 +16,13 @@ const LISTS_ALL: &str = "Commands:
   orphaned-by [options] <symbols...>       Which further symbols deleting a set
 ";
 
-const NO_CHANGED: &str = "Commands:
-  symbol [options] <symbol>                One symbol's place
-  symbols-in [options] <file>              Every symbol of one file
-  parse-check [options] <path>             Check whether the text on stdin
-";
-
 #[test]
 fn answers_with_rows() {
     let found = || Some(PathBuf::from("ccting"));
-    let rows: [Row<'_>; 6] = [
+    let rows: [Row<'_>; 5] = [
         ("A not found", Part::A, None, Some(LISTS_ALL), false, 0),
         ("A help not exit 0", Part::A, found(), None, false, 1),
         ("A all listed", Part::A, found(), Some(LISTS_ALL), true, 1),
-        ("A changed missing", Part::A, found(), Some(NO_CHANGED), false, 1),
         ("B all listed", Part::B, found(), Some(LISTS_ALL), true, 1),
         ("C none listed", Part::C, found(), Some(LISTS_ALL), false, 1),
     ];

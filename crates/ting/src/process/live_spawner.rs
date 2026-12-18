@@ -1,6 +1,7 @@
 use crate::process::SpawnOutput;
 use crate::process::Spawner;
 use crate::process::ccting_command;
+use crate::process::spawn_error;
 use crate::process::wait_error;
 use crate::TingError;
 use std::ffi::OsString;
@@ -13,7 +14,7 @@ impl Spawner for LiveSpawner {
     fn run(&self, program: &Path, args: &[OsString], stdin: Option<&[u8]>) -> Result<SpawnOutput, TingError> {
         let mut child = ccting_command(program, args, stdin.is_some())
             .spawn()
-            .map_err(|_| TingError::NotAvailable)?;
+            .map_err(spawn_error)?;
         let pipe = child.stdin.take();
         let output = std::thread::scope(|scope| {
             if let (Some(mut pipe), Some(bytes)) = (pipe, stdin) {

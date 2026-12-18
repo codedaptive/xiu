@@ -86,7 +86,8 @@ fn ting_contract_accepts_fixture_answers() {
 
 #[test]
 fn ting_contract_rejects_unavailable() {
-    assert!(std::panic::catch_unwind(|| {
+    let message = std::panic::catch_unwind(|| {
         ting_contract(&FakeTing { unavailable: true, ..Default::default() }, Path::new("repo"));
-    }).is_err());
+    }).unwrap_err().downcast::<String>().unwrap();
+    assert!(message.contains("answers: unavailable"), "{message}");
 }
