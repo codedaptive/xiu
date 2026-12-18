@@ -1,5 +1,3 @@
-// codechi:test zut
-
 #[path = "answers_with_tests.rs"]
 mod answers_with_tests;
 #[path = "available_with_tests.rs"]
