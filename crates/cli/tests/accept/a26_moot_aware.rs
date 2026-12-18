@@ -76,7 +76,9 @@ esac
         fs::write(config.join("config.toml"), "moot = true\n").unwrap();
     }
     let baseline = if matches!(name, "fail" | "hang") {
-        Some(run(&s, &bin, &record, Some("0"), "ok", OLD))
+        let start = Instant::now();
+        let output = run(&s, &bin, &record, Some("0"), "ok", OLD);
+        Some((output, start.elapsed()))
     } else {
         None
     };
@@ -92,9 +94,16 @@ esac
     let result = run(&s, &bin, &record, mode, behavior, old);
     let elapsed = start.elapsed();
     assert_eq!(result.status.code(), Some(if name == "clean" { 0 } else { 1 }), "{name}");
-    if let Some(baseline) = baseline {
+    if let Some((baseline, baseline_elapsed)) = baseline {
         assert_eq!(baseline.status.code(), Some(1), "{name}: baseline");
         assert_eq!(result.stdout, baseline.stdout, "{name}: answer changed");
+        if name == "hang" {
+            const PROCESS_START_AND_KILL_ALLOWANCE: Duration = Duration::from_secs(2);
+            assert!(
+                elapsed < baseline_elapsed + Duration::from_secs(5) + PROCESS_START_AND_KILL_ALLOWANCE,
+                "hang took {elapsed:?}, mode-off baseline took {baseline_elapsed:?}"
+            );
+        }
     }
     if name != "clean" {
         assert_eq!(s.read(FILE), CONTENT.as_bytes(), "{name}: file changed");
@@ -109,9 +118,6 @@ esac
             assert_eq!(s.read(FILE), b"fn replacement_secret_text() {}\n");
         }
         return;
-    }
-    if name == "hang" {
-        assert!(elapsed < Duration::from_secs(8), "hang took {elapsed:?}");
     }
     let args: Vec<&str> = calls.lines().collect();
     assert_eq!(args.len(), 16, "{name}: expected exactly one call, got {calls:?}");

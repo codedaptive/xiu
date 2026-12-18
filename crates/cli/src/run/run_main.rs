@@ -21,7 +21,7 @@ pub fn run_main(
     stdin: &mut dyn BufRead,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
-    now_secs: u64,
+    now_secs: &dyn Fn() -> u64,
 ) -> i32 {
     let line = match read_command_line(words) {
         Ok(line) => line,
@@ -48,7 +48,7 @@ fn run_command(
     stdin: &mut dyn BufRead,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
-    now_secs: u64,
+    now_secs: &dyn Fn() -> u64,
 ) -> i32 {
     let Some(word) = line.verb.as_deref() else {
         return usage(stderr, "no command given");
@@ -58,7 +58,7 @@ fn run_command(
         Err(error) => return usage(stderr, &error.message),
     };
     if word == "stats" {
-        let text = match run_stats(&line.rest, settings.json, env, now_secs) {
+        let text = match run_stats(&line.rest, settings.json, env, now_secs()) {
             Ok(text) => text,
             Err(error) => return usage(stderr, &error.message),
         };
@@ -77,6 +77,7 @@ fn run_command(
     let Some(verb) = Verb::from_cli_name(word) else {
         return usage(stderr, &format!("unknown command `{word}`"));
     };
+    let now_secs = now_secs();
     let mut answer = match read_verb_args(verb, &line.rest)
         .and_then(|call| answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing))
     {
@@ -98,22 +99,23 @@ fn serve(
     stdin: &mut dyn BufRead,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
-    now_secs: u64,
+    now_secs: &dyn Fn() -> u64,
 ) -> i32 {
     let mut warn = warner(settings.quiet, stderr);
     let pending = RefCell::new(None);
     let mut run = |call: VerbCall| -> Result<Value, UsageError> {
+        let now_secs = now_secs();
         if call.verb == Verb::Stats {
             let since = call.args.get("since").and_then(Value::as_str);
             return read_savings_stats(env, now_secs, since).map_err(|message| UsageError { message });
         }
         let mut answer = answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing)?;
         settle_savings(&mut answer, true, &settings.repo, env, now_secs, &mut warn);
-        pending.replace(Some((answer.clone(), exit_code_for(answer.outcome).number())));
+        pending.replace(Some((answer.clone(), exit_code_for(answer.outcome).number(), now_secs)));
         Ok(answer_json(&answer))
     };
     let mut after = || {
-        if let Some((answer, code)) = pending.take() {
+        if let Some((answer, code, now_secs)) = pending.take() {
             moot_after_call(&answer, code, &settings.repo, env, now_secs, &mut ProcessMootRunner);
         }
     };

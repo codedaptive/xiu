@@ -315,7 +315,7 @@ fn stats(case: StatsCase) {
     let env = |key: &str| match key { "HOME" | "USERPROFILE" => Some(home.clone()), _ => None };
     let mut stdout = Vec::new();
     let mut stderr = Vec::new();
-    let code = cli::run_main(&words, &env, &scratch.repo.join("missing"), &mut &b""[..], &mut stdout, &mut stderr, NOW);
+    let code = cli::run_main(&words, &env, &scratch.repo.join("missing"), &mut &b""[..], &mut stdout, &mut stderr, &|| NOW);
     if matches!(case, StatsCase::BadSince) {
         assert_eq!(code, 2);
         return;
