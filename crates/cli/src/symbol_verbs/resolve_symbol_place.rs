@@ -11,14 +11,22 @@ pub fn resolve_symbol_place(
     let (outcome, reason) = match ting.symbol(repo, symbol) {
         Ok(SymbolAnswer::Found(found)) => return Ok(found),
         Ok(SymbolAnswer::Ambiguous(places)) => return lookup_refusal(verb, symbol, Ok(Lookup::Ambiguous(places))),
-        Ok(SymbolAnswer::NotFound { message }) => (Outcome::Refused, message),
+        Ok(SymbolAnswer::NotFound { message }) => {
+            return lookup_refusal(verb, symbol, Ok(Lookup::NotFound { message }));
+        }
         Ok(SymbolAnswer::Stale { hash }) => (
             Outcome::Stale,
             format!("Code Chi Ting's index is behind the file that holds {symbol}: the file on disk has hash {hash}."),
         ),
         Err(error) => {
-            let outcome = if matches!(error, TingError::OutsideRepo { .. }) { Outcome::Refused } else { Outcome::Unavailable };
-            (outcome, format!("Code Chi Ting could not resolve {symbol}: {error}."))
+            let reason = format!("Code Chi Ting could not resolve {symbol}: {error}.");
+            if let TingError::OutsideRepo { .. } = error {
+                return lookup_refusal(verb, symbol, Err(error)).map_err(|mut answer| {
+                    answer.reason = Some(reason);
+                    answer
+                });
+            }
+            (Outcome::Unavailable, reason)
         }
     };
     Err(Box::new(file_answer(verb, outcome, vec![], Some(reason))))

@@ -3,12 +3,11 @@ use crate::args::{UsageError, VerbCall};
 use serde_json::Value;
 use std::io::{BufRead, Write};
 
-/// The MCP server loop: each non-blank input line is one message, each response one output line, flushed at once
-/// so the client sees it. Ends when the input ends.
 pub fn serve_mcp(
     input: &mut dyn BufRead,
     output: &mut dyn Write,
     run: &mut dyn FnMut(VerbCall) -> Result<Value, UsageError>,
+    after: &mut dyn FnMut(),
 ) -> std::io::Result<()> {
     for line in input.lines() {
         let line = line?;
@@ -18,6 +17,7 @@ pub fn serve_mcp(
         if let Some(response) = handle_mcp_message(&line, run) {
             writeln!(output, "{response}")?;
             output.flush()?;
+            after();
         }
     }
     Ok(())

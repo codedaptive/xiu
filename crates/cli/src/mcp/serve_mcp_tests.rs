@@ -15,7 +15,9 @@ fn serve_mcp_writes_one_response_line_per_request() {
     );
     let mut output = Vec::new();
     let mut run = |_: VerbCall| -> Result<Value, UsageError> { Ok(json!({"ok": true})) };
-    serve_mcp(&mut Cursor::new(input), &mut output, &mut run).expect("served");
+    let mut responses = 0;
+    serve_mcp(&mut Cursor::new(input), &mut output, &mut run, &mut || responses += 1).expect("served");
+    assert_eq!(responses, 2);
     let text = String::from_utf8(output).expect("UTF-8");
     assert!(text.ends_with('\n'), "{text}");
     let lines: Vec<Value> = text.lines().map(|line| serde_json::from_str(line).expect("JSON")).collect();

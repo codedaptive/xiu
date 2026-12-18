@@ -35,6 +35,7 @@ pub fn write_symbol_batch(
     }.map_err(stop)?;
     let kind = if dry_run { Outcome::Planned } else { Outcome::Written };
     let mut answer = file_answer(verb, kind, changes, None);
+    answer.parse_checked = notes.is_empty();
     if outcome.already_done {
         let done = files::done_changes_within(repo, walls, &outcome.batch_id).map_err(stop)?.unwrap_or_default();
         answer.files = done.iter().map(file_change_from_record).collect();
@@ -47,6 +48,7 @@ pub fn write_symbol_batch(
     if !dry_run {
         let paths: Vec<_> = answer.files.iter().map(|f| f.path.as_str()).collect();
         if let Some(note) = tell_ting(ting, repo, &paths) {
+            answer.ting_told = false;
             notes.push(note);
             answer.next = ting_catch_up(&paths.into_iter().map(String::from).collect::<Vec<_>>());
         }
