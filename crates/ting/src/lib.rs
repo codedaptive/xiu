@@ -1,22 +1,16 @@
-//! The client for docs/spec/SPEC-ting-xiu.md, the only place Xiu talks to Ting (Code Chi Ting, the `ccting`
-//! program). It answers whether Ting is available and whether it answers a part of that spec, so the cli can
-//! refuse a command that needs Ting with exit 3, and it runs the typed calls of that spec's parts A, B and C.
-
 mod answers;
 mod answers_with;
-mod available_with;
 mod call_site;
 mod candidate_names;
 mod candidates;
 mod ccting_args;
 mod ccting_command;
+mod ccting_runner;
 mod changed;
 mod changed_answer;
 mod check_index_root;
-mod classify_exit;
 mod completeness;
 mod completeness_reason;
-mod decide;
 mod file_hash;
 mod file_imports;
 mod file_module_path;
@@ -24,6 +18,7 @@ mod file_symbol;
 mod file_symbols;
 mod find_on_path;
 mod found_symbol;
+mod host;
 mod import_line;
 mod imports;
 mod imports_answer;
@@ -33,9 +28,11 @@ mod inline_check_lookup;
 mod inline_param;
 mod inline_verdict;
 mod inline_verdict_try_from;
-mod is_available;
 mod listed_commands;
 mod lists_part;
+mod live_host;
+mod live_runner;
+mod live_spawner;
 mod locate_ccting;
 mod lookup;
 mod module_path;
@@ -58,7 +55,6 @@ mod part;
 mod part_commands;
 mod place_kind;
 mod probe_args;
-mod probe_exit;
 mod raw_verdict;
 mod reach_kind;
 mod reachable;
@@ -75,7 +71,8 @@ mod refusal_reason;
 mod refusal_reason_from;
 mod refused_path;
 mod run_ccting;
-mod run_probe;
+mod spawn_output;
+mod spawner;
 mod stale_hash;
 mod symbol;
 mod symbol_answer;
@@ -84,13 +81,10 @@ mod symbols_in;
 mod symbols_in_answer;
 mod syntax_error;
 #[cfg(feature = "test-support")]
-mod teardown_report;
-#[cfg(feature = "test-support")]
-mod teardown_state_dir;
-#[cfg(feature = "test-support")]
-mod teardown_with;
+mod test_support;
 mod ting_error;
 mod ting_error_display;
+mod typed_calls_with;
 mod wait_error;
 
 pub use answers::answers;
@@ -113,7 +107,6 @@ pub use inline_check_answer::InlineCheckAnswer;
 pub use inline_check_lookup::InlineCheckLookup;
 pub use inline_param::InlineParam;
 pub use inline_verdict::InlineVerdict;
-pub use is_available::is_available;
 pub use lookup::Lookup;
 pub use module_path::module_path;
 pub use module_path_answer::ModulePathAnswer;
@@ -140,10 +133,10 @@ pub use symbol_place::SymbolPlace;
 pub use symbols_in::symbols_in;
 pub use symbols_in_answer::SymbolsInAnswer;
 pub use syntax_error::SyntaxError;
+#[cfg(all(test, feature = "test-support"))]
+use test_support::teardown_with;
 #[cfg(feature = "test-support")]
-pub use teardown_report::TeardownReport;
-#[cfg(feature = "test-support")]
-pub use teardown_state_dir::teardown_state_dir;
+pub use test_support::{TeardownReport, teardown_state_dir};
 pub use ting_error::TingError;
 
 #[cfg(test)]
