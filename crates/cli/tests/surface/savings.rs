@@ -77,6 +77,9 @@ fn count_savings(case: Case) {
         next: String::new(),
         tokens_saved: 0,
         repeated: matches!(case, Case::Repeated),
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
     };
     let mut vars = HashMap::from([
         ("HOME", home.to_string_lossy().into_owned()),

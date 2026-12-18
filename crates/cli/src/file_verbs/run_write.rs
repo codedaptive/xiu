@@ -1,5 +1,5 @@
 use super::{commit_planned, resolve_verb_target};
-use crate::answer::{file_answer, Answer, Outcome};
+use crate::answer::{edit_refusal_answer, file_answer, Answer, Outcome};
 use crate::args::Verb;
 use edits::{plan_write, BaseHash, TingClient, WriteRequest};
 use files::TargetOp;
@@ -20,6 +20,8 @@ pub fn run_write(request: &WriteRequest, repo: &Path, walls: Option<&str>, ting:
     };
     match plan_write(repo, &path, request, current.as_deref(), ting) {
         Ok(plan) => commit_planned(Verb::Write, plan, request.dry_run, repo, walls, ting),
-        Err(refusal) => file_answer(Verb::Write, refusal.outcome.into(), Vec::new(), Some(refusal.reason)),
+        Err(refusal) => edit_refusal_answer(Verb::Write, edits::EditSymbolRefusal::Answer {
+            outcome: refusal.outcome, reason: refusal.reason, candidates: vec![],
+        }),
     }
 }

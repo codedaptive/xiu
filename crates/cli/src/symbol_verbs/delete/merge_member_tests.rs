@@ -6,11 +6,11 @@ use edits::LinesChanged;
 
 #[test]
 fn merge_member_keeps_files_notes_and_only_missed_notifications() {
-    for (missed, expected) in [
-        ([true, false], "ccting changed root.py once"),
-        ([false, true], "ccting changed mid.py once"),
-        ([true, true], "ccting changed root.py mid.py once"),
-        ([false, false], ""),
+    for (missed, told, expected) in [
+        ([true, false], false, "ccting changed root.py once"),
+        ([false, true], false, "ccting changed mid.py once"),
+        ([true, true], false, "ccting changed root.py mid.py once"),
+        ([false, false], true, ""),
     ] {
         let mut answer = file_answer(Verb::Delete, Outcome::Planned, vec![], None);
         let mut pending = Vec::new();
@@ -20,11 +20,14 @@ fn merge_member_keeps_files_notes_and_only_missed_notifications() {
                 lines_changed: LinesChanged(None), eol: None,
             };
             let mut step = file_answer(Verb::Delete, Outcome::Written, vec![file], Some(path.into()));
+            step.parse_checked = path != "root.py";
             if missed {
                 step.next = ting_catch_up(&[path.into()]);
             }
             merge_member(&mut answer, step, &mut pending);
         }
+        assert_eq!(answer.ting_told, told, "{missed:?}");
+        assert!(!answer.parse_checked, "{missed:?}");
         assert_eq!(answer.reason.as_deref(), Some("root.py; mid.py"));
         assert_eq!(answer.files.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), ["root.py", "mid.py"]);
         assert_eq!(answer.next.contains("ccting changed"), !expected.is_empty());

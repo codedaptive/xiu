@@ -5,13 +5,6 @@ use edits::{tell_ting, TingClient};
 use serde_json::Value;
 use std::path::Path;
 
-/// `undo <batch_id>` in the repository `repo` inside the zone `walls`: the files crate puts back every file the
-/// finished batch changed, or under `--dry-run` says what it would put back. An undo already done restores nothing
-/// and says so. An unknown id, a pending batch or a file changed since the batch is refused or stale, with paths
-/// relative to the repository; `overlap_refusal` judges the batch's record before recovery runs, so a pending id is
-/// refused as pending there, and a call reaching this function names a finished batch. After a real undo Ting is
-/// told once of every path restored; when it is not, the reason carries why and the next step says how to catch it
-/// up.
 pub fn run_undo(call: &VerbCall, repo: &Path, walls: Option<&str>, ting: &dyn TingClient) -> Answer {
     let batch_id = call.args.get("batch_id").and_then(Value::as_str).unwrap_or_default();
     let undone = if call.dry_run {
@@ -35,6 +28,7 @@ pub fn run_undo(call: &VerbCall, repo: &Path, walls: Option<&str>, ting: &dyn Ti
     let changed: Vec<&str> = paths.iter().map(String::as_str).collect();
     if let Some(note) = tell_ting(ting, repo, &changed) {
         answer.reason = Some(note);
+        answer.ting_told = false;
         answer.next = ting_catch_up(&paths);
     }
     answer
