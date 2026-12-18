@@ -44,7 +44,7 @@ pub use batch_state::BatchState;
 pub use file_change::FileChange;
 pub use record_file::RecordFile;
 pub use record_op::RecordOp;
-pub(crate) use batches_path::batches_path;
+pub(crate) use batches_path::{batches_path, BATCHES_PARTS};
 pub(crate) use check_batch_path::check_batch_path;
 pub(crate) use current_hash::current_hash;
 pub(crate) use from_hex::from_hex;
