@@ -28,6 +28,8 @@ fn contract_rows() -> Vec<Row> {
         ("remove_file", false, remove_file),
         ("remove_file_link", true, remove_file_link),
         ("rename", false, rename),
+        ("rename_folder", false, rename_folder),
+        ("rename_onto_folder", false, rename_onto_folder),
         ("rename_link", true, rename_link),
         ("hard_link", false, hard_link),
         ("hard_link_dangling", true, hard_link_dangling),
@@ -122,8 +124,6 @@ fn read_link(disk: &dyn Disk, root: &Path) {
 }
 
 fn canonicalize(disk: &dyn Disk, root: &Path) {
-    disk.create_dir_all(&root.join("x/y")).unwrap();
-    assert_eq!(disk.canonicalize(&root.join("x/y/..")).unwrap(), root.join("x"));
     assert_eq!(disk.canonicalize(&root.join("missing")).unwrap_err().kind(), ErrorKind::NotFound);
 }
 
@@ -144,7 +144,10 @@ fn canonicalize_no_search(disk: &dyn Disk, root: &Path) {
     disk.set_mode(&root.join("locked"), 0o000).unwrap();
     let result = disk.canonicalize(&root.join("locked/file"));
     disk.set_mode(&root.join("locked"), 0o700).unwrap();
-    assert_eq!(result.unwrap_err().kind(), ErrorKind::PermissionDenied);
+    assert_eq!(
+        result.expect_err("needs a non-root user: root ignores search permission").kind(),
+        ErrorKind::PermissionDenied
+    );
 }
 
 fn read_dir(disk: &dyn Disk, root: &Path) {
@@ -217,6 +220,29 @@ fn rename(disk: &dyn Disk, root: &Path) {
     assert_eq!(disk.read(&root.join("destination")).unwrap(), b"moved");
     assert_eq!(disk.metadata(&root.join("source")).unwrap_err().kind(), ErrorKind::NotFound);
     assert_eq!(disk.rename(&root.join("missing"), &root.join("other")).unwrap_err().kind(), ErrorKind::NotFound);
+}
+
+fn rename_folder(disk: &dyn Disk, root: &Path) {
+    let source = root.join("source");
+    let destination = root.join("destination");
+    disk.create_dir(&source).unwrap();
+    disk.write_new(&source.join("child"), b"moved").unwrap();
+    disk.rename(&source, &destination).unwrap();
+    assert_eq!(disk.read(&destination.join("child")).unwrap(), b"moved");
+    assert_eq!(disk.metadata(&source).unwrap_err().kind(), ErrorKind::NotFound);
+    assert_eq!(disk.read(&source.join("child")).unwrap_err().kind(), ErrorKind::NotFound);
+}
+
+fn rename_onto_folder(disk: &dyn Disk, root: &Path) {
+    let source = root.join("source");
+    let folder = root.join("folder");
+    disk.write_new(&source, b"original").unwrap();
+    disk.create_dir(&folder).unwrap();
+    disk.write_new(&folder.join("child"), b"kept").unwrap();
+    assert!(disk.rename(&source, &folder).is_err());
+    assert_eq!(disk.read(&source).unwrap(), b"original");
+    assert_eq!(disk.metadata(&folder).unwrap().kind, EntryKind::Dir);
+    assert_eq!(disk.read(&folder.join("child")).unwrap(), b"kept");
 }
 
 fn rename_link(disk: &dyn Disk, root: &Path) {

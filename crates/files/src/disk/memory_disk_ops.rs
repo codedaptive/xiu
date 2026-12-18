@@ -85,8 +85,29 @@ impl Disk for MemoryDisk {
         let source = self.location(from)?;
         let destination = self.location(to)?;
         let mut nodes = self.nodes.borrow_mut();
-        let node = nodes.remove(&source).ok_or(ErrorKind::NotFound)?;
-        nodes.insert(destination, node);
+        let node = nodes.get(&source).ok_or(ErrorKind::NotFound)?;
+        if source == destination {
+            return Ok(());
+        }
+        if matches!(nodes.get(&destination), Some(Node::Dir { .. })) {
+            return Err(ErrorKind::IsADirectory.into());
+        }
+        let folder = matches!(node, Node::Dir { .. });
+        if folder && (destination.starts_with(&source) || nodes.contains_key(&destination)) {
+            return Err(ErrorKind::InvalidInput.into());
+        }
+        let moved = nodes.remove(&source).ok_or(ErrorKind::NotFound)?;
+        if folder {
+            let children: Vec<_> = nodes.keys().filter_map(|key| {
+                let suffix = key.strip_prefix(&source).ok()?;
+                Some((key.clone(), destination.join(suffix)))
+            }).collect();
+            for (old, new) in children {
+                let child = nodes.remove(&old).ok_or(ErrorKind::NotFound)?;
+                nodes.insert(new, child);
+            }
+        }
+        nodes.insert(destination, moved);
         Ok(())
     }
 

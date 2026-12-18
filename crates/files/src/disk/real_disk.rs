@@ -46,7 +46,13 @@ impl Disk for RealDisk {
     }
 
     fn read_dir(&self, path: &Path) -> io::Result<Vec<OsString>> {
-        fs::read_dir(path)?.map(|item| item.map(|entry| entry.file_name())).collect()
+        fs::read_dir(path)?
+            .map(|item| item.map(|entry| entry.file_name()))
+            .collect::<io::Result<Vec<_>>>()
+            .map_err(|error| match error.kind() {
+                io::ErrorKind::NotFound => io::Error::other(error),
+                _ => error,
+            })
     }
 
     fn create_dir(&self, path: &Path) -> io::Result<()> {
