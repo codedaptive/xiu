@@ -71,6 +71,7 @@ pub use days_from_civil::days_from_civil;
 pub use line_switched_on::line_switched_on;
 pub use parse_since::parse_since;
 pub use plain_session::plain_session;
+pub(crate) use read_savings_config::read_savings_config;
 pub use read_savings_stats::read_savings_stats;
 pub use repo_stats::RepoStats;
 pub use savings::Savings;
