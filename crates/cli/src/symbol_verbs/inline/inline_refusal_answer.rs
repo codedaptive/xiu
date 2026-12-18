@@ -1,5 +1,5 @@
 use super::inline_error;
-use crate::answer::{Answer, Outcome};
+use crate::answer::{Answer, Outcome, RefusalKind};
 use refactor::{InlineRefusal, InlineRefusalKind};
 
 pub(super) fn inline_refusal_answer(refusal: InlineRefusal) -> Box<Answer> {
@@ -7,9 +7,13 @@ pub(super) fn inline_refusal_answer(refusal: InlineRefusal) -> Box<Answer> {
         InlineRefusalKind::UnsupportedLanguage => Outcome::Unavailable,
         InlineRefusalKind::Refused => Outcome::Refused,
     };
-    inline_error(outcome, match (refusal.path, refusal.line) {
+    let mut answer = inline_error(outcome, match (refusal.path, refusal.line) {
         (Some(path), Some(line)) => format!("{path}:{line}: {}", refusal.reason),
         (Some(path), None) => format!("{path}: {}", refusal.reason),
         (None, _) => refusal.reason,
-    })
+    });
+    if outcome == Outcome::Refused {
+        answer.kind = Some(RefusalKind::InlineRefused);
+    }
+    answer
 }

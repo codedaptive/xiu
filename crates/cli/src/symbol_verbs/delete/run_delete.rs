@@ -64,6 +64,7 @@ pub fn run_delete(
     let failed = result.is_err();
     let mut answer = super::delete_answer(answer, result);
     if failed && !pending.is_empty() {
+        answer.ting_told = false;
         answer.next = format!("{}; {}", answer.next, crate::answer::ting_catch_up(&pending));
     }
     answer

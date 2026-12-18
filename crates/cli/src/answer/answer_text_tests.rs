@@ -20,6 +20,9 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         next: "do this".to_string(),
         tokens_saved: 0,
         repeated: false,
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
     }
 }
 

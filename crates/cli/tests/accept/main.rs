@@ -33,3 +33,4 @@ mod a22_inline;
 mod a23_inline;
 mod a23_move;
 mod a25_rename_walls;
+mod a26_moot_aware;

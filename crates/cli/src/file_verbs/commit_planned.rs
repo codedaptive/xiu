@@ -11,15 +11,18 @@ pub fn commit_planned(
     walls: Option<&str>,
     ting: &dyn TingClient,
 ) -> Answer {
+    let parse_checked = plan.note.is_none();
     if dry_run {
         let file = file_change_from_entry(plan.entry, plan.old_chars);
-        return file_answer(verb, Outcome::Planned, vec![file], plan.note);
+        return Answer { parse_checked, ..file_answer(verb, Outcome::Planned, vec![file], plan.note) };
     }
     match edits::apply_within(repo, walls, Path::new(&plan.entry.path), &plan, ting) {
         Ok(applied) => {
             let path = plan.entry.path.clone();
             let file = file_change_from_entry(plan.entry, plan.old_chars);
             let mut answer = file_answer(verb, Outcome::Written, vec![file], applied.note);
+            answer.parse_checked = parse_checked;
+            answer.ting_told = applied.ting_told;
             if !applied.ting_told {
                 answer.next = ting_catch_up(&[path]);
             }

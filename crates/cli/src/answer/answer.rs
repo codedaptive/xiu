@@ -1,4 +1,4 @@
-use super::{FileChange, Kept, Outcome, Recovered, Unverified};
+use super::{FileChange, Kept, Outcome, Recovered, RefusalKind, Unverified};
 use crate::args::Verb;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,4 +17,7 @@ pub struct Answer {
     pub next: String,
     pub tokens_saved: u64,
     pub repeated: bool,
+    pub kind: Option<RefusalKind>,
+    pub ting_told: bool,
+    pub parse_checked: bool,
 }

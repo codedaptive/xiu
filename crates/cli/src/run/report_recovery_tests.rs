@@ -59,8 +59,6 @@ fn kept(id: char, paths: &[&str]) -> files::Kept {
     )
 }
 
-/// One row: the recovery report, dry_run, whether Ting answers, and the command's outcome, reason and next step;
-/// then what the answer and Ting hold afterwards.
 struct Row {
     name: &'static str,
     recovered: Vec<files::Recovered>,
@@ -74,6 +72,7 @@ struct Row {
     want_kept: Vec<(String, Vec<&'static str>)>,
     want_reason: Option<&'static str>,
     want_next: &'static str,
+    ting_told: bool,
     want_told: Vec<Vec<&'static str>>,
 }
 
@@ -98,6 +97,7 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
         want_kept: Vec::new(),
         want_reason: None,
         want_next: "the command's next",
+        ting_told: true,
         want_told: Vec::new(),
     };
     let rows = vec![
@@ -124,6 +124,7 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
             answers: false,
             reason: Some("edit note"),
             want_recovered: vec![(ones.clone(), false), (twos.clone(), false)],
+            ting_told: false,
             want_reason: Some("edit note; Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
             want_next: "run ccting changed one.txt sub/two.txt target.txt once Code Chi Ting answers, or let its watcher \
                         catch up",
@@ -135,6 +136,7 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
             answers: false,
             outcome: Outcome::Refused,
             want_recovered: vec![(ones.clone(), false), (twos.clone(), false)],
+            ting_told: false,
             want_reason: Some("Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
             want_next: "the command's next; run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its \
                         watcher catch up",
@@ -174,6 +176,7 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
             next: "",
             want_recovered: vec![(ones.clone(), false), (twos.clone(), false)],
             want_kept: want_outside(),
+            ting_told: false,
             want_reason: Some("Code Chi Ting was not told of the change: Code Chi Ting does not answer part A"),
             want_next: "run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its watcher catch up; \
                         recover it from a session without walls",
@@ -198,6 +201,7 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
         assert_eq!(recovered, row.want_recovered, "{name}: recovered");
         assert_eq!(kept, row.want_kept, "{name}: kept");
         assert_eq!(answer.reason.as_deref(), row.want_reason, "{name}: reason");
+        assert_eq!(answer.ting_told, row.ting_told, "{name}: ting_told");
         assert_eq!(answer.next, row.want_next, "{name}: next");
         assert_eq!(ting.told.into_inner(), row.want_told, "{name}: told");
     }

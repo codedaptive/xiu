@@ -21,5 +21,8 @@ pub fn ting_unavailable(verb: Verb) -> Answer {
         next: next_step(Outcome::Unavailable).to_string(),
         tokens_saved: 0,
         repeated: false,
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
     }
 }
