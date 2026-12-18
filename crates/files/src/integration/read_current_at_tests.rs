@@ -11,7 +11,17 @@ fn read_current_at_outcomes() {
     fs::write(dir.path().join("empty"), b"").unwrap();
     fs::create_dir(dir.path().join("folder")).unwrap();
     fs::create_dir(dir.path().join("sub")).unwrap();
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink("abc", dir.path().join("link")).unwrap();
+        std::os::unix::fs::symlink("absent", dir.path().join("dangling")).unwrap();
+    }
     let cases = [
+        ("missing parent", Path::new("gone/abc").to_path_buf(), Ok(None)),
+        #[cfg(unix)]
+        ("link", Path::new("link").to_path_buf(), Ok(Some(b"abc".to_vec()))),
+        #[cfg(unix)]
+        ("dangling", Path::new("dangling").to_path_buf(), Ok(None)),
         ("non-empty", Path::new("abc").to_path_buf(), Ok(Some(b"abc".to_vec()))),
         ("empty", Path::new("empty").to_path_buf(), Ok(Some(b"".to_vec()))),
         ("missing", Path::new("absent").to_path_buf(), Ok(None)),
