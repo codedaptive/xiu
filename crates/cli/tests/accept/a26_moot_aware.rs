@@ -119,7 +119,8 @@ esac
     }
     let id = &sha256_hex(s.repo().to_str().unwrap().as_bytes())[..16];
     assert_eq!(args[..4], ["query", "file_memory", "--json", "--content"]);
-    assert_eq!(args[5..], ["--subject", &format!("ccxiu {id}"), "--location", &format!("tools/ccxiu/{id}"),
+    let (subject, location) = (format!("ccxiu {id}"), format!("tools/ccxiu/{id}"));
+    assert_eq!(args[5..], ["--subject", subject.as_str(), "--location", location.as_str(),
         "--kind", "structured_json", "--sensitivity", "normal", "--exportability", "private", "---"]);
     let memory = parse(args[4]).expect("MOOT content JSON");
     for (key, expected) in [("tool", "ccxiu"), ("repository", id), ("verb", "edit-file"),
