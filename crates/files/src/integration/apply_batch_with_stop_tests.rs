@@ -1,7 +1,7 @@
 // codechi:test zit
 //! Batch stop hooks observe each completed item.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{apply_batch_with_stop, BatchItem, StopHook};
 use std::cell::RefCell;
 use std::fs;

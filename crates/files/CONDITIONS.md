@@ -143,6 +143,18 @@ Each line names a condition a public function of the files crate must meet and t
 - Reject a link hash for an ordinary file even if its bytes equal the link text: `src/integration/link_read_within_tests.rs::apply_batch_within_file_given_link_hash`
 - Do not treat a moved link replaced by a plain file as a completed repeat: `src/integration/link_read_within_tests.rs::apply_batch_within_moved_link_replaced_by_file`
 
+## apply_batch_with_stop
+
+- A supplied hook receives one StopHook::after_item call per completed item: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
+- The done count starts at one and increases by one per call: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
+- Each call observes exactly the reported number of writes on disk: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
+- A fresh batch with a hook reports already_done as false: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
+- Without a hook all items are written: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: none)
+- A fresh batch without a hook reports already_done as false: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: none)
+- A completed repeat reports already_done as true: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
+- A completed repeat makes no hook calls: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
+- A completed repeat preserves the written bytes: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
+
 ## done_changes_within
 
 - A completed batch inside walls reports its write: `src/integration/done_changes_within_tests.rs::done_changes_within_applied_batch`
@@ -894,9 +906,11 @@ Each line names a condition a public function of the files crate must meet and t
 
 ## Totals
 
-Conditions: 776
+Conditions: 785
 
-Tests: 121 (before this order: 117)
+Tests: 122 (before this order: 117)
+
+Tests that arrived from the zone during this order: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (wo-files-stop-hook)
 
 Tests deleted (4):
 
