@@ -658,7 +658,8 @@ default verdict, an empty `files` list and no `delete` lines.
   a receiver (`x.f(a)`, `self.f(a)`) is refused in this build.
 - **A decorated definition.** A definition's source holding a Python decorator (`@`) or a Rust outer attribute (`#[`)
   before its `def` or `fn`, on a line of its own or on the same line, is refused in this build: the inlined body would lose what the decorator or attribute does,
-  and an attribute macro rewrites the body as a decorator does. `///` lines are not refused.
+  and an attribute macro rewrites the body as a decorator does. The refusal reason is `a decorated definition`.
+  `///` lines are not refused.
 - **The body** is one expression or one statement (CHARTER, "What it does" 5):
   - an expression: a Rust tail expression, or `return <expr>`, with or without `;`, in either language, which counts
     as `<expr>`;
@@ -667,7 +668,8 @@ default verdict, an empty `files` list and no `delete` lines.
 
   Which of the two a body is comes from the definition's source, as written: `return`, or a Rust tail with no
   `;`, makes it an expression. C3's body gives the text that is substituted, since Ting may take `return` off it.
-  When the definition's source cannot be read as one of the two, the body is refused.
+  When the definition's source cannot be read as one of the two, including when it is empty, the body is refused.
+  A Python backslash followed by LF or CRLF continues the same statement.
 
   Anything else is refused as not one statement or expression: a `let`, an assignment, a loop, several statements.
   A body holding a form that binds a name is refused in this build, though it is one expression: a closure, a
