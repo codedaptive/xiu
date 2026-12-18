@@ -20,7 +20,8 @@ fn executable(path: &Path, script: &str) {
 }
 
 fn run(s: &Scratch, bin: &Path, record: &Path, mode: Option<&str>, behavior: &str, old: &str) -> Output {
-    let mut cmd = Command::new(option_env!("CARGO_BIN_EXE_ccxiu").expect("ccxiu binary"));
+    let Some(program) = option_env!("CARGO_BIN_EXE_ccxiu") else { panic!("ccxiu was not built") };
+    let mut cmd = Command::new(program);
     scratch_env(&mut cmd, s.home());
     cmd.current_dir(s.repo())
         .args(["--json", "--repo"])
@@ -117,7 +118,8 @@ esac
     if name != "refused" {
         return;
     }
-    let id = &sha256_hex(s.repo().to_str().unwrap().as_bytes())[..16];
+    let hash = sha256_hex(s.repo().to_str().unwrap().as_bytes());
+    let id = &hash[..16];
     assert_eq!(args[..4], ["query", "file_memory", "--json", "--content"]);
     let (subject, location) = (format!("ccxiu {id}"), format!("tools/ccxiu/{id}"));
     assert_eq!(args[5..], ["--subject", subject.as_str(), "--location", location.as_str(),
