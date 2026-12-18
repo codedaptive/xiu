@@ -11,9 +11,13 @@ mod char_count;
 mod check_base_hash;
 mod edit_file_request;
 mod edit_symbol_refusal;
+mod edit_symbol_refusal_answer;
+mod edit_symbol_refusal_from_file_refusal;
 mod edit_symbol_request;
 mod file_entry;
 mod file_refusal;
+mod file_refusal_default;
+mod file_refusal_new;
 mod guard_decision;
 mod hash_only;
 mod line_span;
@@ -31,6 +35,7 @@ mod plan_string_edit;
 mod plan_symbol_edit;
 mod plan_write;
 mod planned_write;
+mod refusal_cause;
 mod resolve_edit_symbol;
 mod resolve_refusal;
 mod resolve_symbol;
@@ -67,6 +72,7 @@ pub use plan_string_edit::plan_string_edit;
 pub use plan_symbol_edit::plan_symbol_edit;
 pub use plan_write::plan_write;
 pub use planned_write::PlannedWrite;
+pub use refusal_cause::RefusalCause;
 pub use resolve_edit_symbol::resolve_edit_symbol;
 pub use resolved_edit::ResolvedEdit;
 pub use string_edit_plan::StringEditPlan;
@@ -84,6 +90,10 @@ mod check_base_hash_tests;
 #[cfg(test)]
 mod edit_file_request_tests;
 #[cfg(test)]
+mod edit_symbol_refusal_answer_tests;
+#[cfg(test)]
+mod edit_symbol_refusal_from_file_refusal_tests;
+#[cfg(test)]
 mod edit_symbol_request_tests;
 #[cfg(test)]
 mod fake_ting;
@@ -97,6 +107,10 @@ mod fake_ting_parses;
 mod fake_ting_with_symbol;
 #[cfg(test)]
 mod file_entry_tests;
+#[cfg(test)]
+mod file_refusal_default_tests;
+#[cfg(test)]
+mod file_refusal_new_tests;
 #[cfg(test)]
 mod guard_decision_tests;
 #[cfg(test)]
@@ -121,6 +135,8 @@ mod plan_string_edit_tests;
 mod plan_symbol_edit_tests;
 #[cfg(test)]
 mod plan_write_tests;
+#[cfg(test)]
+mod refusal_cause_tests;
 #[cfg(test)]
 mod resolve_refusal_tests;
 #[cfg(test)]

@@ -16,6 +16,10 @@ The edits crate plans one file's change and applies it. It has:
   root and the zone walls, then tells Ting and returns `Applied`;
 - `TingClient`, what the planners and `apply_within` ask of Ting, and `LiveTing`, its implementation over the ting crate;
 - `EditSymbolRequest`, `ResolvedEdit`, `SymbolRefusal`, `EditSymbolRefusal` and `Candidate`, for `edit`;
+- `RefusalCause`, the kinds of refusal edits gives;
+- `FileRefusal::new(outcome, reason)` and `EditSymbolRefusal::answer(outcome, reason, candidates)` build refusals;
+  `FileRefusal::default()` is `Refused` with an empty reason; `From<FileRefusal>` turns a file refusal into an edit
+  answer with no candidates. Callers build refusals through these, never as struct literals, and match with `..`;
 - `FileEntry`, `Outcome` and `LinesChanged`, the parts of the answer the cli prints; a file entry's `eol` is files' `Eol`.
 
 `plan_string_edit` and `plan_symbol_edit` do no I/O. The file reads and writes, the hashing and the line-ending work
