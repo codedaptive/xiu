@@ -1,5 +1,5 @@
 use super::{import_changes, move_error, MoveAnswers, MoveFiles};
-use crate::answer::{Answer, Outcome};
+use crate::answer::{Answer, Outcome, RefusalKind};
 use refactor::{ImportEdit, ModulePath, ReferenceSite, TargetFacts, TargetFile, TargetRefusal};
 use std::collections::BTreeMap;
 
@@ -70,7 +70,9 @@ fn new_target(
                 TargetRefusal::UnsupportedLanguage { .. } => Outcome::Unavailable,
                 _ => Outcome::Refused,
             };
-            Err(move_error(outcome, format!("{path}: {e}")))
+            let mut answer = move_error(outcome, format!("{path}: {e}"));
+            answer.kind = (outcome == Outcome::Refused).then_some(RefusalKind::TargetRefused);
+            Err(answer)
         }
     }
 }

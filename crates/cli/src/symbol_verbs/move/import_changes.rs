@@ -1,5 +1,5 @@
 use super::{move_error, MoveAnswers};
-use crate::answer::{Answer, Outcome};
+use crate::answer::{Answer, Outcome, RefusalKind};
 use refactor::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath};
 
 pub(super) fn import_changes(
@@ -23,6 +23,8 @@ pub(super) fn import_changes(
                 ImportRefusal::UnsupportedLanguage { .. } => Outcome::Unavailable,
                 _ => Outcome::Refused,
             };
-            move_error(outcome, format!("{path}: {e}"))
+            let mut answer = move_error(outcome, format!("{path}: {e}"));
+            answer.kind = (outcome == Outcome::Refused).then_some(RefusalKind::ImportRefused);
+            answer
         })
 }

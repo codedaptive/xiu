@@ -17,6 +17,9 @@ fn refusal_kind_names() {
         (RefusalKind::KeptRecord, "kept_record"),
         (RefusalKind::InlineRefused, "inline_refused"),
         (RefusalKind::CascadeRefused, "cascade_refused"),
+        (RefusalKind::ImportRefused, "import_refused"),
+        (RefusalKind::TargetRefused, "target_refused"),
+        (RefusalKind::RewriteRefused, "rewrite_refused"),
         (RefusalKind::Other, "other"),
     ] {
         assert_eq!(kind.name(), name, "{kind:?}");

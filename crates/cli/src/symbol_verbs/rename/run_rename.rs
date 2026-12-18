@@ -1,4 +1,4 @@
-use super::{read_rename_files, RenameRequest};
+use super::{read_rename_files, rewrite_refusal, RenameRequest};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::symbol_verbs::{
@@ -34,10 +34,8 @@ pub fn run_rename(
             }
         }
         let (inputs, hashes) = read_rename_files(repo, walls, kept, verb, &refs)?;
-        let plan = refactor::rewrite_plan(&inputs, &found.place.name, &request.new_name).map_err(|stop| {
-            let reason = format!("{}:{}: {}", stop.path, stop.refusal.line, stop.refusal.reason);
-            Box::new(file_answer(verb, Outcome::Refused, vec![], Some(reason)))
-        })?;
+        let plan = refactor::rewrite_plan(&inputs, &found.place.name, &request.new_name)
+            .map_err(|stop| rewrite_refusal(verb, &stop))?;
         let mut writes = Vec::new();
         for ((file, (hash, chars)), rewrite) in inputs.into_iter().zip(hashes).zip(plan) {
             let lines = &rewrite.lines_changed;

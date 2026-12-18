@@ -16,6 +16,9 @@ impl RefusalKind {
             Self::KeptRecord => "kept_record",
             Self::InlineRefused => "inline_refused",
             Self::CascadeRefused => "cascade_refused",
+            Self::ImportRefused => "import_refused",
+            Self::TargetRefused => "target_refused",
+            Self::RewriteRefused => "rewrite_refused",
             Self::Other => "other",
         }
     }

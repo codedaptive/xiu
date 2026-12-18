@@ -13,5 +13,8 @@ pub enum RefusalKind {
     KeptRecord,
     InlineRefused,
     CascadeRefused,
+    ImportRefused,
+    TargetRefused,
+    RewriteRefused,
     Other,
 }
