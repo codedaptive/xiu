@@ -1,14 +1,12 @@
-//! pending_records: every batch record a killed run left `pending` in `.xiu/batches`, with its path, in path order.
-
 use super::{batches_folder, read_held_record};
-use crate::record::{BatchRecord, BatchState};
+use crate::record::{batches_path, BatchRecord, BatchState};
 use crate::FilesError;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 pub(crate) fn pending_records(root: &Path) -> Result<Vec<(PathBuf, BatchRecord)>, FilesError> {
     let folder = batches_folder(root)?;
-    let written = root.join(".xiu").join("batches");
+    let written = batches_path(root);
     let disk = |source| FilesError::Disk { path: written.clone(), action: "read", source };
     let entries = match std::fs::read_dir(&folder) {
         Ok(entries) => entries,
