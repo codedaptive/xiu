@@ -1,12 +1,8 @@
 // codechi:test zit
-use std::process::Command;
-use std::time::{SystemTime, UNIX_EPOCH};
 use ting::{changed, parse_check, symbol, symbols_in, ParseCheckAnswer, SymbolAnswer, SymbolsInAnswer, TingError};
 
-#[path = "support/remove_repo.rs"]
-mod remove_repo;
-#[path = "support/scratch_state.rs"]
-mod scratch_state;
+mod support;
+use support::Repo;
 
 fn plain_path(text: &str) -> String {
     let plain = match text.strip_prefix(r"\\?\UNC\") {
@@ -24,69 +20,35 @@ fn plain_path(text: &str) -> String {
 
 #[test]
 fn part_a_real_ccting() {
-    let state = scratch_state::ScratchState::new();
-    let repo = std::env::temp_dir().join(format!(
-        "ting-part-a-{}-{}",
-        std::process::id(),
-        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
-    ));
-    std::fs::create_dir(&repo).unwrap();
-    let results = (|| -> Result<_, String> {
-        std::fs::create_dir(repo.join("src")).map_err(|e| e.to_string())?;
-        std::fs::write(
-            repo.join("src/lib.rs"),
-            "pub fn unique_one() { let n = 1; }\npub fn repeated() {}\n",
-        ).map_err(|e| e.to_string())?;
-        std::fs::write(repo.join("src/other.rs"), "pub fn repeated() {}\n")
-            .map_err(|e| e.to_string())?;
-        let git = Command::new("git").arg("init").arg("-q").arg(&repo)
-            .output().map_err(|e| format!("could not run git: {e}"))?;
-        if !git.status.success() {
-            return Err(format!("git init failed: {}", String::from_utf8_lossy(&git.stderr)));
-        }
-        let init = Command::new("ccting").arg("init").arg("-y").arg(&repo)
-            .output().map_err(|e| format!("ccting must be on PATH: {e}"))?;
-        if !init.status.success() {
-            return Err(format!("ccting init failed: {}", String::from_utf8_lossy(&init.stderr)));
-        }
-        let cwd = std::env::current_dir().and_then(std::fs::canonicalize).map_err(|e| e.to_string())?;
-        let absolute_repo = std::fs::canonicalize(&repo).map_err(|e| e.to_string())?;
-        let common = cwd.components().zip(absolute_repo.components())
-            .take_while(|(left, right)| left == right).count();
-        let mut relative_repo: std::path::PathBuf = cwd.components().skip(common).map(|_| "..").collect();
-        relative_repo.extend(absolute_repo.components().skip(common).map(|part| part.as_os_str()));
-        let relative_found = symbol(&relative_repo, "unique_one");
-        let missing_repo = symbol(&repo.join("no-such-folder"), "unique_one");
-        let child = repo.join("child");
-        std::fs::create_dir(&child).map_err(|e| e.to_string())?;
-        let child_symbol = symbol(&child, "unique_one");
-        let child_changed = changed(&child, &["src/lib.rs"]);
-        let position = parse_check(&repo, "src/lib.rs", b"fn f() {\n    let x = ;\n}");
-        let found = symbol(&repo, "unique_one");
-        let ambiguous = symbol(&repo, "repeated");
-        let missing_symbol = symbol(&repo, "nope_nothing");
-        let file = symbols_in(&repo, "src/lib.rs");
-        let missing_file = symbols_in(&repo, "src/missing.rs");
-        let parses = parse_check(&repo, "src/lib.rs", b"fn ok() {}");
-        let errors = parse_check(&repo, "src/lib.rs", b"fn broken( {");
-        std::fs::write(
-            repo.join("src/lib.rs"),
-            "pub fn unique_one() { let n = 2; }\npub fn repeated() {}\n",
-        ).map_err(|e| e.to_string())?;
-        let notification = changed(&repo, &["src/lib.rs"]);
-        Ok(((found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification),
-            (relative_found, missing_repo, position),
-            (child_symbol, child_changed, absolute_repo)))
-    })();
-    remove_repo::remove_repo(&repo);
-    drop(state);
-    let ((found, ambiguous, missing_symbol, file, missing_file, parses, errors, notification),
-        (relative_found, missing_repo, position),
-        (child_symbol, child_changed, absolute_repo)) =
-        results.expect("failed to set up temporary ccting repository");
-    let is_hash = |hash: &str| {
-        hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    };
+    let repo = Repo::with("ting-part-a", &[
+        ("src/lib.rs", "pub fn unique_one() { let n = 1; }\npub fn repeated() {}\n"),
+        ("src/other.rs", "pub fn repeated() {}\n"),
+    ]);
+    let cwd = std::env::current_dir().and_then(std::fs::canonicalize).unwrap();
+    let absolute_repo = std::fs::canonicalize(&repo.0).unwrap();
+    let common = cwd.components().zip(absolute_repo.components())
+        .take_while(|(left, right)| left == right).count();
+    let mut relative_repo: std::path::PathBuf = cwd.components().skip(common).map(|_| "..").collect();
+    relative_repo.extend(absolute_repo.components().skip(common).map(|part| part.as_os_str()));
+    let relative_found = symbol(&relative_repo, "unique_one");
+    let missing_repo = symbol(&repo.0.join("no-such-folder"), "unique_one");
+    let child = repo.0.join("child");
+    std::fs::create_dir(&child).unwrap();
+    let child_symbol = symbol(&child, "unique_one");
+    let child_changed = changed(&child, &["src/lib.rs"]);
+    let position = parse_check(&repo.0, "src/lib.rs", b"fn f() {\n    let x = ;\n}");
+    let found = symbol(&repo.0, "unique_one");
+    let ambiguous = symbol(&repo.0, "repeated");
+    let missing_symbol = symbol(&repo.0, "nope_nothing");
+    let file = symbols_in(&repo.0, "src/lib.rs");
+    let missing_file = symbols_in(&repo.0, "src/missing.rs");
+    let parses = parse_check(&repo.0, "src/lib.rs", b"fn ok() {}");
+    let errors = parse_check(&repo.0, "src/lib.rs", b"fn broken( {");
+    std::fs::write(
+        repo.0.join("src/lib.rs"),
+        "pub fn unique_one() { let n = 2; }\npub fn repeated() {}\n",
+    ).unwrap();
+    let notification = changed(&repo.0, &["src/lib.rs"]);
 
     match found.expect("symbol command failed") {
         SymbolAnswer::Found(found) => {
@@ -95,7 +57,7 @@ fn part_a_real_ccting() {
             assert_eq!(found.place.file, "src/lib.rs");
             assert!(found.place.start_line <= found.place.end_line);
             assert!(found.place.start_byte < found.place.end_byte);
-            assert!(is_hash(&found.place.hash));
+            support::assert_hash(Some(&found.place.hash));
             assert!(found.source.contains("pub fn unique_one() { let n = 1; }"));
         }
         other => panic!("expected found symbol, got {other:?}"),
@@ -108,7 +70,7 @@ fn part_a_real_ccting() {
     match file.expect("symbols-in command failed") {
         SymbolsInAnswer::Found(file) => {
             assert_eq!(file.file, "src/lib.rs");
-            assert!(is_hash(&file.hash));
+            support::assert_hash(Some(&file.hash));
             for name in ["unique_one", "repeated"] {
                 assert!(file.symbols.iter().any(|symbol| symbol.name == name), "missing {name}");
             }
