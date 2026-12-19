@@ -12,6 +12,7 @@ pub fn source_language(path: &str) -> Result<&'static str, String> {
         "cs" => "csharp",
         "h" => "c",
         "cc" | "cxx" | "hpp" => "cpp",
+        "" => "files without an extension",
         other => other,
     };
     Err(language.into())

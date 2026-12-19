@@ -1,6 +1,6 @@
 // codechi:test rit
 use super::kept_refusal;
-use crate::answer::Outcome;
+use crate::answer::{Outcome, RefusalKind};
 use crate::args::Verb;
 use std::path::PathBuf;
 
@@ -36,6 +36,7 @@ fn kept_refusal_names_the_path_the_batch_and_the_kept_paths() {
         let answer = kept_refusal(verb, &record, path);
         assert_eq!(answer.reason.as_deref(), Some(reason.as_str()), "{row}");
         assert_eq!(answer.outcome, Outcome::Refused, "{row}");
+        assert_eq!(answer.kind, Some(RefusalKind::KeptRecord), "{row}");
         assert_eq!(answer.next, "", "{row}");
         assert!(answer.files.is_empty(), "{row}");
     }
