@@ -1,4 +1,4 @@
-<img src="docs/assets/xiu-hero.png" alt="Code Chi Xiu: change code by name." width="100%">
+<img src="docs/assets/xiu-hero.png" alt="Code Chi Xiu. Edit a symbol by name." width="100%">
 
 <div align="center">
 
@@ -9,6 +9,10 @@
 [First run](#first-run) · [Why not the harness's own edit](#why-not-the-harnesss-own-edit) · [What it needs and what it touches](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Status](#status) · [Contribute](#contribute)
 
 **Gamma: in active development. First release, v0.1.0-gamma1, on 12 December 2026; beta by 24 December 2026.**
+
+[![release](https://img.shields.io/github/v/release/codedaptive/xiu?label=release&color=success)](https://github.com/codedaptive/xiu/releases)
+![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
+![license](https://img.shields.io/badge/license-MIT-success)
 
 </div>
 
