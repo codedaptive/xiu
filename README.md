@@ -10,6 +10,10 @@
 
 **Gamma: in active development. First release, v0.1.0-gamma1, on 12 December 2026; beta by 24 December 2026.**
 
+[![release](https://img.shields.io/github/v/release/codedaptive/xiu?label=release&color=success)](https://github.com/codedaptive/xiu/releases)
+![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
+![license](https://img.shields.io/badge/license-MIT-success)
+
 </div>
 
 To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
