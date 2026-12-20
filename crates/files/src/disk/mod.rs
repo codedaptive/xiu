@@ -1,5 +1,8 @@
 #[path = "disk.rs"]
 mod interface;
+mod create_new_error;
+#[cfg(test)]
+mod create_new_error_tests;
 #[cfg(test)]
 pub(crate) mod disk_contract;
 mod disk_entry;

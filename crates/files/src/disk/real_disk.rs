@@ -1,4 +1,4 @@
-use super::{Disk, DiskEntry, EntryKind};
+use super::{create_new_error::create_new_error, Disk, DiskEntry, EntryKind};
 use std::ffi::OsString;
 use std::fs;
 use std::io::{self, Write};
@@ -77,6 +77,7 @@ impl Disk for RealDisk {
 
     fn hard_link(&self, original: &Path, link: &Path) -> io::Result<()> {
         fs::hard_link(original, link)
+            .map_err(|error| create_new_error(error, fs::symlink_metadata(link).is_ok()))
     }
 
     #[cfg(unix)]
@@ -102,7 +103,11 @@ impl Disk for RealDisk {
     }
 
     fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
-        let mut file = fs::OpenOptions::new().write(true).create_new(true).open(path)?;
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .map_err(|error| create_new_error(error, fs::symlink_metadata(path).is_ok()))?;
         if let Err(error) = file.write_all(bytes)
             .and_then(|()| file.flush())
             .and_then(|()| file.sync_all())
