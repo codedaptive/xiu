@@ -945,23 +945,21 @@ Each line names a condition a public function of the files crate must meet and t
 
 - A hard link shares its entry: a mode set through one name is seen through the other: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: hard_link_shares)
 - A hard link shares its entry: a mode set through one name is seen through the other: `src/integration/real_disk_tests.rs::real_disk_contract` (row: hard_link_shares)
+- A folder renamed onto an existing empty folder replaces it (unix replaces, Windows refuses; MemoryDisk follows unix): `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: rename_onto_empty_folder)
+- A folder renamed onto an existing empty folder replaces it (unix replaces, Windows refuses; RealDisk checks it on unix only): `src/integration/real_disk_tests.rs::real_disk_contract` (row: rename_onto_empty_folder)
 - PermissionDenied with an existing path becomes AlreadyExists: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(true))
 - PermissionDenied with an absent path keeps PermissionDenied: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(false))
 - A failed existence check keeps the original error: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Err(Other))
 
 ## Totals
 
-Conditions: 815
+Conditions: 817
 
-Tests: 130 (before this order: 128)
+Tests: 130 (before this order: 130)
 
-Tests added (2):
+Tests added (0)
 
-- `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder`
-- `src/batch/matching_done_record_tests.rs::matching_done_record_cases`
+Table rows added (2):
 
-Table rows added (3):
-
-- `src/disk/memory_disk_tests.rs::memory_disk_contract`: hard_link_shares
-- `src/integration/real_disk_tests.rs::real_disk_contract`: hard_link_shares
-- `src/disk/create_new_error_tests.rs::create_new_error_kind`: PermissionDenied, Err(Other)
+- `src/disk/memory_disk_tests.rs::memory_disk_contract`: rename_onto_empty_folder
+- `src/integration/real_disk_tests.rs::real_disk_contract`: rename_onto_empty_folder
