@@ -1,98 +1,45 @@
-//! The client for docs/spec/SPEC-ting-xiu.md, the only place Xiu talks to Ting (Code Chi Ting, the `ccting`
-//! program). It answers whether Ting is available and whether it answers a part of that spec, so the cli can
-//! refuse a command that needs Ting with exit 3, and it runs the typed calls of that spec's parts A, B and C.
-
-mod answers;
-mod answers_with;
-mod available_with;
+mod client;
 mod call_site;
-mod candidate_names;
-mod ccting_args;
-mod ccting_command;
-mod changed;
 mod changed_answer;
-mod check_index_root;
-mod classify_exit;
 mod completeness;
 mod completeness_reason;
-mod decide;
 mod file_hash;
 mod file_imports;
 mod file_module_path;
 mod file_symbol;
 mod file_symbols;
-mod find_on_path;
 mod found_symbol;
 mod import_line;
-mod imports;
 mod imports_answer;
-mod inline_check;
 mod inline_check_answer;
 mod inline_check_lookup;
 mod inline_param;
 mod inline_verdict;
-mod inline_verdict_try_from;
-mod is_available;
-mod listed_commands;
-mod lists_part;
-mod locate_ccting;
 mod lookup;
-mod module_path;
 mod module_path_answer;
 mod orphan;
-mod orphaned_by;
 mod orphaned_by_answer;
-mod parse_answer;
-mod parse_check;
+mod parse;
 mod parse_check_answer;
-mod parse_imports;
-mod parse_inline_check;
-mod parse_lookup;
-mod parse_module_path;
-mod parse_parse_check;
-mod parse_symbol;
-mod parse_symbols_in;
-mod part;
-mod part_commands;
 mod place_kind;
-mod probe_args;
-mod probe_exit;
-mod raw_verdict;
+mod process;
 mod reach_kind;
-mod reachable;
 mod reachable_answer;
 mod reached_by;
-mod read_help;
-mod read_output;
 mod reason_kind;
-mod reason_kind_from_string;
 mod reference_place;
-mod references;
 mod references_answer;
 mod refusal_reason;
-mod refusal_reason_from;
 mod refused_path;
-mod run_ccting;
-mod run_probe;
-mod symbol;
+mod stale_hash;
 mod symbol_answer;
 mod symbol_place;
-mod symbols_in;
 mod symbols_in_answer;
 mod syntax_error;
-#[cfg(feature = "test-support")]
-mod teardown_report;
-#[cfg(feature = "test-support")]
-mod teardown_state_dir;
-#[cfg(feature = "test-support")]
-mod teardown_with;
 mod ting_error;
 mod ting_error_display;
-mod wait_error;
 
-pub use answers::answers;
 pub use call_site::CallSite;
-pub use changed::changed;
 pub use changed_answer::ChangedAnswer;
 pub use completeness::Completeness;
 pub use completeness_reason::CompletenessReason;
@@ -103,45 +50,49 @@ pub use file_symbol::FileSymbol;
 pub use file_symbols::FileSymbols;
 pub use found_symbol::FoundSymbol;
 pub use import_line::ImportLine;
-pub use imports::imports;
 pub use imports_answer::ImportsAnswer;
-pub use inline_check::inline_check;
 pub use inline_check_answer::InlineCheckAnswer;
 pub use inline_check_lookup::InlineCheckLookup;
 pub use inline_param::InlineParam;
 pub use inline_verdict::InlineVerdict;
-pub use is_available::is_available;
 pub use lookup::Lookup;
-pub use module_path::module_path;
 pub use module_path_answer::ModulePathAnswer;
 pub use orphan::Orphan;
-pub use orphaned_by::orphaned_by;
 pub use orphaned_by_answer::OrphanedByAnswer;
-pub use parse_check::parse_check;
 pub use parse_check_answer::ParseCheckAnswer;
-pub use part::Part;
 pub use place_kind::PlaceKind;
 pub use reach_kind::ReachKind;
-pub use reachable::reachable;
 pub use reachable_answer::ReachableAnswer;
 pub use reached_by::ReachedBy;
 pub use reason_kind::ReasonKind;
 pub use reference_place::ReferencePlace;
-pub use references::references;
 pub use references_answer::ReferencesAnswer;
 pub use refusal_reason::RefusalReason;
 pub use refused_path::RefusedPath;
-pub use symbol::symbol;
 pub use symbol_answer::SymbolAnswer;
 pub use symbol_place::SymbolPlace;
-pub use symbols_in::symbols_in;
 pub use symbols_in_answer::SymbolsInAnswer;
 pub use syntax_error::SyntaxError;
-#[cfg(feature = "test-support")]
-pub use teardown_report::TeardownReport;
-#[cfg(feature = "test-support")]
-pub use teardown_state_dir::teardown_state_dir;
 pub use ting_error::TingError;
+pub use client::{LiveTing, Part, Ting, answers};
+#[cfg(feature = "test-support")]
+pub use client::{CONTRACT_REPO, FakeTing, ting_contract};
+pub use process::{
+    changed, imports, inline_check, module_path, orphaned_by, parse_check, reachable, references,
+    symbol, symbols_in,
+};
+#[cfg(feature = "test-support")]
+pub use process::{TeardownReport, teardown_state_dir};
 
 #[cfg(test)]
-mod test_mods;
+mod changed_answer_tests;
+#[cfg(test)]
+mod inline_check_answer_tests;
+#[cfg(test)]
+mod orphaned_by_answer_tests;
+#[cfg(test)]
+mod reachable_answer_tests;
+#[cfg(test)]
+mod references_answer_tests;
+#[cfg(test)]
+mod ting_error_display_tests;
