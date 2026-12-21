@@ -8,6 +8,7 @@ mod captured_name;
 mod check_names;
 mod decorated;
 mod definition_lines;
+mod free_identifier_strings;
 mod free_identifiers;
 mod inline_body;
 mod inline_file;
@@ -67,6 +68,8 @@ mod bound_names_tests;
 mod captured_name_tests;
 #[cfg(test)]
 mod check_names_tests;
+#[cfg(test)]
+mod free_identifier_strings_tests;
 #[cfg(test)]
 mod free_identifiers_tests;
 #[cfg(test)]

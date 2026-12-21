@@ -1,16 +1,13 @@
-// Reads one Rust use line into its module path, names and trailing comment.
-
 use super::import_name::ImportName;
 use super::rust_use::RustUse;
 use super::{ImportLine, ImportRefusal};
+use crate::language::Language;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::unclosed::Unclosed;
 
 const UNREADABLE: &str = "a use form the writer does not read";
 
-/// Reads the forms the Rust writer rewrites: `use a::b::x;`, `use a::b::x as y;` and one-line
-/// `use a::b::{x, y as z};`, each optionally followed by a comment after `;`. Any other form is refused at the
-/// import's line: a form it recognises (over several lines, inside a block, a re-export, two
-/// statements on one line, relative, a leading `::`, nested braces, a glob, a group with `self`) with the short
-/// phrase naming that form, and any other text as "a use form the writer does not read".
 pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefusal> {
     let refuse = |form| ImportRefusal::UnsafeForm {
         line: import.line,
@@ -32,7 +29,12 @@ pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefus
         .ok_or(refuse(UNREADABLE))?;
     let trailing = trailing.trim_end();
     let comment = trailing.trim_start();
-    if !(comment.is_empty() || comment.starts_with("//") || comment.starts_with("/*")) {
+    if !(comment.is_empty()
+        || matches!(
+            lexeme_at(comment.as_bytes(), 0, Language::Rust),
+            Ok(Some(Lexeme::LineComment(_) | Lexeme::BlockComment(_))) | Err(Unclosed::BlockComment(_))
+        ))
+    {
         return Err(refuse("two statements on one line"));
     }
     let body = body.trim();
@@ -42,8 +44,6 @@ pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefus
     if body.starts_with("::") {
         return Err(refuse("a use with a leading ::"));
     }
-    // A glob is named before the braces or any entry is read: `use a::{b::c, d::*};` and `use a::{b::{*}};` are
-    // refused as globs. In a use body `*` is only ever a glob.
     if body.contains('*') {
         return Err(refuse("a glob import"));
     }

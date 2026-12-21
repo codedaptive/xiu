@@ -1,12 +1,9 @@
-// codechi:test zit
-// Tests for python_refuse_clash.
+// codechi:test zut
 
 use super::parse_python_from::parse_python_from;
 use super::python_refuse_clash::python_refuse_clash;
 use crate::{ImportLine, ImportRefusal};
 
-// One row: name, the file's imports (line, text), the name the new line binds, the expected answer. The item is
-// `receipt`, moved from `pkg.old` to `pkg.new`.
 type Row = (&'static str, Vec<(usize, &'static str)>, &'static str, Result<(), ImportRefusal>);
 
 const OLD: &str = "from pkg.old import receipt";
@@ -24,8 +21,15 @@ fn python_refuse_clash_rows() {
         ("a # in a string after a semicolon", vec![(1, "import a; t = (\"#\", r.x)")], "r", Ok(())),
         ("an import after a # in a string", vec![(1, "import a; x = \"#\"; import r")], "r", same(1)),
         ("a plain import after a semicolon", vec![(1, "import a; import r")], "r", same(1)),
+        ("a plain import after a continued semicolon", vec![(1, "import a; \\\nimport receipt")], "receipt", same(1)),
+        ("a continued entry list", vec![(1, "import a, \\\nreceipt")], "receipt", same(1)),
+        ("a continued import keyword", vec![(1, "import \\\nreceipt")], "receipt", same(1)),
+        ("a continued import keyword with no space", vec![(1, "import\\\nreceipt")], "receipt", same(1)),
+        ("a continued alias", vec![(1, "import a as \\\nr")], "r", same(1)),
+        ("a continued as", vec![(1, "import a \\\nas r")], "r", same(1)),
         ("unrelated names", vec![(1, "import receipts"), (2, "from b import receipt as rc")], "receipt", Ok(())),
     ];
+    let mut wrong = Vec::new();
     for (name, imports, bound, expected) in rows {
         let imports: Vec<ImportLine> = (imports.into_iter())
             .map(|(line, text)| ImportLine {
@@ -36,10 +40,13 @@ fn python_refuse_clash_rows() {
             })
             .collect();
         let (plains, others): (Vec<&ImportLine>, Vec<&ImportLine>) =
-            imports.iter().partition(|import| import.text.starts_with("import "));
+            imports.iter().partition(|import| import.text.starts_with("import"));
         let read = |import| (import, parse_python_from(import).expect(name));
         let froms: Vec<_> = others.into_iter().map(read).collect();
         let answer = python_refuse_clash("receipt", ["pkg.old", "pkg.new"], bound, &froms, plains.into_iter());
-        assert_eq!(answer, expected, "{name}");
+        if answer != expected {
+            wrong.push(format!("{name}: {answer:?}, expected {expected:?}"));
+        }
     }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

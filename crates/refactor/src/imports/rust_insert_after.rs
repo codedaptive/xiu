@@ -23,9 +23,6 @@ pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
     last
 }
 
-// The 0-based index of the last line of the construct `text`, on line `at`, starts when read as the start of a line,
-// whether it is inner, and whether other code follows it there, which ends the scan; other code alone answers line
-// `at`, not inner, stop. None when the lines run out inside the construct.
 fn construct_end<'a>(lines: &[&'a str], at: usize, text: &'a str) -> Option<(usize, bool, bool)> {
     let text = text.trim();
     if let Some(rest) = text.strip_prefix("/*") {
@@ -36,7 +33,8 @@ fn construct_end<'a>(lines: &[&'a str], at: usize, text: &'a str) -> Option<(usi
     if text.starts_with("#![") {
         return attribute_end(lines, at, text);
     }
-    let construct = text.is_empty() || text.starts_with("//");
+    let construct = text.is_empty()
+        || matches!(lexeme_at(text.as_bytes(), 0, Language::Rust), Ok(Some(Lexeme::LineComment(_))));
     Some((at, text.starts_with("//!"), !construct))
 }
 

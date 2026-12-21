@@ -1,5 +1,4 @@
 // codechi:test zit
-// tests for python_import_edits.rs
 
 use super::python_import_edits;
 use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
@@ -9,8 +8,6 @@ const BACKSLASH: &str = "a backslash continuation";
 const SAME: &str = "a different item of the same name";
 const UNREAD: &str = "an import form the writer does not read";
 
-// One row: name, the imports (line, Ting's text), the file's lines (none: each import's text at its line), the
-// expected answer. The item is `receipt`, moved from `pkg.old` to `pkg.new`.
 type Row = (
     &'static str,
     Vec<(usize, &'static str)>,
@@ -120,6 +117,18 @@ fn python_import_edits_rows() {
         (
             "a from-old glob continued by a backslash after a plain import",
             vec![(1, "import a; \\\nfrom pkg.old import *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from keyword continued by a backslash",
+            vec![(1, "from\\\npkg.old import receipt")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a backslash inside a comment does not continue the line",
+            vec![(1, "import a  # x \\\nfrom pkg.old import *")],
             vec![],
             refused(1, UNREAD),
         ),
@@ -297,7 +306,6 @@ fn refused(line: usize, form: &'static str) -> Result<Vec<ImportEdit>, ImportRef
     Err(ImportRefusal::UnsafeForm { line, form })
 }
 
-// The file a row's writer reads: the row's own lines, or, when it gives none, each import's text at its line.
 fn file_of(imports: &[ImportLine], lines: &[&str]) -> Vec<String> {
     let mut file: Vec<String> = lines.iter().map(|line| line.to_string()).collect();
     if !lines.is_empty() {

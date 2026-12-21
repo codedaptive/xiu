@@ -65,10 +65,16 @@ fn pair_bracket(stack: &mut Vec<&'static str>, token: &str) -> Result<(), String
 }
 
 fn significant(token: &str, language: Language) -> bool {
+    if matches!(
+        lexeme_at(token.as_bytes(), 0, language),
+        Ok(Some(Lexeme::LineComment(_) | Lexeme::BlockComment(_)))
+    ) {
+        return false;
+    }
     match language {
-        Language::Rust => !token.starts_with("//") && !token.starts_with("/*") && !token.trim().is_empty(),
+        Language::Rust => !token.trim().is_empty(),
         Language::Python if matches!(token, "\\\n" | "\\\r\n") => false,
-        Language::Python => !token.starts_with('#') && (matches!(token, "\n" | "\r") || !token.trim().is_empty()),
+        Language::Python => matches!(token, "\n" | "\r") || !token.trim().is_empty(),
     }
 }
 
