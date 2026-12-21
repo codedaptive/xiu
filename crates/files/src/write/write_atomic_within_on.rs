@@ -3,7 +3,7 @@ use crate::disk::Disk;
 use crate::FilesError;
 use std::path::Path;
 
-pub(crate) fn write_atomic_within_on(
+pub fn write_atomic_within_on(
     disk: &dyn Disk,
     root: &Path,
     walls: Option<&str>,

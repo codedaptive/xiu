@@ -11,6 +11,8 @@ pub(crate) mod create_atomic_made;
 pub(crate) mod create_atomic_with;
 mod create_atomic_within;
 mod create_atomic_within_on;
+#[cfg(test)]
+mod create_atomic_within_on_tests;
 pub(crate) mod create_error;
 pub(crate) mod create_link;
 pub(crate) mod create_link_within;
@@ -44,6 +46,8 @@ pub(crate) mod write_atomic;
 pub(crate) mod write_atomic_made;
 mod write_atomic_within;
 mod write_atomic_within_on;
+#[cfg(test)]
+mod write_atomic_within_on_tests;
 pub(crate) mod write_temp;
 mod write_with_parents;
 
@@ -56,6 +60,6 @@ pub use target_op::TargetOp;
 pub use write_atomic_within::write_atomic_within;
 pub(crate) use delete_file::delete_file;
 pub(crate) use delete_file_within_on::delete_file_within_on;
-pub(crate) use write_atomic_within_on::write_atomic_within_on;
-pub(crate) use create_atomic_within_on::create_atomic_within_on;
+pub use write_atomic_within_on::write_atomic_within_on;
+pub use create_atomic_within_on::create_atomic_within_on;
 pub(crate) use write_with_parents::write_with_parents;

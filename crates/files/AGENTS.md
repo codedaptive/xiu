@@ -19,7 +19,7 @@ See [Zone promises: files](../../docs/spec/SPEC-xiu-surface.md#zone-promises-fil
 
 ## Tests
 
-Unit tests (`ccjin run --level unit crates/files`): the pure tests. The disk tests run with the zone tests.
+Unit tests (`make zone-test-one DIR=crates/files`): the pure tests. The disk tests run with the zone tests.
 
 Zone tests (`tests/` and `src/integration/`): `files-zone`. The batch disk tests are in `src/integration/`;
 `tests/support/` serves the `tests/` ZITs.

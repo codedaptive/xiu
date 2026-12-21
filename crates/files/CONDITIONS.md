@@ -793,6 +793,13 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Preserve the Exists folder flag when reporting the caller’s path: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: exists)
 - Remove newly created parents if publication fails: `src/integration/write_with_parents_tests.rs::write_with_parents_outcomes` (row: write fails)
 
+## create_atomic_within_on
+
+- Create a missing file with the supplied bytes: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: new file)
+- Report Exists and preserve the original bytes: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: existing file)
+- Refuse a path through a symlink outside the repository root: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: outside root)
+- Refuse a path outside the zone walls: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: outside walls)
+
 ## delete_file_within
 
 - Remove only the named file by absolute path: `src/integration/delete_file_within_tests.rs::delete_file_within_outcomes` (shared row in `target_refusal_rows::rows`: plain file inside walls)
@@ -939,6 +946,12 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Preserve the disk failure’s action: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: disk)
 - Preserve the disk failure’s cause: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: disk)
 - Keep the refusal reason when reporting the caller’s path: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: refused)
+
+## write_atomic_within_on
+
+- Replace the bytes of an existing file: `src/write/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: replace existing)
+- Refuse a path through a symlink outside the repository root: `src/write/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside root)
+- Refuse a path outside the zone walls: `src/write/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside walls)
 
 ## refuse_target (crate-internal)
 
