@@ -1,5 +1,4 @@
 mod applied;
-mod apply_within;
 mod apply_within_on;
 mod base_hash;
 mod candidate;
@@ -56,7 +55,6 @@ mod ting_client_for_ting;
 mod write_request;
 
 pub use applied::Applied;
-pub use apply_within::apply_within;
 pub use apply_within_on::apply_within_on;
 pub use base_hash::BaseHash;
 pub use candidate::Candidate;

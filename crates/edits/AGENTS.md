@@ -19,9 +19,9 @@ or a refusal (`FileRefusal` for `edit-file` and `write`, `EditSymbolRefusal` for
 and `PlannedWrite`. The files crate handles hashing and line endings.
 
 `apply_within_on` writes the plan atomically through a `files::Disk`, within the root and walls, then tells Ting
-and returns `Applied`. `apply_within` calls it with `files::RealDisk`.
+and returns `Applied`. The cli passes `files::RealDisk`.
 `join_notes` joins the plan's note and the notification note in that order with `; ` between them.
-The planners and `apply_within` use `TingClient`. `LiveTing` calls the ting crate.
+The planners and `apply_within_on` use `TingClient`. `LiveTing` calls the ting crate.
 
 ## Refusals
 
@@ -46,9 +46,8 @@ Every test in `src/` is `zut`. Tests that need Ting use `ting::FakeTing` from th
 `test-support` enabled. `plan_resolved_edit_symbol_on_tests` runs the planner on `files::MemoryDisk`.
 
 Files with logic have a sibling `<name>_tests.rs` except `plan_resolved_edit_symbol`, `resolved_edit_new`,
-`resolved_edit_path`, `resolved_edit_found` and `live_ting_client`. The one-line wrapper `apply_within` needs
-no sibling test. `apply_within_on` has `apply_within_on_tests.rs`. The module list and files that only declare
-types or traits need no sibling test.
+`resolved_edit_path`, `resolved_edit_found` and `live_ting_client`. `apply_within_on` has `apply_within_on_tests.rs`.
+The module list and files that only declare types or traits need no sibling test.
 
 `crates/edits/jin.toml` declares `edits-unit` and `edits-zone`. `edits-zone` selects the two targets in `tests/`.
 Only those tests are `rit`. They use real temporary folders and fake Ting answers. `tests/file_change.rs` holds

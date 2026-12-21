@@ -1,5 +1,5 @@
 // codechi:test rit
-use edits::{apply_within, plan_write, Applied, BaseHash, WriteRequest};
+use edits::{apply_within_on, plan_write, Applied, BaseHash, WriteRequest};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -41,7 +41,7 @@ fn apply_create() {
     let current = files::read_current_at(&dir.0, Path::new("a.txt")).unwrap();
     let plan = plan_write(&dir.0, "a.txt", &request, current.as_deref(), &ting).unwrap();
     assert!(plan.create);
-    let result = apply_within(&dir.0, None, &target, &plan, &ting).unwrap();
+    let result = apply_within_on(&files::RealDisk, &dir.0, None, &target, &plan, &ting).unwrap();
     assert_eq!(fs::read(&target).unwrap(), b"new content\n");
     assert_eq!(result, Applied { note: None, ting_told: true });
     assert_eq!(*ting.changed.borrow(), vec![vec!["a.txt".to_owned()]]);
