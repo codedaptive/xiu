@@ -17,5 +17,8 @@ pub fn file_answer(verb: Verb, outcome: Outcome, files: Vec<FileChange>, reason:
         next: next_step(outcome).to_string(),
         tokens_saved: 0,
         repeated: false,
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
     }
 }

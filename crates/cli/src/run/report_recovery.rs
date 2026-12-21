@@ -55,7 +55,7 @@ fn tell_restored(answer: &mut Answer, records: &[files::Recovered], repo: &Path,
         Some(reason) => format!("{reason}; {note}"),
         None => note,
     });
-    // Only a written answer's next step is about Ting; any other outcome keeps its own step, so it goes first.
+    answer.ting_told = false;
     if answer.outcome != Outcome::Written {
         answer.next = then(&answer.next, ting_catch_up(&paths));
         return;

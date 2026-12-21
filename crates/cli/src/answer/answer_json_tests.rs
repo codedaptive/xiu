@@ -21,6 +21,9 @@ fn bare(verb: Verb, outcome: Outcome) -> Answer {
         next: "n".to_string(),
         tokens_saved: 0,
         repeated: false,
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
     }
 }
 
@@ -66,6 +69,9 @@ fn answer_json_gives_the_spec_object_with_optional_keys_only_when_set() {
         kept: vec![Kept { batch_id: "far".to_string(), paths: vec!["other/y.rs".to_string(), "z.md".to_string()] }],
         tokens_saved: 42,
         repeated: false,
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
         ..bare(Verb::EditFile, Outcome::Written)
     };
     let rows = [

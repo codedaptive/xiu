@@ -50,6 +50,9 @@ fn file_answer_fills_the_answer_with_the_outcomes_next_step() {
             next: next_step(outcome).to_string(),
             tokens_saved: 0,
             repeated: false,
+            kind: None,
+            ting_told: true,
+            parse_checked: true,
         };
         assert_eq!(file_answer(verb, outcome, files, reason), expected, "{verb:?} {outcome:?}");
     }

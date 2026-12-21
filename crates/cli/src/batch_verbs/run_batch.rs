@@ -6,14 +6,6 @@ use files::BatchOutcome;
 use serde_json::Value;
 use std::path::Path;
 
-/// `batch` in the repository `repo` inside the zone `walls`, on the call's items already read (`read_batch_items`):
-/// checks every item's paths against the root, the walls and the `kept` records recovery left whole, and then whether
-/// any `edit` item can run (`check_item_paths`); then plans every item; then has the files crate write them all as
-/// one, or under `--dry-run` check them against the disk. The batch id is the hash of the items' JSON; serde_json
-/// keeps object keys sorted, so the id does not depend on the order the caller gave them in. A repeat of a finished
-/// batch changes nothing and says so, listing the files its done record names; on a real run it is marked
-/// `repeated`, so it saves nothing. After a real write Ting is told once of every path written; when it is not, the
-/// reason carries why and the next step says how to catch it up.
 pub fn run_batch(
     call: &VerbCall,
     requests: &[BatchItemRequest],
@@ -28,8 +20,10 @@ pub fn run_batch(
         Err(answer) => return *answer,
     };
     let kind = if call.dry_run { Outcome::Planned } else { Outcome::Written };
+    let parse_checked = planned.note.is_none();
     let reason = if outcome.already_done { Some("already written; nothing changed".to_string()) } else { planned.note };
     let mut answer = file_answer(Verb::Batch, kind, planned.files, reason);
+    answer.parse_checked = parse_checked;
     answer.batch_id = Some(outcome.batch_id);
     if call.dry_run {
         return answer;
@@ -44,6 +38,7 @@ pub fn run_batch(
             Some(parse) => format!("{parse}; {note}"),
             None => note,
         });
+        answer.ting_told = false;
         answer.next = ting_catch_up(&planned.changed);
     }
     answer

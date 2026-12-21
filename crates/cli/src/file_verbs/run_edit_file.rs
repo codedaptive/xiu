@@ -1,5 +1,5 @@
 use super::{commit_planned, resolve_verb_target};
-use crate::answer::{file_answer, Answer, Outcome};
+use crate::answer::{edit_refusal_answer, file_answer, Answer, Outcome};
 use crate::args::Verb;
 use edits::{plan_edit_file, EditFileRequest, TingClient};
 use files::TargetOp;
@@ -16,6 +16,6 @@ pub fn run_edit_file(request: &EditFileRequest, repo: &Path, walls: Option<&str>
     };
     match plan_edit_file(repo, &path, request, current.as_deref(), ting) {
         Ok(plan) => commit_planned(Verb::EditFile, plan, request.dry_run, repo, walls, ting),
-        Err(refusal) => file_answer(Verb::EditFile, refusal.outcome.into(), Vec::new(), Some(refusal.reason)),
+        Err(refusal) => edit_refusal_answer(Verb::EditFile, refusal.into()),
     }
 }

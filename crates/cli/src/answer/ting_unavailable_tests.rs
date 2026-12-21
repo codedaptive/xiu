@@ -32,6 +32,9 @@ fn ting_unavailable_answers_unavailable_naming_the_command() {
             next: next_step(Outcome::Unavailable).to_string(),
             tokens_saved: 0,
             repeated: false,
+            kind: None,
+            ting_told: true,
+            parse_checked: true,
         };
         assert_eq!(ting_unavailable(verb), expected, "{verb:?}");
     }

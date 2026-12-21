@@ -16,6 +16,8 @@ mod report_recovery;
 #[cfg(test)]
 mod report_recovery_tests;
 mod run_main;
+#[cfg(test)]
+mod run_main_tests;
 mod run_stats;
 #[cfg(test)]
 mod run_stats_tests;

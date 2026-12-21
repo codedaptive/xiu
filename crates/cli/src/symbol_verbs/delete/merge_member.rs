@@ -5,6 +5,8 @@ pub(super) fn merge_member(answer: &mut Answer, step: Answer, pending: &mut Vec<
     if step.next == ting_catch_up(&paths) {
         pending.extend(paths);
     }
+    answer.ting_told &= step.ting_told && pending.is_empty();
+    answer.parse_checked &= step.parse_checked;
     answer.next = if pending.is_empty() { step.next } else { ting_catch_up(pending) };
     answer.files.extend(step.files);
     answer.reason = match (answer.reason.take(), step.reason) {
