@@ -12,7 +12,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 #[test]
 fn timed_out_call_runs_nothing_later() {
     const VAR: &str = "TING_TIMEOUT_MARKER";
+    const CHILD_LINE: &str = "ting timeout child started";
     if let Some(marker) = std::env::var_os(VAR) {
+        println!("{CHILD_LINE}");
         bounded_within::bounded_within(Duration::from_millis(300), "sleep 2 s", move || {
             std::thread::sleep(Duration::from_secs(2));
             std::fs::write(marker, b"late work").unwrap();
@@ -41,6 +43,6 @@ fn timed_out_call_runs_nothing_later() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("sleep 2 s did not answer within 300ms"));
     assert!(stderr.contains(&format!("kept repository folder {}", repo.display())));
-    assert!(!output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stdout).contains(CHILD_LINE));
     assert!(!marker_exists);
 }

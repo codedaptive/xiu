@@ -12,15 +12,16 @@ One public symbol per file, each with a sibling `_tests.rs` where it has pure be
 
 Unit tests (`jin check ting-unit`) are given Ting's answers: the lookup, the probe and the help reader are passed in, and no test runs `ccting`.
 
-Seven test files run under `jin check ting-zone`; six are ZIT files and `tests/contract_live.rs` is a RIT:
+Six ZIT files run under `jin check ting-zone`:
 
 - `tests/availability.rs` runs the real lookup on a PATH holding one empty directory;
 - `tests/part_a.rs` runs the real `ccting` in a throwaway repository it makes and removes;
 - `tests/part_b.rs` does the same for part B's three calls;
 - `tests/part_c.rs` does the same for part C's three calls;
 - `tests/scratch_state_teardown.rs` proves the private-state teardown: a stop for a lone `builder.pid`, and, with a stand-in `ccting` first on PATH, that the stop reaches the throwaway folder and that a marker left behind keeps the folder and fails naming it (macOS, Linux and Windows);
-- `tests/contract_live.rs` (marked `codechi:test rit`: it joins the client to the installed Ting) runs the whole contract against the real `ccting` in a throwaway repository;
 - `tests/bounded_timeout.rs` proves the timeout path: a call bounded at 300 ms ends its worker with exit code 124 before its late work runs.
+
+`tests/contract_live.rs` is a RIT (marked `codechi:test rit`: it joins the client to the installed Ting). It runs the whole contract against the real `ccting` in a throwaway repository, in the repository's rit run at landing, not under `ting-zone`.
 
 `tests/support/mod.rs` holds the shared `Repo` fixture: `Repo::with(prefix, files)` makes a throwaway repository and sets `TING_TEST_REPO` to its folder, `Repo::new()` is part C's, and dropping a `Repo` removes the variable after `remove_repo` returns. Each real-`ccting` test (`part_a`, `part_b`, `part_c`, `contract_live`) runs its body in a worker: `support::in_worker` (`tests/support/in_worker.rs`) re-runs the test binary on its exact test name as a held child, one at a time; an unsuccessful exit or missing completion marker fails the test with one line: `<test> worker exited with <status> (body finished: <true|false>); stderr: "<escaped>"; stdout: "<escaped>"`. `support::bounded` bounds each Ting call at `CALL_BOUND` (120 s); on timeout it prints `<call> did not answer within <bound>; exited without cleanup; kept state folder <CCTING_STATE_DIR or none>; kept repository folder <TING_TEST_REPO or none>` and exits with code 124 without cleanup, so the call's thread cannot outlive the worker. `support::run_held` runs a command as a held child with no pipes: it keeps the child's stdout and stderr in two temporary files, removed afterwards, kills the child at the bound and names the step that failed. `tests/support/init_repo.rs` runs `git init -q` and `ccting init -y` through it and returns an error naming the failed step, never panicking. `tests/support/remove_repo.rs` runs `ccting uninit -f` through it and then removes the folder; it returns nothing, and when either step fails it panics with both results, or only prints them when the thread is already panicking.
 
