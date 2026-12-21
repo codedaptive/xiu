@@ -7,6 +7,7 @@ use super::python_from::PythonFrom;
 use super::python_insert_after::python_insert_after;
 use super::python_old_import_edits::python_old_import_edits;
 use super::python_refuse_clash::python_refuse_clash;
+use super::python_statements::python_statements;
 use super::sort_edits::sort_edits;
 use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
@@ -73,11 +74,30 @@ fn refuse_touching(
             .map(|line| &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())])
             .collect::<Vec<_>>().join("\n");
         let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_whole_name(code.as_bytes(), w));
-        if by_name || parsed.as_ref().is_ok_and(|f| f.module == old && is_glob(f)) {
+        if by_name || has_old_glob(import, parsed, old) {
             check_touching(import, parsed, old, new)?;
         }
     }
     Ok(())
+}
+
+fn has_old_glob(import: &ImportLine, parsed: &Result<PythonFrom, ImportRefusal>, old: &str) -> bool {
+    let matches = |from: &PythonFrom| from.module == old && is_glob(from);
+    if let Ok(from) = parsed {
+        return matches(from);
+    }
+    let joined = import.text.split('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .map(|line| line.strip_suffix('\\').unwrap_or(line))
+        .collect::<Vec<_>>().join(" ");
+    python_statements(&joined).into_iter().any(|statement| {
+        parse_python_from(&ImportLine {
+            line: import.line,
+            text: statement.trim().to_owned(),
+            names: vec![],
+            from: None,
+        }).as_ref().is_ok_and(matches)
+    })
 }
 
 fn check_touching(
@@ -103,7 +123,14 @@ fn check_touching(
 }
 
 fn is_plain(import: &ImportLine) -> bool {
-    (import.text.trim_start().strip_prefix("import")).is_some_and(|r| r.starts_with(char::is_whitespace))
+    let mut statements = python_statements(&import.text)
+        .into_iter()
+        .map(|s| s.trim_start_matches(|c: char| c.is_whitespace() || c == '\\'))
+        .filter(|s| !s.is_empty())
+        .peekable();
+    statements.peek().is_some() && !statements.any(|s| {
+        s.strip_prefix("from").is_some_and(|rest| rest.starts_with(char::is_whitespace))
+    })
 }
 
 fn indented(import: &ImportLine) -> bool {

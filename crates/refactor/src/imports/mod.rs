@@ -19,6 +19,7 @@ mod python_import_edits;
 mod python_insert_after;
 mod python_old_import_edits;
 mod python_refuse_clash;
+mod python_statements;
 mod python_target_file;
 mod reference_site;
 mod rust_import_edits;
@@ -76,6 +77,8 @@ mod python_insert_after_tests;
 mod python_old_import_edits_tests;
 #[cfg(test)]
 mod python_refuse_clash_tests;
+#[cfg(test)]
+mod python_statements_tests;
 #[cfg(test)]
 mod python_target_file_tests;
 #[cfg(test)]

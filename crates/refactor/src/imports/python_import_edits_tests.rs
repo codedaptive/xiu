@@ -7,6 +7,7 @@ use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 const NEW: &str = "from pkg.new import receipt";
 const BACKSLASH: &str = "a backslash continuation";
 const SAME: &str = "a different item of the same name";
+const UNREAD: &str = "an import form the writer does not read";
 
 // One row: name, the imports (line, Ting's text), the file's lines (none: each import's text at its line), the
 // expected answer. The item is `receipt`, moved from `pkg.old` to `pkg.new`.
@@ -81,6 +82,72 @@ fn python_import_edits_rows() {
         ),
         ("plain import untouched", vec![(1, "import pkg.old")], vec![], Ok(vec![ins(1, NEW)])),
         (
+            "a from statement after a plain import on one line",
+            vec![(1, "import a; from pkg.old import receipt")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a plain import after a from statement on one line",
+            vec![(1, "from pkg.old import receipt; import r")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from line with another statement the move does not touch",
+            vec![(1, "from m import a; x = 1")],
+            vec![],
+            Ok(vec![ins(1, NEW)]),
+        ),
+        (
+            "a plain import beside a statement that names the item",
+            vec![(1, "import os; y = receipt")],
+            vec![],
+            Ok(vec![ins(1, NEW)]),
+        ),
+        (
+            "a plain import of the item beside another statement",
+            vec![(1, "import receipt; x = 1")],
+            vec![],
+            refused(1, SAME),
+        ),
+        (
+            "a from-old import continued by a backslash after a plain import",
+            vec![(1, "import a; \\\nfrom pkg.old import receipt")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from-old glob continued by a backslash after a plain import",
+            vec![(1, "import a; \\\nfrom pkg.old import *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a plain import of the item with a trailing semicolon",
+            vec![(1, "import receipt;")],
+            vec![],
+            refused(1, SAME),
+        ),
+        (
+            "a from-old glob beside another statement",
+            vec![(1, "from pkg.old import *; x = 1")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from-old glob after another statement",
+            vec![(1, "x = 1; from pkg.old import *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "an aliased from-old import beside another statement",
+            vec![(1, "from pkg.old import receipt as r; x = 1")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
             "dotted plain import beside old import",
             vec![(1, "import a.b"), (2, "from pkg.old import receipt")],
             vec![],
@@ -102,6 +169,18 @@ fn python_import_edits_rows() {
             refused(1, "a moved name sharing a line of a multi-line import"),
         ),
         ("backslash continuation", vec![(3, "from pkg.old import other, \\\n    receipt")], vec![], refused(3, BACKSLASH)),
+        (
+            "a from-old glob over a backslash continuation",
+            vec![(1, "from pkg.old import \\\n    *")],
+            vec![],
+            refused(1, BACKSLASH),
+        ),
+        (
+            "a from-old glob over a backslash continuation after a plain import",
+            vec![(1, "import a; from pkg.old import \\\n    *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
         (
             "two old imports, plain then aliased, each keeps its binding",
             vec![(1, "from pkg.old import receipt"), (2, "from pkg.old import receipt as r")],
