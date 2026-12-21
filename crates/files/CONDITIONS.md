@@ -1,6 +1,8 @@
 # files: conditions
 
-Each line names a condition a public function of the files crate must meet and the test that checks it.
+Each line names a condition a function of the files crate must meet and the test that checks it. Most sections are
+public functions; the crate-internal ones are listed too where their tests carry conditions (FilesError::refuse_folder,
+the matching_done_record rows under finished_batch_within, and the Disk section).
 
 ## apply_batch_with_stop
 
@@ -134,9 +136,6 @@ Each line names a condition a public function of the files crate must meet and t
 - Record no move for an occupied live-link destination: `src/integration/link_read_within_tests.rs::apply_batch_within_move_onto_live_link`
 - Reject a link hash for an ordinary file even if its bytes equal the link text: `src/integration/link_read_within_tests.rs::apply_batch_within_file_given_link_hash`
 - Do not treat a moved link replaced by a plain file as a completed repeat: `src/integration/link_read_within_tests.rs::apply_batch_within_moved_link_replaced_by_file`
-
-## apply_batch_with_stop
-
 - A supplied hook receives one StopHook::after_item call per completed item: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
 - The done count starts at one and increases by one per call: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
 - Each call observes exactly the reported number of writes on disk: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
@@ -945,8 +944,8 @@ Each line names a condition a public function of the files crate must meet and t
 
 - A hard link shares its entry: a mode set through one name is seen through the other: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: hard_link_shares)
 - A hard link shares its entry: a mode set through one name is seen through the other: `src/integration/real_disk_tests.rs::real_disk_contract` (row: hard_link_shares)
-- A folder renamed onto an existing empty folder replaces it (unix replaces, Windows refuses; MemoryDisk follows unix): `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: rename_onto_empty_folder)
-- A folder renamed onto an existing empty folder replaces it (unix replaces, Windows refuses; RealDisk checks it on unix only): `src/integration/real_disk_tests.rs::real_disk_contract` (row: rename_onto_empty_folder)
+- A folder renamed onto an existing empty folder replaces it on unix; MemoryDisk follows unix on every platform: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: rename_onto_empty_folder)
+- A folder renamed onto an existing empty folder replaces it on unix; the row is unix-only, so RealDisk's answer on Windows is untested: `src/integration/real_disk_tests.rs::real_disk_contract` (row: rename_onto_empty_folder)
 - PermissionDenied with an existing path becomes AlreadyExists: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(true))
 - PermissionDenied with an absent path keeps PermissionDenied: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(false))
 - A failed existence check keeps the original error: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Err(Other))
