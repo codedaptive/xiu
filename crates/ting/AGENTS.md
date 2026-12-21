@@ -12,15 +12,17 @@ One public symbol per file, each with a sibling `_tests.rs` where it has pure be
 
 Unit tests (`jin check ting-unit`) are given Ting's answers: the lookup, the probe and the help reader are passed in, and no test runs `ccting`.
 
-Five ZIT files run under `jin check ting-zone`:
+Seven ZIT files run under `jin check ting-zone`:
 
 - `tests/availability.rs` runs the real lookup on a PATH holding one empty directory;
 - `tests/part_a.rs` runs the real `ccting` in a throwaway repository it makes and removes;
 - `tests/part_b.rs` does the same for part B's three calls;
 - `tests/part_c.rs` does the same for part C's three calls;
-- `tests/scratch_state_teardown.rs` proves the private-state teardown: a stop for a lone `builder.pid`, and, with a stand-in `ccting` first on PATH, that the stop reaches the throwaway folder and that a marker left behind keeps the folder and fails naming it (macOS, Linux and Windows).
+- `tests/scratch_state_teardown.rs` proves the private-state teardown: a stop for a lone `builder.pid`, and, with a stand-in `ccting` first on PATH, that the stop reaches the throwaway folder and that a marker left behind keeps the folder and fails naming it (macOS, Linux and Windows);
+- `tests/contract_live.rs` runs the whole contract against the real `ccting` in a throwaway repository;
+- `tests/bounded_timeout.rs` proves the timeout path: a call bounded at 300 ms ends its worker with exit code 124 before its late work runs.
 
-`tests/support/mod.rs` holds the shared `Repo` fixture: `Repo::with(prefix, files)` makes a throwaway repository and `Repo::new()` is part C's. `tests/support/init_repo.rs` is the shared `git init` and `ccting init` step; it returns an error and never panics. `tests/support/remove_repo.rs` is the teardown the three real-`ccting` files share: `ccting uninit -f`, then remove the folder.
+`tests/support/mod.rs` holds the shared `Repo` fixture: `Repo::with(prefix, files)` makes a throwaway repository and `Repo::new()` is part C's. Each real-`ccting` test (`part_a`, `part_b`, `part_c`, `contract_live`) runs its body in a worker: `support::in_worker` re-runs the test binary on its exact test name as a held child, one at a time, and fails with the worker's stderr. `support::bounded` bounds each Ting call at `CALL_BOUND` (120 s); on timeout it names the call and the kept state folder and exits with code 124 without cleanup, so no work from that call outlives it. `tests/support/init_repo.rs` and `tests/support/remove_repo.rs` run `git init -q`, `ccting init -y` and `ccting uninit -f` through `support::run_held`, which runs them as held children with no pipes, kills them at the bound and names the step that failed; they return an error and never panic. `remove_repo` then removes the folder.
 
 The private-`ccting` teardown is `src/process/teardown_state_dir.rs` (with `src/process/teardown_with.rs`, `src/process/retry_in_use.rs` and `TeardownReport`), compiled only with the `test-support` feature. When `server.pid` or `builder.pid` exists, it runs `ccting daemon --stop` with `CCTING_STATE_DIR` set on that command. A marker left afterwards keeps the folder; otherwise the folder is removed. On Windows the removal retries every 100 ms for up to 5 s while the OS reports the folder in use (errors 32 and 5), then reports the last error. It never kills a pid read from a file. The crate's own tests turn the feature on through a dev-dependency on the crate itself; `tests/support/scratch_state` calls it.
 
