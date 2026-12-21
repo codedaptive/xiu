@@ -3,7 +3,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 mod init_repo;
 mod remove_repo;
+mod run_held;
 mod scratch_state;
+pub use scratch_state::{bounded, CALL_BOUND};
 use scratch_state::ScratchState;
 
 pub struct Repo(
