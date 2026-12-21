@@ -1,22 +1,22 @@
 use super::{read_rename_files, rewrite_refusal, RenameRequest};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
+use crate::batch_verbs::WriteScope;
 use crate::symbol_verbs::{
     incomplete_reason, lookup_refusal, name_only_alone, resolve_symbol_place, symbol_canonical,
     unverified_places, write_symbol_batch, PartBTing,
 };
 use edits::{LinesChanged, TingClient};
-use std::path::Path;
 
 pub fn run_rename(
     request: &RenameRequest,
     call: &VerbCall,
-    repo: &Path,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     kept: &[files::Kept],
     ting: &dyn TingClient,
     part_b: &dyn PartBTing,
 ) -> Answer {
+    let WriteScope { repo, walls, .. } = scope;
     let verb = Verb::Rename;
     let run = || -> Result<Answer, Box<Answer>> {
         let found = resolve_symbol_place(verb, ting, repo, &request.symbol)?;
@@ -44,7 +44,7 @@ pub fn run_rename(
             writes.push((file.path, Some(hash), chars, rewrite.content, changed, eol));
         }
         let canonical = symbol_canonical(verb, id, &call.args);
-        let mut answer = write_symbol_batch(verb, &canonical, writes, request.dry_run, repo, walls, ting)?;
+        let mut answer = write_symbol_batch(verb, &canonical, writes, request.dry_run, scope, ting)?;
         answer.unverified = unverified_places(&refs);
         Ok(answer)
     };

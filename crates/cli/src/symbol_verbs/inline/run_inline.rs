@@ -2,20 +2,20 @@ use super::{delete_unverified, inline_error, inline_refusal_answer, inline_ting_
     refactor_inline_request, InlineRequest};
 use crate::answer::{Answer, Outcome};
 use crate::args::{Verb, VerbCall};
+use crate::batch_verbs::WriteScope;
 use crate::symbol_verbs::{resolve_symbol_place, source_language, symbol_canonical, write_symbol_batch, PartCTing};
 use edits::TingClient;
 use refactor::plan_inline;
-use std::path::Path;
 
 pub fn run_inline(
     request: &InlineRequest,
     call: &VerbCall,
-    repo: &Path,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     kept: &[files::Kept],
     ting: &dyn TingClient,
     part_c: &dyn PartCTing,
 ) -> Answer {
+    let WriteScope { repo, walls, .. } = scope;
     let verb = Verb::Inline;
     let mut unverified = Vec::new();
     let mut run = || -> Result<Answer, Box<Answer>> {
@@ -32,7 +32,7 @@ pub fn run_inline(
         let input = refactor_inline_request(place, language, c3.verdict, files, &definition, request.delete)?;
         let plan = plan_inline(&input).map_err(inline_refusal_answer)?;
         let writes = inline_writes(input.files, hashes, plan);
-        write_symbol_batch(verb, &canonical, writes, request.dry_run, repo, walls, ting)
+        write_symbol_batch(verb, &canonical, writes, request.dry_run, scope, ting)
     };
     let mut answer = run().unwrap_or_else(|answer| *answer);
     answer.unverified = unverified;
