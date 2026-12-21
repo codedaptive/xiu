@@ -9,7 +9,19 @@ pub(super) fn rename_rows() -> Vec<Row> {
         ("rename_folder", false, rename_folder),
         ("rename_onto_folder", false, rename_onto_folder),
         ("rename_link", true, rename_link),
+        ("rename_onto_empty_folder", true, rename_onto_empty_folder),
     ]
+}
+
+fn rename_onto_empty_folder(disk: &dyn Disk, root: &Path) {
+    let source = root.join("source");
+    let folder = root.join("folder");
+    disk.create_dir(&source).unwrap();
+    disk.write_new(&source.join("child"), b"moved").unwrap();
+    disk.create_dir(&folder).unwrap();
+    disk.rename(&source, &folder).unwrap();
+    assert_eq!(disk.read(&folder.join("child")).unwrap(), b"moved");
+    assert_eq!(disk.metadata(&source).unwrap_err().kind(), ErrorKind::NotFound);
 }
 
 fn rename(disk: &dyn Disk, root: &Path) {

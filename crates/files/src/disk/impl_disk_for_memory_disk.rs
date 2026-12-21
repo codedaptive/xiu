@@ -92,11 +92,13 @@ impl Disk for MemoryDisk {
         if source == destination {
             return Ok(());
         }
-        if matches!(nodes.get(&destination), Some(Node::Dir { .. })) {
+        let folder = matches!(node, Node::Dir { .. });
+        let onto_folder = matches!(nodes.get(&destination), Some(Node::Dir { .. }));
+        let onto_empty_folder = folder && onto_folder && !nodes.keys().any(|key| key.parent() == Some(&destination));
+        if onto_folder && !onto_empty_folder {
             return Err(ErrorKind::IsADirectory.into());
         }
-        let folder = matches!(node, Node::Dir { .. });
-        if folder && (destination.starts_with(&source) || nodes.contains_key(&destination)) {
+        if folder && (destination.starts_with(&source) || (nodes.contains_key(&destination) && !onto_empty_folder)) {
             return Err(ErrorKind::InvalidInput.into());
         }
         let moved = nodes.remove(&source).ok_or(ErrorKind::NotFound)?;
