@@ -4,7 +4,9 @@ use super::rust_insert_after::rust_insert_after;
 
 #[test]
 fn rust_insert_after_rows() {
-    let rows: [(&str, &[&str], usize); 30] = [
+    let rows: [(&str, &[&str], usize); 32] = [
+        ("bracket and block comment both open across lines", &["#![a([", "1] /* x", "y */ )]"], 3),
+        ("block comment inside an open attribute", &["#![a( /* x", "y */ )]", "fn f() {}"], 2),
         ("nested bracket across lines", &["#![a([", "1]", ")]"], 3),
         ("code after inner attribute", &["#![a] fn f() {}", "//! late"], 1),
         ("code before trailing block", &["#![a] fn f() {} /*", "*/", "//! late"], 1),

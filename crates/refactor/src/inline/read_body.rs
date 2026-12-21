@@ -1,6 +1,8 @@
 use crate::language::Language;
 use super::word::word;
-use crate::skip_literal::skip_literal;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::unclosed::Unclosed;
 
 pub(super) fn read_body(body: &str, language: Language) -> Result<String, String> {
     let body = body.trim();
@@ -40,9 +42,15 @@ fn validate(text: &str, language: Language) -> Result<(), String> {
     let mut at = 0;
     let mut depth = 0usize;
     while at < bytes.len() {
-        if let Some(end) = skip_literal(bytes, at, language).map_err(|_| "an unclosed string")? {
-            at = end;
-            continue;
+        match lexeme_at(bytes, at, language) {
+            Ok(Some(Lexeme::Literal(end))) => {
+                at = end;
+                continue;
+            }
+            Ok(Some(Lexeme::LineComment(_) | Lexeme::BlockComment(_)))
+            | Err(Unclosed::BlockComment(_)) => return Err("a comment".into()),
+            Err(Unclosed::Literal) => return Err("an unclosed string".into()),
+            Ok(None) => {}
         }
         let token = word(&text[at..]);
         if !token.is_empty() {
@@ -53,14 +61,18 @@ fn validate(text: &str, language: Language) -> Result<(), String> {
             }
             continue;
         }
-        match bytes[at] {
-            b'(' | b'[' | b'{' => depth += 1,
-            b')' | b']' | b'}' => depth = depth.saturating_sub(1),
-            _ => {}
-        }
+        depth = nesting_depth(bytes[at], depth);
         at += operator(&bytes[at..], language, depth)?;
     }
     Ok(())
+}
+
+fn nesting_depth(byte: u8, depth: usize) -> usize {
+    match byte {
+        b'(' | b'[' | b'{' => depth + 1,
+        b')' | b']' | b'}' => depth.saturating_sub(1),
+        _ => depth,
+    }
 }
 
 fn check_word(token: &str, language: Language) -> Result<(), String> {
@@ -85,7 +97,6 @@ fn keyword_separator(rest: &str) -> usize {
 
 fn operator(rest: &[u8], language: Language, depth: usize) -> Result<usize, String> {
     match (language, rest) {
-        (Language::Rust, [b'/', b'/' | b'*', ..]) | (Language::Python, [b'#', ..]) => Err("a comment".into()),
         (Language::Python, [b'\\', b'\n', ..]) => Ok(2),
         (Language::Python, [b'\\', b'\r', b'\n', ..]) => Ok(3),
         (_, [b';', ..]) | (Language::Python, [b'\r' | b'\n', ..]) if depth == 0 => Err("more than one statement".into()),

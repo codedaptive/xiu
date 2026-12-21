@@ -56,7 +56,7 @@ fn open_comment_depth(bytes: &[u8]) -> usize {
         match lexeme_at(bytes, at, Language::Rust) {
             Err(Unclosed::BlockComment(depth)) => return depth,
             Ok(Some(Lexeme::Literal(end) | Lexeme::BlockComment(end))) => at = end,
-            Ok(None) if !bytes[at..].starts_with(b"*/") => at += 1,
+            Ok(None) => at += 1,
             _ => break,
         }
     }

@@ -1,6 +1,6 @@
+use crate::has_whole_name::has_whole_name;
 use crate::language::Language;
 use crate::line_comment_start::line_comment_start;
-use super::has_word::has_word;
 use super::import_text_at::import_text_at;
 use super::parse_python_from::parse_python_from;
 use super::python_from::PythonFrom;
@@ -72,7 +72,7 @@ fn refuse_touching(
         let code = import.text.split('\n')
             .map(|line| &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())])
             .collect::<Vec<_>>().join("\n");
-        let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_word(&code, w));
+        let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_whole_name(code.as_bytes(), w));
         if by_name || parsed.as_ref().is_ok_and(|f| f.module == old && is_glob(f)) {
             check_touching(import, parsed, old, new)?;
         }

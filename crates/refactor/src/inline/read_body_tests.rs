@@ -78,6 +78,7 @@ fn read_body_rows() {
         ("hash", Python, "return x # y", Err("a comment")),
         ("line", Rust, "x // y", Err("a comment")),
         ("block", Rust, "x /* y */", Err("a comment")),
+        ("unclosed block", Rust, "x /* y", Err("a comment")),
         ("unfinished", Python, "return 'x", Err("an unclosed string")),
         ("open raw", Rust, "r#\"x\"", Err("an unclosed string")),
     ] {

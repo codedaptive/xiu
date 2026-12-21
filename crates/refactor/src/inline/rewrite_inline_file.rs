@@ -4,6 +4,7 @@ use super::bound_names::bound_names;
 use super::call_text::CallText;
 use super::captured_name::captured_name;
 use super::check_names::check_names;
+use super::free_identifiers::free_identifiers;
 use super::inline_body::InlineBody;
 use super::is_atomic::is_atomic;
 use super::match_line_endings::match_line_endings;
@@ -138,7 +139,11 @@ fn check_bindings(
     if let Some(id) = shadowed_name(text, params, names, language).map_err(unreadable)? {
         return Err(format!("reads `{id}`, which the calling code may bind at {site}"));
     }
-    if let Some(id) = captured_name(text, args, language).map_err(unreadable)? {
+    let local = bound_names(text, language, false).map_err(unreadable)?;
+    let identifiers = args.iter().map(|arg| {
+        free_identifiers(arg, language).map(|spans| spans.into_iter().map(|s| arg[s].to_owned()).collect())
+    });
+    if let Some(id) = captured_name(&local, identifiers).map_err(unreadable)? {
         return Err(format!("binds `{id}`, which an argument of the call at {site} names"));
     }
     Ok(())

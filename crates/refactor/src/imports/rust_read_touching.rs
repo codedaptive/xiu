@@ -1,6 +1,6 @@
+use crate::has_whole_name::has_whole_name;
 use crate::language::Language;
 use crate::line_comment_start::line_comment_start;
-use super::has_word::has_word;
 use super::parse_rust_use::parse_rust_use;
 use super::rust_use::RustUse;
 use super::{ImportLine, ImportRefusal};
@@ -16,7 +16,8 @@ pub(crate) fn rust_read_touching(
             let code = import.text.split('\n')
                 .map(|line| &line[..line_comment_start(line, Language::Rust).unwrap_or(line.len())])
                 .collect::<Vec<_>>().join("\n");
-            words.iter().any(|word| import.names.contains(word) || has_word(&code, word)) || globs(&code, &glob)
+            words.iter().any(|word| import.names.contains(word) || has_whole_name(code.as_bytes(), word))
+                || globs(&code, &glob)
         })
         .map(|import| parse_rust_use(import).map(|parsed| (import.line, parsed)))
         .collect()

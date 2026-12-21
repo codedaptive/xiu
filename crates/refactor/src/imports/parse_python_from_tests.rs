@@ -8,7 +8,8 @@ use crate::{ImportLine, ImportRefusal};
 
 #[test]
 fn parse_python_from_rows() {
-    let rows: [(&str, &str, Result<PythonFrom, ImportRefusal>); 6] = [
+    let rows: [(&str, &str, Result<PythonFrom, ImportRefusal>); 7] = [
+        ("a hash inside a string on a later line", "from m import (\n    a, \"#\"\n)", Err(unread())),
         (
             "one line, alias and comment",
             "from pkg.old import a, b as c  # noqa\r",
