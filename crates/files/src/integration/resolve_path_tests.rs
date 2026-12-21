@@ -1,12 +1,15 @@
 // codechi:test zit
-#![cfg(unix)]
 
 use super::scratch_dir::ScratchDir;
-use crate::{check_new_folders, check_target, resolve_path, FilesError, TargetOp};
+#[cfg(unix)]
+use crate::{check_new_folders, check_target, TargetOp};
+use crate::{resolve_path, FilesError};
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 use std::path::Path;
 
+#[cfg(unix)]
 #[test]
 fn resolve_destination_boundaries() {
     let dir = ScratchDir::new();
@@ -67,6 +70,7 @@ fn resolve_destination_boundaries() {
     assert!(fs::read_dir(outside.path()).unwrap().next().is_none());
 }
 
+#[cfg(unix)]
 #[test]
 fn resolve_path_outcomes() {
     let rows = [
@@ -101,6 +105,7 @@ fn resolve_path_outcomes() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn resolve_path_canonical_spelling_under_alias_root() {
     let scratch = ScratchDir::new();
@@ -121,6 +126,7 @@ fn resolve_path_canonical_spelling_under_alias_root() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn resolve_path_climbs_out_of_root() {
     let scratch = ScratchDir::new();
@@ -144,5 +150,34 @@ fn resolve_path_climbs_out_of_root() {
             assert_eq!(actual, path, "{row}: {name}: refusal path");
             assert_eq!(reason, expected, "{row}: {name}: refusal reason");
         }
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn resolve_path_rooted_driveless() {
+    use std::path::{Component, PathBuf};
+    let scratch = ScratchDir::new();
+    let root = scratch.path();
+    fs::create_dir(root.join("in")).unwrap();
+    let drive: PathBuf = root.components().take_while(|part| matches!(part, Component::Prefix(_))).collect();
+    let driveless: PathBuf = root.components().skip_while(|part| matches!(part, Component::Prefix(_))).collect();
+    let inside = driveless.join("in").join("x");
+    assert_eq!(
+        resolve_path(root, Some("in"), &inside, false).unwrap(),
+        fs::canonicalize(root).unwrap().join("in").join("x"),
+        "inside the root and the walls"
+    );
+    let off_walls = driveless.join("other");
+    let outside = Path::new("\\xiu-rooted-elsewhere\\x");
+    for (name, given, expected) in [
+        ("inside the root, outside the walls", off_walls.as_path(), "outside the zone walls: other".to_string()),
+        ("outside the root", outside, format!("outside the repository root: {}", drive.join(outside).display())),
+    ] {
+        let answer = resolve_path(root, Some("in"), given, false);
+        assert!(
+            matches!(&answer, Err(FilesError::Refused { path, reason }) if path == given && *reason == expected),
+            "{name}: {answer:?}"
+        );
     }
 }

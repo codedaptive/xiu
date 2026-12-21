@@ -795,10 +795,10 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## create_atomic_within_on
 
-- Create a missing file with the supplied bytes: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: new file)
-- Report Exists and preserve the original bytes: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: existing file)
-- Refuse a path through a symlink outside the repository root: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: outside root)
-- Refuse a path outside the zone walls: `src/write/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: outside walls)
+- Create a missing file with the supplied bytes: `src/integration/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: new file)
+- Report Exists and preserve the original bytes: `src/integration/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: existing file)
+- Refuse a path through a symlink outside the repository root: `src/integration/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: outside root)
+- Refuse a path outside the zone walls: `src/integration/create_atomic_within_on_tests.rs::create_atomic_within_on_cases` (row: outside walls)
 
 ## delete_file_within
 
@@ -859,12 +859,17 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Name the dangling parent relative to the alias root: `src/integration/resolve_path_tests.rs::resolve_path_canonical_spelling_under_alias_root`
 - Stop at a root escape before looking at later components: `src/integration/resolve_path_tests.rs::resolve_path_climbs_out_of_root` (row: leaves the root early)
 - Reject an unrelated absolute path before reading a dangling link outside: `src/integration/resolve_path_tests.rs::resolve_path_climbs_out_of_root` (row: absolute path under neither root spelling, dangling link outside)
+- Judge a rooted driveless path inside the root on Windows by the root's drive: `src/integration/resolve_path_tests.rs::resolve_path_rooted_driveless` (row: inside the root and the walls)
+- Name a rooted driveless path inside the root relative to it on Windows: `src/integration/resolve_path_tests.rs::resolve_path_rooted_driveless` (row: inside the root, outside the walls)
+- Judge a rooted driveless path outside the root on Windows and show it with the root's drive: `src/integration/resolve_path_tests.rs::resolve_path_rooted_driveless` (row: outside the root)
 - Step to the canonical parent when still inside: `src/write/climb_up_tests.rs::climb_up_steps_to_parent_or_refuses_at_root` (row: below the canonical root)
 - Allow an absolute walk to ascend before entering the root: `src/write/climb_up_tests.rs::climb_up_steps_to_parent_or_refuses_at_root` (row: outside the canonical root)
 - Keep the canonical root unchanged on a refused ascent: `src/write/climb_up_tests.rs::climb_up_steps_to_parent_or_refuses_at_root` (row: at the canonical root)
 - Keep a relative spelling in the escape reason: `src/write/outside_root_tests.rs::outside_root_reason` (row: relative)
 - Show an absolute escape relative to the supplied root: `src/write/outside_root_tests.rs::outside_root_reason` (row: absolute under root)
 - Keep unrelated absolute spelling in the reason: `src/write/outside_root_tests.rs::outside_root_reason` (row: absolute elsewhere)
+- Show a rooted driveless escape under the root relative to it on Windows: `src/write/outside_root_tests.rs::outside_root_reason` (row: rooted driveless under root)
+- Show a rooted driveless escape elsewhere with the root's drive on Windows: `src/write/outside_root_tests.rs::outside_root_reason` (row: rooted driveless elsewhere)
 - Show an absolute escape relative to the canonical root when the supplied root is an alias: `src/write/outside_root_tests.rs::outside_root_reason` (row: absolute under canonical root)
 - Reject a destination outside the walls: `src/integration/resolve_path_tests.rs::resolve_destination_boundaries` (row: outside walls)
 - Report an outward parent as a root escape before checking walls: `src/integration/resolve_path_tests.rs::resolve_destination_boundaries` (row: outward parent first)
@@ -885,11 +890,11 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## resolve_path_on
 
-- Return the link's target when following: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: link followed)
-- Return the link's own location without following: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: link not followed)
-- Refuse a dangling final link when following: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: dangling with follow)
-- Refuse a followed target outside the root: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: followed outside root)
-- Refuse a path that climbs out of the root: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: climb outside root)
+- Return the link's target when following: `src/integration/resolve_path_on_tests.rs::resolve_path_on_cases` (row: link followed)
+- Return the link's own location without following: `src/integration/resolve_path_on_tests.rs::resolve_path_on_cases` (row: link not followed)
+- Refuse a dangling final link when following: `src/integration/resolve_path_on_tests.rs::resolve_path_on_cases` (row: dangling with follow)
+- Refuse a followed target outside the root: `src/integration/resolve_path_on_tests.rs::resolve_path_on_cases` (row: followed outside root)
+- Refuse a path that climbs out of the root: `src/integration/resolve_path_on_tests.rs::resolve_path_on_cases` (row: climb outside root)
 
 ## write_atomic_within
 
@@ -957,9 +962,9 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## write_atomic_within_on
 
-- Replace the bytes of an existing file: `src/write/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: replace existing)
-- Refuse a path through a symlink outside the repository root: `src/write/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside root)
-- Refuse a path outside the zone walls: `src/write/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside walls)
+- Replace the bytes of an existing file: `src/integration/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: replace existing)
+- Refuse a path through a symlink outside the repository root: `src/integration/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside root)
+- Refuse a path outside the zone walls: `src/integration/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside walls)
 
 ## refuse_target (crate-internal)
 

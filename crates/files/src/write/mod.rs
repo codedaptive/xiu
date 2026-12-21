@@ -11,8 +11,6 @@ pub(crate) mod create_atomic_made;
 pub(crate) mod create_atomic_with;
 mod create_atomic_within;
 mod create_atomic_within_on;
-#[cfg(test)]
-mod create_atomic_within_on_tests;
 pub(crate) mod create_error;
 pub(crate) mod create_link;
 pub(crate) mod create_link_within;
@@ -39,8 +37,6 @@ pub(crate) mod remove_made_folders;
 pub(crate) mod resolve_checked;
 mod resolve_path;
 mod resolve_path_on;
-#[cfg(test)]
-mod resolve_path_on_tests;
 pub(crate) mod resolve_target;
 mod target_op;
 pub(crate) mod temp_prefix;
@@ -49,8 +45,6 @@ pub(crate) mod write_atomic;
 pub(crate) mod write_atomic_made;
 mod write_atomic_within;
 mod write_atomic_within_on;
-#[cfg(test)]
-mod write_atomic_within_on_tests;
 pub(crate) mod write_temp;
 mod write_with_parents;
 
