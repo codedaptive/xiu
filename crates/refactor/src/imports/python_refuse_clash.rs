@@ -1,14 +1,9 @@
-// The Python writer's refusal of an import that binds the moved item's name to something else.
-
 use super::python_from::PythonFrom;
 use super::{ImportLine, ImportRefusal};
 use crate::language::Language;
-use crate::line_comment_start::line_comment_start;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
 
-/// Refuses, as "a different item of the same name" at its line, an import that binds `bound`, the name the new line
-/// binds, with an entry that is not the item: any entry of `froms` (the file's `from` imports, read) other than
-/// `item` from one of `modules` (the old and the new module), or a name one of `plains` (the file's plain `import`
-/// lines) binds: each entry's alias, else the first part of its dotted module path.
 pub(crate) fn python_refuse_clash<'a>(
     item: &str,
     modules: [&str; 2],
@@ -32,11 +27,35 @@ pub(crate) fn python_refuse_clash<'a>(
 }
 
 fn plain_binds(import: &ImportLine) -> impl Iterator<Item = &str> {
-    let line = &import.text.trim_start()["import".len()..];
-    let entries = &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())];
-    entries.split(',').filter_map(|entry| match entry.split_whitespace().collect::<Vec<_>>()[..] {
-        [_, "as", alias] => Some(alias),
-        [path] => path.split('.').next(),
-        _ => None,
-    })
+    statements(&import.text)
+        .into_iter()
+        .filter_map(|statement| statement.trim_start().strip_prefix("import"))
+        .filter(|rest| rest.starts_with(char::is_whitespace))
+        .flat_map(|entries| entries.split(','))
+        .filter_map(|entry| match entry.split_whitespace().collect::<Vec<_>>()[..] {
+            [_, "as", alias] => Some(alias),
+            [path] => path.split('.').next(),
+            _ => None,
+        })
+}
+
+fn statements(line: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut start = 0;
+    let mut at = 0;
+    while at < line.len() {
+        match lexeme_at(line.as_bytes(), at, Language::Python) {
+            Ok(Some(Lexeme::LineComment(_))) => break,
+            Ok(Some(Lexeme::Literal(end) | Lexeme::BlockComment(end))) => at = end,
+            Ok(None) if line.as_bytes()[at] == b';' => {
+                parts.push(&line[start..at]);
+                at += 1;
+                start = at;
+            }
+            Ok(None) => at += 1,
+            Err(_) => at = line.len(),
+        }
+    }
+    parts.push(&line[start..at]);
+    parts
 }

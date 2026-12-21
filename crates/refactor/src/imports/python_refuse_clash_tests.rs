@@ -21,6 +21,9 @@ fn python_refuse_clash_rows() {
         ("an entry bound to the alias", vec![(1, ALIASED), (3, "from b import x as r")], "r", same(3)),
         ("a plain import's first part", vec![(4, "import os, receipt.sub")], "receipt", same(4)),
         ("a plain import's alias", vec![(1, "import x as r  # c")], "r", same(1)),
+        ("a # in a string after a semicolon", vec![(1, "import a; t = (\"#\", r.x)")], "r", Ok(())),
+        ("an import after a # in a string", vec![(1, "import a; x = \"#\"; import r")], "r", same(1)),
+        ("a plain import after a semicolon", vec![(1, "import a; import r")], "r", same(1)),
         ("unrelated names", vec![(1, "import receipts"), (2, "from b import receipt as rc")], "receipt", Ok(())),
     ];
     for (name, imports, bound, expected) in rows {
