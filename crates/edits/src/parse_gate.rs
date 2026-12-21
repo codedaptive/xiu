@@ -1,4 +1,4 @@
-use crate::{FileRefusal, Outcome, TingClient};
+use crate::{FileRefusal, Outcome, RefusalCause, TingClient};
 use std::path::Path;
 use ting::{ParseCheckAnswer, Part, TingError};
 
@@ -14,7 +14,7 @@ pub fn parse_gate(
     let answer = match ting.parse_check(repo, path, bytes) {
         Ok(answer) => answer,
         Err(error @ TingError::OutsideRepo { .. }) => {
-            return Err(FileRefusal { outcome: Outcome::Refused, reason: error.to_string() })
+            return Err(FileRefusal::caused(RefusalCause::OtherFolderIndex, Outcome::Refused, error.to_string()));
         }
         Err(error) => return Ok(Some(not_run(&error.to_string()))),
     };
@@ -29,7 +29,7 @@ pub fn parse_gate(
                 ),
                 None => format!("{path} would not parse"),
             };
-            Err(FileRefusal { outcome: Outcome::Refused, reason })
+            Err(FileRefusal::caused(RefusalCause::ParseError, Outcome::Refused, reason))
         }
     }
 }

@@ -1,6 +1,6 @@
 // codechi:test zut
 use crate::plan_found_symbol::plan_found_symbol;
-use crate::{EditSymbolRefusal, EditSymbolRequest, FileEntry, LinesChanged, Outcome, PlannedWrite};
+use crate::{EditSymbolRefusal, EditSymbolRequest, FileEntry, LinesChanged, Outcome, PlannedWrite, RefusalCause};
 use files::Eol;
 use std::path::Path;
 use ting::{FakeTing, FoundSymbol, ParseCheckAnswer, SymbolPlace, SyntaxError};
@@ -9,7 +9,6 @@ const LF_ONE: &[u8] = b"fn a() {\n    1\n}\n";
 const LF_TWO: &[u8] = b"fn a() {\n    2\n}\n";
 const CRLF_ONE: &[u8] = b"fn a() {\r\n    1\r\n}\r\n";
 const CRLF_TWO: &[u8] = b"fn a() {\r\n    2\r\n}\r\n";
-// SHA-256 of the byte literals above, and of the bytes "\xff\xfe\n".
 const LF_ONE_HASH: &str = "c1b881a5ae1507a5c7e086d275c89af7e8de2ba881e17349d0a835ffb6ff6dfd";
 const LF_TWO_HASH: &str = "c8f413205aeeb87b118d35366ccd25880222f9fb7f81029c92127505066a2521";
 const CRLF_ONE_HASH: &str = "c894412372d2fc20c798129bcc69a166b229b9a172e3d92f22beead9d585b7fe";
@@ -42,8 +41,7 @@ fn request(old_source: &str, base_hash: Option<&str>) -> EditSymbolRequest {
     }
 }
 
-type Want = Result<PlannedWrite, (Outcome, String)>;
-/// A row: its name, the Ting it asks, Ting's symbol, the file's current bytes, the request, and what it must give.
+type Want = Result<PlannedWrite, (RefusalCause, Outcome, String)>;
 type Row<'a> = (&'a str, FakeTing, FoundSymbol, Option<&'a [u8]>, EditSymbolRequest, Want);
 
 fn planned(bytes: &[u8], hashes: (&str, &str), old_chars: u64, eol: Eol, note: Option<&str>) -> Want {
@@ -57,8 +55,8 @@ fn planned(bytes: &[u8], hashes: (&str, &str), old_chars: u64, eol: Eol, note: O
     Ok(PlannedWrite { entry, bytes: bytes.to_vec(), old_chars, create: false, note: note.map(str::to_string) })
 }
 
-fn refusal(outcome: Outcome, reason: &str) -> Want {
-    Err((outcome, reason.to_string()))
+fn refusal(cause: RefusalCause, outcome: Outcome, reason: &str) -> Want {
+    Err((cause, outcome, reason.to_string()))
 }
 
 #[test]
@@ -74,28 +72,27 @@ fn plan_found_symbol_guards_then_replaces_the_span() {
         ("lf source on a crlf file", FakeTing::default(), found(CRLF_ONE_HASH, 1, 18), Some(CRLF_ONE), request(OLD, None),
          planned(CRLF_TWO, (CRLF_ONE_HASH, CRLF_TWO_HASH), 20, Eol::Crlf, None)),
         ("base_hash differs", FakeTing::default(), lf.clone(), Some(LF_ONE), request(OLD, Some("0000")),
-         refusal(Outcome::Stale, &format!("The file's hash is {LF_ONE_HASH}, not the base_hash 0000 that was given."))),
+         refusal(RefusalCause::StaleHash, Outcome::Stale, &format!("The file's hash is {LF_ONE_HASH}, not the base_hash 0000 that was given."))),
         ("base_hash on a missing file", FakeTing::default(), lf.clone(), None, request(OLD, Some("0000")),
-         refusal(Outcome::Stale, "The file does not exist, so it no longer has the base_hash 0000 that was given.")),
+         refusal(RefusalCause::StaleHash, Outcome::Stale, "The file does not exist, so it no longer has the base_hash 0000 that was given.")),
         ("ting hash differs", FakeTing::default(), found("0000", 1, 16), Some(LF_ONE), request(OLD, None),
-         refusal(Outcome::Stale, &format!("Code Chi Ting read src/a.rs at hash 0000, but its hash on disk is {LF_ONE_HASH}."))),
-        // Both hashes wrong: the caller's base_hash is checked first, so its reason is the one given.
+         refusal(RefusalCause::IndexBehind, Outcome::Stale, &format!("Code Chi Ting read src/a.rs at hash 0000, but its hash on disk is {LF_ONE_HASH}."))),
         ("base_hash and ting hash differ", FakeTing::default(), found("0000", 1, 16), Some(LF_ONE),
          request(OLD, Some("0000")),
-         refusal(Outcome::Stale, &format!("The file's hash is {LF_ONE_HASH}, not the base_hash 0000 that was given."))),
+         refusal(RefusalCause::StaleHash, Outcome::Stale, &format!("The file's hash is {LF_ONE_HASH}, not the base_hash 0000 that was given."))),
         ("missing file", FakeTing::default(), lf.clone(), None, request(OLD, None),
-         refusal(Outcome::Stale, &format!("Code Chi Ting read src/a.rs at hash {LF_ONE_HASH}, but it no longer exists on disk."))),
+         refusal(RefusalCause::FileMissing, Outcome::Stale, &format!("Code Chi Ting read src/a.rs at hash {LF_ONE_HASH}, but it no longer exists on disk."))),
         ("not utf-8", FakeTing::default(), found(NOT_UTF8_HASH, 1, 2), Some(b"\xff\xfe\n"), request(OLD, None),
-         refusal(Outcome::Refused, "src/a.rs is not UTF-8 text, so edit cannot match the symbol's text in it.")),
+         refusal(RefusalCause::NotUtf8, Outcome::Refused, "src/a.rs is not UTF-8 text, so edit cannot match the symbol's text in it.")),
         ("old_source differs", FakeTing::default(), lf.clone(), Some(LF_ONE), request("fn a() {\n    9\n}", None),
-         refusal(Outcome::Refused, "old_source does not match the symbol's text in the file.")),
+         refusal(RefusalCause::OldSourceNotFound, Outcome::Refused, "old_source does not match the symbol's text in the file.")),
         ("wrong start_line", FakeTing::default(), found(LF_ONE_HASH, 2, 16), Some(LF_ONE), request(OLD, None),
-         refusal(Outcome::Stale, mismatch)),
+         refusal(RefusalCause::SpanStale, Outcome::Stale, mismatch)),
         ("span past the end", FakeTing::default(), found(LF_ONE_HASH, 1, 99), Some(LF_ONE), request(OLD, None),
-         refusal(Outcome::Stale, outside)),
+         refusal(RefusalCause::SpanStale, Outcome::Stale, outside)),
         ("would not parse", FakeTing { parse: Some(Ok(ParseCheckAnswer::Errors(vec![syntax]))), ..Default::default() }, lf.clone(),
          Some(LF_ONE), request(OLD, None),
-         refusal(Outcome::Refused, "src/a.rs would not parse: line 2, column 4 (column counted from 0 in UTF-16 units): unexpected 2")),
+         refusal(RefusalCause::ParseError, Outcome::Refused, "src/a.rs would not parse: line 2, column 4 (column counted from 0 in UTF-16 units): unexpected 2")),
         ("parse check not run", FakeTing { unavailable: true, ..Default::default() }, lf, Some(LF_ONE),
          request(OLD, None),
          planned(LF_TWO, (LF_ONE_HASH, LF_TWO_HASH), 17, Eol::Lf,
@@ -104,9 +101,9 @@ fn plan_found_symbol_guards_then_replaces_the_span() {
     for (name, ting, found, current, request, want) in rows {
         let got = match plan_found_symbol(Path::new("/repo"), &request, &found, current, &ting) {
             Ok(plan) => Ok(plan),
-            Err(EditSymbolRefusal::Answer { outcome, reason, candidates }) => {
+            Err(EditSymbolRefusal::Answer { cause, outcome, reason, candidates }) => {
                 assert!(candidates.is_empty(), "{name}");
-                Err((outcome, reason))
+                Err((cause, outcome, reason))
             }
             Err(EditSymbolRefusal::Disk(error)) => panic!("{name}: disk error {error:?}"),
         };

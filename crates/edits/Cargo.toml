@@ -10,5 +10,6 @@ serde.workspace = true
 ting = { path = "../ting" }
 
 [dev-dependencies]
+files = { path = "../files", features = ["test-support"] }
 serde_json.workspace = true
 ting = { path = "../ting", features = ["test-support"] }

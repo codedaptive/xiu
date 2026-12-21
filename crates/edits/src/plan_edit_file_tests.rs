@@ -1,10 +1,9 @@
 // codechi:test zut
-use crate::{plan_edit_file, EditFileRequest, FileEntry, FileRefusal, LinesChanged, Outcome, PlannedWrite};
+use crate::{plan_edit_file, EditFileRequest, FileEntry, FileRefusal, LinesChanged, Outcome, PlannedWrite, RefusalCause};
 use files::Eol;
 use std::path::Path;
 use ting::{FakeTing, ParseCheckAnswer, SyntaxError};
 
-// SHA-256 of the byte literals the rows use.
 const A_B_C_LF: &str = "880553fca8fcea94e325ee2cfb48e5a985cc797f39a14cc6d3cedecfeb2ae4d2"; // "a\nb\nc\n"
 const A_BIG_B_C_LF: &str = "4c6508965080889a0cd0250e5816021ff3b87c1c95891251f9642b67c42c8137"; // "a\nB\nc\n"
 const A_B_C_CRLF: &str = "a21249681e0ce22432ba07ba61791651dffb68e3779d3bd3c1b0348035f23328"; // "a\r\nb\r\nc\r\n"
@@ -62,11 +61,10 @@ fn noted(
     })
 }
 
-fn refusal(outcome: Outcome, reason: &str) -> Result<PlannedWrite, FileRefusal> {
-    Err(FileRefusal { outcome, reason: reason.to_string() })
+fn refusal(cause: RefusalCause, outcome: Outcome, reason: &str) -> Result<PlannedWrite, FileRefusal> {
+    Err(FileRefusal { cause, outcome, reason: reason.to_string() })
 }
 
-/// A row: its name, the Ting it asks, the file's current bytes, the request, and the plan or refusal it must give.
 type Row<'a> = (&'a str, FakeTing, Option<&'a [u8]>, EditFileRequest, Result<PlannedWrite, FileRefusal>);
 
 #[test]
@@ -83,26 +81,25 @@ fn plan_edit_file_guards_then_matches_in_the_files_own_line_ending() {
          planned(b"z\n", A_B_LF, 4, Z_LF, (1, 1), Eol::Lf)),
         ("replace_all", FakeTing::default(), Some(b"x x\n"), request("x", "y", true, None),
          planned(b"y y\n", X_X, 4, Y_Y, (1, 1), Eol::Lf)),
-        // 7 bytes, 6 characters: old_chars counts characters.
         ("multi-byte utf-8 edit", FakeTing::default(), Some(b"h\xc3\xa9llo\n"), request("llo", "LLO", false, None),
          planned(b"h\xc3\xa9LLO\n", HELLO_ACUTE, 6, HELLO_ACUTE_BIG, (1, 1), Eol::Lf)),
         ("stale hash", FakeTing::default(), Some(b"a\nb\nc\n"), request("b", "B", false, Some("0000")),
-         refusal(Outcome::Stale, &format!("The file's hash is {A_B_C_LF}, not the base_hash 0000 that was given."))),
+         refusal(RefusalCause::StaleHash, Outcome::Stale, &format!("The file's hash is {A_B_C_LF}, not the base_hash 0000 that was given."))),
         ("base_hash on a missing file", FakeTing::default(), None, request("b", "B", false, Some("0000")),
-         refusal(Outcome::Stale, "The file does not exist, so it no longer has the base_hash 0000 that was given.")),
+         refusal(RefusalCause::StaleHash, Outcome::Stale, "The file does not exist, so it no longer has the base_hash 0000 that was given.")),
         ("missing file", FakeTing::default(), None, request("b", "B", false, None),
-         refusal(Outcome::Refused, "a.txt does not exist; edit-file changes an existing file, use write to create one.")),
+         refusal(RefusalCause::FileMissing, Outcome::Refused, "a.txt does not exist; edit-file changes an existing file, use write to create one.")),
         ("not utf-8", FakeTing::default(), Some(b"\xff\xfe\n"), request("b", "B", false, None),
-         refusal(Outcome::Refused, "a.txt is not UTF-8 text, so edit-file cannot match text in it.")),
+         refusal(RefusalCause::NotUtf8, Outcome::Refused, "a.txt is not UTF-8 text, so edit-file cannot match text in it.")),
         ("not found", FakeTing::default(), Some(b"a\nb\nc\n"), request("q", "B", false, None),
-         refusal(Outcome::Refused, "old_string was not found in the file.")),
+         refusal(RefusalCause::OldTextNotFound, Outcome::Refused, "old_string was not found in the file.")),
         ("ambiguous", FakeTing::default(), Some(b"x x\n"), request("x", "y", false, None),
-         refusal(Outcome::Refused, "old_string was found 2 times; pass replace_all or give more context to match one.")),
+         refusal(RefusalCause::OldTextAmbiguous, Outcome::Refused, "old_string was found 2 times; pass replace_all or give more context to match one.")),
         ("empty old_string", FakeTing::default(), Some(b"a\nb\nc\n"), request("", "B", false, None),
-         refusal(Outcome::Refused, "old_string is empty, so there is no text to find.")),
+         refusal(RefusalCause::OldTextEmpty, Outcome::Refused, "old_string is empty, so there is no text to find.")),
         ("would not parse", FakeTing { parse: Some(Ok(ParseCheckAnswer::Errors(vec![syntax]))), ..Default::default() },
          Some(b"a\nb\nc\n"), request("b", "B", false, None),
-         refusal(Outcome::Refused, "a.txt would not parse: line 2, column 0 (column counted from 0 in UTF-16 units): unexpected B")),
+         refusal(RefusalCause::ParseError, Outcome::Refused, "a.txt would not parse: line 2, column 0 (column counted from 0 in UTF-16 units): unexpected B")),
         ("parse check not run", FakeTing { unavailable: true, ..Default::default() },
          Some(b"a\nb\nc\n"), request("b", "B", false, None),
          noted(b"a\nB\nc\n", A_B_C_LF, 6, A_BIG_B_C_LF, (2, 2), Eol::Lf,

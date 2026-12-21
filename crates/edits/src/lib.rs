@@ -2,15 +2,18 @@ mod applied;
 mod apply_within;
 mod base_hash;
 mod candidate;
+mod cause_for_outcome;
 mod char_count;
 mod check_base_hash;
 mod edit_file_request;
 mod edit_symbol_refusal;
 mod edit_symbol_refusal_answer;
+mod edit_symbol_refusal_caused;
 mod edit_symbol_refusal_from_file_refusal;
 mod edit_symbol_request;
 mod file_entry;
 mod file_refusal;
+mod file_refusal_caused;
 mod file_refusal_default;
 mod file_refusal_new;
 mod guard_decision;
@@ -29,6 +32,7 @@ mod plan_edit_file;
 mod plan_found_symbol;
 mod plan_refusal;
 mod plan_resolved_edit_symbol;
+mod plan_resolved_edit_symbol_on;
 mod plan_skeleton;
 mod plan_string_edit;
 mod plan_symbol_edit;
@@ -70,6 +74,7 @@ pub use parse_gate::parse_gate;
 pub use plan_edit_file::plan_edit_file;
 pub use plan_refusal::PlanRefusal;
 pub use plan_resolved_edit_symbol::plan_resolved_edit_symbol;
+pub use plan_resolved_edit_symbol_on::plan_resolved_edit_symbol_on;
 pub(crate) use plan_string_edit::plan_string_edit;
 pub use plan_symbol_edit::plan_symbol_edit;
 pub use plan_write::plan_write;
@@ -87,6 +92,8 @@ pub use write_request::WriteRequest;
 #[cfg(test)]
 mod base_hash_tests;
 #[cfg(test)]
+mod cause_for_outcome_tests;
+#[cfg(test)]
 mod char_count_tests;
 #[cfg(test)]
 mod check_base_hash_tests;
@@ -95,11 +102,15 @@ mod edit_file_request_tests;
 #[cfg(test)]
 mod edit_symbol_refusal_answer_tests;
 #[cfg(test)]
+mod edit_symbol_refusal_caused_tests;
+#[cfg(test)]
 mod edit_symbol_refusal_from_file_refusal_tests;
 #[cfg(test)]
 mod edit_symbol_request_tests;
 #[cfg(test)]
 mod file_entry_tests;
+#[cfg(test)]
+mod file_refusal_caused_tests;
 #[cfg(test)]
 mod file_refusal_default_tests;
 #[cfg(test)]
@@ -126,6 +137,8 @@ mod plan_edit_file_tests;
 mod plan_found_symbol_tests;
 #[cfg(test)]
 mod plan_refusal_tests;
+#[cfg(test)]
+mod plan_resolved_edit_symbol_on_tests;
 #[cfg(test)]
 mod plan_skeleton_tests;
 #[cfg(test)]

@@ -37,5 +37,6 @@ fn resolves_the_edit_path_or_returns_the_refusal() {
             Err(EditSymbolRefusal::Disk(error)) => panic!("{name}: disk error {error:?}"),
         };
         assert_eq!(got, want, "{name}");
+        assert!(ting.changed.borrow().is_empty(), "{name}");
     }
 }
