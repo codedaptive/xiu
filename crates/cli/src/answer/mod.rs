@@ -12,9 +12,6 @@ mod answer_text_tests;
 mod edit_refusal_answer;
 #[cfg(test)]
 mod edit_refusal_answer_tests;
-mod edits_refusal_kind;
-#[cfg(test)]
-mod edits_refusal_kind_tests;
 mod file_answer;
 #[cfg(test)]
 mod file_answer_tests;
@@ -38,6 +35,9 @@ mod outcome_name;
 mod outcome_name_tests;
 mod recovered;
 mod refusal_kind;
+mod refusal_kind_from_cause;
+#[cfg(test)]
+mod refusal_kind_from_cause_tests;
 mod refusal_kind_name;
 #[cfg(test)]
 mod refusal_kind_name_tests;
@@ -53,7 +53,6 @@ pub use answer::Answer;
 pub use answer_json::answer_json;
 pub use answer_text::answer_text;
 pub use edit_refusal_answer::edit_refusal_answer;
-pub use edits_refusal_kind::edits_refusal_kind;
 pub use file_answer::file_answer;
 pub use file_change::FileChange;
 pub use file_change_from_entry::file_change_from_entry;
@@ -63,6 +62,7 @@ pub use next_step::next_step;
 pub use outcome::Outcome;
 pub use recovered::Recovered;
 pub use refusal_kind::RefusalKind;
+pub use refusal_kind_from_cause::refusal_kind_from_cause;
 pub use ting_catch_up::ting_catch_up;
 pub use ting_unavailable::ting_unavailable;
 pub use unverified::Unverified;
