@@ -26,8 +26,9 @@ pub fn in_worker(body: impl FnOnce()) {
     let finished = std::fs::remove_file(done).is_ok();
     assert!(
         output.status.success() && finished,
-        "{name} worker exited with {} (body finished: {finished}): {}",
-        output.status,
-        String::from_utf8_lossy(&output.stderr)
+        "{name} worker exited with {status} (body finished: {finished}); stderr: {stderr:?}; stdout: {stdout:?}",
+        status = output.status,
+        stderr = String::from_utf8_lossy(&output.stderr),
+        stdout = String::from_utf8_lossy(&output.stdout)
     );
 }

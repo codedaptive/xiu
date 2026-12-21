@@ -4,20 +4,20 @@ use std::time::{SystemTime, UNIX_EPOCH};
 mod bounded;
 mod bounded_within;
 mod call_bound;
+mod in_worker;
 mod init_repo;
 mod remove_repo;
 mod run_held;
 mod run_worker;
 mod scratch_state;
-mod worker;
 
 pub use bounded::bounded;
 use bounded_within::bounded_within;
 use call_bound::CALL_BOUND;
+pub use in_worker::in_worker;
 use run_held::run_held;
 use run_worker::run_worker;
 use scratch_state::ScratchState;
-pub use worker::in_worker;
 
 pub struct Repo(
     pub PathBuf,
@@ -69,6 +69,7 @@ impl Repo {
             SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
         ));
         std::fs::create_dir(&path).unwrap();
+        std::env::set_var("TING_TEST_REPO", &path);
         let repo = Self(path, state);
         for (file, contents) in files {
             let path = repo.0.join(file);
@@ -83,6 +84,7 @@ impl Repo {
 impl Drop for Repo {
     fn drop(&mut self) {
         remove_repo::remove_repo(&self.0);
+        std::env::remove_var("TING_TEST_REPO");
     }
 }
 

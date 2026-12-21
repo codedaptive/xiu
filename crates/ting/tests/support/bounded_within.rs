@@ -16,10 +16,12 @@ pub fn bounded_within<T: Send + 'static>(
         Ok(value) => value,
         Err(RecvTimeoutError::Disconnected) => std::panic::resume_unwind(worker.join().unwrap_err()),
         Err(RecvTimeoutError::Timeout) => {
-            let dir = std::env::var_os("CCTING_STATE_DIR").unwrap_or_else(|| "none".into());
+            let state = std::env::var_os("CCTING_STATE_DIR").unwrap_or_else(|| "none".into());
+            let repo = std::env::var_os("TING_TEST_REPO").unwrap_or_else(|| "none".into());
             eprintln!(
-                "{call} did not answer within {bound:?}; exited without cleanup; kept state folder {}",
-                dir.to_string_lossy()
+                "{call} did not answer within {bound:?}; exited without cleanup; kept state folder {}; kept repository folder {}",
+                state.to_string_lossy(),
+                repo.to_string_lossy()
             );
             std::process::exit(TIMEOUT_EXIT);
         }

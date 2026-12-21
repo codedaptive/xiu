@@ -26,9 +26,10 @@ fn timed_out_call_runs_nothing_later() {
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
     ));
+    let repo = marker.with_extension("repo");
     let output = run_worker::run_worker(
         "timed_out_call_runs_nothing_later",
-        &[(VAR, marker.as_os_str())],
+        &[(VAR, marker.as_os_str()), ("TING_TEST_REPO", repo.as_os_str())],
         Duration::from_secs(60),
     )
     .unwrap();
@@ -37,6 +38,9 @@ fn timed_out_call_runs_nothing_later() {
         std::fs::remove_file(&marker).unwrap();
     }
     assert_eq!(output.status.code(), Some(124));
-    assert!(String::from_utf8_lossy(&output.stderr).contains("sleep 2 s did not answer within 300ms"));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("sleep 2 s did not answer within 300ms"));
+    assert!(stderr.contains(&format!("kept repository folder {}", repo.display())));
+    assert!(!output.stdout.is_empty());
     assert!(!marker_exists);
 }

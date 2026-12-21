@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test rit
 mod support;
 use support::Repo;
 
