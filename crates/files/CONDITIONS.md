@@ -949,16 +949,41 @@ the matching_done_record rows under finished_batch_within, and the Disk section)
 - PermissionDenied with an existing path becomes AlreadyExists: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(true))
 - PermissionDenied with an absent path keeps PermissionDenied: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(false))
 - A failed existence check keeps the original error: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Err(Other))
+- A missing source gives NotFound even when both names match: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: missing_same_path)
+- Renaming a file to itself does nothing: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: same_file)
+- Renaming a non-empty folder to itself does nothing: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: same_folder)
+- A file can replace a file: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: file_onto_file)
+- A file onto an empty folder gives IsADirectory: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: file_onto_folder)
+- A folder onto a non-empty folder gives IsADirectory: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: folder_onto_full)
+- A folder moved to a new name inside itself gives InvalidInput: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: into_subtree)
+- A folder onto a file gives InvalidInput: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: folder_onto_file)
+- A folder can replace an empty folder: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: folder_onto_empty)
+- A non-empty destination inside the source gives IsADirectory before the subtree check: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: full_before_subtree)
+- A plain name resolves from the starting folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: plain)
+- A leading dot keeps the starting folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: dot)
+- Two dots select the parent folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: parent)
+- A relative link resolves from its containing folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: relative_link)
+- An absolute link resolves from the root: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: absolute_link)
+- A missing intermediate component gives NotFound: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: missing)
+- Walking through a file gives NotADirectory: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: through_file)
+- Walking through a folder without owner execute permission gives PermissionDenied: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: locked)
+- A cyclic link exhausts the remaining count and gives Other with the message `link loop`: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: link_loop)
+- The owner execute bit alone allows folder search: `src/disk/memory_disk_search_tests.rs::search_rows` (row: owner_x)
+- Group and other execute bits without owner execute give PermissionDenied: `src/disk/memory_disk_search_tests.rs::search_rows` (row: no_owner_x)
+- Searching a file gives NotADirectory: `src/disk/memory_disk_search_tests.rs::search_rows` (row: file)
+- Searching a symlink directly gives NotADirectory: `src/disk/memory_disk_search_tests.rs::search_rows` (row: symlink)
+- Searching a missing folder gives NotFound: `src/disk/memory_disk_search_tests.rs::search_rows` (row: absent)
 
 ## Totals
 
-Conditions: 817
+Conditions: 841
 
-Tests: 130 (before this order: 130)
+Tests: 133 (before this order: 130)
 
-Tests added (0)
+Tests added (3):
 
-Table rows added (2):
+- `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows`
+- `src/disk/memory_disk_resolve_tests.rs::walk_rows`
+- `src/disk/memory_disk_search_tests.rs::search_rows`
 
-- `src/disk/memory_disk_tests.rs::memory_disk_contract`: rename_onto_empty_folder
-- `src/integration/real_disk_tests.rs::real_disk_contract`: rename_onto_empty_folder
+Table rows added (0)

@@ -1,9 +1,7 @@
 use super::memory_disk_node::MemoryDiskNode as Node;
+use super::memory_disk_tree::Tree;
 use std::cell::RefCell;
-use std::collections::BTreeMap;
 use std::path::PathBuf;
-
-pub(super) type Tree = BTreeMap<PathBuf, Node>;
 
 #[derive(Debug)]
 pub struct MemoryDisk {

@@ -1,5 +1,7 @@
 use super::memory_disk_file_body::MemoryDiskFileBody as FileBody;
+use super::memory_disk_has_children::has_children;
 use super::memory_disk_node::MemoryDiskNode as Node;
+use super::memory_disk_rename_check::rename_check;
 use super::{Disk, DiskEntry, EntryKind, MemoryDisk};
 use std::cell::Cell;
 use std::ffi::OsString;
@@ -68,7 +70,7 @@ impl Disk for MemoryDisk {
             return Err(ErrorKind::NotADirectory.into());
         }
         let mut nodes = self.nodes.borrow_mut();
-        if nodes.keys().any(|key| key.parent() == Some(&folder)) {
+        if has_children(&nodes, &folder) {
             return Err(ErrorKind::DirectoryNotEmpty.into());
         }
         nodes.remove(&folder);
@@ -88,21 +90,11 @@ impl Disk for MemoryDisk {
         let source = self.location(from)?;
         let destination = self.location(to)?;
         let mut nodes = self.nodes.borrow_mut();
-        let node = nodes.get(&source).ok_or(ErrorKind::NotFound)?;
-        if source == destination {
+        if !rename_check(&nodes, &source, &destination)? {
             return Ok(());
         }
-        let folder = matches!(node, Node::Dir { .. });
-        let onto_folder = matches!(nodes.get(&destination), Some(Node::Dir { .. }));
-        let onto_empty_folder = folder && onto_folder && !nodes.keys().any(|key| key.parent() == Some(&destination));
-        if onto_folder && !onto_empty_folder {
-            return Err(ErrorKind::IsADirectory.into());
-        }
-        if folder && (destination.starts_with(&source) || (nodes.contains_key(&destination) && !onto_empty_folder)) {
-            return Err(ErrorKind::InvalidInput.into());
-        }
         let moved = nodes.remove(&source).ok_or(ErrorKind::NotFound)?;
-        if folder {
+        if matches!(moved, Node::Dir { .. }) {
             let children: Vec<_> = nodes.keys().filter_map(|key| {
                 let suffix = key.strip_prefix(&source).ok()?;
                 Some((key.clone(), destination.join(suffix)))

@@ -1,5 +1,5 @@
-use super::memory_disk::Tree;
 use super::memory_disk_node::MemoryDiskNode as Node;
+use super::memory_disk_tree::Tree;
 use std::io::{self, ErrorKind};
 use std::path::Path;
 

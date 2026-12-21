@@ -1,6 +1,6 @@
-use super::memory_disk::Tree;
 use super::memory_disk_node::MemoryDiskNode as Node;
 use super::memory_disk_search::search;
+use super::memory_disk_tree::Tree;
 use std::io::{self, ErrorKind};
 use std::path::{Component, Path, PathBuf};
 use super::MemoryDisk;
@@ -11,7 +11,7 @@ impl MemoryDisk {
     }
 }
 
-fn walk(nodes: &Tree, mut here: PathBuf, path: &Path, remaining: &mut u8) -> io::Result<PathBuf> {
+pub(super) fn walk(nodes: &Tree, mut here: PathBuf, path: &Path, remaining: &mut u8) -> io::Result<PathBuf> {
     for part in path.components() {
         match part {
             Component::RootDir => here = PathBuf::from("/"),
