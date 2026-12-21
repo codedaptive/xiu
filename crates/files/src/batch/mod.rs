@@ -7,8 +7,10 @@ mod batch_outcome;
 mod batches_folder;
 mod done_changes_within;
 mod done_record;
+mod done_record_within;
 mod env_stop_hook;
 mod file_changes;
+mod finished_batch_within;
 mod finished_record;
 mod kept;
 mod kept_new;
@@ -39,6 +41,8 @@ mod undo_batch_within;
 mod undo_pending;
 mod write_record;
 #[cfg(test)]
+mod finished_batch_within_tests;
+#[cfg(test)]
 mod kept_new_tests;
 #[cfg(test)]
 mod kept_op_tests;
@@ -64,6 +68,7 @@ pub use apply_batch_within::apply_batch_within;
 pub use batch_item::BatchItem;
 pub use batch_outcome::BatchOutcome;
 pub use done_changes_within::done_changes_within;
+pub use finished_batch_within::finished_batch_within;
 pub use kept::Kept;
 pub use kept_op::KeptOp;
 pub use kept_side::KeptSide;
@@ -80,6 +85,7 @@ pub(crate) use apply_fenced::apply_fenced;
 pub(crate) use apply_item::apply_item;
 pub(crate) use batches_folder::batches_folder;
 pub(crate) use done_record::done_record;
+pub(crate) use done_record_within::done_record_within;
 pub(crate) use env_stop_hook::EnvStopHook;
 pub(crate) use file_changes::file_changes;
 pub(crate) use finished_record::finished_record;

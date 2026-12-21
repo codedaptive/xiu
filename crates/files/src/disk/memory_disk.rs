@@ -8,12 +8,12 @@ use std::path::{Component, Path, PathBuf};
 type Tree = BTreeMap<PathBuf, Node>;
 
 #[derive(Debug)]
-pub(crate) struct MemoryDisk {
+pub struct MemoryDisk {
     pub(super) nodes: RefCell<Tree>,
 }
 
 impl MemoryDisk {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             nodes: RefCell::new(Tree::from([(PathBuf::from("/"), Node::Dir { mode: 0o755 })])),
         }

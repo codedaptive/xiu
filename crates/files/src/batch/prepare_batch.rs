@@ -1,15 +1,13 @@
 use super::{finished_record, BatchItem, BatchOutcome};
 use crate::disk::Disk;
-use crate::read::classify;
+use crate::read::{read_current_side, CurrentSide};
 use crate::record::{check_batch_path, to_hex};
 use crate::record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
 use crate::write::found_at::found_at;
-use crate::write::is_link::is_link;
 use crate::write::link_unsupported::link_unsupported;
 use crate::write::resolve_checked::resolve_checked;
 use crate::write::resolve_target::resolve_target;
-use crate::hash::link_hash;
 use crate::{hash_bytes, FilesError, TargetOp};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -66,18 +64,16 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
     Ok(())
 }
 
-fn check_old(change: &FileChange, old_bytes: Option<&[u8]>, link: Option<&Path>) -> Result<(), FilesError> {
-    if cfg!(not(unix)) && link.is_some() {
+fn check_old(change: &FileChange, side: &CurrentSide) -> Result<(), FilesError> {
+    if cfg!(not(unix)) && side.link.is_some() {
         return Err(link_unsupported(&change.path));
     }
-    let found = match link {
-        Some(text) => Some(link_hash(text)),
-        None => old_bytes.map(hash_bytes),
-    };
-    if found != change.old_hash {
-        return Err(FilesError::Stale { path: change.path.clone(), expected: change.old_hash.clone(), found });
+    if side.hash != change.old_hash {
+        return Err(FilesError::Stale {
+            path: change.path.clone(), expected: change.old_hash.clone(), found: side.hash.clone(),
+        });
     }
-    if old_bytes.is_none() && link.is_none() && change.op != RecordOp::Write {
+    if side.bytes.is_none() && side.link.is_none() && change.op != RecordOp::Write {
         return Err(FilesError::Missing { path: change.path.clone() });
     }
     Ok(())
@@ -89,8 +85,8 @@ fn record_file(disk: &dyn Disk, root: &Path, fence: Fence<'_>, change: &FileChan
     if write && found_at(disk, &location).map_err(|source| disk_read(&change.path, source))? == Some(true) {
         return Err(FilesError::refused(&change.path, "is a folder"));
     }
-    let (old_bytes, link) = read_old(disk, &location, &change.path, change.op)?;
-    check_old(change, old_bytes.as_deref(), link.as_deref())?;
+    let side = read_current_side(disk, &location, &change.path)?;
+    check_old(change, &side)?;
     if let Some(destination) = &change.destination {
         let that_location = root.join(destination);
         if let Some(folder) = found_at(disk, &that_location).map_err(|source| disk_read(destination, source))? {
@@ -101,25 +97,11 @@ fn record_file(disk: &dyn Disk, root: &Path, fence: Fence<'_>, change: &FileChan
         op: change.op,
         path: change.path.clone(),
         destination: change.destination.clone(),
-        old_content: old_bytes.as_deref().map(to_hex),
+        old_content: side.bytes.as_deref().map(to_hex),
         old_hash: change.old_hash.clone(),
         new_hash: if change.op == RecordOp::Move { None } else { change.new_hash.clone() },
-        link,
+        link: side.link,
     })
-}
-
-fn read_old(
-    disk: &dyn Disk,
-    location: &Path,
-    named: &Path,
-    op: RecordOp,
-) -> Result<(Option<Vec<u8>>, Option<PathBuf>), FilesError> {
-    let is_link = is_link(disk, location);
-    if op == RecordOp::Write || !is_link {
-        return Ok((classify(named, disk.read(location))?, None));
-    }
-    let text = disk.read_link(location).map_err(|source| disk_read(named, source))?;
-    Ok((None, Some(text)))
 }
 
 fn disk_read(path: &Path, source: std::io::Error) -> FilesError {

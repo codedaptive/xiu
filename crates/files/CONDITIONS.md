@@ -178,6 +178,19 @@ Each line names a condition a public function of the files crate must meet and t
 - Malformed JSON is refused at its path: `src/integration/read_record_tests.rs::read_record_cases` (row: bad json)
 - A directory in place of a record is a disk read error: `src/integration/read_record_tests.rs::read_record_cases` (row: a folder)
 
+## finished_batch_within
+
+- A done batch answers its changes, including the old and new hashes: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: done)
+- A missing record answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: no record)
+- A pending record answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: pending)
+- A side whose bytes have changed answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: changed since)
+- Different canonical bytes answer None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: different canonical)
+- A side outside the walls is Refused at its relative path: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: outside walls)
+- A symlink at the record path is Refused and never followed: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: record symlink)
+- A folder at a write side is a disk read error at its relative path: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: folder)
+- A moved symlink answers both Move changes with the link-text hash: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: link)
+- A moved dangling symlink answers both Move changes with the link-text hash: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: dangling link)
+
 ## plan_batch_within
 
 - Windows refuses planning a link delete: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan delete)
@@ -558,6 +571,26 @@ Each line names a condition a public function of the files crate must meet and t
 - Permission denial reports action read: `src/read/classify_tests.rs::classify_outcomes` (row: denied)
 - Permission denial reports the supplied path: `src/read/classify_tests.rs::classify_outcomes` (row: denied)
 
+## read_within
+
+- A file answers its bytes and their hash: `src/read/read_within_tests.rs::read_within_cases` (row: found)
+- Nothing at the path answers None: `src/read/read_within_tests.rs::read_within_cases` (row: nothing there)
+- A final link answers its target's bytes and hash: `src/read/read_within_tests.rs::read_within_cases` (row: link)
+- A dangling final link answers None: `src/read/read_within_tests.rs::read_within_cases` (row: dangling link)
+- A path climbing out of the root is Refused outside the repository root: `src/read/read_within_tests.rs::read_within_cases` (row: outside root)
+- A path outside the walls is Refused outside the zone walls: `src/read/read_within_tests.rs::read_within_cases` (row: outside walls)
+- A folder at the path is Refused "is a folder": `src/read/read_within_tests.rs::read_within_cases` (row: folder)
+
+## current_hash_within
+
+- A file answers the hash of its bytes: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: found)
+- Nothing at the path answers None: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: nothing there)
+- A final link answers the link hash of its text, not its target's hash: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: link)
+- A dangling final link answers the link hash of its text: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: dangling link)
+- A path climbing out of the root is Refused outside the repository root: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: outside root)
+- A path outside the walls is Refused outside the zone walls: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: outside walls)
+- A folder at the path is Refused "is a folder": `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: folder)
+
 ## BatchRecord
 
 - Pending receipt JSON round trips in compact form: `src/record/batch_record_tests.rs::batch_record_json`
@@ -906,58 +939,12 @@ Each line names a condition a public function of the files crate must meet and t
 
 ## Totals
 
-Conditions: 785
+Conditions: 809
 
-Tests: 122 (before this order: 117)
+Tests: 125 (before this order: 122)
 
-Tests that arrived from the zone during this order: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (wo-files-stop-hook)
+Tests added (3):
 
-Tests deleted (4):
-
-- `src/batch/file_changes_tests.rs::file_changes_cases`
-- `src/record/record_op_tests.rs::record_op_json`
-- `src/integration/found_at_tests.rs::found_at_outcomes`
-- `src/integration/found_at_tests.rs::found_at_does_not_follow_links`
-
-Tests added (8):
-
-- `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries`
-- `src/integration/apply_batch_within_tests.rs::batch_read_failure_names_link`
-- `src/integration/recover_within_tests.rs::recover_within_parses_all_before_restore`
-- `src/integration/recover_within_tests.rs::recover_within_preflights_unsupported_links`
-- `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal`
-- `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration`
-- `src/integration/check_target_tests.rs::target_resolution_failures`
-- `src/integration/resolve_path_tests.rs::resolve_destination_boundaries`
-
-Table rows deleted (3):
-
-- `src/error/files_error_tests.rs::files_error_display`: exists
-- `src/error/files_error_tests.rs::files_error_display`: exists folder
-- `src/error/files_error_tests.rs::files_error_display`: refused
-
-Table rows added (23):
-
-- `src/record/record_path_tests.rs::record_path_cases`: too long
-- `src/record/record_path_tests.rs::record_path_cases`: non-hex
-- `src/integration/done_changes_within_tests.rs::done_changes_within_cases`: pending
-- `src/integration/done_changes_within_tests.rs::done_changes_within_refused_cases`: dangling link
-- `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases`: link outside walls
-- `src/eol/detect_eol_tests.rs::detect_eol_first_break`: initial lf
-- `src/eol/detect_eol_tests.rs::detect_eol_first_break`: initial crlf
-- `src/walls/check_walls_tests.rs::check_walls_cases`: wall parent
-- `src/walls/check_walls_tests.rs::check_walls_cases`: escaping wall
-- `src/walls/check_walls_tests.rs::check_walls_cases`: empty path
-- `src/hash/hash_bytes_tests.rs::hash_bytes_known_values`: binary
-- `src/hash/link_hash_tests.rs::link_hash_cases`: raw unix
-- `src/integration/hash_file_tests.rs::hash_file_outcomes`: prefix
-- `src/integration/hash_file_tests.rs::hash_file_outcomes`: link
-- `src/integration/hash_file_tests.rs::hash_file_outcomes`: dangling
-- `src/integration/read_current_at_tests.rs::read_current_at_outcomes`: missing parent
-- `src/integration/read_current_at_tests.rs::read_current_at_outcomes`: link
-- `src/integration/read_current_at_tests.rs::read_current_at_outcomes`: dangling
-- `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root`: prefix alone
-- `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root`: no space
-- `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root`: embedded
-- `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root`: disk
-- `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root`: stale
+- `src/read/read_within_tests.rs::read_within_cases`
+- `src/read/current_hash_within_tests.rs::current_hash_within_cases`
+- `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases`

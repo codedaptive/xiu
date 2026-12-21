@@ -7,7 +7,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, Default)]
-pub(crate) struct RealDisk;
+pub struct RealDisk;
 
 fn entry(metadata: fs::Metadata) -> DiskEntry {
     let kind = if metadata.is_symlink() {

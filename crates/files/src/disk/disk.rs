@@ -3,7 +3,7 @@ use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
-pub(crate) trait Disk {
+pub trait Disk {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>>;
     fn read_link(&self, path: &Path) -> io::Result<PathBuf>;
     fn symlink_metadata(&self, path: &Path) -> io::Result<DiskEntry>;
