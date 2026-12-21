@@ -6,6 +6,10 @@ use ting::{imports, inline_check, module_path, ImportsAnswer, InlineCheckLookup,
 
 #[test]
 fn module_path_real_ccting() {
+    support::in_worker(module_path_body);
+}
+
+fn module_path_body() {
     let repo = Repo::new();
     for (file, language, path, crate_name, parent) in [
         ("src/lib.rs", "rust", "crate", Some("fixture"), None),
@@ -15,8 +19,7 @@ fn module_path_real_ccting() {
         let root = repo.0.clone();
         let answer = support::bounded(&format!("ccting module-path {file} {language}"), move || {
             module_path(&root, file, language)
-        })
-        .unwrap_or_else(|m| panic!("{m}")).unwrap();
+        }).unwrap();
         let ModulePathAnswer::Found(found) = answer else { panic!("{file}: {answer:?}") };
         assert_eq!(found.file, file);
         assert_eq!(found.language, language);
@@ -28,8 +31,7 @@ fn module_path_real_ccting() {
     let root = repo.0.clone();
     let result = support::bounded("ccting module-path nope.rs rust", move || {
         module_path(&root, "nope.rs", "rust")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     match result.unwrap() {
         ModulePathAnswer::NotFound { file, hash, language, .. } => {
             assert_eq!(file, "nope.rs");
@@ -41,13 +43,16 @@ fn module_path_real_ccting() {
     let root = repo.0.clone();
     let result = support::bounded("ccting module-path pkg/mod.py go", move || {
         module_path(&root, "pkg/mod.py", "go")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     assert!(matches!(result.unwrap(), ModulePathAnswer::Unsupported { .. }));
 }
 
 #[test]
 fn imports_real_ccting() {
+    support::in_worker(imports_body);
+}
+
+fn imports_body() {
     let repo = Repo::new();
     for (file, expected) in [
         ("src/lib.rs", vec![
@@ -63,8 +68,7 @@ fn imports_real_ccting() {
         let root = repo.0.clone();
         let answer = support::bounded(&format!("ccting imports {file}"), move || {
             imports(&root, file)
-        })
-        .unwrap_or_else(|m| panic!("{m}")).unwrap();
+        }).unwrap();
         let ImportsAnswer::Found(answer) = answer else { panic!("{file}: {answer:?}") };
         assert_eq!(answer.file, file);
         assert_hash(answer.hash.as_deref());
@@ -78,8 +82,7 @@ fn imports_real_ccting() {
     let root = repo.0.clone();
     let answer = support::bounded("ccting imports Cargo.toml", move || {
         imports(&root, "Cargo.toml")
-    })
-    .unwrap_or_else(|m| panic!("{m}")).unwrap();
+    }).unwrap();
     let ImportsAnswer::Found(answer) = answer else { panic!("Cargo.toml: {answer:?}") };
     assert_eq!(answer.file, "Cargo.toml");
     assert_hash(answer.hash.as_deref());
@@ -88,13 +91,16 @@ fn imports_real_ccting() {
     let root = repo.0.clone();
     let result = support::bounded("ccting imports main.go", move || {
         imports(&root, "main.go")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     assert!(matches!(result.unwrap(), ImportsAnswer::Unsupported { .. }));
 }
 
 #[test]
 fn inline_check_real_ccting() {
+    support::in_worker(inline_check_body);
+}
+
+fn inline_check_body() {
     let repo = Repo::new();
     for (id, file, expected) in [
         ("src/lib.rs::plus_one", "src/lib.rs", InlineVerdict::Inlinable { body: "x + 1".into(), params: vec![ting::InlineParam { name: Some("x".into()), text: "x: i32".into() }] }),
@@ -110,8 +116,7 @@ fn inline_check_real_ccting() {
         let root = repo.0.clone();
         let answer = support::bounded(&format!("ccting inline-check {id}"), move || {
             inline_check(&root, id)
-        })
-        .unwrap_or_else(|m| panic!("{m}")).unwrap();
+        }).unwrap();
         let InlineCheckLookup::Checked(Lookup::Answered(answer)) = answer else { panic!("{id}: {answer:?}") };
         assert_eq!(answer.id, id);
         assert_eq!(answer.verdict, expected, "{id}");
@@ -126,8 +131,7 @@ fn inline_check_real_ccting() {
         let root = repo.0.clone();
         let result = support::bounded(&format!("ccting inline-check {symbol}"), move || {
             inline_check(&root, symbol)
-        })
-        .unwrap_or_else(|m| panic!("{m}"));
+        });
         match result.unwrap() {
             InlineCheckLookup::Unsupported { id, .. } => assert_eq!(id.as_deref(), expected_id, "{symbol}"),
             other => panic!("{symbol}: expected unsupported: {other:?}"),
@@ -136,7 +140,6 @@ fn inline_check_real_ccting() {
     let root = repo.0.clone();
     let result = support::bounded("ccting inline-check nope_nothing", move || {
         inline_check(&root, "nope_nothing")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     assert!(matches!(result.unwrap(), InlineCheckLookup::Checked(Lookup::NotFound { .. })));
 }

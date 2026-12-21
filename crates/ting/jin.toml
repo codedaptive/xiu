@@ -6,6 +6,6 @@ level  = "unit"
 
 [[check]]
 id     = "ting-zone"
-run    = "cargo test --manifest-path Cargo.toml --test availability --test part_a --test part_b --test part_c --test scratch_state_teardown --test contract_live"
+run    = "cargo test --manifest-path Cargo.toml --test availability --test part_a --test part_b --test part_c --test scratch_state_teardown --test contract_live --test bounded_timeout"
 covers = "package"
 level  = "zone"

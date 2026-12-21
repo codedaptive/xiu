@@ -36,12 +36,15 @@ fn assert_file_hash(files: &[FileHash], file: &str) {
 
 #[test]
 fn references_real_ccting() {
+    support::in_worker(references_body);
+}
+
+fn references_body() {
     let repo = repo();
     let root = repo.0.clone();
     let answer = support::bounded("ccting references src/lib.rs::helper", move || {
         references(&root, "src/lib.rs::helper")
-    })
-    .unwrap_or_else(|m| panic!("{m}")).expect("references failed");
+    }).expect("references failed");
     let Lookup::Answered(answer) = answer else { panic!("expected references answer: {answer:?}") };
     assert_eq!(answer.id, "src/lib.rs::helper");
     for (line, kind) in [(4, PlaceKind::Definition), (6, PlaceKind::Use)] {
@@ -52,19 +55,21 @@ fn references_real_ccting() {
     let root = repo.0.clone();
     let result = support::bounded("ccting references nope_nothing", move || {
         references(&root, "nope_nothing")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     assert!(matches!(result.expect("not-found references failed"), Lookup::NotFound { .. }));
 }
 
 #[test]
 fn reachable_real_ccting() {
+    support::in_worker(reachable_body);
+}
+
+fn reachable_body() {
     let repo = repo();
     let root = repo.0.clone();
     let answer = support::bounded("ccting reachable src/lib.rs::helper", move || {
         reachable(&root, "src/lib.rs::helper")
-    })
-    .unwrap_or_else(|m| panic!("{m}")).expect("reachable failed");
+    }).expect("reachable failed");
     let Lookup::Answered(answer) = answer else { panic!("expected reachable answer: {answer:?}") };
     assert_eq!(answer.id, "src/lib.rs::helper");
     assert!(answer.reached);
@@ -76,8 +81,7 @@ fn reachable_real_ccting() {
     let root = repo.0.clone();
     let result = support::bounded("ccting reachable duplicate", move || {
         reachable(&root, "duplicate")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     match result.expect("ambiguous reachable failed") {
         Lookup::Ambiguous(candidates) => {
             assert_eq!(candidates.len(), 2);
@@ -91,12 +95,15 @@ fn reachable_real_ccting() {
 
 #[test]
 fn orphaned_by_real_ccting() {
+    support::in_worker(orphaned_by_body);
+}
+
+fn orphaned_by_body() {
     let repo = repo();
     let root = repo.0.clone();
     let answer = support::bounded("ccting orphaned-by src/lib.rs::caller", move || {
         orphaned_by(&root, &["src/lib.rs::caller"])
-    })
-    .unwrap_or_else(|m| panic!("{m}")).expect("orphaned-by failed");
+    }).expect("orphaned-by failed");
     let Lookup::Answered(answer) = answer else { panic!("expected orphaned-by answer: {answer:?}") };
     assert_eq!(answer.ids, ["src/lib.rs::caller"]);
     assert!(answer.orphaned.iter().any(|orphan| orphan.id == "src/lib.rs::leaf" && orphan.name == "leaf" && orphan.kind == "function" && orphan.file == "src/lib.rs" && orphan.start_line == 2 && orphan.end_line == 2), "missing orphaned leaf: {:?}", answer.orphaned);

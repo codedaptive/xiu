@@ -20,6 +20,10 @@ fn plain_path(text: &str) -> String {
 
 #[test]
 fn part_a_real_ccting() {
+    support::in_worker(part_a_body);
+}
+
+fn part_a_body() {
     let repo = Repo::with("ting-part-a", &[
         ("src/lib.rs", "pub fn unique_one() { let n = 1; }\npub fn repeated() {}\n"),
         ("src/other.rs", "pub fn repeated() {}\n"),
@@ -30,76 +34,43 @@ fn part_a_real_ccting() {
         .take_while(|(left, right)| left == right).count();
     let mut relative_repo: std::path::PathBuf = cwd.components().skip(common).map(|_| "..").collect();
     relative_repo.extend(absolute_repo.components().skip(common).map(|part| part.as_os_str()));
-    let relative_found = support::bounded("ccting symbol unique_one (relative repository)", move || {
-        symbol(&relative_repo, "unique_one")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let relative_found = support::bounded("ccting symbol unique_one (relative repository)", move || symbol(&relative_repo, "unique_one"));
     let root = repo.0.join("no-such-folder");
-    let missing_repo = support::bounded("ccting symbol unique_one (no-such-folder)", move || {
-        symbol(&root, "unique_one")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let missing_repo = support::bounded("ccting symbol unique_one (no-such-folder)", move || symbol(&root, "unique_one"));
     let child = repo.0.join("child");
     std::fs::create_dir(&child).unwrap();
     let root = child.clone();
-    let child_symbol = support::bounded("ccting symbol unique_one (child)", move || {
-        symbol(&root, "unique_one")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let child_symbol = support::bounded("ccting symbol unique_one (child)", move || symbol(&root, "unique_one"));
     let root = child.clone();
-    let child_changed = support::bounded("ccting changed src/lib.rs (child)", move || {
-        changed(&root, &["src/lib.rs"])
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let child_changed = support::bounded("ccting changed src/lib.rs (child)", move || changed(&root, &["src/lib.rs"]));
     let root = repo.0.clone();
     let position = support::bounded("ccting parse-check src/lib.rs (syntax position)", move || {
         parse_check(&root, "src/lib.rs", b"fn f() {\n    let x = ;\n}")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     let root = repo.0.clone();
-    let found = support::bounded("ccting symbol unique_one", move || {
-        symbol(&root, "unique_one")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let found = support::bounded("ccting symbol unique_one", move || symbol(&root, "unique_one"));
     let root = repo.0.clone();
-    let ambiguous = support::bounded("ccting symbol repeated", move || {
-        symbol(&root, "repeated")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let ambiguous = support::bounded("ccting symbol repeated", move || symbol(&root, "repeated"));
     let root = repo.0.clone();
-    let missing_symbol = support::bounded("ccting symbol nope_nothing", move || {
-        symbol(&root, "nope_nothing")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let missing_symbol = support::bounded("ccting symbol nope_nothing", move || symbol(&root, "nope_nothing"));
     let root = repo.0.clone();
-    let file = support::bounded("ccting symbols-in src/lib.rs", move || {
-        symbols_in(&root, "src/lib.rs")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let file = support::bounded("ccting symbols-in src/lib.rs", move || symbols_in(&root, "src/lib.rs"));
     let root = repo.0.clone();
-    let missing_file = support::bounded("ccting symbols-in src/missing.rs", move || {
-        symbols_in(&root, "src/missing.rs")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let missing_file = support::bounded("ccting symbols-in src/missing.rs", move || symbols_in(&root, "src/missing.rs"));
     let root = repo.0.clone();
     let parses = support::bounded("ccting parse-check src/lib.rs (fn ok)", move || {
         parse_check(&root, "src/lib.rs", b"fn ok() {}")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     let root = repo.0.clone();
     let errors = support::bounded("ccting parse-check src/lib.rs (fn broken)", move || {
         parse_check(&root, "src/lib.rs", b"fn broken( {")
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    });
     std::fs::write(
         repo.0.join("src/lib.rs"),
         "pub fn unique_one() { let n = 2; }\npub fn repeated() {}\n",
     ).unwrap();
     let root = repo.0.clone();
-    let notification = support::bounded("ccting changed src/lib.rs", move || {
-        changed(&root, &["src/lib.rs"])
-    })
-    .unwrap_or_else(|m| panic!("{m}"));
+    let notification = support::bounded("ccting changed src/lib.rs", move || changed(&root, &["src/lib.rs"]));
 
     match found.expect("symbol command failed") {
         SymbolAnswer::Found(found) => {

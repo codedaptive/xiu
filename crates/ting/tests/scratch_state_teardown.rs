@@ -1,7 +1,16 @@
 // codechi:test zit
+#[path = "support/bounded.rs"]
+mod bounded;
+#[path = "support/bounded_within.rs"]
+mod bounded_within;
+#[path = "support/call_bound.rs"]
+mod call_bound;
 #[path = "support/scratch_state.rs"]
 mod scratch_state;
 
+use bounded::bounded;
+use bounded_within::bounded_within;
+use call_bound::CALL_BOUND;
 use scratch_state::ScratchState;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};

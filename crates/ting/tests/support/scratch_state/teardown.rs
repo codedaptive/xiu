@@ -8,10 +8,6 @@ impl ScratchState {
             ting::teardown_state_dir(&path)
         });
         std::env::remove_var("CCTING_STATE_DIR");
-        report.unwrap_or_else(|message| TeardownReport {
-            stop: Some(Err(message)),
-            remaining: vec![],
-            removed: Err("folder not removed: teardown did not finish".into()),
-        })
+        report
     }
 }
