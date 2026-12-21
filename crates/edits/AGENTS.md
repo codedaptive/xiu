@@ -10,7 +10,7 @@ or a refusal (`FileRefusal` for `edit-file` and `write`, `EditSymbolRefusal` for
 - `plan_resolved_edit_symbol_on(disk, ..)` reads the symbol's file through `files::read_within` on the `Disk` it
   is given. It refuses paths outside the repository root or the zone walls. A folder at the symbol's path gives
   `is a folder`; a dangling link gives `is a dangling symlink`. Both are `Refused` (exit 1) with cause `PathRefused`.
-  The cli calls `plan_resolved_edit_symbol`, which runs the same planner on `files::RealDisk`.
+  The cli passes `files::RealDisk`; edits binds no disk implementation.
 - `plan_found_symbol` checks Ting's hash against the file's. `plan_symbol_edit` checks the span and matches it
   against `old_source` before replacing it. Neither `plan_symbol_edit` nor `plan_string_edit` does I/O.
 
@@ -45,8 +45,8 @@ One test file: `make zone-test-one DIR=crates/edits CARGO_TEST_ARGS="-- <name>_t
 Every test in `src/` is `zut`. Tests that need Ting use `ting::FakeTing` from the `ting` dev-dependency with
 `test-support` enabled. `plan_resolved_edit_symbol_on_tests` runs the planner on `files::MemoryDisk`.
 
-Files with logic have a sibling `<name>_tests.rs` except `plan_resolved_edit_symbol`, `resolved_edit_new`,
-`resolved_edit_path`, `resolved_edit_found` and `live_ting_client`. `apply_within_on` has `apply_within_on_tests.rs`.
+Files with logic have a sibling `<name>_tests.rs` except `resolved_edit_new`, `resolved_edit_path`,
+`resolved_edit_found` and `live_ting_client`. `apply_within_on` has `apply_within_on_tests.rs`.
 The module list and files that only declare types or traits need no sibling test.
 
 `crates/edits/jin.toml` declares `edits-unit` and `edits-zone`. `edits-zone` selects the two targets in `tests/`.

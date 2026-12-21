@@ -3,7 +3,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use edits::{apply_within_on, plan_resolved_edit_symbol, resolve_edit_symbol, Applied, EditSymbolRequest};
+use edits::{apply_within_on, plan_resolved_edit_symbol_on, resolve_edit_symbol, Applied, EditSymbolRequest};
 use ting::{FakeTing, FoundSymbol, ParseCheckAnswer, SymbolAnswer, SymbolPlace};
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
@@ -53,7 +53,7 @@ fn edit_symbol_crlf_round_trip() {
         new_source: "fn a() {\n    2\n}".into(), base_hash: None, dry_run: false,
     };
     let resolved = resolve_edit_symbol(&dir.0, &request, &ting).unwrap();
-    let plan = plan_resolved_edit_symbol(&dir.0, None, &request, &resolved, &ting).unwrap();
+    let plan = plan_resolved_edit_symbol_on(&files::RealDisk, &dir.0, None, &request, &resolved, &ting).unwrap();
     assert_eq!(plan.entry.path, "src/a.rs");
     assert_eq!(apply_within_on(&files::RealDisk, &dir.0, None, &target, &plan, &ting).unwrap(), Applied { note: None, ting_told: true });
     assert_eq!(fs::read(&target).unwrap(), b"fn a() {\r\n    2\r\n}\r\n");
