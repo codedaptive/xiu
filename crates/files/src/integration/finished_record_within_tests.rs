@@ -2,7 +2,7 @@
 #![cfg(unix)]
 
 use super::scratch_dir::ScratchDir;
-use crate::{apply_batch_within, BatchItem, FilesError};
+use crate::{apply_batch_with_stop, BatchItem, FilesError};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::PathBuf;
@@ -40,7 +40,7 @@ fn apply_batch_within_finished_record_leaf_link_cases() {
                 assert_eq!(plan.files[0].path, PathBuf::from("f.txt"));
                 assert!(!root.join("f.txt").exists());
             }
-            let outcome = apply_batch_within(root, walls, b"batch", &items);
+            let outcome = apply_batch_with_stop(root, walls, b"batch", &items, None);
             if name == "link inside the root" {
                 let repeat = outcome.unwrap();
                 assert!(repeat.already_done, "{name}");

@@ -1,6 +1,6 @@
 // codechi:test zit
 use super::scratch_dir::ScratchDir;
-use crate::{apply_batch_within, done_changes_within, BatchItem, FileChange, FilesError, RecordOp};
+use crate::{apply_batch_with_stop, done_changes_within, BatchItem, FileChange, FilesError, RecordOp};
 use std::fs;
 use std::path::Path;
 
@@ -55,7 +55,7 @@ fn done_changes_within_applied_batch() {
         BatchItem::Write { path: "inside/write.txt".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec() },
         BatchItem::Move { path: "inside/move.txt".into(), destination: "inside/moved.txt".into(), old_hash: Some(OLD.into()) },
     ];
-    let outcome = apply_batch_within(root, Some("inside"), b"batch", &items).unwrap();
+    let outcome = apply_batch_with_stop(root, Some("inside"), b"batch", &items, None).unwrap();
     assert_eq!(done_changes_within(root, Some("inside"), &outcome.batch_id).unwrap(), Some(vec![
         FileChange { op: RecordOp::Write, path: "inside/write.txt".into(), destination: None,
             old_hash: Some(OLD.into()), new_hash: Some(NEW.into()) },
@@ -95,7 +95,7 @@ fn done_changes_within_cases() {
                 BatchItem::Move { path: "move.txt".into(), destination: "moved.txt".into(), old_hash: Some(OLD.into()) },
                 BatchItem::Delete { path: "delete.txt".into(), old_hash: Some(OLD.into()) },
             ];
-            let outcome = apply_batch_within(root, None, b"batch", &items).unwrap();
+            let outcome = apply_batch_with_stop(root, None, b"batch", &items, None).unwrap();
             if changed {
                 fs::write(root.join("moved.txt"), b"changed\n").unwrap();
             }

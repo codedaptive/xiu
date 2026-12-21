@@ -2,7 +2,7 @@
 
 Each line names a condition a public function of the files crate must meet and the test that checks it.
 
-## apply_batch_within
+## apply_batch_with_stop
 
 - Windows refuses applying a link delete: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply delete)
 - Applying a link delete leaves files unchanged on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply delete)
@@ -88,14 +88,6 @@ Each line names a condition a public function of the files crate must meet and t
 - Stopping after item two exits 9: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
 - Stopping after item two leaves exactly two writes: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
 - Stopping after item two leaves a pending receipt: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
-- An unset stop count disables interruption: `src/batch/stop_after_tests.rs::stop_after_cases` (row: unset)
-- One selects the first item: `src/batch/stop_after_tests.rs::stop_after_cases` (row: one)
-- Positive counts select that item: `src/batch/stop_after_tests.rs::stop_after_cases` (row: two)
-- Zero disables interruption: `src/batch/stop_after_tests.rs::stop_after_cases` (row: zero)
-- Negative counts are ignored: `src/batch/stop_after_tests.rs::stop_after_cases` (row: negative)
-- Non-numeric counts are ignored: `src/batch/stop_after_tests.rs::stop_after_cases` (row: a word)
-- An empty value is ignored: `src/batch/stop_after_tests.rs::stop_after_cases` (row: empty)
-- Whitespace is not part of a count: `src/batch/stop_after_tests.rs::stop_after_cases` (row: spaced)
 - Disk errors preserve the action: `src/batch/relative_error_tests.rs::relative_error_cases` (row: disk under root)
 - Disk errors preserve the cause: `src/batch/relative_error_tests.rs::relative_error_cases` (row: disk under root)
 - The root is displayed as a dot: `src/batch/relative_error_tests.rs::relative_error_cases` (row: root itself)

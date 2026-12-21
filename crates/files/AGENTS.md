@@ -10,8 +10,10 @@ touch the disk sit in `src/integration/`, the lib's `integration::` group.
 Atomic writes go through `write_temp`: a temp file in the target's folder, flushed then `sync_all`, then a rename
 (`write_atomic_within`) or a hard link (`create_atomic_within`). Never write a target in place.
 
-The write and batch surface is the `_within` forms, which take root and walls from the caller, plus `done_changes`,
-which stays unfenced until cli moves to `done_changes_within`.
+The write and batch surface takes root and walls from the caller: the `_within` forms, and for applying a batch
+`apply_batch_with_stop(root, walls, canonical, items, stop)`. Its `stop: Option<&dyn StopHook>` is called with
+`after_item(done)` after each written item; files reads no env var and never exits, so a caller that wants a kill point
+for tests (ccxiu's binary) passes its own hook, and every other caller passes `None`.
 
 See [Zone promises: files](../../docs/spec/SPEC-xiu-surface.md#zone-promises-files).
 
