@@ -27,7 +27,7 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
 - Unit tests are the sibling `*_tests.rs` files in `src/`. `ccjin` check `cli-unit`, level unit.
 - `tests/surface` runs the built `ccxiu` in throwaway repositories it makes and removes. They are ZITs. `ccjin` check
   `cli-zone`, level zone, run by the coordinator.
-- `tests/accept` is the acceptance drive for `docs/spec/ACCEPT-xiu.md`, items A1 to A9. Every test is `#[ignore]`d.
+- `tests/accept` is the acceptance drive for `docs/spec/ACCEPT-xiu.md`, items A1 to A23, A25 and A26. Every test is `#[ignore]`d.
   `make accept` at the root runs them.
 
 The checks are declared in `crates/cli/jin.toml`. Build and test through `make zone-test-one` or `ccjin`.

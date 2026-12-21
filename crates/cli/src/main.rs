@@ -1,14 +1,7 @@
+mod exit_after;
+
+use exit_after::ExitAfter;
 use std::time::{SystemTime, UNIX_EPOCH};
-
-struct ExitAfter(usize);
-
-impl files::StopHook for ExitAfter {
-    fn after_item(&self, done: usize) {
-        if done == self.0 {
-            std::process::exit(9);
-        }
-    }
-}
 
 fn main() {
     let words: Vec<String> =
