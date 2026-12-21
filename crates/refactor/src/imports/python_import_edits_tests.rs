@@ -170,6 +170,15 @@ fn python_import_edits_rows() {
         ),
         ("glob", vec![(1, "from pkg.old import *")], vec![], refused(1, "a glob import")),
         ("relative", vec![(4, "from .old import receipt")], vec![], refused(4, "a relative import")),
+        ("relative with no space after from", vec![(1, "from.x import receipt")], vec![], refused(1, "a relative import")),
+        ("relative dot straight before import", vec![(1, "from.import receipt")], vec![], refused(1, "a relative import")),
+        ("relative spaced dot straight before import", vec![(1, "from .import receipt")], vec![], refused(1, "a relative import")),
+        (
+            "relative with no space naming another item as the name",
+            vec![(1, "from pkg.old import receipt"), (2, "from.x import y as receipt")],
+            vec![],
+            refused(2, "a relative import"),
+        ),
         ("future", vec![(1, "from __future__ import receipt")], vec![], refused(1, "a __future__ import")),
         (
             "name sharing a parenthesized line",

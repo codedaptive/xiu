@@ -1,5 +1,4 @@
-use crate::language::Language;
-use crate::line_comment_start::line_comment_start;
+use super::python_code_end::python_code_end;
 
 pub(crate) fn python_logical_lines(text: &str) -> Vec<String> {
     let mut lines = Vec::new();
@@ -7,7 +6,7 @@ pub(crate) fn python_logical_lines(text: &str) -> Vec<String> {
     let mut physical = text.split('\n').peekable();
     while let Some(line) = physical.next() {
         let line = line.strip_suffix('\r').unwrap_or(line);
-        let code = &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())];
+        let code = &line[..python_code_end(line)];
         if let Some(prefix) = code.strip_suffix('\\') {
             logical.push_str(prefix);
             if physical.peek().is_some() {

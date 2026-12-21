@@ -14,8 +14,11 @@ mod module_path;
 mod parse_python_from;
 mod parse_rust_use;
 mod plan_target_file;
+mod python_code_end;
 mod python_from;
+mod python_from_rest;
 mod python_import_edits;
+mod python_import_statements;
 mod python_insert_after;
 mod python_old_import_edits;
 mod python_refuse_clash;
@@ -73,7 +76,13 @@ mod parse_rust_use_tests;
 #[cfg(test)]
 mod plan_target_file_tests;
 #[cfg(test)]
+mod python_code_end_tests;
+#[cfg(test)]
+mod python_from_rest_tests;
+#[cfg(test)]
 mod python_import_edits_tests;
+#[cfg(test)]
+mod python_import_statements_tests;
 #[cfg(test)]
 mod python_insert_after_tests;
 #[cfg(test)]

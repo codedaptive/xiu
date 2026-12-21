@@ -1,7 +1,7 @@
 use super::python_blank::python_blank;
 use super::python_from::PythonFrom;
+use super::python_import_statements::python_import_statements;
 use super::python_statement_body::python_statement_body;
-use super::python_statements::python_statements;
 use super::{ImportLine, ImportRefusal};
 
 pub(crate) fn python_refuse_clash<'a>(
@@ -16,7 +16,7 @@ pub(crate) fn python_refuse_clash<'a>(
         f.names.iter().any(|n| !is_item(&n.name) && n.alias.as_deref().unwrap_or(&n.name) == bound)
     };
     let from_clash = froms.iter().find(|(_, f)| other_binds(f)).map(|(import, _)| *import);
-    let plain_clash = || plains.find(|i| plain_binds(i).any(|name| name == bound));
+    let plain_clash = || plains.find(|i| plain_binds(i, bound));
     match from_clash.or_else(plain_clash) {
         Some(import) => Err(ImportRefusal::UnsafeForm {
             line: import.line,
@@ -26,10 +26,10 @@ pub(crate) fn python_refuse_clash<'a>(
     }
 }
 
-fn plain_binds(import: &ImportLine) -> impl Iterator<Item = &str> {
-    python_statements(&import.text)
-        .into_iter()
-        .map(python_statement_body)
+fn plain_binds(import: &ImportLine, bound: &str) -> bool {
+    python_import_statements(&import.text)
+        .iter()
+        .map(|s| python_statement_body(s))
         .filter_map(|statement| statement.strip_prefix("import"))
         .filter(|rest| rest.starts_with(python_blank))
         .flat_map(|entries| entries.split(','))
@@ -38,4 +38,5 @@ fn plain_binds(import: &ImportLine) -> impl Iterator<Item = &str> {
             [path] => path.split('.').next(),
             _ => None,
         })
+        .any(|name| name == bound)
 }
