@@ -2,6 +2,8 @@
 
 use super::python_from::PythonFrom;
 use super::{ImportLine, ImportRefusal};
+use crate::language::Language;
+use crate::line_comment_start::line_comment_start;
 
 /// Refuses, as "a different item of the same name" at its line, an import that binds `bound`, the name the new line
 /// binds, with an entry that is not the item: any entry of `froms` (the file's `from` imports, read) other than
@@ -29,9 +31,9 @@ pub(crate) fn python_refuse_clash<'a>(
     }
 }
 
-// The names a plain import binds: each entry's alias, else the first part of its dotted module path.
 fn plain_binds(import: &ImportLine) -> impl Iterator<Item = &str> {
-    let entries = import.text.trim_start()["import".len()..].split('#').next().unwrap_or_default();
+    let line = &import.text.trim_start()["import".len()..];
+    let entries = &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())];
     entries.split(',').filter_map(|entry| match entry.split_whitespace().collect::<Vec<_>>()[..] {
         [_, "as", alias] => Some(alias),
         [path] => path.split('.').next(),

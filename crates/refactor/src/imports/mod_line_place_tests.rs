@@ -26,10 +26,11 @@ fn mod_line_place_literal_rows() {
         }
     }
     for (case, lines, expected) in [
-        ("nested block comment", ["/* a /* b", "*/", "mod receipt;", "*/"], Ok(0)),
-        ("comment reopened after close", ["/* a", "*/ /* b", "mod receipt;", "*/ mod a;"], Ok(4)),
+        ("nested block comment", &["/* a /* b", "*/", "mod receipt;", "*/"][..], Ok(0)),
+        ("comment reopened after close", &["/* a", "*/ /* b", "mod receipt;", "*/ mod a;"][..], Ok(4)),
+        ("comment opened after a stray close", &["x */ y /* z", "mod receipt;", "*/ mod a;"][..], Ok(3)),
     ] {
-        let actual = mod_line_place("receipt", &lines);
+        let actual = mod_line_place("receipt", lines);
         if actual != expected {
             failures.push(format!("{case}: expected {expected:?}, got {actual:?}"));
         }

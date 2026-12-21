@@ -3,6 +3,8 @@
 use super::import_name::ImportName;
 use super::python_from::PythonFrom;
 use super::{ImportLine, ImportRefusal};
+use crate::language::Language;
+use crate::line_comment_start::line_comment_start;
 
 /// Reads `import`, a Python `from m import ...` as Ting's C2 answer gives it, into a [`PythonFrom`]; a leading indent
 /// is read past (the writer judges it). Reads `from m import a, b as c` on one line, with or without parentheses, and
@@ -40,9 +42,8 @@ pub(crate) fn parse_python_from(import: &ImportLine) -> Result<PythonFrom, Impor
     })
 }
 
-/// The line's code with its end trimmed, and the rest of the line: a `#` comment with the space before it, or "".
 fn split_comment(line: &str) -> (&str, &str) {
-    let code = line[..line.find('#').unwrap_or(line.len())].trim_end();
+    let code = line[..line_comment_start(line, Language::Python).unwrap_or(line.len())].trim_end();
     (code, line[code.len()..].trim_end())
 }
 

@@ -1,9 +1,9 @@
 // codechi:test zut
 
-use super::has_word::has_word;
+use crate::has_whole_name::has_whole_name;
 
 #[test]
-fn has_word_rows() {
+fn has_whole_name_rows() {
     let rows = [
         ("whole word", "use a::receipt;", "receipt", true),
         ("inside a longer identifier", "use a::receipts;", "receipt", false),
@@ -15,8 +15,9 @@ fn has_word_rows() {
         ("absent", "use a::ledger;", "receipt", false),
         ("em dash before, a non-ASCII byte joins the word", "a\u{2014}receipt", "receipt", false),
         ("empty word", "use a::receipt;", "", false),
+        ("self-overlapping word after an identifier byte", "Xa.a.a", "a.a", true),
     ];
     for (row, text, word, expected) in rows {
-        assert_eq!(has_word(text, word), expected, "row {row:?}");
+        assert_eq!(has_whole_name(text.as_bytes(), word), expected, "row {row:?}");
     }
 }

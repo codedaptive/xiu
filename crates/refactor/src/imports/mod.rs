@@ -1,9 +1,5 @@
-//! The import writers for move: given Ting's C1 and C2 answers as data, the line edits that make a file import a
-//! moved item from its new module; and what a move needs to create a target file that does not exist.
-
 mod attribute_lines_above;
 mod bound_name;
-mod has_word;
 mod import_edit;
 mod import_edits;
 mod import_line;
@@ -56,8 +52,6 @@ pub use target_refusal::TargetRefusal;
 mod attribute_lines_above_tests;
 #[cfg(test)]
 mod bound_name_tests;
-#[cfg(test)]
-mod has_word_tests;
 #[cfg(test)]
 mod import_edits_tests;
 #[cfg(test)]

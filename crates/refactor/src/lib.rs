@@ -4,6 +4,7 @@ mod block_comment_close;
 mod delete;
 mod file_places;
 mod file_rewrite;
+mod has_whole_name;
 mod identifier_byte;
 mod imports;
 mod inline;
@@ -71,9 +72,9 @@ mod attribute_close_tests;
 #[cfg(test)]
 mod block_comment_close_tests;
 #[cfg(test)]
-mod identifier_byte_tests;
+mod has_whole_name_tests;
 #[cfg(test)]
-mod lexeme_tests;
+mod identifier_byte_tests;
 #[cfg(test)]
 mod lexeme_at_tests;
 #[cfg(test)]
@@ -106,5 +107,3 @@ mod symbol_lines_refusal_line_tests;
 mod symbol_lines_refusal_reason_tests;
 #[cfg(test)]
 mod symbol_lines_tests;
-#[cfg(test)]
-mod unclosed_tests;
