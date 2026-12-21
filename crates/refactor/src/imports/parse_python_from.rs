@@ -1,10 +1,8 @@
-// Reads one Python `from` import into its module, its names and the lines they sit on.
-
 use super::import_name::ImportName;
+use super::python_code_end::python_code_end;
 use super::python_from::PythonFrom;
+use super::python_from_rest::python_from_rest;
 use super::{ImportLine, ImportRefusal};
-use crate::language::Language;
-use crate::line_comment_start::line_comment_start;
 
 /// Reads `import`, a Python `from m import ...` as Ting's C2 answer gives it, into a [`PythonFrom`]; a leading indent
 /// is read past (the writer judges it). Reads `from m import a, b as c` on one line, with or without parentheses, and
@@ -43,19 +41,17 @@ pub(crate) fn parse_python_from(import: &ImportLine) -> Result<PythonFrom, Impor
 }
 
 fn split_comment(line: &str) -> (&str, &str) {
-    let code = line[..line_comment_start(line, Language::Python).unwrap_or(line.len())].trim_end();
+    let code = line[..python_code_end(line)].trim_end();
     (code, line[code.len()..].trim_end())
 }
 
-/// The module and what follows `import` in `from <module> import <rest>`.
 fn head(code: &str) -> Option<(&str, &str)> {
-    let rest = code.strip_prefix("from")?;
-    if !rest.starts_with(char::is_whitespace) {
-        return None;
-    }
-    let rest = rest.trim_start();
-    let (module, rest) = rest.split_at(rest.find(|c: char| !(ident_char(c) || c == '.'))?);
-    let rest = rest.trim_start().strip_prefix("import")?;
+    let rest = python_from_rest(code)?.trim_start();
+    let (word, tail) = rest.split_at(rest.find(|c: char| !(ident_char(c) || c == '.'))?);
+    let (module, rest) = match word.strip_suffix("import") {
+        Some(dots) if !dots.is_empty() && dots.trim_matches('.').is_empty() => (dots, tail),
+        _ => (word, tail.trim_start().strip_prefix("import")?),
+    };
     if module.is_empty() || !rest.starts_with(|c: char| c.is_whitespace() || c == '(') {
         return None;
     }

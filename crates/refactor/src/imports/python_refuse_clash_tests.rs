@@ -22,6 +22,7 @@ fn python_refuse_clash_rows() {
         ("an import after a # in a string", vec![(1, "import a; x = \"#\"; import r")], "r", same(1)),
         ("a plain import after a semicolon", vec![(1, "import a; import r")], "r", same(1)),
         ("a plain import after a continued semicolon", vec![(1, "import a; \\\nimport receipt")], "receipt", same(1)),
+        ("a backslash inside a comment does not continue", vec![(1, "import a  # x \\\nimport receipt")], "receipt", same(1)),
         ("a continued entry list", vec![(1, "import a, \\\nreceipt")], "receipt", same(1)),
         ("a continued import keyword", vec![(1, "import \\\nreceipt")], "receipt", same(1)),
         ("a continued import keyword with no space", vec![(1, "import\\\nreceipt")], "receipt", same(1)),

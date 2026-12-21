@@ -1,15 +1,14 @@
 use crate::has_whole_name::has_whole_name;
-use crate::language::Language;
-use crate::line_comment_start::line_comment_start;
 use super::import_text_at::import_text_at;
 use super::parse_python_from::parse_python_from;
+use super::python_code_end::python_code_end;
 use super::python_from::PythonFrom;
+use super::python_from_rest::python_from_rest;
+use super::python_import_statements::python_import_statements;
 use super::python_insert_after::python_insert_after;
-use super::python_logical_lines::python_logical_lines;
 use super::python_old_import_edits::python_old_import_edits;
 use super::python_refuse_clash::python_refuse_clash;
 use super::python_statement_body::python_statement_body;
-use super::python_statements::python_statements;
 use super::sort_edits::sort_edits;
 use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
@@ -73,7 +72,7 @@ fn refuse_touching(
 ) -> Result<(), ImportRefusal> {
     for (import, parsed) in read {
         let code = import.text.split('\n')
-            .map(|line| &line[..line_comment_start(line, Language::Python).unwrap_or(line.len())])
+            .map(|line| &line[..python_code_end(line)])
             .collect::<Vec<_>>().join("\n");
         let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_whole_name(code.as_bytes(), w));
         if by_name || has_old_glob(import, parsed, old) {
@@ -88,8 +87,7 @@ fn has_old_glob(import: &ImportLine, parsed: &Result<PythonFrom, ImportRefusal>,
     if let Ok(from) = parsed {
         return matches(from);
     }
-    let lines = python_logical_lines(&import.text);
-    lines.iter().flat_map(|line| python_statements(line)).any(|statement| {
+    python_import_statements(&import.text).iter().any(|statement| {
         parse_python_from(&ImportLine {
             line: import.line,
             text: statement.trim().to_owned(),
@@ -122,15 +120,12 @@ fn check_touching(
 }
 
 fn is_plain(import: &ImportLine) -> bool {
-    let lines = python_logical_lines(&import.text);
-    let mut statements = lines.iter()
-        .flat_map(|line| python_statements(line))
-        .map(python_statement_body)
+    let statements = python_import_statements(&import.text);
+    let mut statements = statements.iter()
+        .map(|s| python_statement_body(s))
         .filter(|s| !s.is_empty())
         .peekable();
-    statements.peek().is_some() && !statements.any(|s| {
-        s.strip_prefix("from").is_some_and(|rest| rest.starts_with(char::is_whitespace))
-    })
+    statements.peek().is_some() && !statements.any(|s| python_from_rest(s).is_some())
 }
 
 fn indented(import: &ImportLine) -> bool {
