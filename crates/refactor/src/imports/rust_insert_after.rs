@@ -1,5 +1,6 @@
-use super::rust_line_code::rust_line_code;
+use crate::attribute_close::attribute_close;
 use crate::block_comment_close::block_comment_close;
+use crate::rust_line_code::rust_line_code;
 
 pub(crate) fn rust_insert_after(file_lines: &[&str]) -> usize {
     let mut last = 0;
@@ -47,28 +48,29 @@ fn comment_close<'a>(lines: &[&'a str], at: usize, rest: &'a str) -> Option<(usi
     None
 }
 
-// The end of the inner attribute `first` opens on line `at`, as construct_end answers it.
-fn attribute_end<'a>(lines: &[&'a str], at: usize, first: &'a str) -> Option<(usize, bool, bool)> {
+fn attribute_end(lines: &[&str], at: usize, first: &str) -> Option<(usize, bool, bool)> {
+    let mut depth = 1;
     let following = lines[at + 1..].iter().copied();
-    for (end, line) in (at..).zip(std::iter::once(first).chain(following)) {
-        match rust_line_code(line) {
-            Some(code) if code.ends_with(']') => return Some((end, true, false)),
-            Some(_) => continue,
-            None => {}
+    for (end, line) in (at..).zip(std::iter::once(first.strip_prefix("#![")?).chain(following)) {
+        if let Some(code) = rust_line_code(line) {
+            match attribute_close(&code, depth) {
+                Ok(close) => return Some((end, true, close < code.len())),
+                Err(d) => depth = d,
+            }
+            continue;
         }
-        // rust_line_code cannot judge the line (a block comment opens or a stray `*/` closes on it): the attribute
-        // closes here when the code before the first `/*` from the left that opens a comment ends with `]`, and the
-        // comment is followed to its close. A closed `/**/` added after the code before a `/*` is dropped only when
-        // that `/*` is outside a string, so a `/*` inside one is passed over.
-        let mut opens = line.match_indices("/*").map(|(open, _)| open);
-        if let Some(open) = opens.find(|&open| ends_attribute(&format!("{}/**/", &line[..open]))) {
+        for (open, _) in line.match_indices("/*") {
+            let Some(code) = rust_line_code(&line[..open]) else {
+                continue;
+            };
+            let Ok(close) = attribute_close(&code, depth) else {
+                continue;
+            };
+            if close < code.len() {
+                return Some((end, true, true));
+            }
             return construct_end(lines, end, &line[open..]).map(|(end, _, stop)| (end, true, stop));
         }
     }
     None
-}
-
-// Whether `line`'s code ends with `]`; a line rust_line_code cannot judge alone ends nothing.
-fn ends_attribute(line: &str) -> bool {
-    rust_line_code(line).is_some_and(|code| code.ends_with(']'))
 }

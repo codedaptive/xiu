@@ -1,7 +1,8 @@
-use super::block_comment_end::block_comment_end;
 use super::trailing_word_len::trailing_word_len;
 use crate::language::Language;
-use crate::skip_literal::skip_literal;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::unclosed::Unclosed;
 use super::call_text::CallText;
 use super::scan_args::scan_args;
 use super::CallPlace;
@@ -42,20 +43,14 @@ fn through_last_code(bytes: &[u8], language: Language) -> &[u8] {
     let mut at = 0;
     let mut last = 0;
     while at < bytes.len() {
-        match (language, &bytes[at..]) {
-            (Language::Rust, [b'/', b'/', ..]) | (Language::Python, [b'#', ..]) => {
-                at += bytes[at..].iter().take_while(|b| **b != b'\n').count();
+        match lexeme_at(bytes, at, language) {
+            Ok(Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
+                at = end;
                 continue;
             }
-            (Language::Rust, [b'/', b'*', rest @ ..]) => {
-                at += 2 + block_comment_end(rest).unwrap_or(rest.len());
-                continue;
-            }
-            _ => {}
-        }
-        match skip_literal(bytes, at, language) {
-            Ok(Some(end)) => at = end,
-            Err(()) => return &bytes[..=at],
+            Err(Unclosed::BlockComment(_)) => break,
+            Ok(Some(Lexeme::Literal(end))) => at = end,
+            Err(Unclosed::Literal) => return &bytes[..=at],
             Ok(None) if bytes[at].is_ascii_whitespace() => {
                 at += 1;
                 continue;
@@ -83,16 +78,15 @@ fn outside_brackets(bytes: &[u8]) -> bool {
     let mut closes = Vec::new();
     let mut at = 0;
     while at < bytes.len() {
-        match skip_literal(bytes, at, Language::Python) {
-            Err(()) => return false,
-            Ok(Some(end)) => {
+        match lexeme_at(bytes, at, Language::Python) {
+            Err(_) => return false,
+            Ok(Some(Lexeme::Literal(end) | Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
                 at = end;
                 continue;
             }
             Ok(None) => {}
         }
         match bytes[at] {
-            b'#' => at += bytes[at..].iter().take_while(|b| **b != b'\n').count(),
             b'(' => closes.push(b')'),
             b'[' => closes.push(b']'),
             b'{' => closes.push(b'}'),

@@ -21,6 +21,9 @@ fn source_statement_rows() {
         (Rust, "fn f() { { x }", unreadable),
         (Rust, "fn f() { (x] }", unreadable),
         (Rust, "fn f() { /* }", unreadable),
+        (Rust, "fn f() { /* /* inner */ } */ x; }", Ok(true)),
+        (Rust, "fn f() { \"open }", unreadable),
+        (Rust, "/// doc\n/* a /* b */ c */ #[inline]\nfn f() { x }", Err("a decorated definition")),
         (Rust, "fn f() { }", Err("an empty body")),
         (Rust, "fn f() { \"return\"; }", Ok(true)),
         (Rust, "fn f() { // return }\n x + 1 }", Ok(false)),
@@ -55,6 +58,7 @@ fn source_statement_rows() {
         (Python, "def m(self):\n        return 1", Ok(false)),
         (Python, "def f():\n    # return\n\n    f() # ;", Ok(true)),
         (Python, "def f(): # return", Err("an empty body")),
+        (Rust, "/* c */ #[inline] fn f() { x }", Err("a decorated definition")),
     ] {
         assert_eq!(
             source_statement(source, language).map_err(|e| match e {
