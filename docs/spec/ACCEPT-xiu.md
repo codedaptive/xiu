@@ -38,6 +38,9 @@
 - **A19.** `move` to another module rewrites every importing file. The project still builds (`cargo check`, or `python -m py_compile` on every changed file), and its tests pass under `ccjin run`.
 - **A20.** `move` to a file that does not exist creates it with the right module header and imports.
 - **A21.** `inline` of a one-expression function replaces every call, and the tests pass. With `--delete`, the definition is gone.
+
+The current A19–A21 acceptance harness runs its sample-project probes directly in the throwaway repository, rather than through `ccjin run`: Rust uses `cargo check --offline` and `cargo test --offline`; Python uses `python3 -m py_compile` and a `python3 -c` probe. It sets an isolated `CARGO_TARGET_DIR`, `CARGO_NET_OFFLINE=true` and `PYTHONPYCACHEPREFIX`. The A19 requirement above still names `ccjin run`; the discrepancy is filed for the designer.
+
 - **A22.** `inline` refuses, one case each, with the reason named: a body that defers or uses `Drop` order (Rust) or `finally` (Python); one that starts a thread or task; one that captures surrounding variables; one that returns several values; and one call whose argument has side effects.
 - **A23.** `move` and `inline` on a language other than Rust and Python exit 3 with "not supported for <language> yet".
 - **A24.** The Windows run passes A1 to A23.

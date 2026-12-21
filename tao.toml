@@ -1,6 +1,6 @@
 version = 1
 owner = "orc"
-baseline = ["standard@2", "house@2"]
+baseline = ["standard@3", "house@2"]
 
 [[rule]]
 id = "clippy-warnings"
@@ -19,8 +19,3 @@ paths = ["crates/*/src/**/*.rs"]
 exclude = ["**/*_tests.rs"]
 severity = "error"
 fix = "Move each public function, type or trait but one into its own file named after it, or make it private if only this file uses it."
-
-# Stopgap for Tao ADR 0051 (Jin 2's codechi:test line is not a comment): remove at standard@3.
-[[override]]
-rule = "tm-change-adds-comment-rust"
-exclude = ["crates/*/tests/**/*.rs", "**/*_tests.rs", "**/test_mods.rs", "validation/**/*.rs"]

@@ -155,7 +155,10 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
   ```
 
   - The root id is the first 16 hex characters of the SHA-256 of the repository root's absolute path.
-  - The refusal kinds are a fixed list of short names in [Zone promises: cli](#zone-promises-cli). One example is `old_text_not_found`.
+  - The refusal kinds are `old_text_not_found`, `old_text_empty`, `old_text_ambiguous`, `old_source_not_found`,
+    `symbol_not_found`, `symbol_ambiguous`, `outside_repo`, `path_exists`, `path_missing`, `path_refused`,
+    `kept_record`, `inline_refused`, `cascade_refused`, `import_refused`, `target_refused`, `rewrite_refused`, and
+    `other` for a refusal without a more specific kind.
   - A summary memory has `"kind":"summary"` and `{"day", "calls":{"<verb>":n}, "tokens_saved"}` in place of the event fields.
 - **Never sent:**
   - file contents;
@@ -205,6 +208,13 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
 
 ## Zone promises: files
 
+### Test disk
+
+`MemoryDisk` is available to tests and with the `test-support` feature. Hard-linked file names share a file body:
+setting its mode through either name is visible through the other. `MemoryDisk` is not `Send`.
+Its `rename` replaces an existing empty destination folder when the source is a folder. A file renamed onto a folder,
+or a folder renamed onto a nonempty folder, returns `IsADirectory`. A folder cannot be renamed into its own subtree.
+
 ### Hash
 
 For `hash_bytes` see line 7. `hash_file(path)` hashes the bytes at `path` as they are now, a link followed. Nothing
@@ -217,12 +227,25 @@ are `link:` and that text has the same hash.
 there. A link is followed, and one whose target is gone reads `None`. A `path` that is empty, absolute, names the root
 itself or has a `..` part is `Refused`, as in [Paths as given](#paths-links-and-folders) (line 103), and nothing is read. Any other read
 failure, a folder for one, is `Disk` with action "read", naming `path` as the caller gave it, never the joined
-absolute path. It does not check the root or the walls: a caller does that first (line 104). It is the only read
-files offers another zone.
+absolute path. It does not check the root or the walls: a caller does that first (line 104).
+
+`read_within(disk, root, walls, path)` checks the root and walls, resolves the location and reads it there. It returns
+`None` when the file is absent or a followed final link is dangling, and otherwise `CurrentFile { bytes, hash }`,
+where `hash` is `hash_bytes` of the bytes. A final link whose target leads outside the root is refused. A folder is
+`Refused` ("is a folder"). `current_hash_within` takes the same arguments, does not follow the final link, and returns
+its `link_hash` for a link, the bytes' hash for a file, or `None` when absent; a folder is refused. Both accept an
+inner `..` that stays inside the root and enforce the root and walls as the `_within` writes do.
+
+`Disk` is the public disk interface for these reads, the finished-batch lookup and the `_within_on` writes. It covers file and link reads,
+metadata, canonicalization, directory operations, file creation and removal, renaming, links and permissions.
+`DiskEntry` holds an `EntryKind` (`File`, `Dir` or `Symlink`) and a mode. `RealDisk` uses the host filesystem;
+`MemoryDisk` is an in-memory implementation exposed with the `test-support` feature, which is off by default.
 
 ### Writes
 
 Callers pass `root` and `walls`. Files reads no environment: `walls` is the CODETEAM_ZONE_WALLS value the caller passes.
+
+`write_atomic_within_on(disk, root, walls, path, bytes)` and `create_atomic_within_on(disk, root, walls, path, bytes)` take a `&dyn Disk` and return `Result<(), FilesError>`. They use the supplied disk for the same respective operations and checks described below. `write_atomic_within` and `create_atomic_within` call their `_on` forms with `RealDisk`.
 
 For atomicity see [Writing](#writing), line 86. `write_atomic_within` writes the whole file. It replaces or creates the file and keeps an existing file's permissions.
 It follows a symlink at the path and writes its target whole, so the link stays a link and the temp sits beside the
@@ -289,11 +312,11 @@ reason `outside the zone walls: <path>`. `/` is a separator everywhere, `\` only
 
 For batch paths and link hashes see lines 103 and 106–110. `old_hash` must match now. Only a write takes
 `None`, which requires absence. Pass `link_hash` for a link move or delete. `Write` writes
-through a link, with the hash of the target's bytes. In the `_within` forms a Delete or Move is read at the link's own
+through a link, with the hash of the target's bytes. Batch apply and planning read a Delete or Move at the link's own
 location.
 For the batch id see line 91. `already_done` is true when nothing needed changing.
 
-`apply_batch_within` first checks every item against the disk, before it writes anything:
+`apply_batch_with_stop` first checks every item against the disk, before it writes anything:
 - a path whose hash is not `old_hash` is `Stale`;
 - a Move or Delete of an absent path is `Stale`, or `Missing` when its `old_hash` is `None`;
 - a Move onto an existing path is `Exists`;
@@ -305,14 +328,14 @@ given, rather than the resolved location.
 
 It then writes the record `.xiu/batches/<batch_id>.json` as `pending` (`.xiu/.gitignore` holds `*`), writes each item
 atomically, and sets the record to `done`. The done record is kept as the undo receipt. When an item fails,
-`apply_batch_within` puts back what the batch wrote, then removes the empty folders the batch made, deepest first, and
+`apply_batch_with_stop` puts back what the batch wrote, then removes the empty folders the batch made, deepest first, and
 drops the record. A folder that already existed, or that is no longer empty, stays. If the put-back fails, the record
 stays `pending` and the next recovery restores the files but removes no folders. A repeat of a done batch whose files
-are all still at their new hashes writes nothing and gives `already_done: true`. In the `_within` forms the repeat
+are all still at their new hashes writes nothing and gives `already_done: true`. In batch apply and planning the repeat
 check reads each recorded file through its symlink, after holding it to the root and walls: a link out of the root or
 walls, or a dangling link, is `Refused` before that file is read, and nothing is written; a side recorded as a
 link is looked at, never followed, so a dangling one counts as present.
-`plan_batch_within` and `apply_batch_within` answer a repeat with the caller's items' changes.
+`plan_batch_within` and `apply_batch_with_stop` answer a repeat with the caller's items' changes.
 
 `done_changes_within` returns the done record's changes in record order (a
 Move as source then destination), or `None` when there is no done record or a file no longer holds what the batch left.
@@ -320,6 +343,11 @@ The record is read from `.xiu/batches` held to the root. Every file it names is 
 walls, before any is read or hashed: a file side through its symlink, a link side at its own location. A path outside
 the root or walls, or one through an outward or dangling link, is `Refused` (exit 1), even when an earlier file would
 already have answered `None`. Errors name paths relative to `root`.
+
+`finished_batch_within(disk, root, walls, canonical)` hashes the canonical items to find their batch record and
+returns the same done-record changes, or `None` if the record is absent, not done, or a side no longer has its new
+hash. It uses the supplied disk and applies the same root, wall, side-resolution and error rules as
+`done_changes_within`.
 
 `undo_batch_within` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
 touched. A file already at its old hash is skipped, so undo is safe to repeat. An unknown id, or a `pending` batch, is
@@ -358,12 +386,12 @@ not kept.
 record is recovered, so its refusal stops recovery first, and `kept` is filled before that stop.
 
 Every `plan_*` function returns the same answer as its writing twin and writes nothing. `plan_batch_within` returns the
-answer `apply_batch_within` would give, refusals included; a dry run refuses what the real run refuses.
+answer `apply_batch_with_stop` would give, refusals included; a dry run refuses what the real run refuses.
 
-The `_within` batch forms: `apply_batch_within` and `plan_batch_within` resolve every item path (and the file a symlink
+The batch apply and plan forms, `apply_batch_with_stop` and `plan_batch_within`, resolve every item path (and the file a symlink
 at a written path reaches), and check every Move destination at its own location, never followed, against the root and
 walls before any record or file is read, so a batch refused there writes nothing and leaves no record. Anything already
-at a destination, a symlink included, is `Exists`. `apply_batch_within` and `plan_batch_within` also refuse, before any
+at a destination, a symlink included, is `Exists`. `apply_batch_with_stop` and `plan_batch_within` also refuse, before any
 record is written, a folder a Write or Move would make above the walls, and a path under a file (`is under a file, not a
 folder`), with the same path and reason. For link moves and deletes see lines 109–110. The undo and recovery `_within` forms check
 every file a record names, and read each file side through its symlink held to the root and walls (a link out of either,
@@ -396,8 +424,15 @@ text as `read_link` gives it. It appears only for a Delete or Move of a symlink,
 is `link_hash` of `link`, and `new_hash` is null. It is left out when absent, and a record without it reads as not a
 link. A link on a write, a link with `old_content`, or an empty link makes the record unreadable.
 
-`XIU_TEST_STOP_AFTER=<n>` (tests only): `apply_batch_within` exits the process with status 9 right after the n-th item
-is written, leaving the record `pending`. If it is unset, zero or not a number, it has no effect.
+`apply_batch_with_stop` takes the same arguments as `apply_batch_with_stop` and an optional `StopHook`. After each
+successfully applied item, it calls `after_item(done)` with the one-based count, while the record is still pending.
+With no hook it does not stop; an already-done batch does not call the hook. Otherwise its answer and batch behavior
+are the same as `apply_batch_with_stop`.
+
+`apply_batch_with_stop(root, walls, canonical, items, stop)` accepts `stop: Option<&dyn StopHook>`. After each
+successful item, before marking the record done, it calls a supplied hook's `after_item(done)` with a count starting at
+one. A completed repeat makes no hook calls. `None` supplies no hook. Files does not read `XIU_TEST_STOP_AFTER` or
+exit the process; a caller can supply its own hook to interrupt a batch, leaving the record pending for recovery.
 
 ### Line endings
 
@@ -484,7 +519,11 @@ create the file (`write` with base_hash `absent`), and the parse check's note wh
 is the file's character count before the change (UTF-8, each invalid sequence counted as one character), 0 when it did
 not exist. It is the tokens-saved baseline.
 
-`FileRefusal` explains why a plan wrote nothing: `outcome` is `Refused` (exit 1) or `Stale` (exit 4), and `reason` is the one-sentence reason.
+`FileRefusal` explains why a plan wrote nothing: `outcome` is `Refused` (exit 1) or `Stale` (exit 4), `reason` is the one-sentence reason, and `cause` is a `RefusalCause`. `FileRefusal::caused(cause, outcome, reason)` keeps the supplied cause, outcome and reason. `FileRefusal::new(outcome, reason)` keeps both arguments and derives the cause from the outcome; its `Default` has outcome `Refused`, an empty reason and cause `PathRefused`.
+
+`EditSymbolRefusal::answer(outcome, reason, candidates)` makes an `Answer` with those values and a cause derived from the outcome. `EditSymbolRefusal::caused(cause, outcome, reason, candidates)` keeps the supplied cause as well. For both outcome-derived constructors, `Stale` gives `StaleHash`, `Unavailable` gives `TingUnavailable`, and every other outcome gives `PathRefused`. Converting a `FileRefusal` into an `EditSymbolRefusal` preserves its cause, outcome and reason and gives it an empty candidate list.
+
+`RefusalCause` is a public enum with variants `OldTextNotFound`, `OldTextEmpty`, `OldTextAmbiguous`, `OldSourceNotFound`, `SymbolNotFound`, `SymbolAmbiguous`, `IndexBehind`, `SpanStale`, `StaleHash`, `FileExists`, `FileMissing`, `NotUtf8`, `ParseError`, `OtherFolderIndex`, `TingUnavailable` and `PathRefused`. It implements `Debug`, `Clone`, `Copy`, `PartialEq` and `Eq`. The planners select causes from the typed refusal, not its reason text: the text, source and symbol failures use their corresponding variants; an invalid or mismatched span is `SpanStale`, a stale base hash is `StaleHash`, an existing file refused by the guard is `FileExists`, and a files path refusal is `PathRefused`. A missing symbol file is `FileMissing`; a mismatch with Ting's hash or an index-behind answer is `IndexBehind`. A parse failure is `ParseError`, Ting's outside-repository error is `OtherFolderIndex`, and other errors resolving a symbol through Ting are `TingUnavailable`.
 
 `apply_within` writes the whole plan under the caller's root and walls, then tells Ting (line 99).
 For write and create checks see [Zone promises: files](#zone-promises-files). Even a create gives `Refused`
@@ -526,13 +565,9 @@ boundaries or does not start on `start_line` (`SpanMismatch`), or its text diffe
 
 `resolve_edit_symbol` asks Ting for the symbol (A1) without reading its file. It returns a `ResolvedEdit` whose
 `path()` gives the symbol's file path. A caller can use that path to check kept records before planning.
-`plan_resolved_edit_symbol` resolves the file against the root and optional walls, following links, then reads it and
-plans the splice. The planner checks `base_hash` and then
-Ting's hash against the file, and plans the splice in the file's own line endings, parse-checked. It writes nothing;
-`apply_within` writes.
+`plan_resolved_edit_symbol_on(disk, repo, walls, request, resolved, ting)` reads the resolved symbol's file through `files::read_within` on the supplied `&dyn files::Disk` and plans the splice. `plan_resolved_edit_symbol` calls it with `RealDisk`. The planner checks `base_hash` and then Ting's hash against the file, and plans the splice in the file's own line endings, parse-checked. It writes nothing; `apply_within` writes.
 
-A path refusal, including a dangling link, is an `Answer` with outcome refused; other resolution errors are `Disk`.
-The file is read with `files::read_current_at`; a disk read error names the repository-relative symbol path.
+A path refusal, including a folder at the symbol path or a dangling link, is an `Answer` with outcome refused (exit 1) and cause `PathRefused`; other files errors are `Disk`. A folder is refused as `is a folder` and a dangling link as `is a dangling symlink`. A disk read error names the repository-relative symbol path.
 After the caller's hash check, a missing file or a mismatch with Ting's hash is stale; non-UTF-8 text is refused.
 The parse check's line is 1-based and its column is counted from 0 in UTF-16 units.
 
@@ -591,9 +626,10 @@ the nearest code line, so a comment above that belongs to the item before stays.
 
 Above the run, or above A1's first line when there is no run, the nearest code line is found. Blank lines and plain
 comment lines are skipped to find it: in Rust, `//` lines other than `///` and lines whose only code is a `/* */`
-that closes on the line; in Python, `#` lines; in any other language, blank lines only. A comment after code (`//` or
-a `/* */` closing on the line in Rust, `#` in Python) is left out when the line is read. `symbol_lines` refuses when
-that line:
+that closes on the line, including nested block comments that close on that line; in Python, `#` lines; in any other language, blank lines only. A comment after code (`//` or
+a `/* */` closing on the line in Rust, `#` in Python) is left out when the line is read. Rust raw and raw byte
+strings are read as literals, so a backslash does not escape their closing quote and a following comment is left out.
+`symbol_lines` refuses when that line:
 - starts with `#[` or `///` (Rust) or `@` (Python): an attribute, decorator or doc line parted from the symbol, or an
   attributed item on one line (`#[derive(Clone)] struct A;`);
 - in every language, ends with a `)` or `]` that closes a bracket the line does not open: the last line of an
@@ -641,8 +677,8 @@ and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusal
 the language gate below, `Refused` for everything else.
 
 `InlineVerdict::default()` is `Refused` with `InlineRefusalReason::Other` containing an empty string.
-`InlineRequest::default()` has empty `name`, `language` and `definition_path` strings, that default verdict, an
-empty `files` list and no `delete` lines.
+`InlineRequest::default()` has empty `name`, `language`, `definition_path` and `definition_source` strings, that
+default verdict, an empty `files` list and no `delete` lines.
 
 - **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
   that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs
@@ -657,7 +693,8 @@ empty `files` list and no `delete` lines.
   a receiver (`x.f(a)`, `self.f(a)`) is refused in this build.
 - **A decorated definition.** A definition's source holding a Python decorator (`@`) or a Rust outer attribute (`#[`)
   before its `def` or `fn`, on a line of its own or on the same line, is refused in this build: the inlined body would lose what the decorator or attribute does,
-  and an attribute macro rewrites the body as a decorator does. `///` lines are not refused.
+  and an attribute macro rewrites the body as a decorator does. The refusal reason is `a decorated definition`.
+  `///` lines are not refused.
 - **The body** is one expression or one statement (CHARTER, "What it does" 5):
   - an expression: a Rust tail expression, or `return <expr>`, with or without `;`, in either language, which counts
     as `<expr>`;
@@ -666,7 +703,8 @@ empty `files` list and no `delete` lines.
 
   Which of the two a body is comes from the definition's source, as written: `return`, or a Rust tail with no
   `;`, makes it an expression. C3's body gives the text that is substituted, since Ting may take `return` off it.
-  When the definition's source cannot be read as one of the two, the body is refused.
+  When the definition's source cannot be read as one of the two, including when it is empty, the body is refused.
+  A Python backslash followed by LF or CRLF continues the same statement.
 
   Anything else is refused as not one statement or expression: a `let`, an assignment, a loop, several statements.
   A body holding a form that binds a name is refused in this build, though it is one expression: a closure, a
@@ -737,10 +775,10 @@ C1 gives no crate for Python or a file outside a library's module tree.
 
 - Refused before anything is read: an import whose lines are outside the file or do not start with Ting's text (`an import that does not match the file`), and a use with an attribute on its own line (`an attributed use`). This applies to every import in `imports`.
 - Forms read: `use a::b::x;`, the same with an `as` alias (kept), and a one-line `use a::b::{x, y};`, each with an optional trailing comment (kept when the use is rewritten in place).
-- An import touches the item when its C2 `names` or its code (the text before any `//` comment, as a whole word) name the item or a name an old entry binds it to, or it is a glob from `old_module` at any brace depth (the module part of an import is compared with the spelled module, so `my_lib::old::*` in another crate is a glob of `crate::old`). Every touching import must be a form above. Top-level is judged by the file line's indentation: an indented import that touches the item is refused (`a use inside a block`).
+- An import touches the item when its C2 `names` or its code (the text before a `//` line comment, as a whole word) name the item or a name an old entry binds it to, or it is a glob from `old_module` at any brace depth (the module part of an import is compared with the spelled module, so `my_lib::old::*` in another crate is a glob of `crate::old`). A byte of 0x80 or more counts as part of a word. Rust block comments nest; `//` inside a block comment does not start a line comment. Every touching import must be a form above. Top-level is judged by the file line's indentation: an indented import that touches the item is refused (`a use inside a block`).
 - A sole old use is replaced where it stands by `use <new_module>::<entry>;` (`<new_module>` as the file spells it, above). When the name is already bound by a use of `new_module`, it is deleted instead. An entry in a group leaves the group (without braces when one name is left), and `use <new_module>::<entry>;` is inserted unless the name is already bound.
 - "Already imported" counts only a use of `new_module` that binds the same name, alias included. With no use from `old_module`, `use <new_module>::<item>;` is added unless that holds.
-- A new line goes after the last unindented import. With none, after the leading inner block: the last line of the last `//!` line, `/*! */` block or `#![...]` attribute, reached over blank lines, `//` and `/* */` comments (nested ones too), and over what follows a closing `*/` on its line; with none of those, before line 1. An indented import is never the insertion point.
+- A new line goes after the last unindented import. With none, after the leading inner block: the last line of the last `//!` line, `/*! */` block or `#![...]` attribute, reached over blank lines, `//` and `/* */` comments (nested ones too), and over what follows a closing `*/` on its line; with none of those, before line 1. An inner attribute can span lines with both brackets and nested block comments open; both depths carry across lines. The rest of its closing line is read for further inner constructs. An indented import is never the insertion point.
 - Attributes: a deleted use takes the outer attribute lines directly above it with it; a use replaced in place keeps them.
 - Refused, naming the line and form, with nothing edited:
   - a glob, `self` in a group, nested braces, a leading `::`, a relative path, a use over several lines, a use inside a block, a re-export, two statements on one line, any other form not read;
@@ -753,7 +791,8 @@ C1 gives no crate for Python or a file outside a library's module tree.
 `python_import_edits` reads C2 and file lines the same way for `from <module> import <item>`.
 
 - Forms read: `from m import a, b`, aliases, and parenthesized imports over one or several lines. A one-line import keeps its trailing comment when rewritten in place.
-- Plain `import m` lines are never edited, but count as imports when a line is placed and when a name clash is judged.
+- Plain `import m` lines are never edited, but count as imports when a line is placed and when a name clash is judged. An import line with at least one nonempty statement and no `from` statement is treated as plain. For clash checking, a plain import line may contain several statements separated by semicolons; each `import` statement among them is read. Semicolons inside strings or comments do not split statements.
+- An import line containing a `from` statement beside another statement is refused as `an import form the writer does not read` when the move touches it: the item's name or an old binding appears in Ting's names or as a whole word in its code, or it contains a glob from `old_module`. The refusal names the line; an untouched line is not refused on that account. A backslash-continued glob from `old_module` is also treated as touching: alone it is refused as `a backslash continuation`, and beside another statement as the unread form.
 - Each import from `old_module` keeps its own binding (its alias, else the item's name). A sole name is replaced where it stands by `from <new_module> import <item>` with its alias, or deleted when that name is already bound. When the item shares the import with other names, it loses the item, and the new line is added after the last unindented import.
 - "Already imported" counts only an unindented `from <new_module>` import of the item that binds the same name, alias included, or an earlier import from `old_module`. With no import from `old_module`, the line is added unless that holds.
 - A new line goes after the last unindented import (plain ones included). With none, after the shebang, the coding line, leading `#` comments and the module docstring. An indented import is never the insertion point, and an indented import that touches the item is refused (`an import inside a block`).
@@ -774,7 +813,9 @@ target file that does not exist, as data. It writes nothing; the caller applies 
 - **Rust:** `lines` are the new file's `use` lines and nothing else (no `//!`
   doc). `parent_edit` is one `ImportEdit::InsertAfter` adding `mod <name>;` to the parent:
   - after the parent's last top-level `mod <name>;` declaration, so that declaration's attribute lines stay with it;
-    inline `mod x { }` blocks don't count;
+    inline `mod x { }` blocks don't count. Braces inside Rust literals, including raw strings and character literals,
+    do not change the nesting depth. Nested block comments are read through their matching close, and code after the
+    close on the same line is considered;
   - with no such declaration, after the leading inner block, as above;
   - with the least visibility the references need: private when all are in the parent file, `pub(crate)` when any is
     elsewhere in the crate, `pub` when another crate refers.
@@ -789,12 +830,11 @@ target file that does not exist, as data. It writes nothing; the caller applies 
 
 ### Availability and errors
 
-For the commands in each part see `SPEC-ting-xiu.md`, parts A–C. `is_available` is true only when `ccting` is found on PATH (Windows: `ccting.exe`, then each PATHEXT extension) and `ccting --version` exits 0.
-`answers` is true only when `ccting` is found, `ccting --help` exits 0 and its Commands table lists every command of the part (`ccting <cmd> --help` exits 1, so it cannot be probed per command).
+For the commands in each part see `SPEC-ting-xiu.md`, parts A–C. `answers` is true only when `ccting` is found, `ccting --help` exits 0 and its Commands table lists every command of the part (`ccting <cmd> --help` exits 1, so it cannot be probed per command).
 When a required part is missing (see [Commands](#commands), lines 13–20), cli exits 3 with
 “Code Chi Ting is not available”.
 
-`is_available` and `answers` run `ccting` with input and errors discarded. The typed calls run `ccting <command> --path <repo> --json <operands>` with no working directory set, and `parse_check` writes the content to stdin. None writes a file. Dependencies: `serde` and `serde_json`, no other workspace crate.
+`answers` runs `ccting` with input and errors discarded. The typed calls run `ccting <command> --path <repo> --json <operands>` with no working directory set, and `parse_check` writes the content to stdin. None writes a file. Dependencies: `serde` and `serde_json`, no other workspace crate.
 
 A relative repository is relative to the caller's working directory. `TingError` implements `Display` and
 `std::error::Error`.
@@ -858,6 +898,10 @@ never kills a process by a pid read from a file, and never panics. It returns a 
 - `stop`: absent when no marker was there; else the stop command's output, or why it could not run;
 - `remaining`: the markers still there after the stop;
 - `removed`: the removal's result, `Ok` when `folder` was kept.
+
+On Windows, removal failures with OS error 32 (sharing violation) or 5 (access denied) are retried after 100 ms,
+up to 5 seconds of total waiting. If the last attempt fails, `removed` reports that error; other errors return without
+retry. On other platforms removal is attempted once.
 
 The caller decides what a report fails: a marker left behind is a server still running, and the test fails naming
 the folder it kept.
@@ -984,7 +1028,7 @@ cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `
 `python`. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
 asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust and
 Python runs and takes none in any other. `<language>` is the name Ting's language table gives that extension (`go`, `typescript`),
-or the extension itself when the table has none. The table serves this text only.
+or the extension itself when the table has none. For a file without an extension, the refusal reads `not supported for files without an extension yet`. The table serves this text only.
 
 ### Rename and delete
 
@@ -1106,7 +1150,7 @@ Calls writing nothing, finished repeats and writes with all files already credit
 
 Recording needs a known home folder: `HOME`, else `USERPROFILE`, reversed on Windows. The log records
 `output_tokens` and `baseline_tokens` separately and uses `folder` for the repository. A link at the log path
-stops the write. The savings config reader accepts only `savings_line`. Another key (including `state`) or
+stops the write. The config reader accepts `savings_line` and `moot`. Another key (including `state`) or
 an unreadable or unparseable file means the file is ignored with one stderr warning unless quiet.
 
 `stats` sums both logs. A date starts at UTC midnight. Invalid spans exit 2. An empty log gives exit 0.

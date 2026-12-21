@@ -38,6 +38,17 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
   - `{inlinable: true, body: "<one statement or expression>", params:[...]}`;
   - or `{inlinable: false, reason: defer|spawn|captures|multi-return|side-effect-arg|not-single-statement}`, together with each call site from B1 and, for each call site, whether any argument has side effects.
 
+## Xiu's Ting interface
+
+The `ting` crate exposes a `Ting` trait with `answers(part)` and the typed calls `symbol`, `symbols_in`,
+`parse_check`, `changed`, `references`, `reachable`, `orphaned_by`, `module_path`, `imports` and `inline_check`.
+`LiveTing` implements it using the crate's live calls. The existing typed free functions remain available.
+
+With the `test-support` feature, `FakeTing` supplies configured answers without running Ting; it records `changed`
+paths. Missing configured lookups return `NotAvailable`, while an unconfigured parse check succeeds and an
+unconfigured `changed` accepts its paths. The feature also exports `ting_contract` and `CONTRACT_REPO` for the
+shared client contract suite.
+
 ## Not part of this contract
 
 - Ting edits nothing and writes no file. Xiu writes.
