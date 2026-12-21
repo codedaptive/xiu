@@ -883,6 +883,14 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Resolve an absolute path with missing parents inside the walls: `src/integration/resolve_path_tests.rs::resolve_destination_boundaries`
 - Do not create missing parents when resolving the absolute path: `src/integration/resolve_path_tests.rs::resolve_destination_boundaries`
 
+## resolve_path_on
+
+- Return the link's target when following: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: link followed)
+- Return the link's own location without following: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: link not followed)
+- Refuse a dangling final link when following: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: dangling with follow)
+- Refuse a followed target outside the root: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: followed outside root)
+- Refuse a path that climbs out of the root: `src/write/resolve_path_on_tests.rs::resolve_path_on_cases` (row: climb outside root)
+
 ## write_atomic_within
 
 - Replace the whole file by absolute path: `src/integration/write_atomic_within_tests.rs::write_atomic_within_outcomes` (shared row in `target_refusal_rows::rows`: plain file inside walls)
@@ -984,15 +992,15 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A folder onto a file gives InvalidInput: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: folder_onto_file)
 - A folder can replace an empty folder: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: folder_onto_empty)
 - A non-empty destination inside the source gives IsADirectory before the subtree check: `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows` (row: full_before_subtree)
-- A plain name resolves from the starting folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: plain)
-- A leading dot keeps the starting folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: dot)
-- Two dots select the parent folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: parent)
-- A relative link resolves from its containing folder: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: relative_link)
-- An absolute link resolves from the root: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: absolute_link)
-- A missing intermediate component gives NotFound: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: missing)
-- Walking through a file gives NotADirectory: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: through_file)
-- Walking through a folder without owner execute permission gives PermissionDenied: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: locked)
-- A cyclic link exhausts the remaining count and gives Other with the message `link loop`: `src/disk/memory_disk_resolve_tests.rs::walk_rows` (row: link_loop)
+- A plain name resolves from the starting folder: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: plain)
+- A leading dot keeps the starting folder: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: dot)
+- Two dots select the parent folder: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: parent)
+- A relative link resolves from its containing folder: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: relative_link)
+- An absolute link resolves from the root: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: absolute_link)
+- A missing intermediate component gives NotFound: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: missing)
+- Walking through a file gives NotADirectory: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: through_file)
+- Walking through a folder without owner execute permission gives PermissionDenied: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: locked)
+- A cyclic link exhausts the remaining count and gives Other with the message `link loop`: `src/disk/memory_disk_walk_tests.rs::walk_rows` (row: link_loop)
 - The owner execute bit alone allows folder search: `src/disk/memory_disk_search_tests.rs::search_rows` (row: owner_x)
 - Group and other execute bits without owner execute give PermissionDenied: `src/disk/memory_disk_search_tests.rs::search_rows` (row: no_owner_x)
 - Searching a file gives NotADirectory: `src/disk/memory_disk_search_tests.rs::search_rows` (row: file)

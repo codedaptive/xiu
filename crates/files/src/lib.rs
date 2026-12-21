@@ -30,6 +30,6 @@ pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 pub use walls::check_walls;
 pub use write::{
     check_new_folders, check_target, create_atomic_within, create_atomic_within_on, delete_file_within,
-    resolve_path, write_atomic_within, write_atomic_within_on, TargetOp,
+    resolve_path, resolve_path_on, write_atomic_within, write_atomic_within_on, TargetOp,
 };
 pub(crate) use write::delete_file;

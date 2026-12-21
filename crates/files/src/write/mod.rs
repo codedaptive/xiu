@@ -38,6 +38,9 @@ mod rekey_error_tests;
 pub(crate) mod remove_made_folders;
 pub(crate) mod resolve_checked;
 mod resolve_path;
+mod resolve_path_on;
+#[cfg(test)]
+mod resolve_path_on_tests;
 pub(crate) mod resolve_target;
 mod target_op;
 pub(crate) mod temp_prefix;
@@ -56,6 +59,7 @@ pub use check_target::check_target;
 pub use create_atomic_within::create_atomic_within;
 pub use delete_file_within::delete_file_within;
 pub use resolve_path::resolve_path;
+pub use resolve_path_on::resolve_path_on;
 pub use target_op::TargetOp;
 pub use write_atomic_within::write_atomic_within;
 pub(crate) use delete_file::delete_file;

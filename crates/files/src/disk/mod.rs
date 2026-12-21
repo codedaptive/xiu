@@ -39,8 +39,8 @@ mod memory_disk_rename_check;
 mod memory_disk_rename_check_tests;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_resolve;
-#[cfg(test)]
-mod memory_disk_resolve_tests;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_resolve_in;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_search;
 #[cfg(test)]
@@ -49,6 +49,10 @@ mod memory_disk_search_tests;
 mod memory_disk_tests;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_tree;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_walk;
+#[cfg(test)]
+mod memory_disk_walk_tests;
 mod real_disk;
 
 pub use interface::Disk;

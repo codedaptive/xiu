@@ -1,7 +1,7 @@
 // codechi:test zut
 use super::memory_disk_file_body::MemoryDiskFileBody;
 use super::memory_disk_node::MemoryDiskNode as Node;
-use super::memory_disk_resolve::walk;
+use super::memory_disk_walk::walk;
 use super::memory_disk_tree::Tree;
 use std::io::ErrorKind::{NotADirectory, NotFound, Other, PermissionDenied};
 use std::path::{Path, PathBuf};
