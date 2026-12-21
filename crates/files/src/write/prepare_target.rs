@@ -14,13 +14,13 @@ pub(crate) fn prepare_target(
     op: TargetOp,
 ) -> Result<(PathBuf, Vec<PathBuf>), FilesError> {
     let (target, missing) = resolve_checked(disk, root, walls, path, op)?;
-    match (op, found_at(disk, &target)) {
-        (TargetOp::Create, Ok(Some(folder))) => Err(FilesError::Exists { path: path.to_path_buf(), folder }),
-        (_, Ok(Some(true))) => Err(FilesError::refused(path, "is a folder")),
-        (TargetOp::Delete, Ok(None)) => Err(FilesError::Missing { path: path.to_path_buf() }),
-        (_, Ok(_)) => Ok((target, missing)),
-        (_, Err(source)) => Err(disk_error(path, source)),
-    }
+    let found = found_at(disk, &target).map_err(|source| disk_error(path, source))?;
+    match (op, found) {
+        (TargetOp::Create, Some(folder)) => Err(FilesError::Exists { path: path.to_path_buf(), folder }),
+        (TargetOp::Delete, None) => Err(FilesError::Missing { path: path.to_path_buf() }),
+        _ => FilesError::refuse_folder(path, found),
+    }?;
+    Ok((target, missing))
 }
 
 fn disk_error(path: &Path, source: io::Error) -> FilesError {

@@ -182,6 +182,12 @@ Each line names a condition a public function of the files crate must meet and t
 - A folder at a write side is a disk read error at its relative path: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: folder)
 - A moved symlink answers both Move changes with the link-text hash: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: link)
 - A moved dangling symlink answers both Move changes with the link-text hash: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: dangling link)
+- A write side through a folder link outside the root is Refused at its relative path: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: outside root)
+- A write side deleted after the done record was written answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: nothing there)
+- A pending record answers None before the side check runs: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: pending)
+- The side check's refusal answers: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: check refuses)
+- A changed side answers None: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: changed side)
+- A done record whose sides match answers the record: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: done matching)
 
 ## plan_batch_within
 
@@ -471,6 +477,12 @@ Each line names a condition a public function of the files crate must meet and t
 - Preserve the borrowed reason in Refused: `src/error/files_error_refused_tests.rs::files_error_refused` (row: str)
 - Preserve the path in Refused for an owned reason: `src/error/files_error_refused_tests.rs::files_error_refused` (row: string)
 - Preserve the owned reason in Refused: `src/error/files_error_refused_tests.rs::files_error_refused` (row: string)
+
+## FilesError::refuse_folder
+
+- A folder is Refused as is a folder: `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder` (row: folder)
+- A file passes: `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder` (row: file)
+- Nothing there passes: `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder` (row: nothing)
 
 ## FilesError::is_outside_root
 
@@ -929,14 +941,27 @@ Each line names a condition a public function of the files crate must meet and t
 - Preserve the disk failure’s cause: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: disk)
 - Keep the refusal reason when reporting the caller’s path: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: refused)
 
+## Disk (crate-internal, MemoryDisk and RealDisk)
+
+- A hard link shares its entry: a mode set through one name is seen through the other: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: hard_link_shares)
+- A hard link shares its entry: a mode set through one name is seen through the other: `src/integration/real_disk_tests.rs::real_disk_contract` (row: hard_link_shares)
+- PermissionDenied with an existing path becomes AlreadyExists: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(true))
+- PermissionDenied with an absent path keeps PermissionDenied: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Ok(false))
+- A failed existence check keeps the original error: `src/disk/create_new_error_tests.rs::create_new_error_kind` (row: PermissionDenied, Err(Other))
+
 ## Totals
 
-Conditions: 809
+Conditions: 815
 
-Tests: 125 (before this order: 122)
+Tests: 130 (before this order: 128)
 
-Tests added (3):
+Tests added (2):
 
-- `src/read/read_within_tests.rs::read_within_cases`
-- `src/read/current_hash_within_tests.rs::current_hash_within_cases`
-- `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases`
+- `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder`
+- `src/batch/matching_done_record_tests.rs::matching_done_record_cases`
+
+Table rows added (3):
+
+- `src/disk/memory_disk_tests.rs::memory_disk_contract`: hard_link_shares
+- `src/integration/real_disk_tests.rs::real_disk_contract`: hard_link_shares
+- `src/disk/create_new_error_tests.rs::create_new_error_kind`: PermissionDenied, Err(Other)

@@ -14,8 +14,6 @@ pub fn current_hash_within(
     let found = found_at(disk, &location).map_err(|source| FilesError::Disk {
         path: path.to_path_buf(), action: "read", source,
     })?;
-    if found == Some(true) {
-        return Err(FilesError::refused(path, "is a folder"));
-    }
+    FilesError::refuse_folder(path, found)?;
     Ok(read_current_side(disk, &location, path)?.hash)
 }

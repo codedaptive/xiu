@@ -3,8 +3,10 @@
 //! are refused unchanged, and a refusal keeps the records undone before it.
 
 use super::assert_partial_report::assert_partial_report;
-use super::pending_records_fixture::{pending_records_fixture, FIRST_RECORD, SECOND_RECORD};
+use super::first_record::FIRST_RECORD;
+use super::pending_records_fixture::pending_records_fixture;
 use super::scratch_dir::ScratchDir;
+use super::second_record::SECOND_RECORD;
 use crate::{recover_within, FilesError};
 #[cfg(unix)]
 use crate::{Recovered, RecoveryAction};
@@ -181,7 +183,7 @@ fn recover_within_refuses_xiu_link_outside_root() {
     let report = recover_within(root, None);
     assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
     match report.stopped {
-        Some(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from(".xiu/batches")),
+        Some(FilesError::Refused { path, .. }) => assert_eq!(path.to_str(), Some(".xiu/batches")),
         other => panic!("expected Refused, got {other:?}"),
     }
     assert_eq!(fs::read(root.join("f.txt")).unwrap(), b"new\n");

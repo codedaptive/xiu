@@ -1,4 +1,5 @@
-use super::pending_records_fixture::{FIRST_ID, SECOND_RECORD};
+use super::first_id::FIRST_ID;
+use super::second_record::SECOND_RECORD;
 use crate::{FilesError, Recovered, RecoveryAction, RecoveryReport};
 use std::path::PathBuf;
 

@@ -17,9 +17,7 @@ pub fn read_within(
     let found = found_at(disk, &location).map_err(|source| FilesError::Disk {
         path: path.to_path_buf(), action: "read", source,
     })?;
-    if found == Some(true) {
-        return Err(FilesError::refused(path, "is a folder"));
-    }
+    FilesError::refuse_folder(path, found)?;
     let side = read_current_side(disk, &location, path)?;
     Ok(side.bytes.zip(side.hash).map(|(bytes, hash)| CurrentFile { bytes, hash }))
 }

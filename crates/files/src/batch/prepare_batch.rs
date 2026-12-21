@@ -82,8 +82,11 @@ fn check_old(change: &FileChange, side: &CurrentSide) -> Result<(), FilesError> 
 fn record_file(disk: &dyn Disk, root: &Path, fence: Fence<'_>, change: &FileChange) -> Result<RecordFile, FilesError> {
     let write = change.op == RecordOp::Write;
     let location = resolve_target(disk, root, fence.walls, &change.path, write)?;
-    if write && found_at(disk, &location).map_err(|source| disk_read(&change.path, source))? == Some(true) {
-        return Err(FilesError::refused(&change.path, "is a folder"));
+    if write {
+        FilesError::refuse_folder(
+            &change.path,
+            found_at(disk, &location).map_err(|source| disk_read(&change.path, source))?,
+        )?;
     }
     let side = read_current_side(disk, &location, &change.path)?;
     check_old(change, &side)?;

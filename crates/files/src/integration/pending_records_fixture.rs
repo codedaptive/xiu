@@ -1,10 +1,10 @@
+use super::first_id::FIRST_ID;
+use super::first_record::FIRST_RECORD;
 use super::scratch_dir::ScratchDir;
+use super::second_record::SECOND_RECORD;
 use std::fs;
 
-pub(super) const FIRST_ID: &str = "0000000000000000000000000000000000000000000000000000000000000001";
 const SECOND_ID: &str = "0000000000000000000000000000000000000000000000000000000000000002";
-pub(super) const FIRST_RECORD: &str = ".xiu/batches/0000000000000000000000000000000000000000000000000000000000000001.json";
-pub(super) const SECOND_RECORD: &str = ".xiu/batches/0000000000000000000000000000000000000000000000000000000000000002.json";
 
 pub(super) fn pending_records_fixture() -> ScratchDir {
     let dir = ScratchDir::new();

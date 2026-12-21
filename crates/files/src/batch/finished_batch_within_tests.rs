@@ -34,6 +34,7 @@ fn finished_batch_within_cases() {
         Err(FilesError::Refused { path, reason }) if path == Path::new("a") && reason == "outside the zone walls: a"
     ), "outside walls");
     disk.remove_file(&side).unwrap();
+    assert_eq!(probe().unwrap(), None, "nothing there");
     disk.write_new(&side, b"later").unwrap();
     assert_eq!(probe().unwrap(), None, "changed since");
     disk.remove_file(&side).unwrap();
@@ -41,6 +42,14 @@ fn finished_batch_within_cases() {
     assert!(matches!(probe(), Err(FilesError::Disk { path, action: "read", source })
         if path == Path::new("a") && source.kind() == ErrorKind::IsADirectory), "folder");
     disk.remove_dir(&side).unwrap();
+    let outside = Path::new("/outside");
+    disk.create_dir(outside).unwrap();
+    disk.write_new(&outside.join("x"), b"new").unwrap();
+    disk.symlink(outside, &root.join("d")).unwrap();
+    record.files[0].path = "d/x".into();
+    write_record(&disk, root, &record).unwrap();
+    assert!(matches!(probe(), Err(FilesError::Refused { path, reason })
+        if path == Path::new("d/x") && reason == "outside the repository root: d/x"), "outside root");
     disk.symlink(Path::new("target"), &side).unwrap();
     record.files[0] = RecordFile {
         op: RecordOp::Move, path: "before".into(), destination: Some("a".into()), link: Some("target".into()),

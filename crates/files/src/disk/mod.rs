@@ -1,4 +1,3 @@
-#[path = "disk.rs"]
 mod interface;
 mod create_new_error;
 #[cfg(test)]
@@ -8,11 +7,24 @@ pub(crate) mod disk_contract;
 mod disk_entry;
 mod entry_kind;
 #[cfg(any(test, feature = "test-support"))]
+mod impl_disk_for_memory_disk;
+mod impl_disk_for_real_disk;
+#[cfg(any(test, feature = "test-support"))]
 mod memory_disk;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_file_body;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_insert;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_location;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_node;
 #[cfg(any(test, feature = "test-support"))]
-mod memory_disk_ops;
+mod memory_disk_node_at;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_resolve;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_search;
 #[cfg(test)]
 mod memory_disk_tests;
 mod real_disk;

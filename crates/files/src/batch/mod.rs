@@ -16,6 +16,7 @@ mod kept_op;
 mod kept_side;
 mod kept_sides;
 mod kept_with_sides;
+mod matching_done_record;
 mod outside_walls;
 mod pending_records;
 mod plan_batch_within;
@@ -47,6 +48,8 @@ mod kept_op_tests;
 mod kept_sides_tests;
 #[cfg(test)]
 mod kept_with_sides_tests;
+#[cfg(test)]
+mod matching_done_record_tests;
 #[cfg(test)]
 mod outside_walls_tests;
 #[cfg(test)]
@@ -83,6 +86,7 @@ pub(crate) use done_record_within::done_record_within;
 pub(crate) use file_changes::file_changes;
 pub(crate) use finished_record::finished_record;
 pub(crate) use kept_sides::kept_sides;
+pub(crate) use matching_done_record::matching_done_record;
 pub(crate) use outside_walls::outside_walls;
 pub(crate) use pending_records::pending_records;
 pub(crate) use prepare_batch::prepare_batch;
