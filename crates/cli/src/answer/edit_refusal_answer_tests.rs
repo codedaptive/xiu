@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{answer_json, answer_text, edit_refusal_answer, Outcome, RefusalKind};
 use crate::args::Verb;
 use crate::exit::{exit_code_for, ExitCode};
