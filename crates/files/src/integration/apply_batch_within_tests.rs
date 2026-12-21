@@ -2,7 +2,7 @@
 //! apply_batch_within: paths across and above the walls, links in and out of the root, a disk failure rolled back,
 //! and invalid paths refused before any write or record.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::write::under_a_file::UNDER_A_FILE;
 use crate::{apply_batch_within, plan_batch_within, BatchItem, FilesError};
 use std::fs;
@@ -316,4 +316,75 @@ fn apply_batch_within_path_cases() {
         }
     }
     assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn batch_hash_boundaries() {
+    let move_item = |old_hash| BatchItem::Move { path: "gone".into(), destination: "dest".into(), old_hash };
+    let write = |path: &str, old_hash| BatchItem::Write { path: path.into(), old_hash, bytes: b"new".to_vec() };
+    for (name, item, expected, found) in [
+        ("move missing", move_item(None), None, None),
+        ("move stale", move_item(Some(OLD.into())), Some(OLD), None),
+        ("delete stale", BatchItem::Delete { path: "gone".into(), old_hash: Some(OLD.into()) }, Some(OLD), None),
+        ("write stale", write("gone", Some(OLD.into())), Some(OLD), None),
+        ("create occupied", write("here", None), None, Some(OLD)),
+    ] {
+        let dir = ScratchDir::new();
+        let root = dir.path();
+        fs::write(root.join("here"), b"old\n").unwrap();
+        for call in [plan_batch_within, apply_batch_within] {
+            match call(root, None, b"batch", std::slice::from_ref(&item)) {
+                Err(FilesError::Missing { path }) if expected.is_none() && found.is_none() => {
+                    assert_eq!(path, PathBuf::from("gone"), "{name}");
+                }
+                Err(FilesError::Stale { path, expected: want, found: got }) if expected != found => {
+                    assert_eq!(path, PathBuf::from(if found.is_some() { "here" } else { "gone" }), "{name}");
+                    assert_eq!((want.as_deref(), got.as_deref()), (expected, found), "{name}");
+                }
+                other => panic!("{name}: {other:?}"),
+            }
+            assert_eq!(fs::read(root.join("here")).unwrap(), b"old\n", "{name}");
+            assert_eq!(fs::read_dir(root).unwrap().count(), 1, "{name}");
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn batch_read_failure_names_link() {
+    let dir = ScratchDir::new();
+    let root = dir.path();
+    let _socket = std::os::unix::net::UnixDatagram::bind(root.join("t")).unwrap();
+    symlink("t", root.join("link")).unwrap();
+    let item = BatchItem::Write { path: "link".into(), old_hash: Some(OLD.into()), bytes: vec![] };
+    let result = apply_batch_within(root, None, b"batch", &[item]);
+    assert!(matches!(result, Err(FilesError::Disk { path, action: "read", .. }) if path == std::path::Path::new("link")));
+    assert!(!root.join(".xiu").exists());
+}
+
+#[cfg(windows)]
+#[test]
+fn batch_refuses_link_removal() {
+    let dir = ScratchDir::new();
+    let root = dir.path();
+    fs::write(root.join("target"), b"old\n").unwrap();
+    std::os::windows::fs::symlink_file("target", root.join("link")).unwrap();
+    let old_hash = Some(crate::link_hash(std::path::Path::new("target")));
+    let delete = BatchItem::Delete { path: "link".into(), old_hash: old_hash.clone() };
+    let moved = BatchItem::Move { path: "link".into(), destination: "dest".into(), old_hash };
+    type Call = fn(&std::path::Path, Option<&str>, &[u8], &[BatchItem]) -> Result<crate::BatchOutcome, FilesError>;
+    let cases: [(&str, Call, &BatchItem); 4] = [
+        ("plan delete", plan_batch_within, &delete),
+        ("apply delete", apply_batch_within, &delete),
+        ("plan move", plan_batch_within, &moved),
+        ("apply move", apply_batch_within, &moved),
+    ];
+    for (name, call, item) in cases {
+        let items = [BatchItem::Write { path: "first".into(), old_hash: None, bytes: vec![1] }, item.clone()];
+        let result = call(root, None, b"batch", &items);
+        assert!(matches!(result, Err(FilesError::Refused { path, .. }) if path == std::path::Path::new("link")), "{name}");
+        assert_eq!(fs::read_link(root.join("link")).unwrap(), PathBuf::from("target"), "{name}");
+        assert_eq!(fs::read(root.join("target")).unwrap(), b"old\n", "{name}");
+        assert_eq!(fs::read_dir(root).unwrap().count(), 2, "{name}");
+    }
 }

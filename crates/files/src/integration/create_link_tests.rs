@@ -1,7 +1,7 @@
 // codechi:test zit
-//! create_link reports whether an existing destination is a folder.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::write::create_link::create_link;
 use crate::FilesError;
 use std::fs;
@@ -17,7 +17,7 @@ fn create_link_existing_destination() {
         } else {
             fs::write(&target, b"existing").unwrap();
         }
-        let result = create_link(&target, Path::new("link-text"));
+        let result = create_link(&RealDisk, &target, Path::new("link-text"));
         assert!(matches!(&result, Err(FilesError::Exists { path, folder: actual }) if path == &target && *actual == folder), "{name}: {result:?}");
     }
 }

@@ -1,5 +1,6 @@
 // codechi:test zit
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::write::write_with_parents;
 use crate::FilesError;
 use std::fs;
@@ -26,7 +27,7 @@ fn write_with_parents_outcomes() {
         }
         let path = Path::new("in/a/b/new");
         let mut called = false;
-        let result = write_with_parents(&root, Some("in"), path, &[a.clone(), b.clone()], true, |target| {
+        let result = write_with_parents(&RealDisk, &root, Some("in"), path, &[a.clone(), b.clone()], true, |target| {
             called = true;
             assert_eq!(target, root.join("in/a/b/new"), "{name}: resolved target");
             if succeeds {
@@ -71,7 +72,7 @@ fn write_with_parents_follows_a_final_link_only_when_asked() {
         fs::create_dir(root.join("in/real")).unwrap();
         symlink("real", root.join("in/link")).unwrap();
         let mut target = None;
-        write_with_parents(&root, Some("in"), Path::new("in/link"), &[], follow, |path| {
+        write_with_parents(&RealDisk, &root, Some("in"), Path::new("in/link"), &[], follow, |path| {
             target = Some(path.to_path_buf());
             Ok(())
         }).unwrap();

@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! Eol::as_str: each line ending's name in an answer.
 
 use super::Eol;

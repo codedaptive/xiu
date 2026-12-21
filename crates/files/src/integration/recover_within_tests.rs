@@ -2,8 +2,9 @@
 //! recover_within with no walls: finished records stay, pending records with escaping paths or links out of the root
 //! are refused unchanged, and a refusal keeps the records undone before it.
 
-use super::recovery_fixture_tests::{assert_partial_report, pending_records_fixture, FIRST_RECORD, SECOND_RECORD};
-use super::scratch_dir_tests::ScratchDir;
+use super::assert_partial_report::assert_partial_report;
+use super::pending_records_fixture::{pending_records_fixture, FIRST_RECORD, SECOND_RECORD};
+use super::scratch_dir::ScratchDir;
 use crate::{recover_within, FilesError};
 #[cfg(unix)]
 use crate::{Recovered, RecoveryAction};
@@ -210,4 +211,40 @@ fn recover_within_refuses_pending_record_link_outside_root() {
     assert_eq!(fs::read(root.join("f.txt")).unwrap(), b"new\n");
     assert_eq!(fs::read_link(link).unwrap(), target);
     assert_eq!(fs::read_to_string(target).unwrap(), record);
+}
+
+#[test]
+fn recover_within_parses_all_before_restore() {
+    let dir = pending_records_fixture();
+    let root = dir.path();
+    fs::write(root.join(SECOND_RECORD), b"{").unwrap();
+    let report = recover_within(root, None);
+    assert!(matches!(report.stopped, Some(FilesError::Refused { path, .. }) if path == std::path::Path::new(SECOND_RECORD)));
+    assert!(report.recovered.is_empty());
+    assert!(report.kept.is_empty());
+    assert_eq!(fs::read(root.join("first.txt")).unwrap(), b"new\n");
+    assert!(root.join(FIRST_RECORD).exists());
+    assert_eq!(fs::read(root.join(SECOND_RECORD)).unwrap(), b"{");
+}
+
+#[cfg(not(unix))]
+#[test]
+fn recover_within_preflights_unsupported_links() {
+    let dir = pending_records_fixture();
+    let root = dir.path();
+    for (record, id, path) in [(SECOND_RECORD, "b", "link"), (".xiu/batches/c.json", "c", "outside")] {
+        let json = serde_json::json!({"batch_id":id, "state":"pending", "files":[{
+            "op":"delete", "path":path, "destination":null, "old_content":null,
+            "old_hash":"abc", "new_hash":null, "link":"target"
+        }]});
+        fs::write(root.join(record), serde_json::to_vec(&json).unwrap()).unwrap();
+    }
+    let report = recover_within(root, Some("first.txt:link"));
+    assert!(matches!(report.stopped, Some(FilesError::Refused { path, .. }) if path == std::path::Path::new("link")));
+    assert!(report.recovered.is_empty());
+    assert_eq!(report.kept.len(), 1);
+    assert_eq!(report.kept[0].batch_id, "c");
+    assert_eq!(fs::read(root.join("first.txt")).unwrap(), b"new\n");
+    assert!(root.join(FIRST_RECORD).exists());
+    assert!(root.join(SECOND_RECORD).exists());
 }

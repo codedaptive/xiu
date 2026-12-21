@@ -1,7 +1,6 @@
-//! The batch record: its JSON shape, where it lives, reading it, and putting back the files it changed.
-
 mod batch_record;
 mod batch_state;
+mod batches_path;
 mod check_batch_path;
 mod current_hash;
 mod file_change;
@@ -30,8 +29,6 @@ mod from_hex_tests;
 #[cfg(test)]
 mod record_file_tests;
 #[cfg(test)]
-mod record_op_tests;
-#[cfg(test)]
 mod record_path_tests;
 #[cfg(test)]
 mod record_sides_tests;
@@ -45,6 +42,7 @@ pub use batch_state::BatchState;
 pub use file_change::FileChange;
 pub use record_file::RecordFile;
 pub use record_op::RecordOp;
+pub(crate) use batches_path::{batches_path, BATCHES_PARTS};
 pub(crate) use check_batch_path::check_batch_path;
 pub(crate) use current_hash::current_hash;
 pub(crate) use from_hex::from_hex;

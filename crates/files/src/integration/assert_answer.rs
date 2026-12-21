@@ -1,4 +1,4 @@
-use super::answer_tests::Answer;
+use super::answer::Answer;
 use crate::{FilesError, TargetOp};
 use std::path::Path;
 

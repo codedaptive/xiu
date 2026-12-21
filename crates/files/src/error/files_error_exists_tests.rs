@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! FilesError::exists builds Exists from a &str, a &Path or a PathBuf.
 
 use super::FilesError;

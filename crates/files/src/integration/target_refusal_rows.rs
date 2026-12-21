@@ -1,4 +1,4 @@
-use super::{answer_tests::Answer, row_tests::Row};
+use super::{answer::Answer, row::Row};
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::symlink;

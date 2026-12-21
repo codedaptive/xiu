@@ -1,7 +1,7 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::hash::link_hash;
 use crate::{apply_batch_within, recover_within, undo_batch_within, BatchItem, Recovered, RecoveryAction};
 use std::fs;
@@ -33,6 +33,9 @@ fn link_batch_within_cases() {
             assert_link(&dest, &target);
         }
         if name == "move repeat" {
+            let changes = crate::done_changes_within(root, None, &outcome.batch_id).unwrap().unwrap();
+            assert_eq!(changes.len(), 2);
+            assert_eq!(changes[1].path, Path::new("dest"));
             assert!(apply_batch_within(root, None, b"link batch", &items).unwrap().already_done);
             assert!(fs::symlink_metadata(&source).is_err());
             assert_link(&dest, &target);

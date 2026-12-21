@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! record_sides: one side per write, create and delete, two per move; bad hex, a move with no destination,
 //! a `..` path, an absolute destination, and a write or delete naming a destination refused.
 
