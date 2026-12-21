@@ -38,6 +38,8 @@ mod symbol_with;
 mod symbols_in;
 mod symbols_in_with;
 #[cfg(feature = "test-support")]
+mod retry_in_use;
+#[cfg(feature = "test-support")]
 mod teardown_report;
 #[cfg(feature = "test-support")]
 mod teardown_state_dir;
@@ -102,6 +104,8 @@ mod spawn_error_tests;
 mod symbol_with_tests;
 #[cfg(test)]
 mod symbols_in_with_tests;
+#[cfg(all(test, feature = "test-support"))]
+mod retry_in_use_tests;
 #[cfg(all(test, feature = "test-support"))]
 mod teardown_with_tests;
 #[cfg(test)]

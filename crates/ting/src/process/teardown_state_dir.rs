@@ -1,3 +1,4 @@
+use super::retry_in_use::retry_in_use;
 use super::teardown_with::teardown_with;
 use crate::process::LiveHost;
 use crate::process::locate_ccting;
@@ -17,6 +18,19 @@ pub fn teardown_state_dir(folder: &Path) -> TeardownReport {
                 .output()
                 .map_err(|e| format!("could not run ccting daemon --stop: {e}"))
         },
-        || std::fs::remove_dir_all(folder).map_err(|e| format!("remove_dir_all failed: {e}")),
+        || {
+            retry_in_use(|| std::fs::remove_dir_all(folder), in_use, std::thread::sleep)
+                .map_err(|e| format!("remove_dir_all failed: {e}"))
+        },
     )
+}
+
+#[cfg(windows)]
+fn in_use(error: &std::io::Error) -> bool {
+    matches!(error.raw_os_error(), Some(32 | 5))
+}
+
+#[cfg(not(windows))]
+fn in_use(_: &std::io::Error) -> bool {
+    false
 }
