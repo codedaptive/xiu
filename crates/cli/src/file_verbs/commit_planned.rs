@@ -16,7 +16,7 @@ pub fn commit_planned(
         let file = file_change_from_entry(plan.entry, plan.old_chars);
         return Answer { parse_checked, ..file_answer(verb, Outcome::Planned, vec![file], plan.note) };
     }
-    match edits::apply_within(repo, walls, Path::new(&plan.entry.path), &plan, ting) {
+    match edits::apply_within_on(&files::RealDisk, repo, walls, Path::new(&plan.entry.path), &plan, ting) {
         Ok(applied) => {
             let path = plan.entry.path.clone();
             let file = file_change_from_entry(plan.entry, plan.old_chars);
