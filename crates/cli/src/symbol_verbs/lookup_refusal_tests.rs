@@ -15,7 +15,7 @@ fn lookup_outcome_and_candidate_order() {
         (Ok(Lookup::<()>::NotFound { message: "gone".into() }), Outcome::Refused, Some(RefusalKind::SymbolNotFound), "gone", vec![]),
         (Ok(Lookup::Ambiguous(vec![place(8), place(2)])), Outcome::Refused, Some(RefusalKind::SymbolAmbiguous), "f names 2", vec![8, 2]),
         (Ok(Lookup::NotCaughtUp { message: "busy".into(), completeness }), Outcome::Unavailable, None, "busy", vec![]),
-        (Err(TingError::OutsideRepo { index: "away".into() }), Outcome::Refused, Some(RefusalKind::OutsideRepo), "away", vec![]),
+        (Err(TingError::OutsideRepo { index: "away".into() }), Outcome::Refused, Some(RefusalKind::OtherFolderIndex), "away", vec![]),
         (Err(TingError::NotAvailable), Outcome::Unavailable, None, "", vec![]),
     ] {
         let answer = lookup_refusal(Verb::Rename, "f", lookup).unwrap_err();

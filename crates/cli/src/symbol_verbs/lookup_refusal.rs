@@ -12,7 +12,7 @@ pub fn lookup_refusal<T>(verb: Verb, asked: &str, lookup: Result<Lookup<T>, Ting
             format!("{asked} names {} symbols, so nothing was changed.", places.len()),
             places,
         ),
-        Err(error @ TingError::OutsideRepo { .. }) => (Outcome::Refused, Some(RefusalKind::OutsideRepo), error.to_string(), vec![]),
+        Err(error @ TingError::OutsideRepo { .. }) => (Outcome::Refused, Some(RefusalKind::OtherFolderIndex), error.to_string(), vec![]),
         Err(error) => (Outcome::Unavailable, None, error.to_string(), vec![]),
     };
     let mut answer = file_answer(verb, outcome, vec![], Some(reason));

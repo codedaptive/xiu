@@ -13,7 +13,7 @@ fn a1_refusals() {
             Outcome::Refused, Some(RefusalKind::SymbolNotFound), "gone"),
         (Ok(SymbolAnswer::Stale { hash: "h1".into() }), Outcome::Stale, None, "hash h1"),
         (Err(TingError::OutsideRepo { index: "elsewhere".into() }),
-            Outcome::Refused, Some(RefusalKind::OutsideRepo), "resolve Get"),
+            Outcome::Refused, Some(RefusalKind::OtherFolderIndex), "resolve Get"),
         (Err(TingError::NotAvailable), Outcome::Unavailable, None, "resolve Get"),
     ] {
         ting.symbols.insert("Get".into(), result);

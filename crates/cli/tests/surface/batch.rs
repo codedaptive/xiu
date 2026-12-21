@@ -18,6 +18,34 @@ fn answer(output: &Output, code: i32, outcome: &str, row: &str) -> String {
 
 #[cfg(unix)]
 #[test]
+fn batch_edit_file_refusal_files_cause_kind() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let s = Scratch::new();
+    let root = s.repo.parent().unwrap();
+    let bin = root.join("empty-path");
+    let record = root.join("moot-calls");
+    let script = bin.join("mootx01");
+    fs::write(&script, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$MOOT_RECORD\"\n").unwrap();
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    fs::write(s.repo.join("a.txt"), "old\n").unwrap();
+    let items = json!([{"op":"edit_file", "path":"a.txt", "old_string":"absent", "new_string":"new"}]).to_string();
+    let output = s.command().env("PATH", &bin).env("CCXIU_MOOT", "1").env("MOOT_RECORD", &record)
+        .env_remove("XIU_TEST_STOP_AFTER").arg("--json").arg("--repo").arg(&s.repo)
+        .args(["batch", "--items", &items]).output().unwrap();
+    let text = answer(&output, 1, "refused", "batch edit-file refusal");
+    let result: Value = serde_json::from_str(&text).unwrap();
+    assert!(result["reason"].as_str().unwrap().starts_with("item 0: "));
+    assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
+    let calls = fs::read_to_string(record).unwrap();
+    let args: Vec<_> = calls.lines().collect();
+    assert_eq!(&args[..4], ["query", "file_memory", "--json", "--content"]);
+    let content: Value = serde_json::from_str(args[4]).unwrap();
+    assert_eq!(content["kind"], "old_text_not_found");
+}
+
+#[cfg(unix)]
+#[test]
 fn batch_edit_symbol_with_edit_file() {
     use super::edit::{found, AFTER, BEFORE, NEW, OLD};
     let s = Scratch::new();

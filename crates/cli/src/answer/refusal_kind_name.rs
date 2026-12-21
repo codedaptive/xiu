@@ -16,7 +16,6 @@ impl RefusalKind {
             Self::ParseError => "parse_error",
             Self::OtherFolderIndex => "other_folder_index",
             Self::TingUnavailable => "ting_unavailable",
-            Self::OutsideRepo => "outside_repo",
             Self::PathExists => "path_exists",
             Self::PathMissing => "path_missing",
             Self::PathRefused => "path_refused",

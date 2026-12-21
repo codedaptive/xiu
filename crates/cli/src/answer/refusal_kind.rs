@@ -13,7 +13,6 @@ pub enum RefusalKind {
     ParseError,
     OtherFolderIndex,
     TingUnavailable,
-    OutsideRepo,
     PathExists,
     PathMissing,
     PathRefused,
