@@ -1,31 +1,93 @@
 // codechi:test zut
 use crate::TingClient;
-use std::path::Path;
-use ting::{ChangedAnswer, FakeTing, ParseCheckAnswer, Part, TingError};
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use ting::{
+    ChangedAnswer, ImportsAnswer, InlineCheckLookup, Lookup, ModulePathAnswer, OrphanedByAnswer, ParseCheckAnswer,
+    Part, ReachableAnswer, ReferencesAnswer, SymbolAnswer, SymbolsInAnswer, TingError,
+};
+
+#[derive(Default)]
+struct RecordingTing {
+    parts: RefCell<Vec<Part>>,
+    symbols: RefCell<Vec<(PathBuf, String)>>,
+    parse_checks: RefCell<Vec<(PathBuf, String, Vec<u8>)>>,
+    changed: RefCell<Vec<(PathBuf, Vec<String>)>>,
+}
+
+impl ting::Ting for RecordingTing {
+    fn answers(&self, part: Part) -> bool {
+        self.parts.borrow_mut().push(part);
+        part == Part::C
+    }
+
+    fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError> {
+        self.symbols.borrow_mut().push((repo.to_path_buf(), id_or_name.to_string()));
+        Ok(SymbolAnswer::NotFound { message: "canned symbol".into() })
+    }
+
+    fn symbols_in(&self, _: &Path, _: &str) -> Result<SymbolsInAnswer, TingError> {
+        unimplemented!()
+    }
+
+    fn parse_check(&self, repo: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+        self.parse_checks.borrow_mut().push((repo.to_path_buf(), path.to_string(), content.to_vec()));
+        Ok(ParseCheckAnswer::Unsupported { reason: "canned parse".into() })
+    }
+
+    fn changed(&self, repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError> {
+        self.changed.borrow_mut().push((repo.to_path_buf(), paths.iter().map(|p| p.to_string()).collect()));
+        Ok(ChangedAnswer { accepted: vec!["canned.rs".into()], refused: vec![] })
+    }
+
+    fn references(&self, _: &Path, _: &str) -> Result<Lookup<ReferencesAnswer>, TingError> {
+        unimplemented!()
+    }
+
+    fn reachable(&self, _: &Path, _: &str) -> Result<Lookup<ReachableAnswer>, TingError> {
+        unimplemented!()
+    }
+
+    fn orphaned_by(&self, _: &Path, _: &[&str]) -> Result<Lookup<OrphanedByAnswer>, TingError> {
+        unimplemented!()
+    }
+
+    fn module_path(&self, _: &Path, _: &str, _: &str) -> Result<ModulePathAnswer, TingError> {
+        unimplemented!()
+    }
+
+    fn imports(&self, _: &Path, _: &str) -> Result<ImportsAnswer, TingError> {
+        unimplemented!()
+    }
+
+    fn inline_check(&self, _: &Path, _: &str) -> Result<InlineCheckLookup, TingError> {
+        unimplemented!()
+    }
+}
 
 #[test]
 fn forwards_each_method_to_ting() {
-    let repo = Path::new("/repo");
-    let failed = TingError::Failed { code: Some(1), stderr: "no index".into() };
-    let unsupported = ParseCheckAnswer::Unsupported { reason: "no parser".into() };
-    let ting = FakeTing {
-        symbols: [("known".into(), Err(failed.clone()))].into(),
-        parse_checks: [(b"bad".to_vec(), Ok(unsupported.clone()))].into(),
-        parse: Some(Ok(ParseCheckAnswer::Errors(vec![]))),
-        ..Default::default()
-    };
-    let down = FakeTing { unavailable: true, ..Default::default() };
+    let ting = RecordingTing::default();
 
-    assert!(TingClient::answers(&ting, Part::A));
-    assert!(!TingClient::answers(&down, Part::A));
+    assert!(TingClient::answers(&ting, Part::C));
+    assert!(!TingClient::answers(&ting, Part::B));
+    assert_eq!(*ting.parts.borrow(), vec![Part::C, Part::B]);
 
-    assert_eq!(TingClient::symbol(&ting, repo, "known"), Err(failed));
-    assert_eq!(TingClient::symbol(&ting, repo, "missing"), Err(TingError::NotAvailable));
+    let symbol = TingClient::symbol(&ting, Path::new("/repo-sym"), "pkg::name");
+    assert_eq!(symbol, Ok(SymbolAnswer::NotFound { message: "canned symbol".into() }));
+    assert_eq!(*ting.symbols.borrow(), vec![(PathBuf::from("/repo-sym"), "pkg::name".to_string())]);
 
-    assert_eq!(TingClient::parse_check(&ting, repo, "a.rs", b"bad"), Ok(unsupported));
-    assert_eq!(TingClient::parse_check(&ting, repo, "a.rs", b"good"), Ok(ParseCheckAnswer::Errors(vec![])));
+    let parse = TingClient::parse_check(&ting, Path::new("/repo-parse"), "src/b.rs", b"fn b() {}");
+    assert_eq!(parse, Ok(ParseCheckAnswer::Unsupported { reason: "canned parse".into() }));
+    assert_eq!(
+        *ting.parse_checks.borrow(),
+        vec![(PathBuf::from("/repo-parse"), "src/b.rs".to_string(), b"fn b() {}".to_vec())]
+    );
 
-    let answer = TingClient::changed(&ting, repo, &["a.rs", "b.rs"]);
-    assert_eq!(answer, Ok(ChangedAnswer { accepted: vec!["a.rs".into(), "b.rs".into()], refused: vec![] }));
-    assert_eq!(*ting.changed.borrow(), vec![vec!["a.rs".to_string(), "b.rs".to_string()]]);
+    let changed = TingClient::changed(&ting, Path::new("/repo-changed"), &["a.rs", "c.rs"]);
+    assert_eq!(changed, Ok(ChangedAnswer { accepted: vec!["canned.rs".into()], refused: vec![] }));
+    assert_eq!(
+        *ting.changed.borrow(),
+        vec![(PathBuf::from("/repo-changed"), vec!["a.rs".to_string(), "c.rs".to_string()])]
+    );
 }

@@ -12,11 +12,7 @@ pub fn plan_resolved_edit_symbol_on(
     ting: &dyn TingClient,
 ) -> Result<PlannedWrite, EditSymbolRefusal> {
     let file = Path::new(resolved.path());
+    files::resolve_path_on(disk, repo, walls, file, true).map_err(resolve_refusal)?;
     let current = files::read_within(disk, repo, walls, file).map_err(resolve_refusal)?;
-    if current.is_none()
-        && disk.symlink_metadata(&repo.join(file)).is_ok_and(|entry| entry.kind == files::EntryKind::Symlink)
-    {
-        return Err(resolve_refusal(files::FilesError::refused(file, "is a dangling symlink")));
-    }
     plan_found_symbol(repo, request, resolved.found(), current.as_ref().map(|c| c.bytes.as_slice()), ting)
 }

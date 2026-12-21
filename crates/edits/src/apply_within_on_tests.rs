@@ -19,7 +19,7 @@ fn row(name: &'static str) -> Row {
     }
 }
 
-fn check_result(disk: &MemoryDisk, target: &Path, other: &Path, expect: Expect, result: Result<Applied, FilesError>, name: &str) {
+fn check_result(disk: &MemoryDisk, target: &Path, relative: &Path, other: &Path, expect: Expect, result: Result<Applied, FilesError>, name: &str) {
     match (expect, result) {
         (Expect::Applied(bytes, note, told), Ok(applied)) => {
             assert_eq!(disk.read(target).unwrap(), bytes, "{name}");
@@ -27,7 +27,7 @@ fn check_result(disk: &MemoryDisk, target: &Path, other: &Path, expect: Expect, 
         }
         (Expect::Exists, Err(FilesError::Exists { .. })) => assert_eq!(disk.read(target).unwrap(), b"appeared", "{name}"),
         (Expect::Refused(reason, link), Err(FilesError::Refused { path, reason: actual })) => {
-            assert_eq!(path, target, "{name}");
+            assert_eq!(path, relative, "{name}");
             assert_eq!(actual, reason, "{name}");
             if link {
                 assert_eq!(disk.symlink_metadata(target).unwrap().kind, EntryKind::Symlink, "{name}");
@@ -77,12 +77,12 @@ fn applies_planned_write_on_disk() {
         if let Some(bytes) = appear { disk.write_new(&target, bytes).unwrap(); }
         let before = (disk.symlink_metadata(&target).ok(), disk.read(&target).ok());
         let other_before = (disk.symlink_metadata(other).ok(), disk.read(other).ok());
-        let result = apply_within_on(&disk, repo, walls, &target, &plan, &ting);
+        let result = apply_within_on(&disk, repo, walls, Path::new(path), &plan, &ting);
         if result.is_err() {
             assert_eq!((disk.symlink_metadata(&target).ok(), disk.read(&target).ok()), before, "{name}");
             assert_eq!((disk.symlink_metadata(other).ok(), disk.read(other).ok()), other_before, "{name}");
         }
-        check_result(&disk, &target, other, expect, result, name);
+        check_result(&disk, &target, Path::new(path), other, expect, result, name);
         assert_eq!(*ting.changed.borrow(), if calls { vec![vec!["a.txt".to_owned()]] } else { vec![] }, "{name}");
     }
 }
