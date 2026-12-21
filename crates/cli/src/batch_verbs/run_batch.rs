@@ -1,21 +1,19 @@
-use super::{check_item_paths, file_change_from_record, plan_batch_items, BatchItemRequest, PlannedBatch};
+use super::{check_item_paths, file_change_from_record, plan_batch_items, BatchItemRequest, PlannedBatch, WriteScope};
 use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use edits::{tell_ting, TingClient};
 use files::BatchOutcome;
 use serde_json::Value;
-use std::path::Path;
 
 pub fn run_batch(
     call: &VerbCall,
     requests: &[BatchItemRequest],
-    repo: &Path,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     kept: &[files::Kept],
     ting: &dyn TingClient,
 ) -> Answer {
     let canonical = call.args.get("items").map(Value::to_string).unwrap_or_default().into_bytes();
-    let (planned, outcome) = match write_batch(call.dry_run, repo, walls, kept, &canonical, requests, ting) {
+    let (planned, outcome) = match write_batch(call.dry_run, scope, kept, &canonical, requests, ting) {
         Ok(written) => written,
         Err(answer) => return *answer,
     };
@@ -33,7 +31,7 @@ pub fn run_batch(
         return answer;
     }
     let changed: Vec<&str> = planned.changed.iter().map(String::as_str).collect();
-    if let Some(note) = tell_ting(ting, repo, &changed) {
+    if let Some(note) = tell_ting(ting, scope.repo, &changed) {
         answer.reason = Some(match answer.reason.take() {
             Some(parse) => format!("{parse}; {note}"),
             None => note,
@@ -46,13 +44,13 @@ pub fn run_batch(
 
 fn write_batch(
     dry_run: bool,
-    repo: &Path,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     kept: &[files::Kept],
     canonical: &[u8],
     requests: &[BatchItemRequest],
     ting: &dyn TingClient,
 ) -> Result<(PlannedBatch, BatchOutcome), Box<Answer>> {
+    let WriteScope { repo, walls, .. } = scope;
     let files_stop = |error| Box::new(files_error_answer(Verb::Batch, error));
     let checked = check_item_paths(repo, walls, kept, requests, ting)?;
     let repeat = files::plan_batch_within(repo, walls, canonical, &[]).map_err(files_stop)?;
@@ -65,7 +63,7 @@ fn write_batch(
     let written = if dry_run {
         files::plan_batch_within(repo, walls, canonical, &planned.items)
     } else {
-        files::apply_batch_within(repo, walls, canonical, &planned.items)
+        files::apply_batch_with_stop(repo, walls, canonical, &planned.items, scope.stop)
     };
     Ok((planned, written.map_err(files_stop)?))
 }

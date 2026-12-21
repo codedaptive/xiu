@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::run_main;
+use super::{run_main, Host};
 use serde_json::Value;
 use std::cell::Cell;
 use std::path::Path;
@@ -12,9 +12,8 @@ fn serve_reads_the_clock_for_each_stats_call() {
 "#[..];
     let now = Cell::new(1_768_003_200);
     let mut stdout = Vec::new();
-    let code = run_main(&words, &|_| None, Path::new("."), &mut input, &mut stdout, &mut Vec::new(), &|| {
-        now.replace(1_768_867_200)
-    });
+    let host = Host { env: &|_| None, now_secs: &|| now.replace(1_768_867_200), stop: None };
+    let code = run_main(&words, &host, Path::new("."), &mut input, &mut stdout, &mut Vec::new());
     assert_eq!(code, 0);
     let mut replies = std::str::from_utf8(&stdout).unwrap().lines();
     for (id, since) in [(1, "2026-01-03T00:00:00Z"), (2, "2026-01-13T00:00:00Z")] {

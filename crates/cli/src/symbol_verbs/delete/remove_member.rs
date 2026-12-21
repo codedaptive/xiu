@@ -1,6 +1,7 @@
 use super::{shift_members, TingReachAnswers};
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
+use crate::batch_verbs::WriteScope;
 use crate::symbol_verbs::{lines_refusal, source_language, symbol_canonical, write_symbol_batch};
 use edits::{LinesChanged, TingClient};
 use std::collections::HashMap;
@@ -12,7 +13,7 @@ pub(super) fn remove_member(
     id: &str,
     call: &VerbCall,
     planned: Option<&mut HashMap<String, Vec<u8>>>,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     ting: &dyn TingClient,
 ) -> Result<Answer, Box<Answer>> {
     let verb = Verb::Delete;
@@ -47,7 +48,7 @@ pub(super) fn remove_member(
     let virtual_change = planned.as_ref().map(|_| (files::hash_bytes(bytes), removed.content.clone()));
     let write = (path.clone(), Some(disk_hash), chars, removed.content, changed, files::detect_eol(&text));
     let canonical = symbol_canonical(verb, &member.id, &call.args);
-    let mut answer = write_symbol_batch(verb, &canonical, vec![write], planned.is_some(), answers.repo, walls, ting)?;
+    let mut answer = write_symbol_batch(verb, &canonical, vec![write], planned.is_some(), scope, ting)?;
     if let Some((files, (old_hash, content))) = planned.zip(virtual_change) {
         if let Some(file) = answer.files.first_mut() {
             file.old_hash = Some(old_hash);

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{answer_call, render_answer, run_stats, settle_savings};
+use super::{answer_call, render_answer, run_stats, settle_savings, Host};
 use crate::answer::answer_json;
 use crate::args::{read_command_line, read_verb_args, resolve_settings, CommandLine, Settings, UsageError, Verb, VerbCall};
 use crate::exit::exit_code_for;
@@ -16,12 +16,11 @@ use crate::savings::read_savings_stats;
 
 pub fn run_main(
     words: &[String],
-    env: &dyn Fn(&str) -> Option<String>,
+    host: &Host<'_>,
     cwd: &Path,
     stdin: &mut dyn BufRead,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
-    now_secs: &dyn Fn() -> u64,
 ) -> i32 {
     let line = match read_command_line(words) {
         Ok(line) => line,
@@ -35,7 +34,7 @@ pub fn run_main(
     } else if flags.version {
         version_line() + "\n"
     } else {
-        return run_command(&line, env, cwd, stdin, stdout, stderr, now_secs);
+        return run_command(&line, host, cwd, stdin, stdout, stderr);
     };
     let _ = stdout.write_all(text.as_bytes());
     0
@@ -43,13 +42,13 @@ pub fn run_main(
 
 fn run_command(
     line: &CommandLine,
-    env: &dyn Fn(&str) -> Option<String>,
+    host: &Host<'_>,
     cwd: &Path,
     stdin: &mut dyn BufRead,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
-    now_secs: &dyn Fn() -> u64,
 ) -> i32 {
+    let Host { env, now_secs, .. } = *host;
     let Some(word) = line.verb.as_deref() else {
         return usage(stderr, "no command given");
     };
@@ -72,14 +71,14 @@ fn run_command(
         if line.rest != ["--mcp"] {
             return usage(stderr, "`serve` takes `--mcp` and nothing else");
         }
-        return serve(&settings, env, stdin, stdout, stderr, now_secs);
+        return serve(&settings, host, stdin, stdout, stderr);
     }
     let Some(verb) = Verb::from_cli_name(word) else {
         return usage(stderr, &format!("unknown command `{word}`"));
     };
     let now_secs = now_secs();
     let mut answer = match read_verb_args(verb, &line.rest)
-        .and_then(|call| answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing))
+        .and_then(|call| answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing, host.stop))
     {
         Ok(answer) => answer,
         Err(error) => return usage(stderr, &error.message),
@@ -95,12 +94,12 @@ fn run_command(
 
 fn serve(
     settings: &Settings,
-    env: &dyn Fn(&str) -> Option<String>,
+    host: &Host<'_>,
     stdin: &mut dyn BufRead,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
-    now_secs: &dyn Fn() -> u64,
 ) -> i32 {
+    let Host { env, now_secs, .. } = *host;
     let mut warn = warner(settings.quiet, stderr);
     let pending = RefCell::new(None);
     let mut run = |call: VerbCall| -> Result<Value, UsageError> {
@@ -109,7 +108,7 @@ fn serve(
             let since = call.args.get("since").and_then(Value::as_str);
             return read_savings_stats(env, now_secs, since).map_err(|message| UsageError { message });
         }
-        let mut answer = answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing)?;
+        let mut answer = answer_call(&call, &settings.repo, settings.walls.as_deref(), &LiveTing, &LiveTing, &LiveTing, host.stop)?;
         settle_savings(&mut answer, true, &settings.repo, env, now_secs, &mut warn);
         pending.replace(Some((answer.clone(), exit_code_for(answer.outcome).number(), now_secs)));
         Ok(answer_json(&answer))
