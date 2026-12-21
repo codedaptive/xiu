@@ -1,4 +1,4 @@
-use super::{finished_record, BatchItem, BatchOutcome};
+use super::{done_record_checked, BatchItem, BatchOutcome};
 use crate::disk::Disk;
 use crate::read::{read_current_side, CurrentSide};
 use crate::record::{check_batch_path, to_hex};
@@ -25,7 +25,7 @@ pub(crate) fn prepare_batch(
     }
     changes.iter().try_for_each(|change| resolve_change(disk, root, fence.walls, change))?;
     let batch_id = hash_bytes(canonical);
-    if let Some(record) = finished_record(disk, root, fence, &batch_id)? {
+    if let Some(record) = done_record_checked(disk, root, fence, &batch_id, |_| Ok(()))? {
         return Ok((record, BatchOutcome { batch_id, files: changes, already_done: true }));
     }
     refuse_named_twice(&changes)?;

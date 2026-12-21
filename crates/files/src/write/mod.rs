@@ -27,6 +27,9 @@ pub(crate) mod outside_root;
 #[cfg(test)]
 mod outside_root_tests;
 pub(crate) mod prepare_target;
+mod refuse_target;
+#[cfg(test)]
+mod refuse_target_tests;
 pub(crate) mod rekey_error;
 #[cfg(test)]
 mod rekey_error_tests;

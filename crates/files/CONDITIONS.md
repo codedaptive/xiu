@@ -2,7 +2,7 @@
 
 Each line names a condition a function of the files crate must meet and the test that checks it. Most sections are
 public functions; the crate-internal ones are listed too where their tests carry conditions (FilesError::refuse_folder,
-the matching_done_record rows under finished_batch_within, and the Disk section).
+the matching_done_record rows under finished_batch_within, refuse_target, and the Disk section).
 
 ## apply_batch_with_stop
 
@@ -940,6 +940,18 @@ the matching_done_record rows under finished_batch_within, and the Disk section)
 - Preserve the disk failure’s cause: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: disk)
 - Keep the refusal reason when reporting the caller’s path: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: refused)
 
+## refuse_target (crate-internal)
+
+- Create onto a file gives Exists with folder false: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: create_onto_file)
+- Create onto a folder gives Exists with folder true: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: create_onto_folder)
+- Create with nothing there passes: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: create_nothing)
+- Delete with nothing there gives Missing: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: delete_missing)
+- Delete of a file passes: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: delete_file)
+- Delete of a folder gives Refused with reason `is a folder`: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: delete_folder)
+- Write onto a folder gives Refused with reason `is a folder`: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: write_folder)
+- Write onto a file passes: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: write_file)
+- Write with nothing there passes: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: write_nothing)
+
 ## Disk (crate-internal, MemoryDisk and RealDisk)
 
 - A hard link shares its entry: a mode set through one name is seen through the other: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: hard_link_shares)
@@ -973,17 +985,35 @@ the matching_done_record rows under finished_batch_within, and the Disk section)
 - Searching a file gives NotADirectory: `src/disk/memory_disk_search_tests.rs::search_rows` (row: file)
 - Searching a symlink directly gives NotADirectory: `src/disk/memory_disk_search_tests.rs::search_rows` (row: symlink)
 - Searching a missing folder gives NotFound: `src/disk/memory_disk_search_tests.rs::search_rows` (row: absent)
+- A folder holding a child has children: `src/disk/memory_disk_has_children_tests.rs::has_children_rows` (row: with_child)
+- An empty folder has no children: `src/disk/memory_disk_has_children_tests.rs::has_children_rows` (row: empty)
+- A symlink has no children of its own: `src/disk/memory_disk_has_children_tests.rs::has_children_rows` (row: symlink)
+- A child of /ab is not a child of /a: `src/disk/memory_disk_has_children_tests.rs::has_children_rows` (row: prefix_sibling)
+- A file under an ordinary folder keeps its path: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: plain)
+- A missing leaf still has a location: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: absent_leaf)
+- A final symlink keeps its own location: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: link_leaf_not_followed)
+- A parent symlink resolves to its target folder: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: parent_link_followed)
+- The root is its own location: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: root)
+- A trailing .. selects the parent folder: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: trailing_parent)
+- A missing parent gives NotFound: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: missing_parent)
+- A file as parent gives NotADirectory: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: parent_is_file)
+- A parent link to a file gives NotADirectory: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: parent_link_to_file)
+- A parent without owner execute permission gives PermissionDenied: `src/disk/memory_disk_location_in_tests.rs::location_in_rows` (row: locked_parent)
+- Inserting at a vacant location succeeds and stores the new node: `src/disk/memory_disk_put_tests.rs::put_rows` (row: vacant)
+- Inserting at an occupied location gives AlreadyExists: `src/disk/memory_disk_put_tests.rs::put_rows` (row: occupied)
+- The occupied location keeps its original node: `src/disk/memory_disk_put_tests.rs::put_rows` (row: occupied)
 
 ## Totals
 
-Conditions: 841
+Conditions: 867
 
-Tests: 133 (before this order: 130)
+Tests: 137 (before this order: 133)
 
-Tests added (3):
+Tests added (4):
 
-- `src/disk/memory_disk_rename_check_tests.rs::rename_check_rows`
-- `src/disk/memory_disk_resolve_tests.rs::walk_rows`
-- `src/disk/memory_disk_search_tests.rs::search_rows`
+- `src/disk/memory_disk_has_children_tests.rs::has_children_rows`
+- `src/disk/memory_disk_location_in_tests.rs::location_in_rows`
+- `src/disk/memory_disk_put_tests.rs::put_rows`
+- `src/write/refuse_target_tests.rs::refuse_target_rows`
 
 Table rows added (0)

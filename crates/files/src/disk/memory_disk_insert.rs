@@ -1,18 +1,12 @@
 use super::memory_disk_node::MemoryDiskNode as Node;
-use std::collections::btree_map::Entry;
-use std::io::{self, ErrorKind};
-use std::path::Path;
+use super::memory_disk_put::put;
 use super::MemoryDisk;
+use std::io;
+use std::path::Path;
 
 impl MemoryDisk {
     pub(super) fn insert(&self, path: &Path, node: Node) -> io::Result<()> {
         let location = self.location(path)?;
-        match self.nodes.borrow_mut().entry(location) {
-            Entry::Occupied(_) => Err(ErrorKind::AlreadyExists.into()),
-            Entry::Vacant(slot) => {
-                slot.insert(node);
-                Ok(())
-            }
-        }
+        put(&mut self.nodes.borrow_mut(), location, node)
     }
 }

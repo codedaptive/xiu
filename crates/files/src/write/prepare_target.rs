@@ -1,4 +1,5 @@
 use super::found_at::found_at;
+use super::refuse_target::refuse_target;
 use super::resolve_checked::resolve_checked;
 use super::target_op::TargetOp;
 use crate::disk::Disk;
@@ -15,11 +16,7 @@ pub(crate) fn prepare_target(
 ) -> Result<(PathBuf, Vec<PathBuf>), FilesError> {
     let (target, missing) = resolve_checked(disk, root, walls, path, op)?;
     let found = found_at(disk, &target).map_err(|source| disk_error(path, source))?;
-    match (op, found) {
-        (TargetOp::Create, Some(folder)) => Err(FilesError::Exists { path: path.to_path_buf(), folder }),
-        (TargetOp::Delete, None) => Err(FilesError::Missing { path: path.to_path_buf() }),
-        _ => FilesError::refuse_folder(path, found),
-    }?;
+    refuse_target(path, op, found)?;
     Ok((target, missing))
 }
 

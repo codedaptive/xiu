@@ -15,14 +15,24 @@ mod memory_disk;
 mod memory_disk_file_body;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_has_children;
+#[cfg(test)]
+mod memory_disk_has_children_tests;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_insert;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_location;
 #[cfg(any(test, feature = "test-support"))]
+mod memory_disk_location_in;
+#[cfg(test)]
+mod memory_disk_location_in_tests;
+#[cfg(any(test, feature = "test-support"))]
 mod memory_disk_node;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_node_at;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_put;
+#[cfg(test)]
+mod memory_disk_put_tests;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_rename_check;
 #[cfg(test)]
