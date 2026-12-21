@@ -1,11 +1,8 @@
+use crate::join_notes::join_notes;
 use crate::TingClient;
 use std::path::Path;
 use ting::Part;
 
-/// Tells Ting that `paths` (relative to `repo`) changed, after their writes, in one A4 call. `None`: Ting took every
-/// change, or `paths` is empty (then Ting is not asked at all). `Some(note)`: it was not told, and the note says why,
-/// naming each refused path. An A4 failure never undoes or fails a write; it is only this note: this function words
-/// it, and the caller keeps the writes whatever it says.
 pub fn tell_ting(ting: &dyn TingClient, repo: &Path, paths: &[&str]) -> Option<String> {
     if paths.is_empty() {
         return None;
@@ -15,15 +12,10 @@ pub fn tell_ting(ting: &dyn TingClient, repo: &Path, paths: &[&str]) -> Option<S
     }
     match ting.changed(repo, paths) {
         Err(error) => Some(not_told(&error.to_string())),
-        Ok(answer) if answer.refused.is_empty() => None,
-        Ok(answer) => {
-            let refused: Vec<String> = answer
-                .refused
-                .iter()
-                .map(|refused| format!("Ting refused {}: {}", refused.path, refused.reason))
-                .collect();
-            Some(not_told(&refused.join("; ")))
-        }
+        Ok(answer) => join_notes(
+            answer.refused.iter().map(|refused| format!("Ting refused {}: {}", refused.path, refused.reason)),
+        )
+        .map(|why| not_told(&why)),
     }
 }
 

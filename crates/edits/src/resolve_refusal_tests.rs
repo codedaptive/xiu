@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use crate::resolve_refusal::resolve_refusal;
 use crate::{EditSymbolRefusal, Outcome};
 use files::FilesError;

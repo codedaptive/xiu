@@ -1,10 +1,6 @@
 use crate::{line_span, PlanRefusal, StringEditPlan};
 
-/// Plans an `edit-file` change in memory: replaces the exact, non-overlapping occurrences of `old_string` in `text`
-/// with `new_string`. Refused when `old_string` is empty, not found, or found more than once without
-/// `replace_all`. The changed lines run from the first replacement to the last, in the new text. `text` comes in
-/// one line-ending form; matching across endings is the caller's job.
-pub fn plan_string_edit(
+pub(crate) fn plan_string_edit(
     text: &str,
     old_string: &str,
     new_string: &str,
@@ -21,7 +17,6 @@ pub fn plan_string_edit(
         return Err(PlanRefusal::Ambiguous { count: hits.len() });
     }
     let new_text = text.replace(old_string, new_string);
-    // Everything after the last hit is unchanged, so the last replacement ends that far before the new end.
     let end = new_text.len() - (text.len() - last - old_string.len());
     Ok(StringEditPlan { lines_changed: line_span(&new_text, first, end), new_text })
 }

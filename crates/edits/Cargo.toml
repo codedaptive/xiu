@@ -11,3 +11,4 @@ ting = { path = "../ting" }
 
 [dev-dependencies]
 serde_json.workspace = true
+ting = { path = "../ting", features = ["test-support"] }

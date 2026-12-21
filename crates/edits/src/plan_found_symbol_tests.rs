@@ -1,10 +1,9 @@
-// codechi:test rit
-use crate::fake_ting::FakeTing;
+// codechi:test zut
 use crate::plan_found_symbol::plan_found_symbol;
 use crate::{EditSymbolRefusal, EditSymbolRequest, FileEntry, LinesChanged, Outcome, PlannedWrite};
 use files::Eol;
 use std::path::Path;
-use ting::{FoundSymbol, ParseCheckAnswer, SymbolPlace, SyntaxError};
+use ting::{FakeTing, FoundSymbol, ParseCheckAnswer, SymbolPlace, SyntaxError};
 
 const LF_ONE: &[u8] = b"fn a() {\n    1\n}\n";
 const LF_TWO: &[u8] = b"fn a() {\n    2\n}\n";
@@ -70,34 +69,34 @@ fn plan_found_symbol_guards_then_replaces_the_span() {
     let mismatch = "the symbol's span from Ting does not start on the line Ting gave, or its byte offsets do not fall on \
                     the file's character boundaries; the file may have changed since Ting read it.";
     let rows: Vec<Row> = vec![
-        ("lf file", FakeTing::parses(), lf.clone(), Some(LF_ONE), request(OLD, None),
+        ("lf file", FakeTing::default(), lf.clone(), Some(LF_ONE), request(OLD, None),
          planned(LF_TWO, (LF_ONE_HASH, LF_TWO_HASH), 17, Eol::Lf, None)),
-        ("lf source on a crlf file", FakeTing::parses(), found(CRLF_ONE_HASH, 1, 18), Some(CRLF_ONE), request(OLD, None),
+        ("lf source on a crlf file", FakeTing::default(), found(CRLF_ONE_HASH, 1, 18), Some(CRLF_ONE), request(OLD, None),
          planned(CRLF_TWO, (CRLF_ONE_HASH, CRLF_TWO_HASH), 20, Eol::Crlf, None)),
-        ("base_hash differs", FakeTing::parses(), lf.clone(), Some(LF_ONE), request(OLD, Some("0000")),
+        ("base_hash differs", FakeTing::default(), lf.clone(), Some(LF_ONE), request(OLD, Some("0000")),
          refusal(Outcome::Stale, &format!("The file's hash is {LF_ONE_HASH}, not the base_hash 0000 that was given."))),
-        ("base_hash on a missing file", FakeTing::parses(), lf.clone(), None, request(OLD, Some("0000")),
+        ("base_hash on a missing file", FakeTing::default(), lf.clone(), None, request(OLD, Some("0000")),
          refusal(Outcome::Stale, "The file does not exist, so it no longer has the base_hash 0000 that was given.")),
-        ("ting hash differs", FakeTing::parses(), found("0000", 1, 16), Some(LF_ONE), request(OLD, None),
+        ("ting hash differs", FakeTing::default(), found("0000", 1, 16), Some(LF_ONE), request(OLD, None),
          refusal(Outcome::Stale, &format!("Code Chi Ting read src/a.rs at hash 0000, but its hash on disk is {LF_ONE_HASH}."))),
         // Both hashes wrong: the caller's base_hash is checked first, so its reason is the one given.
-        ("base_hash and ting hash differ", FakeTing::parses(), found("0000", 1, 16), Some(LF_ONE),
+        ("base_hash and ting hash differ", FakeTing::default(), found("0000", 1, 16), Some(LF_ONE),
          request(OLD, Some("0000")),
          refusal(Outcome::Stale, &format!("The file's hash is {LF_ONE_HASH}, not the base_hash 0000 that was given."))),
-        ("missing file", FakeTing::parses(), lf.clone(), None, request(OLD, None),
+        ("missing file", FakeTing::default(), lf.clone(), None, request(OLD, None),
          refusal(Outcome::Stale, &format!("Code Chi Ting read src/a.rs at hash {LF_ONE_HASH}, but it no longer exists on disk."))),
-        ("not utf-8", FakeTing::parses(), found(NOT_UTF8_HASH, 1, 2), Some(b"\xff\xfe\n"), request(OLD, None),
+        ("not utf-8", FakeTing::default(), found(NOT_UTF8_HASH, 1, 2), Some(b"\xff\xfe\n"), request(OLD, None),
          refusal(Outcome::Refused, "src/a.rs is not UTF-8 text, so edit cannot match the symbol's text in it.")),
-        ("old_source differs", FakeTing::parses(), lf.clone(), Some(LF_ONE), request("fn a() {\n    9\n}", None),
+        ("old_source differs", FakeTing::default(), lf.clone(), Some(LF_ONE), request("fn a() {\n    9\n}", None),
          refusal(Outcome::Refused, "old_source does not match the symbol's text in the file.")),
-        ("wrong start_line", FakeTing::parses(), found(LF_ONE_HASH, 2, 16), Some(LF_ONE), request(OLD, None),
+        ("wrong start_line", FakeTing::default(), found(LF_ONE_HASH, 2, 16), Some(LF_ONE), request(OLD, None),
          refusal(Outcome::Stale, mismatch)),
-        ("span past the end", FakeTing::parses(), found(LF_ONE_HASH, 1, 99), Some(LF_ONE), request(OLD, None),
+        ("span past the end", FakeTing::default(), found(LF_ONE_HASH, 1, 99), Some(LF_ONE), request(OLD, None),
          refusal(Outcome::Stale, outside)),
-        ("would not parse", FakeTing::checking(true, Ok(ParseCheckAnswer::Errors(vec![syntax]))), lf.clone(),
+        ("would not parse", FakeTing { parse: Some(Ok(ParseCheckAnswer::Errors(vec![syntax]))), ..Default::default() }, lf.clone(),
          Some(LF_ONE), request(OLD, None),
          refusal(Outcome::Refused, "src/a.rs would not parse: line 2, column 4 (column counted from 0 in UTF-16 units): unexpected 2")),
-        ("parse check not run", FakeTing::checking(false, Ok(ParseCheckAnswer::Parses)), lf, Some(LF_ONE),
+        ("parse check not run", FakeTing { unavailable: true, ..Default::default() }, lf, Some(LF_ONE),
          request(OLD, None),
          planned(LF_TWO, (LF_ONE_HASH, LF_TWO_HASH), 17, Eol::Lf,
                  Some("the parse check was not run: Code Chi Ting does not answer part A"))),

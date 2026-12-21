@@ -1,9 +1,8 @@
-// codechi:test rit
-use crate::fake_ting::FakeTing;
+// codechi:test zut
 use crate::resolve_symbol::resolve_symbol;
 use crate::{Candidate, EditSymbolRefusal, Outcome};
 use std::path::Path;
-use ting::{FoundSymbol, SymbolAnswer, SymbolPlace, TingError};
+use ting::{FakeTing, FoundSymbol, SymbolAnswer, SymbolPlace, TingError};
 
 fn place(start_line: u32) -> SymbolPlace {
     SymbolPlace {
@@ -59,7 +58,8 @@ fn resolve_symbol_maps_each_ting_answer() {
         ))),
     ];
     for (name, answer, want) in rows {
-        let got = match resolve_symbol(&FakeTing::parses().with_symbol(answer), Path::new("/repo"), "dup") {
+        let ting = FakeTing { symbols: [("dup".into(), answer)].into(), ..Default::default() };
+        let got = match resolve_symbol(&ting, Path::new("/repo"), "dup") {
             Ok(found) => Ok(found),
             Err(EditSymbolRefusal::Answer { outcome, reason, candidates }) => Err((outcome, reason, candidates)),
             Err(EditSymbolRefusal::Disk(error)) => panic!("{name}: disk error {error:?}"),

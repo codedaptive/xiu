@@ -1,9 +1,8 @@
-// codechi:test rit
-use crate::fake_ting::FakeTing;
+// codechi:test zut
 use crate::parse_gate::parse_gate;
 use crate::{FileRefusal, Outcome};
 use std::path::Path;
-use ting::{ParseCheckAnswer, SyntaxError, TingError};
+use ting::{FakeTing, ParseCheckAnswer, SyntaxError, TingError};
 
 fn error(line: u32, col: u32, message: &str) -> SyntaxError {
     SyntaxError { line, col, message: message.to_string() }
@@ -41,7 +40,7 @@ fn parse_gate_refuses_what_would_not_parse_and_notes_a_check_not_run() {
          refused("ccting answered from the index at /up, not this repository's; refused")),
     ];
     for (name, answers_a, check, want) in rows {
-        let ting = FakeTing::checking(answers_a, check);
+        let ting = FakeTing { unavailable: !answers_a, parse: answers_a.then_some(check), ..Default::default() };
         assert_eq!(parse_gate(&ting, Path::new("/repo"), "src/a.rs", b"fn a() {}\n"), want, "{name}");
     }
 }

@@ -1,8 +1,7 @@
-// codechi:test rit
-use crate::fake_ting::FakeTing;
+// codechi:test zut
 use crate::tell_ting::tell_ting;
 use std::path::Path;
-use ting::{ChangedAnswer, RefusedPath, TingError};
+use ting::{FakeTing, ChangedAnswer, RefusedPath, TingError};
 
 fn refused(paths: &[(&str, &str)]) -> Result<ChangedAnswer, TingError> {
     Ok(ChangedAnswer {
@@ -47,10 +46,8 @@ fn tell_ting_notes_every_way_ting_was_not_told() {
         ("empty list", &[], false, Ok(ChangedAnswer { accepted: Vec::new(), refused: Vec::new() }), None, Vec::new()),
     ];
     for (name, paths, answers_a, changed, want, calls) in rows {
-        let mut ting = FakeTing::parses();
-        ting.answers_a = answers_a;
-        ting.changed = changed;
+        let ting = FakeTing { unavailable: !answers_a, change: Some(changed), ..Default::default() };
         assert_eq!(tell_ting(&ting, Path::new("/repo"), paths).as_deref(), want, "{name}");
-        assert_eq!(*ting.calls.borrow(), calls, "{name}");
+        assert_eq!(*ting.changed.borrow(), calls, "{name}");
     }
 }
