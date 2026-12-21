@@ -1,5 +1,6 @@
 mod applied;
 mod apply_within;
+mod apply_within_on;
 mod base_hash;
 mod candidate;
 mod cause_for_outcome;
@@ -56,6 +57,7 @@ mod write_request;
 
 pub use applied::Applied;
 pub use apply_within::apply_within;
+pub use apply_within_on::apply_within_on;
 pub use base_hash::BaseHash;
 pub use candidate::Candidate;
 pub use char_count::char_count;
@@ -65,7 +67,7 @@ pub use edit_symbol_refusal::EditSymbolRefusal;
 pub use edit_symbol_request::EditSymbolRequest;
 pub use file_entry::FileEntry;
 pub use file_refusal::FileRefusal;
-pub use guard_decision::GuardDecision;
+pub(crate) use guard_decision::GuardDecision;
 pub use line_span::line_span;
 pub use lines_changed::LinesChanged;
 pub use live_ting::LiveTing;
@@ -89,6 +91,8 @@ pub use tell_ting::tell_ting;
 pub use ting_client::TingClient;
 pub use write_request::WriteRequest;
 
+#[cfg(test)]
+mod apply_within_on_tests;
 #[cfg(test)]
 mod base_hash_tests;
 #[cfg(test)]
@@ -159,3 +163,5 @@ mod symbol_refusal_display_tests;
 mod tell_ting_tests;
 #[cfg(test)]
 mod write_request_tests;
+#[cfg(test)]
+mod ting_client_for_ting_tests;

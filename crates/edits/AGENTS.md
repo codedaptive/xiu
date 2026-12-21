@@ -18,7 +18,8 @@ or a refusal (`FileRefusal` for `edit-file` and `write`, `EditSymbolRefusal` for
 (`check_base_hash` and `pass_guard`), asks the planner for its draft, runs `parse_gate` and builds the `FileEntry`
 and `PlannedWrite`. The files crate handles hashing and line endings.
 
-`apply_within` writes the plan atomically within the root and walls, then tells Ting and returns `Applied`.
+`apply_within_on` writes the plan atomically through a `files::Disk`, within the root and walls, then tells Ting
+and returns `Applied`. `apply_within` calls it with `files::RealDisk`.
 `join_notes` joins the plan's note and the notification note in that order with `; ` between them.
 The planners and `apply_within` use `TingClient`. `LiveTing` calls the ting crate.
 
@@ -44,12 +45,12 @@ One test file: `make zone-test-one DIR=crates/edits CARGO_TEST_ARGS="-- <name>_t
 Every test in `src/` is `zut`. Tests that need Ting use `ting::FakeTing` from the `ting` dev-dependency with
 `test-support` enabled. `plan_resolved_edit_symbol_on_tests` runs the planner on `files::MemoryDisk`.
 
-Files with logic have a sibling `<name>_tests.rs` except `apply_within`, `plan_resolved_edit_symbol`,
-`resolved_edit_new`, `resolved_edit_path`, `resolved_edit_found` and the two `TingClient` implementations
-(`live_ting_client` and `ting_client_for_ting`). The module list and files that only declare types or traits
-need no sibling test.
+Files with logic have a sibling `<name>_tests.rs` except `plan_resolved_edit_symbol`, `resolved_edit_new`,
+`resolved_edit_path`, `resolved_edit_found` and `live_ting_client`. The one-line wrapper `apply_within` needs
+no sibling test. `apply_within_on` has `apply_within_on_tests.rs`. The module list and files that only declare
+types or traits need no sibling test.
 
 `crates/edits/jin.toml` declares `edits-unit` and `edits-zone`. `edits-zone` selects the two targets in `tests/`.
-Only those tests are `rit`. They use real temporary folders and fake Ting answers. `tests/edit_symbol.rs` holds
-only `edit_symbol_crlf_round_trip`. `tests/file_change.rs` covers the `edit-file` round trip, writes, notification
-failures and refusals outside the walls or root.
+Only those tests are `rit`. They use real temporary folders and fake Ting answers. `tests/file_change.rs` holds
+only `apply_create`, one write in a real temporary folder. `apply_within_on_tests` runs the apply rows on
+`files::MemoryDisk`. `tests/edit_symbol.rs` holds only `edit_symbol_crlf_round_trip`.

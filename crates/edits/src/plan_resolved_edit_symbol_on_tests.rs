@@ -1,9 +1,34 @@
 // codechi:test zut
-use crate::{plan_resolved_edit_symbol_on, resolve_edit_symbol, EditSymbolRefusal, EditSymbolRequest, Outcome};
+use crate::{plan_resolved_edit_symbol_on, resolve_edit_symbol, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
 use crate::RefusalCause::{IndexBehind, PathRefused};
 use files::{Disk, MemoryDisk};
+use std::cell::Cell;
 use std::path::Path;
-use ting::{FakeTing, FoundSymbol, ParseCheckAnswer, SymbolAnswer, SymbolPlace};
+use ting::{ChangedAnswer, FakeTing, FoundSymbol, ParseCheckAnswer, Part, SymbolAnswer, SymbolPlace, TingError};
+
+struct CountingTing<'a> {
+    inner: &'a FakeTing,
+    parse_checks: Cell<usize>,
+}
+
+impl TingClient for CountingTing<'_> {
+    fn answers(&self, part: Part) -> bool {
+        TingClient::answers(self.inner, part)
+    }
+
+    fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError> {
+        TingClient::symbol(self.inner, repo, id_or_name)
+    }
+
+    fn parse_check(&self, repo: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+        self.parse_checks.set(self.parse_checks.get() + 1);
+        TingClient::parse_check(self.inner, repo, path, content)
+    }
+
+    fn changed(&self, repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError> {
+        TingClient::changed(self.inner, repo, paths)
+    }
+}
 
 #[test]
 fn plans_resolved_symbol_on_disk() {
@@ -57,7 +82,8 @@ fn plans_resolved_symbol_on_disk() {
         let resolved = resolve_edit_symbol(repo, &request, &ting).unwrap();
         let target = repo.join("src/a.rs");
         let before = (disk.symlink_metadata(&target).ok(), disk.read(&target).ok());
-        let actual = plan_resolved_edit_symbol_on(&disk, repo, walls, &request, &resolved, &ting);
+        let counting = CountingTing { inner: &ting, parse_checks: Cell::new(0) };
+        let actual = plan_resolved_edit_symbol_on(&disk, repo, walls, &request, &resolved, &counting);
         assert_eq!((disk.symlink_metadata(&target).ok(), disk.read(&target).ok()), before, "{name}");
         match (actual, expected) {
             (Err(EditSymbolRefusal::Answer { cause, outcome, reason, candidates }), Some((want_cause, want_outcome, want_reason))) => {
@@ -66,10 +92,12 @@ fn plans_resolved_symbol_on_disk() {
                 assert_eq!(reason, want_reason, "{name}");
                 assert!(candidates.is_empty(), "{name}");
                 assert!(ting.changed.borrow().is_empty(), "{name}");
+                assert_eq!(counting.parse_checks.get(), 0, "{name}");
             }
             (Ok(plan), None) => {
                 assert_eq!(plan.entry.path, "src/a.rs", "{name}");
                 assert_eq!(plan.bytes, b"fn a() {\r\n    2\r\n}\r\n", "{name}");
+                assert_eq!(counting.parse_checks.get(), 1, "{name}");
             }
             (actual, _) => panic!("{name}: unexpected result {actual:?}"),
         }

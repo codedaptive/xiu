@@ -9,8 +9,20 @@ Each line names a condition a function of the edits crate must meet and the test
 - A path outside the zone walls gives `Refused`, `PathRefused`: `src/plan_resolved_edit_symbol_on_tests.rs::plans_resolved_symbol_on_disk` (row: outside walls)
 - A link out of the repository root gives `Refused`, `PathRefused`: `src/plan_resolved_edit_symbol_on_tests.rs::plans_resolved_symbol_on_disk` (row: outside root)
 - Ting's hash behind the disk gives `Stale`, `IndexBehind`: `src/plan_resolved_edit_symbol_on_tests.rs::plans_resolved_symbol_on_disk` (row: stale)
-- A refusal writes nothing and never tells Ting of a change: `src/plan_resolved_edit_symbol_on_tests.rs::plans_resolved_symbol_on_disk` (row: every refusal row)
-- The plan keeps the file's CRLF line endings: `src/plan_resolved_edit_symbol_on_tests.rs::plans_resolved_symbol_on_disk` (row: found)
+- A refusal runs no parse check, writes nothing and never tells Ting of a change: `src/plan_resolved_edit_symbol_on_tests.rs::plans_resolved_symbol_on_disk` (row: every refusal row)
+- The planner runs one parse check and keeps the file's CRLF line endings: `src/plan_resolved_edit_symbol_on_tests.rs::plans_resolved_symbol_on_disk` (row: found)
+
+## apply_within_on
+
+- A create writes the new file and tells Ting its path: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: create)
+- A file that appeared after planning gives `FilesError::Exists` and stays unchanged. Ting is not told: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: appeared)
+- If `changed` returns an error, the file is still written with the note `Code Chi Ting was not told of the change: <error>` and `ting_told` false: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: changed error)
+- If Ting lacks part A, the write succeeds, the parse note and the not-told note are joined, and `changed` is not called: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: no part A)
+- If Ting refuses the path, the file is still written with `Ting refused <path>: <reason>` in the note and `ting_told` false: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: refused)
+- A path outside the walls gives `Refused` with `outside the zone walls: <path>`: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: outside walls)
+- A link outside the root gives `Refused` with `outside the repository root: <path>` and leaves the link and its target unchanged: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: link outside root)
+- The write keeps the file's CRLF line endings: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: crlf)
+- A write refusal writes nothing and never tells Ting of a change: `src/apply_within_on_tests.rs::applies_planned_write_on_disk` (row: every refusal row)
 
 ## resolve_edit_symbol
 
