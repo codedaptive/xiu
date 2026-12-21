@@ -1,4 +1,6 @@
+use super::python_blank::python_blank;
 use super::python_from::PythonFrom;
+use super::python_statement_body::python_statement_body;
 use super::python_statements::python_statements;
 use super::{ImportLine, ImportRefusal};
 
@@ -27,10 +29,11 @@ pub(crate) fn python_refuse_clash<'a>(
 fn plain_binds(import: &ImportLine) -> impl Iterator<Item = &str> {
     python_statements(&import.text)
         .into_iter()
-        .filter_map(|statement| statement.trim_start().strip_prefix("import"))
-        .filter(|rest| rest.starts_with(char::is_whitespace))
+        .map(python_statement_body)
+        .filter_map(|statement| statement.strip_prefix("import"))
+        .filter(|rest| rest.starts_with(python_blank))
         .flat_map(|entries| entries.split(','))
-        .filter_map(|entry| match entry.split_whitespace().collect::<Vec<_>>()[..] {
+        .filter_map(|entry| match entry.split(python_blank).filter(|s| !s.is_empty()).collect::<Vec<_>>()[..] {
             [_, "as", alias] => Some(alias),
             [path] => path.split('.').next(),
             _ => None,

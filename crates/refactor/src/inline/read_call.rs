@@ -31,10 +31,15 @@ pub(super) fn read_call(
         return Err(format!("is not a call of `{name}`"));
     }
     let (end, args) = scan_args(content, open, name, language)?;
-    let after = content.get(next(content, end));
+    let after_at = next(content, end);
+    let after = content.get(after_at);
     let statement = match language {
         Language::Rust => after == Some(&b';') && matches!(code.last(), None | Some(b'{' | b'}' | b';')),
-        Language::Python => matches!(after, None | Some(b'\n' | b'\r' | b'#')) && python_statement(before),
+        Language::Python => {
+            (matches!(after, None | Some(b'\n' | b'\r'))
+                || matches!(lexeme_at(content, after_at, Language::Python), Ok(Some(Lexeme::LineComment(_)))))
+                && python_statement(before)
+        }
     };
     Ok(CallText { start, end, args, statement })
 }

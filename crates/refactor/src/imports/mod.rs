@@ -19,6 +19,9 @@ mod python_import_edits;
 mod python_insert_after;
 mod python_old_import_edits;
 mod python_refuse_clash;
+mod python_blank;
+mod python_statement_body;
+mod python_logical_lines;
 mod python_statements;
 mod python_target_file;
 mod reference_site;
@@ -77,6 +80,12 @@ mod python_insert_after_tests;
 mod python_old_import_edits_tests;
 #[cfg(test)]
 mod python_refuse_clash_tests;
+#[cfg(test)]
+mod python_blank_tests;
+#[cfg(test)]
+mod python_statement_body_tests;
+#[cfg(test)]
+mod python_logical_lines_tests;
 #[cfg(test)]
 mod python_statements_tests;
 #[cfg(test)]

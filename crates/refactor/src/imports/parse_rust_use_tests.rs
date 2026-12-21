@@ -41,6 +41,16 @@ fn parse_rust_use_rows() {
             read("a::b", vec![name("x", Some("y"))], " // keep"),
         ),
         (
+            "unclosed block comment",
+            "use a::b; /* open",
+            read("a", vec![name("b", None)], " /* open"),
+        ),
+        (
+            "closed block comment",
+            "use a::b; /* c */",
+            read("a", vec![name("b", None)], " /* c */"),
+        ),
+        (
             "group with trailing comma",
             "use a::{x, y as z,};",
             read("a", vec![name("x", None), name("y", Some("z"))], ""),

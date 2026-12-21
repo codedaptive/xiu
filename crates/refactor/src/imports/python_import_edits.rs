@@ -5,8 +5,10 @@ use super::import_text_at::import_text_at;
 use super::parse_python_from::parse_python_from;
 use super::python_from::PythonFrom;
 use super::python_insert_after::python_insert_after;
+use super::python_logical_lines::python_logical_lines;
 use super::python_old_import_edits::python_old_import_edits;
 use super::python_refuse_clash::python_refuse_clash;
+use super::python_statement_body::python_statement_body;
 use super::python_statements::python_statements;
 use super::sort_edits::sort_edits;
 use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
@@ -86,11 +88,8 @@ fn has_old_glob(import: &ImportLine, parsed: &Result<PythonFrom, ImportRefusal>,
     if let Ok(from) = parsed {
         return matches(from);
     }
-    let joined = import.text.split('\n')
-        .map(|line| line.strip_suffix('\r').unwrap_or(line))
-        .map(|line| line.strip_suffix('\\').unwrap_or(line))
-        .collect::<Vec<_>>().join(" ");
-    python_statements(&joined).into_iter().any(|statement| {
+    let lines = python_logical_lines(&import.text);
+    lines.iter().flat_map(|line| python_statements(line)).any(|statement| {
         parse_python_from(&ImportLine {
             line: import.line,
             text: statement.trim().to_owned(),
@@ -123,9 +122,10 @@ fn check_touching(
 }
 
 fn is_plain(import: &ImportLine) -> bool {
-    let mut statements = python_statements(&import.text)
-        .into_iter()
-        .map(|s| s.trim_start_matches(|c: char| c.is_whitespace() || c == '\\'))
+    let lines = python_logical_lines(&import.text);
+    let mut statements = lines.iter()
+        .flat_map(|line| python_statements(line))
+        .map(python_statement_body)
         .filter(|s| !s.is_empty())
         .peekable();
     statements.peek().is_some() && !statements.any(|s| {
