@@ -1,7 +1,7 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{apply_batch_within, BatchItem, FilesError};
 use std::fs;
 use std::os::unix::fs::symlink;
@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 #[test]
 fn apply_batch_within_finished_record_leaf_link_cases() {
-    let cases = ["link out of the root", "dangling link", "link inside the root"];
+    let cases = ["link out of the root", "dangling link", "link inside the root", "link outside walls"];
     let mut failed = Vec::new();
     for name in cases {
         if std::panic::catch_unwind(|| {
@@ -19,7 +19,7 @@ fn apply_batch_within_finished_record_leaf_link_cases() {
             let target = match name {
                 "link out of the root" => outside.path().join("secret"),
                 "dangling link" => outside.path().join("gone"),
-                "link inside the root" => root.join("t"),
+                "link inside the root" | "link outside walls" => root.join("t"),
                 _ => unreachable!(),
             };
             if name != "dangling link" {
@@ -33,9 +33,18 @@ fn apply_batch_within_finished_record_leaf_link_cases() {
             fs::write(&record_file, &record).unwrap();
             let items = [BatchItem::Write { path: "f.txt".into(), old_hash: None, bytes: b"new\n".to_vec() }];
 
-            let outcome = apply_batch_within(root, None, b"batch", &items);
+            let walls = (name == "link outside walls").then_some("f.txt:lnk");
             if name == "link inside the root" {
-                assert!(outcome.unwrap().already_done, "{name}");
+                let plan = crate::plan_batch_within(root, walls, b"batch", &items).unwrap();
+                assert!(plan.already_done);
+                assert_eq!(plan.files[0].path, PathBuf::from("f.txt"));
+                assert!(!root.join("f.txt").exists());
+            }
+            let outcome = apply_batch_within(root, walls, b"batch", &items);
+            if name == "link inside the root" {
+                let repeat = outcome.unwrap();
+                assert!(repeat.already_done, "{name}");
+                assert_eq!(repeat.files[0].path, PathBuf::from("f.txt"));
             } else {
                 match outcome {
                     Err(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from("lnk"), "{name}"),

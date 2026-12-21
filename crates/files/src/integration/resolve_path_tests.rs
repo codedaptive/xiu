@@ -1,11 +1,71 @@
 // codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
-use crate::{check_target, resolve_path, FilesError, TargetOp};
+use super::scratch_dir::ScratchDir;
+use crate::{check_new_folders, check_target, resolve_path, FilesError, TargetOp};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::Path;
+
+#[test]
+fn resolve_destination_boundaries() {
+    let dir = ScratchDir::new();
+    let outside = ScratchDir::new();
+    let root = fs::canonicalize(dir.path()).unwrap();
+    fs::create_dir(root.join("in")).unwrap();
+    fs::write(root.join("in/file"), b"old").unwrap();
+    symlink("missing", root.join("in/gone")).unwrap();
+    symlink("loop", root.join("in/loop")).unwrap();
+    symlink(outside.path(), root.join("in/away")).unwrap();
+    symlink(outside.path().join("missing"), root.join("in/broken")).unwrap();
+    symlink("..", root.join("in/back")).unwrap();
+    fs::write(root.join("other"), b"off limits").unwrap();
+    symlink("../other", root.join("in/across")).unwrap();
+    for (name, given, expected) in [
+        ("folder", "in", Ok("in")),
+        ("file parent", "in/file/new", Ok("in/file/new")),
+        ("folder alias", "in/back/in/new", Ok("in/new")),
+        ("final outward link", "in/away", Ok("in/away")),
+        ("final dangling link", "in/gone", Ok("in/gone")),
+        ("outside walls", "other", Err("outside the zone walls: other")),
+        ("outward parent first", "in/away/x", Err("outside the repository root: in/away/x")),
+        ("dangling parent spelling", "in/./gone/x", Err("is under a dangling symlink: in/gone")),
+        ("file then climb", "in/file/../x", Err("climbs out of its folder with \"..\"")),
+    ] {
+        let path = Path::new(given);
+        let location = resolve_path(&root, Some("in"), path, false);
+        let folders = check_new_folders(&root, Some("in"), path);
+        match expected {
+            Ok(relative) => {
+                assert_eq!(location.unwrap(), root.join(relative), "{name}");
+                assert!(folders.is_ok(), "{name}: {folders:?}");
+            }
+            Err(reason) => {
+                for answer in [location.map(drop), folders] {
+                    assert!(matches!(answer, Err(FilesError::Refused { path: at, reason: why })
+                        if at == path && why == reason), "{name}");
+                }
+            }
+        }
+    }
+    for (given, expected) in [
+        ("in/gone", "is a dangling symlink"),
+        ("in/loop", "is a dangling symlink"),
+        ("in/away", "outside the repository root: in/away"),
+        ("in/broken", "outside the repository root: in/broken"),
+        ("in/across", "outside the zone walls: other"),
+    ] {
+        let answer = resolve_path(&root, Some("in"), Path::new(given), true);
+        assert!(matches!(answer, Err(FilesError::Refused { path, reason })
+            if path == Path::new(given) && reason == expected), "{given}");
+    }
+    let path = root.join("in/missing/deep/new");
+    assert_eq!(resolve_path(&root, Some("in/missing/deep"), &path, false).unwrap(), path);
+    assert!(!root.join("in/missing").exists());
+    assert!(!root.join("in/new").exists());
+    assert_eq!(fs::read(root.join("in/file")).unwrap(), b"old");
+    assert!(fs::read_dir(outside.path()).unwrap().next().is_none());
+}
 
 #[test]
 fn resolve_path_outcomes() {

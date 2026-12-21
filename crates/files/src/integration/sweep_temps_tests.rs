@@ -1,8 +1,8 @@
 // codechi:test zit
-//! sweep_temps: only the `.<name>.xiu-tmp-*` entries beside the named file go; a missing folder is fine.
 
+use crate::disk::RealDisk;
 use crate::batch::sweep_temps;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use std::fs;
 
 #[test]
@@ -17,7 +17,7 @@ fn sweep_temps_cases() {
         for file in present {
             fs::write(dir.path().join(file), "x").unwrap();
         }
-        sweep_temps(&dir.path().join(target)).unwrap();
+        sweep_temps(&RealDisk, &dir.path().join(target)).unwrap();
         let mut left: Vec<_> =
             fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect();
         left.sort();

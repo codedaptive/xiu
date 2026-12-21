@@ -1,4 +1,4 @@
-use super::{row_tests::Row, scratch_dir_tests::ScratchDir};
+use super::{row::Row, scratch_dir::ScratchDir};
 use std::fs;
 use std::path::PathBuf;
 

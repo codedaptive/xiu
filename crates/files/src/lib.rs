@@ -1,6 +1,7 @@
 //! The hash, reading a file's current bytes, atomic writes, line endings, file errors, the zone-walls check, and the batch record behind batches, recovery and undo.
 
 mod batch;
+mod disk;
 mod eol;
 mod error;
 mod hash;
@@ -12,8 +13,9 @@ mod walls;
 mod write;
 
 pub use batch::{
-    apply_batch_within, done_changes_within, plan_batch_within, plan_recovery_within, plan_undo_within,
-    recover_within, undo_batch_within, BatchItem, BatchOutcome, Kept, KeptOp, KeptSide, Recovered, RecoveryAction, RecoveryReport,
+    apply_batch_with_stop, apply_batch_within, done_changes_within, plan_batch_within, plan_recovery_within, plan_undo_within,
+    recover_within, undo_batch_within, BatchItem, BatchOutcome, Kept, KeptOp, KeptSide, Recovered,
+    RecoveryAction, RecoveryReport, StopHook,
 };
 pub use eol::{detect_eol, to_eol, Eol};
 pub use error::FilesError;

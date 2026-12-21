@@ -1,13 +1,8 @@
-// codechi:test zit
-//! check_walls: no walls allow all; whole-component cover; "." the whole repo; climbing out and absolute paths
-//! refused; absolute and drive walls cover nothing; the first outside path in input order refused with its
-//! reason; '\' a separator only on Windows.
-
+// codechi:test zut
 use super::check_walls;
 use crate::FilesError;
 use std::path::PathBuf;
 
-/// A row: its label, the walls, the paths, and `Ok` or the refused path with its reason.
 type Case = (&'static str, Option<&'static str>, &'static [&'static str], Result<(), (&'static str, &'static str)>);
 
 #[test]
@@ -27,7 +22,7 @@ fn check_walls_cases() {
     } else {
         Err(("crates/refactor/x.rs", "outside the zone walls: crates/refactor/x.rs"))
     };
-    let cases: [Case; 30] = [
+    let cases: [Case; 33] = [
         ("unset", None, &["/etc/passwd", "../x"], Ok(())),
         ("empty", Some(""), &["/etc/passwd"], Ok(())),
         ("only colons", Some(":::"), &["../x"], Ok(())),
@@ -91,6 +86,9 @@ fn check_walls_cases() {
         ("backslash in a name", Some("crates/refactor"), &["crates/refactor\\x.rs"], backslash_name),
         ("backslash wall", Some("crates\\refactor"), &["crates/refactor/x.rs"], backslash_wall),
         ("dot and repeated slashes", Some("./crates//refactor/"), &["./crates/refactor//./x.rs"], Ok(())),
+        ("wall parent", Some("a/b/../c"), &["a/c/x"], Ok(())),
+        ("escaping wall", Some("../a"), &["a/x"], Err(("a/x", "outside the zone walls: a/x"))),
+        ("empty path", Some("a"), &[""], Err(("", "outside the zone walls: "))),
         ("no paths", Some("crates/refactor"), &[], Ok(())),
         (
             "empty segments, outside",

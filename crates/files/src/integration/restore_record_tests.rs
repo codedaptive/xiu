@@ -1,9 +1,9 @@
 // codechi:test zit
-//! restore_record: a write, a create, a delete and a move put back; a repeat, a Stale and a dry run touch nothing.
 
+use crate::disk::RealDisk;
 use crate::record::{restore_record, BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
 use crate::walls::Fence;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::FilesError;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -75,7 +75,7 @@ fn restore_record_cases() {
                 fs::write(dir.path().join(path), text).unwrap();
             }
         }
-        let outcome = restore_record(dir.path(), Fence { walls: None }, &record, dry_run).map_err(|error| match error {
+        let outcome = restore_record(&RealDisk, dir.path(), Fence { walls: None }, &record, dry_run).map_err(|error| match error {
             FilesError::Stale { path, expected, found } => (path, expected, found),
             other => panic!("{name}: {other:?}"),
         });

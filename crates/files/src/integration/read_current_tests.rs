@@ -1,7 +1,7 @@
 // codechi:test zit
-//! read_current on files, a missing path and a path that cannot be read as a file.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::{read_current, FilesError};
 use std::fs;
 
@@ -19,7 +19,7 @@ fn read_current_outcomes() {
     ];
     for (name, file, expected) in cases {
         let path = dir.path().join(file);
-        let outcome = match read_current(&path) {
+        let outcome = match read_current(&RealDisk, &path) {
             Ok(bytes) => Ok(bytes),
             Err(FilesError::Disk { path: at, action, .. }) => {
                 assert_eq!(at, path, "{name}");

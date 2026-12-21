@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use super::classify;
 use crate::FilesError;
 use std::io::{self, ErrorKind};
@@ -15,8 +15,9 @@ fn classify_outcomes() {
     for (name, read, expected) in cases {
         let outcome = match classify(path, read) {
             Ok(bytes) => Ok(bytes),
-            Err(FilesError::Disk { path: at, action, .. }) => {
+            Err(FilesError::Disk { path: at, action, source }) => {
                 assert_eq!(at, Path::new("/w/a.rs"), "{name}");
+                assert_eq!(source.kind(), ErrorKind::PermissionDenied, "{name}");
                 Err(action)
             }
             Err(other) => panic!("{name}: unexpected error: {other:?}"),

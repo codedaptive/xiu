@@ -1,14 +1,13 @@
-//! restore_record: put every file a batch record changed back as it was, or with dry_run say what that would do.
-
 use super::{record_sides, restore_side, side_hash, undo_steps, BatchRecord, FileChange, RecordOp};
+use crate::disk::Disk;
 use crate::walls::Fence;
 use crate::write::link_unsupported::link_unsupported;
-use crate::write::check_parents::check_parents;
-use crate::write::resolve_target::resolve_target;
+use crate::write::resolve_checked::resolve_checked;
 use crate::{FilesError, TargetOp};
 use std::path::Path;
 
 pub(crate) fn restore_record(
+    disk: &dyn Disk,
     root: &Path,
     fence: Fence<'_>,
     record: &BatchRecord,
@@ -21,16 +20,15 @@ pub(crate) fn restore_record(
             (None, Some(_)) => TargetOp::Create,
             (None, None) => TargetOp::Delete,
         };
-        let target = resolve_target(root, fence.walls, &side.path, op == TargetOp::Write)?;
-        check_parents(root, fence.walls, &side.path, &target, op)?;
+        resolve_checked(disk, root, fence.walls, &side.path, op)?;
     }
-    let steps = undo_steps(sides, |side| side_hash(root, fence, side))?;
+    let steps = undo_steps(sides, |side| side_hash(disk, root, fence, side))?;
     if let Some(side) = steps.iter().find(|side| cfg!(not(unix)) && side.link.is_some()) {
         return Err(link_unsupported(&side.path));
     }
     if !dry_run {
         for side in &steps {
-            restore_side(root, fence, side)?;
+            restore_side(disk, root, fence, side)?;
         }
     }
     Ok(steps

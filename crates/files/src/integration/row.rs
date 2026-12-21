@@ -1,4 +1,4 @@
-use super::answer_tests::Answer;
+use super::answer::Answer;
 use std::path::Path;
 
 pub(super) struct Row {

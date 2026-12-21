@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! Recovered: the JSON shape the cli prints for one recovered batch.
 
 use super::{Recovered, RecoveryAction};

@@ -1,7 +1,7 @@
 // codechi:test zit
-//! write_atomic onto a folder: a Disk error with action "rename onto", the folder and its child kept, no temp left.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::write::write_atomic::write_atomic;
 use crate::FilesError;
 use std::fs;
@@ -12,7 +12,7 @@ fn write_atomic_onto_a_folder() {
     let target = dir.path().join("target");
     fs::create_dir(&target).unwrap();
     fs::write(target.join("child"), b"child bytes\n").unwrap();
-    match write_atomic(&target, b"new bytes\n") {
+    match write_atomic(&RealDisk, &target, b"new bytes\n") {
         Err(FilesError::Disk { path, action, .. }) => {
             assert_eq!(path, target);
             assert_eq!(action, "rename onto");

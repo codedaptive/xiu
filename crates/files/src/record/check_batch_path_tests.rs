@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 //! check_batch_path: absolute, `..` anywhere and no file name refused with their reasons; `.` components accepted.
 
 use super::check_batch_path;
