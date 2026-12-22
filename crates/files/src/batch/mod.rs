@@ -1,9 +1,11 @@
 mod apply_batch_with_stop;
+mod apply_batch_with_stop_on;
 mod apply_fenced;
 mod apply_item;
 mod batch_item;
 mod batch_outcome;
 mod batches_folder;
+mod done_changes_on;
 mod done_changes_within;
 mod done_record;
 mod done_record_checked;
@@ -18,6 +20,7 @@ mod kept_with_sides;
 mod matching_done_record;
 mod outside_walls;
 mod pending_records;
+mod plan_batch_on;
 mod plan_batch_within;
 mod plan_recovery_within;
 mod plan_undo_within;
@@ -38,6 +41,10 @@ mod undo_batch_within;
 mod undo_pending;
 mod write_record;
 #[cfg(test)]
+mod apply_batch_with_stop_on_tests;
+#[cfg(test)]
+mod done_changes_on_tests;
+#[cfg(test)]
 mod finished_batch_within_tests;
 #[cfg(test)]
 mod kept_new_tests;
@@ -52,6 +59,8 @@ mod matching_done_record_tests;
 #[cfg(test)]
 mod outside_walls_tests;
 #[cfg(test)]
+mod plan_batch_on_tests;
+#[cfg(test)]
 mod recovered_tests;
 #[cfg(test)]
 mod recovery_action_tests;
@@ -61,13 +70,16 @@ mod recovery_report_new_tests;
 mod relative_error_tests;
 
 pub use apply_batch_with_stop::apply_batch_with_stop;
+pub use apply_batch_with_stop_on::apply_batch_with_stop_on;
 pub use batch_item::BatchItem;
 pub use batch_outcome::BatchOutcome;
+pub use done_changes_on::done_changes_on;
 pub use done_changes_within::done_changes_within;
 pub use finished_batch_within::finished_batch_within;
 pub use kept::Kept;
 pub use kept_op::KeptOp;
 pub use kept_side::KeptSide;
+pub use plan_batch_on::plan_batch_on;
 pub use plan_batch_within::plan_batch_within;
 pub use plan_recovery_within::plan_recovery_within;
 pub use plan_undo_within::plan_undo_within;

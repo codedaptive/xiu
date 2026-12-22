@@ -1,4 +1,4 @@
-use crate::write::is_link::is_link;
+use crate::disk::is_link::is_link;
 use crate::{Disk, FilesError};
 use std::path::{Path, PathBuf};
 

@@ -1,4 +1,4 @@
-use super::{leads_out_reason, normalise_repo_path, plain_path};
+use super::{canonical_repo, leads_out_reason, normalise_repo_path, plain_path};
 use crate::error::slash_path;
 use crate::Disk;
 use std::path::{Path, PathBuf};
@@ -9,8 +9,7 @@ pub fn resolve_repo_path_on(
     path: &str,
 ) -> Result<(String, PathBuf), String> {
     let relative = normalise_repo_path(path)?;
-    let repo = disk.canonicalize(repo)
-        .map_err(|error| format!("The repository {} cannot be read: {error}.", repo.display()))?;
+    let repo = canonical_repo(disk, repo)?;
     let target = match crate::resolve_path_on(disk, &repo, None, &relative, false) {
         Ok(location) => {
             crate::resolve_path_on(disk, &repo, None, &relative, true).map_err(|error| {

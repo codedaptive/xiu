@@ -10,6 +10,8 @@ mod read_current_at_on;
 #[cfg(test)]
 mod read_current_at_on_tests;
 mod read_current_side;
+#[cfg(test)]
+mod read_current_side_tests;
 mod read_within;
 #[cfg(test)]
 mod read_within_tests;

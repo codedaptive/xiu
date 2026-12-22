@@ -1,9 +1,9 @@
 use super::canonical_root::canonical_root;
-use super::is_link::is_link;
 use super::link_text_location::link_text_location;
 use super::locate::locate;
 use super::outside_root::outside_root;
 use super::rekey_error::rekey_error;
+use crate::disk::is_link::is_link;
 use crate::disk::Disk;
 use crate::error::slash_path;
 use crate::{check_walls, FilesError};

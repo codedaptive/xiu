@@ -1,4 +1,4 @@
-// codechi:test zut
+// codechi:test zit
 use super::resolve_repo_path_on;
 use crate::{Disk, MemoryDisk};
 use std::path::Path;
@@ -25,5 +25,6 @@ fn resolve_repo_path_on_cases() {
         assert_eq!(actual, expected.map(|(name, target)| (name.into(), target.into())).map_err(String::from), "{path}");
     }
     let error = resolve_repo_path_on(&disk, Path::new("/absent"), "file").unwrap_err();
-    assert!(error.starts_with("The repository ") && error.contains("cannot be read"), "{error}");
+    assert!(error.starts_with("The repository /absent cannot be read: "), "{error}");
+    assert!(error.ends_with('.'), "{error}");
 }

@@ -1,6 +1,6 @@
 // codechi:test zit
 use super::scratch_dir::ScratchDir;
-use crate::{link_text_on, resolve_repo_parent_on, resolve_repo_path_on, RealDisk};
+use crate::{resolve_repo_parent_on, resolve_repo_path_on, RealDisk};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -32,7 +32,7 @@ fn resolve_repo_path_on_cases() {
     }
     let canonical_dir = canonical_dir(&repo.path().join("dir"));
     for (path, expected) in [
-        ("dir/a.txt", Ok("a.txt")),
+        ("dir/a.txt", Ok::<&str, &str>("a.txt")),
         ("dir/missing.txt", Ok("missing.txt")),
         #[cfg(unix)]
         ("away.txt", Err("`away.txt` leads out of the repository.")),
@@ -60,7 +60,7 @@ fn resolve_repo_parent_on_cases() {
     std::os::unix::fs::symlink(outside.path(), repo.path().join("away")).unwrap();
     let canonical_dir = canonical_dir(&repo.path().join("dir"));
     for (path, expected) in [
-        ("dir/a.txt", Ok("a.txt")),
+        ("dir/a.txt", Ok::<&str, &str>("a.txt")),
         #[cfg(unix)]
         ("away/a.txt", Err("`away/a.txt` leads out of the repository.")),
     ] {
@@ -73,20 +73,5 @@ fn resolve_repo_parent_on_cases() {
             (Err(actual), Err(expected)) => assert_eq!(actual, expected, "{path}"),
             (actual, expected) => panic!("{path}: got {actual:?}, expected {expected:?}"),
         }
-    }
-}
-
-#[test]
-fn link_text_on_cases() {
-    let repo = ScratchDir::new();
-    fs::write(repo.path().join("a.txt"), b"a").unwrap();
-    #[cfg(unix)]
-    std::os::unix::fs::symlink("a.txt", repo.path().join("link")).unwrap();
-    for (path, expected) in [
-        ("a.txt", None),
-        #[cfg(unix)]
-        ("link", Some(PathBuf::from("a.txt"))),
-    ] {
-        assert_eq!(link_text_on(&RealDisk, &repo.path().join(path), Path::new(path)).unwrap(), expected, "{path}");
     }
 }

@@ -24,7 +24,6 @@ mod delete_file;
 mod delete_file_within;
 mod delete_file_within_on;
 pub(crate) mod found_at;
-pub(crate) mod is_link;
 pub(crate) mod link_text_location;
 pub(crate) mod link_unsupported;
 pub(crate) mod locate;

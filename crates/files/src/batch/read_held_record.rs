@@ -1,7 +1,7 @@
 use super::batches_folder;
+use crate::disk::is_link::is_link;
 use crate::disk::Disk;
 use crate::record::{read_record, BatchRecord};
-use crate::write::is_link::is_link;
 use crate::write::rekey_error::rekey_error;
 use crate::FilesError;
 use std::path::Path;
