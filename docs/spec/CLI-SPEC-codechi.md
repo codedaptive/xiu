@@ -12,15 +12,15 @@
 
 ## 2. Suite Map
 
-| Product Name | Direct Binary | Launcher Command | Origin | Role | Replaces |
-| --- | --- | --- | --- | --- | --- |
-| **Code Chi** | `codechi` | `codechi <verb>` | *Qi* (flow) | Umbrella product and thin subcommand launcher | `forge` |
-| **Code Chi Dan** | `ccdan` | `codechi team` | *Dantian* (center) | Harness holding the team, workflow, and orchestration | Earlier team harness |
-| **Code Chi Ting** | `ccting` | `codechi graph` | *Ting Jin* (sensing/reading structure) | Reads and inspects the codebase | `tessera` |
-| **Code Chi Tao** | `cctao` | `codechi rules` | *Tao* (standard / way) | Checks and hardens code against rules | `temperare` |
-| **Code Chi Jin** | `ccjin` | `codechi test` | *Jin* (trained force) | Proves code holds by running tests and builds | `tensile` |
-| **Code Chi Wuji** | `ccwuji` | `codechi git` | *Wuji* (undivided whole) | Joins agents' work into one clean git history | `mortar` |
-| **Code Chi Xiu** | `ccxiu` | `codechi edit` | *Xiu* (trim, repair; the "cultivate" of xiulian) | Changes code by symbol: edit, rename, move, inline, delete, batch | (new, 2026-11-28) |
+| Product Name | Direct Binary | Launcher Command | Origin | Role |
+| --- | --- | --- | --- | --- |
+| **Code Chi** | `codechi` | `codechi <verb>` | *Qi* (flow) | Umbrella product and thin subcommand launcher |
+| **Code Chi Dan** | `ccdan` | `codechi team` | *Dantian* (center) | Harness holding the team, workflow, and orchestration |
+| **Code Chi Ting** | `ccting` | `codechi graph` | *Ting Jin* (sensing/reading structure) | Reads and inspects the codebase |
+| **Code Chi Tao** | `cctao` | `codechi rules` | *Tao* (standard / way) | Checks and hardens code against rules |
+| **Code Chi Jin** | `ccjin` | `codechi test` | *Jin* (trained force) | Proves code holds by running tests and builds |
+| **Code Chi Wuji** | `ccwuji` | `codechi git` | *Wuji* (undivided whole) | Joins agents' work into one clean git history |
+| **Code Chi Xiu** | `ccxiu` | `codechi edit` | *Xiu* (trim, repair; the "cultivate" of xiulian) | Changes code by symbol: edit, rename, move, inline, delete, batch |
 
 **Lifecycle rule for Code Chi Dan:** `ccdan` is specified and shipped as a complete standalone product. It orchestrates the work that builds the next version of `codechi`, and its capabilities fold into `codechi` over time without changing the `codechi team` / `ccdan` command surface.
 
