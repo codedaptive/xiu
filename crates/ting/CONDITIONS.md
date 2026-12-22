@@ -60,17 +60,17 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## LiveTing
 
-- The live client answers part A: `tests/contract_live.rs::contract_live` (row: A)
-- The live client answers part B: `tests/contract_live.rs::contract_live` (row: B)
-- The live client answers part C: `tests/contract_live.rs::contract_live` (row: C)
+- The live client answers part A: `src/client/ting_contract.rs::ting_contract`
+- The live client answers part B: `src/client/ting_contract.rs::ting_contract`
+- The live client answers part C: `src/client/ting_contract.rs::ting_contract`
 - Looking up plus_one finds a symbol named plus_one: `tests/contract_live.rs::contract_live`
 - The found plus_one is a function: `tests/contract_live.rs::contract_live`
 - The found plus_one belongs to src/lib.rs: `tests/contract_live.rs::contract_live`
 - The duplicate name returns exactly two ambiguous candidates: `tests/contract_live.rs::contract_live`
 - Looking up nope_nothing returns NotFound: `tests/contract_live.rs::contract_live`
-- The symbol list for src/lib.rs includes plus_one: `tests/contract_live.rs::contract_live` (row: plus_one)
-- The symbol list for src/lib.rs includes caller: `tests/contract_live.rs::contract_live` (row: caller)
-- The symbol list for src/lib.rs includes duplicate: `tests/contract_live.rs::contract_live` (row: duplicate)
+- The symbol list for src/lib.rs includes plus_one: `src/client/ting_contract.rs::check_symbols`
+- The symbol list for src/lib.rs includes caller: `src/client/ting_contract.rs::check_symbols`
+- The symbol list for src/lib.rs includes duplicate: `src/client/ting_contract.rs::check_symbols`
 - Listing src/missing.rs returns NotFound: `tests/contract_live.rs::contract_live`
 - A valid Rust function returns Parses: `tests/contract_live.rs::contract_live`
 - Broken Rust returns at least one syntax error: `tests/contract_live.rs::contract_live`
@@ -326,7 +326,6 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## parse_symbol
 
-- A candidate with only an id gives Unreadable: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: candidate missing place)
 - Found keeps the symbol id, name, kind and file: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: found)
 - Found keeps the line and byte ranges: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: found)
 - Found keeps the hash: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: found)
@@ -480,8 +479,8 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## candidate_names
 
-- Non-Windows lookup uses only bare ccting despite PATHEXT: `src/process/candidate_names_tests.rs::candidate_names_rows` (row: false .EXE)
-- Windows without PATHEXT tries only ccting.exe: `src/process/candidate_names_tests.rs::candidate_names_rows` (row: true None)
+- Non-Windows lookup uses only bare ccting despite PATHEXT: `src/process/candidate_names_tests.rs::candidate_names_rows` (row: windows false, PATHEXT .EXE)
+- Windows without PATHEXT tries only ccting.exe: `src/process/candidate_names_tests.rs::candidate_names_rows` (row: windows true, PATHEXT unset)
 - Windows tries ccting.exe first: `src/process/candidate_names_tests.rs::candidate_names_rows` (row: .COM;.EXE;.BAT)
 - An uppercase EXE entry does not duplicate the executable: `src/process/candidate_names_tests.rs::candidate_names_rows` (row: .COM;.EXE;.BAT)
 - Other extensions retain their case and order: `src/process/candidate_names_tests.rs::candidate_names_rows` (row: .COM;.EXE;.BAT)
@@ -514,17 +513,17 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## locate_ccting
 
-- Missing PATH gives None: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: None)
-- Non-Windows lookup finds the bare executable in the second directory: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: a:b b/ccting)
-- Non-Windows lookup ignores the CMD extension in PATHEXT: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: a:b b/ccting.CMD)
-- Windows finds the executable even with only CMD in PATHEXT: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: a;b b/ccting.exe)
-- Windows falls back to the CMD extension from PATHEXT: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: a;b b/ccting.CMD)
+- Missing PATH gives None: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: PATH unset, file ccting)
+- Non-Windows lookup finds the bare executable in the second directory: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: PATH a:b, file b/ccting)
+- Non-Windows lookup ignores the CMD extension in PATHEXT: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: PATH a:b, file b/ccting.CMD (non-Windows))
+- Windows finds the executable even with only CMD in PATHEXT: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: PATH a;b, file b/ccting.exe)
+- Windows falls back to the CMD extension from PATHEXT: `src/process/locate_ccting_tests.rs::locate_ccting_rows` (row: PATH a;b, file b/ccting.CMD (Windows))
 
 ## read_output
 
 - Exit zero returns the UTF-8 stdout unchanged: `src/process/read_output_tests.rs::read_output_rows` (row: accepted)
-- Invalid UTF-8 on successful exit gives Unreadable: `src/process/read_output_tests.rs::read_output_rows` (row: ff fe)
-- The detail identifies a one-byte invalid sequence at offset zero: `src/process/read_output_tests.rs::read_output_rows` (row: ff fe)
+- Invalid UTF-8 on successful exit gives Unreadable: `src/process/read_output_tests.rs::read_output_rows` (row: exit 0, stdout bytes ff fe)
+- The detail identifies a one-byte invalid sequence at offset zero: `src/process/read_output_tests.rs::read_output_rows` (row: exit 0, stdout bytes ff fe)
 - Exit one gives Failed with code 1 despite stdout: `src/process/read_output_tests.rs::read_output_rows` (row: Some(1))
 - Failure retains stderr including its trailing newline: `src/process/read_output_tests.rs::read_output_rows` (row: Some(1))
 - An absent exit code gives Failed with no code: `src/process/read_output_tests.rs::read_output_rows` (row: None)
@@ -789,7 +788,7 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## Totals
 
-Conditions: 597
+Conditions: 596
 
 Tests: 59 (before this order: 59)
 
@@ -797,7 +796,7 @@ Tests deleted (0)
 
 Tests added (0)
 
-Table rows added (18):
+Table rows added (17):
 
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: table ends at blank line)
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: short indentation)
@@ -814,6 +813,5 @@ Table rows added (18):
 - `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: not found without file)
 - `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: found without file)
 - `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: found Python module)
-- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: candidate missing place)
 - `src/process/find_on_path_tests.rs::find_on_path_rows` (row: skip empty entry)
 - `src/process/find_on_path_tests.rs::find_on_path_rows` (row: second name before next dir)
