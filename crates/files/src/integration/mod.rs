@@ -36,6 +36,7 @@ mod real_disk_tests;
 mod recover_kept_within_tests;
 mod recover_record_tests;
 mod recover_within_tests;
+mod repo_path_on_tests;
 mod first_id;
 mod first_record;
 mod pending_records_fixture;

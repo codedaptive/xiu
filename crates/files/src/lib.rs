@@ -1,5 +1,3 @@
-//! The Disk interface, the hash, reading a file's current bytes and hash within the walls, atomic writes, line endings, file errors, the zone-walls check, and the batch record behind batches, recovery and undo.
-
 mod batch;
 mod disk;
 mod eol;
@@ -9,6 +7,7 @@ mod hash;
 mod integration;
 mod read;
 mod record;
+mod repo_path;
 mod walls;
 mod write;
 
@@ -23,13 +22,17 @@ pub use disk::{Disk, DiskEntry, EntryKind, RealDisk};
 #[cfg(any(test, feature = "test-support"))]
 pub use disk::MemoryDisk;
 pub use error::FilesError;
-pub use hash::{hash_bytes, hash_file, link_hash};
-pub use read::{current_hash_within, read_current_at, read_within, CurrentFile};
+pub use hash::{hash_bytes, hash_file, link_hash, link_text_on};
+pub use read::{current_hash_within, read_current_at, read_current_at_on, read_within, CurrentFile};
 pub(crate) use read::read_current;
 pub use record::{BatchRecord, BatchState, FileChange, RecordFile, RecordOp};
+pub use repo_path::{
+    leads_out_reason, normalise_repo_path, plain_path, resolve_repo_parent_on, resolve_repo_path_on,
+};
 pub use walls::check_walls;
 pub use write::{
-    check_new_folders, check_target, create_atomic_within, create_atomic_within_on, delete_file_within,
+    check_new_folders, check_new_folders_on, check_target, check_target_on,
+    create_atomic_within, create_atomic_within_on, delete_file_within,
     resolve_path, resolve_path_on, write_atomic_within, write_atomic_within_on, TargetOp,
 };
 pub(crate) use write::delete_file;

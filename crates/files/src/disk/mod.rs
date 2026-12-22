@@ -9,8 +9,11 @@ mod entry_kind;
 #[cfg(any(test, feature = "test-support"))]
 mod impl_disk_for_memory_disk;
 mod impl_disk_for_real_disk;
+mod is_link_metadata;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_append;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_file_body;
 #[cfg(any(test, feature = "test-support"))]
@@ -53,7 +56,11 @@ mod memory_disk_tree;
 mod memory_disk_walk;
 #[cfg(test)]
 mod memory_disk_walk_tests;
+mod no_follow;
+#[cfg(unix)]
+mod o_nofollow;
 mod real_disk;
+mod real_disk_append;
 
 pub use interface::Disk;
 pub use disk_entry::DiskEntry;

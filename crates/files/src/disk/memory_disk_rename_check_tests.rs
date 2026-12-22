@@ -8,7 +8,7 @@ use std::path::Path;
 
 #[test]
 fn rename_check_rows() {
-    let file = || Node::File(MemoryDiskFileBody { bytes: vec![], mode: 0o644.into() }.into());
+    let file = || Node::File(MemoryDiskFileBody { bytes: vec![].into(), mode: 0o644.into() }.into());
     let nodes = Tree::from([
         ("/a".into(), Node::Dir { mode: 0o755 }),
         ("/a/b".into(), Node::Dir { mode: 0o755 }),

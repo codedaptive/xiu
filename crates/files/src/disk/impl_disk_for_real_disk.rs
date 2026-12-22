@@ -1,3 +1,4 @@
+use super::real_disk_append::real_disk_append;
 use super::{create_new_error::create_new_error, Disk, DiskEntry, EntryKind, RealDisk};
 use std::ffi::OsString;
 use std::fs;
@@ -114,5 +115,9 @@ impl Disk for RealDisk {
             return Err(error);
         }
         Ok(())
+    }
+
+    fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        real_disk_append(path, bytes)
     }
 }

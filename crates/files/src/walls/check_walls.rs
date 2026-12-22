@@ -1,5 +1,4 @@
-//! The zone-walls check: the CODETEAM_ZONE_WALLS format and its refusal text, for the `_within` writes and callers.
-
+use super::is_absolute;
 use crate::FilesError;
 use std::path::PathBuf;
 
@@ -86,13 +85,4 @@ fn components(path: &str) -> Option<Vec<&str>> {
 /// '/' on every OS; '\' only on Windows, since elsewhere the OS writes it as part of a name.
 fn is_separator(c: char) -> bool {
     c == '/' || (cfg!(windows) && c == '\\')
-}
-
-/// A leading '/' or '\', or a drive prefix (an ASCII letter then ':'), on every OS.
-fn is_absolute(path: &str) -> bool {
-    match path.as_bytes() {
-        [b'/' | b'\\', ..] => true,
-        [letter, b':', ..] => letter.is_ascii_alphabetic(),
-        _ => false,
-    }
 }

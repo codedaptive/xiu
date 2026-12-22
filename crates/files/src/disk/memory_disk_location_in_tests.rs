@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 #[test]
 fn location_in_rows() {
-    let file = Node::File(MemoryDiskFileBody { bytes: vec![], mode: 0o644.into() }.into());
+    let file = Node::File(MemoryDiskFileBody { bytes: vec![].into(), mode: 0o644.into() }.into());
     let nodes = Tree::from([
         ("/".into(), Node::Dir { mode: 0o755 }),
         ("/d".into(), Node::Dir { mode: 0o755 }),
