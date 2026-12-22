@@ -13,8 +13,6 @@ mod read_current_side;
 #[cfg(test)]
 mod read_current_side_tests;
 mod read_regular;
-#[cfg(test)]
-mod read_regular_tests;
 mod read_within;
 #[cfg(test)]
 mod read_within_tests;

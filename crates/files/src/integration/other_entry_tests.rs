@@ -45,9 +45,35 @@ fn read_current_at_socket_and_link() {
 
 #[test]
 fn read_current_at_fifo() {
+    use std::fs::OpenOptions;
+    use std::sync::mpsc::{self, RecvTimeoutError};
+    use std::thread;
+    use std::time::Duration;
+
     let dir = ScratchDir::new();
-    assert!(Command::new("mkfifo").current_dir(dir.path()).arg("fifo").status().unwrap().success());
-    refused(read_current_at(dir.path(), Path::new("fifo")), Path::new("fifo"));
+    let fifo = dir.path().join("fifo");
+    assert!(Command::new("mkfifo").arg(&fifo).status().unwrap().success());
+
+    let root = dir.path().to_path_buf();
+    let (tx, rx) = mpsc::channel();
+    let reader = thread::spawn(move || {
+        let _ = tx.send(read_current_at(&root, Path::new("fifo")));
+    });
+    let timeout = Duration::from_secs(10);
+    match rx.recv_timeout(timeout) {
+        Ok(result) => {
+            reader.join().unwrap();
+            refused(result, Path::new("fifo"));
+        }
+        Err(RecvTimeoutError::Timeout) => {
+            thread::spawn(move || drop(OpenOptions::new().write(true).open(&fifo)));
+            if rx.recv_timeout(timeout).is_ok() {
+                reader.join().unwrap();
+            }
+            panic!("read_current_at blocked on a FIFO instead of refusing it as not a regular file");
+        }
+        Err(RecvTimeoutError::Disconnected) => panic!("FIFO reader exited without a result"),
+    }
 }
 
 #[test]

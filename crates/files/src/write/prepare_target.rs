@@ -2,7 +2,8 @@ use super::found_at::found_at;
 use super::refuse_target::refuse_target;
 use super::resolve_checked::resolve_checked;
 use super::target_op::TargetOp;
-use crate::disk::{Disk, EntryKind};
+use crate::disk::refuse_other_entry::refuse_other_entry;
+use crate::disk::Disk;
 use crate::FilesError;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -19,9 +20,7 @@ pub(crate) fn prepare_target(
     refuse_target(path, op, found)?;
     if op == TargetOp::Write && found == Some(false) {
         let entry = disk.symlink_metadata(&target).map_err(|source| disk_error(path, source))?;
-        if entry.kind == EntryKind::Other {
-            return Err(FilesError::refused(path, "is not a regular file"));
-        }
+        refuse_other_entry(path, &entry)?;
     }
     Ok((target, missing))
 }

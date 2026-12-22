@@ -64,6 +64,9 @@ mod no_follow;
 mod o_nofollow;
 mod real_disk;
 mod real_disk_append;
+pub(crate) mod refuse_other_entry;
+#[cfg(test)]
+mod refuse_other_entry_tests;
 
 pub use interface::Disk;
 pub use disk_entry::DiskEntry;
