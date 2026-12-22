@@ -213,7 +213,7 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
 ### Test disk
 
 `MemoryDisk` is available to tests and with the `test-support` feature. Hard-linked file names share a file body:
-setting its mode through either name is visible through the other. `MemoryDisk` is not `Send`.
+setting its mode or appending bytes through either name is visible through the other. `MemoryDisk` is not `Send`.
 Its `rename` replaces an existing empty destination folder when the source is a folder. A file renamed onto a folder,
 or a folder renamed onto a nonempty folder, returns `IsADirectory`. A folder cannot be renamed into its own subtree.
 
@@ -230,6 +230,11 @@ there. A link is followed, and one whose target is gone reads `None`. A `path` t
 itself or has a `..` part is `Refused`, as in [Paths as given](#paths-links-and-folders) (line 103), and nothing is read. Any other read
 failure, a folder for one, is `Disk` with action "read", naming `path` as the caller gave it, never the joined
 absolute path. It does not check the root or the walls: a caller does that first (line 104).
+`read_current_at_on(disk, root, path)` uses the supplied `&dyn Disk` for the same read and checks;
+`read_current_at` calls it with `RealDisk`.
+
+`link_text_on(disk, location, named)` returns `Some` of a symlink's text without following it, or `None` when
+`location` is not a link. A failure reading the link text is a `Disk` error with action `read`, naming `named`.
 
 `read_within(disk, root, walls, path)` checks the root and walls, resolves the location and reads it there. It returns
 `None` when the file is absent or a followed final link is dangling, and otherwise `CurrentFile { bytes, hash }`,
@@ -239,8 +244,10 @@ its `link_hash` for a link, the bytes' hash for a file, or `None` when absent; a
 inner `..` that stays inside the root and enforce the root and walls as the `_within` writes do.
 
 `Disk` is the public disk interface for these reads, the finished-batch lookup, the `_within_on` writes and `resolve_path_on`. It covers file and link reads,
-metadata, canonicalization, directory operations, file creation and removal, renaming, links and permissions.
-`DiskEntry` holds an `EntryKind` (`File`, `Dir` or `Symlink`) and a mode. `RealDisk` uses the host filesystem;
+metadata, canonicalization, directory operations, file creation and removal, renaming, links, permissions and append.
+`append(path, bytes)` creates a missing file or appends to an existing file, returns `io::Result<()>`, and refuses a
+final symlink or folder. `RealDisk` opens without following a final link and checks the opened handle for a Windows
+reparse point. `DiskEntry` holds an `EntryKind` (`File`, `Dir` or `Symlink`) and a mode. `RealDisk` uses the host filesystem;
 `MemoryDisk` is an in-memory implementation exposed with the `test-support` feature, which is off by default.
 
 ### Writes
@@ -285,7 +292,8 @@ is `write_atomic_within`, `Create` is `create_atomic_within`, `Delete` is `delet
 removes nothing. It gives the same `Refused` with the same path and reason, `Exists` for a Create onto anything at the
 path, `Missing` for a Delete of nothing, and `Ok` where the form would write, a missing parent folder inside the walls
 included. It answers `Disk` only for a root that cannot be canonicalised, or a link or metadata that cannot be read; a
-disk failure during the write itself is the one answer it cannot predict.
+disk failure during the write itself is the one answer it cannot predict. `check_target_on(disk, root, walls,
+path, op)` uses the supplied `&dyn Disk`; `check_target` calls it with `RealDisk`.
 
 `resolve_path_on(disk, root, walls, path, follow)` gives where a `_within` form would act for `path` on the supplied `&dyn Disk`, returning `Result<PathBuf, FilesError>` and writing, creating or removing nothing. `resolve_path` calls it with `RealDisk`. Without `follow`, a symlink at the path answers its own location, as `delete_file_within` and
 `check_target`'s `Delete` see it; with `follow` it answers the link's target, which must pass the same checks; a target
@@ -305,6 +313,19 @@ cannot be canonicalised is a Disk error on the root. When the shallowest folder 
 answer is `Refused` naming `path`, with check_walls' reason (`outside the zone walls: <folder>`). The answer is Ok when
 no folder is missing, when every folder to make lies inside the walls, or when a parent is a file or a symlink (the
 write itself refuses that). A parent that cannot be read for another reason is a Disk error naming `path`.
+`check_new_folders_on(disk, root, walls, path)` uses the supplied `&dyn Disk`; `check_new_folders` calls it with
+`RealDisk`.
+
+`normalise_repo_path` removes current-directory components and refuses empty, absolute, parent-component and
+repository-root paths, returning a `PathBuf` or a reason string. `leads_out_reason(path)` formats the reason that a
+path leads out of the repository. `plain_path(path, windows)` removes Windows verbatim prefixes from drive and UNC
+paths when `windows` is true; other paths are unchanged.
+
+`resolve_repo_path_on` and `resolve_repo_parent_on` take a `&dyn Disk`, a repository and a path string. They return
+`Result<(String, PathBuf), String>`: the normalized, slash-separated name and the resolved location, or a reason.
+Both canonicalize the repository and refuse paths leading outside it. The former resolves and checks the final path,
+including its link target; the latter resolves the parent and leaves the final component unfollowed. Missing paths
+can return a location for a later write. On Windows the returned location uses `plain_path`.
 
 `check_walls`: `None` or an empty `walls` means no walls. The first path inside no wall is `Refused`,
 reason `outside the zone walls: <path>`. `/` is a separator everywhere, `\` only on Windows.
@@ -469,6 +490,13 @@ or record is left unchanged, and records recovery undid before the refusal stay 
 
 ## Zone promises: edits
 
+`join_notes(notes: impl IntoIterator<Item = String>) -> Option<String>` joins notes in iteration order with `; `
+between them, or returns `None` for an empty iterator.
+
+The Ting arguments of `parse_gate`, `plan_write`, `plan_edit_file`, `plan_resolved_edit_symbol_on`,
+`resolve_edit_symbol`, `resolve_symbol`, `tell_ting` and `apply_within_on` accept `&T` for
+`T: TingClient + ?Sized`, including `&dyn ting::Ting`.
+
 ### Answer field types
 
 `Outcome` serializes in lowercase (see [Answer](#answer), line 33). `Unavailable` is never produced by `edit-file` or `write`.
@@ -586,7 +614,7 @@ it starts; it has no `Display`. The cli renders it as in line 40.
 ## Zone promises: refactor
 
 All operations are pure. There is no I/O. refactor depends on ting for its data types only (Ting's answers, such as
-`ImportLine`, `InlineVerdict`, `InlineParam`, `InlineRefusalReason` and `PlaceKind`) and never calls Ting. The
+`ImportLine`, `InlineVerdict`, `InlineParam`, `RefusalReason` and `PlaceKind`) and never calls Ting. The
 caller passes Ting's answers as data.
 Line numbers are 1-based and inclusive.
 
@@ -613,6 +641,14 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 
 `remove_symbol_lines` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns the removed range with the resulting content.
 `EmptyRange`, `OutsideFile` (start at 0 or end past the last line) and `NameNotInRange` each display one sentence.
+
+`shift_members(members, member, first)` gives the other members' places after `member`'s lines from `first` to its
+`end_line` are removed. Every member in the same file that starts after `member`'s `end_line` moves up by
+`end_line - first + 1` lines. A member overlapping the removed lines gets `start_line` 0. Members in other files,
+and `member` itself, are unchanged.
+
+`removed_line_change(removed, first)` gives the lines a removal changed, as a `(line, line)` pair: `first`, clamped
+to the number of lines in `removed`. It gives `None` when `removed` has no lines.
 
 ### Symbol lines
 
@@ -696,7 +732,7 @@ and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusal
 the language gate below, `Refused` for everything else.
 
 `InlineRequest::default()` has empty `name`, `language`, `definition_path` and `definition_source` strings, a
-`Refused` verdict with `InlineRefusalReason::Other` containing an empty string, an empty `files` list and no
+`Refused` verdict with `ting::RefusalReason::Other` containing an empty string, an empty `files` list and no
 `delete` lines.
 
 - **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
