@@ -25,7 +25,7 @@ id = "no-std-io"
 engine = "ast-grep"
 check = "rules/rust/no-std-io.yml"
 paths = ["crates/edits/src/**/*.rs", "crates/refactor/src/**/*.rs", "crates/cli/src/**/*.rs"]
-exclude = ["**/*_tests.rs", "crates/cli/src/main.rs", "crates/cli/src/program/**"]
+exclude = ["crates/cli/src/main.rs", "crates/cli/src/program/**"]
 severity = "error"
 fix = "Reach the disk, processes and the environment through an interface; only cli's main.rs and src/program/ use std::fs, std::process and std::env."
 
