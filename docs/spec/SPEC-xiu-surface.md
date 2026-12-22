@@ -52,7 +52,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
   - the files credited;
   - the estimate.
 
-  A call that wrote nothing (a refusal, a dry run) records 0. Recording does not depend on the switch below. At 16 MiB the log becomes `savings.jsonl.1`, replacing the older one. A failure to write the record is silent and never changes the answer or the exit code.
+  A call that wrote nothing (a refusal, a dry run) records 0. Recording does not depend on the switch below. At 16 MiB a regular log file becomes `savings.jsonl.1`, replacing the older one; a folder or other non-file is not rotated. A failure to write the record is silent and never changes the answer or the exit code.
 - **The estimate.** Characters / 4, rounded half up. The baseline is each changed file's size before the write: the read the agent did not make.
   - A file the call created counts 0.
   - `undo` credits 0, and so does every file that recovery restores: the agent asked for neither read.
@@ -145,7 +145,7 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
   - a write Ting was not told of.
 
   A call that met none of these files nothing. In `serve --mcp`, each tool call is a call.
-- **The trend.** On the first call of a day, for each repository, Xiu files the previous day's summary from the tokens-saved record: calls per verb and tokens saved. `~/.local/state/ccxiu/moot-days` holds one line per day and repository already filed.
+- **The trend.** On the first call of a day, for each repository, Xiu files the previous day's summary from the tokens-saved record: calls per verb and tokens saved. `~/.local/state/ccxiu/moot-days` holds one line per day and repository already filed. A marker append that is refused, including for a link or non-regular entry, is silently skipped.
 - **What a memory holds.** One JSON object, `format` 1:
 
   ```json
@@ -988,11 +988,13 @@ the folder it kept.
 ## Zone promises: cli
 
 The binary constructs `ting::LiveTing` and passes it to `run_main(words, host, ting, cwd, stdin, stdout, stderr)`;
-`host.disk` is `files::RealDisk`. The command logic accepts `&dyn ting::Ting` and a `&dyn files::Disk`, so tests can
-supply `ting::FakeTing` and `files::MemoryDisk`. `commit_planned` takes the supplied disk and passes it to
-`edits::apply_within_on`. Target and new-folder checks, current-file reads, symbol and ordinary batch writes, and
-savings-log append use the supplied disk. Undo and recovery still use `RealDisk` directly; the savings-log rotation
-size check uses a host filesystem stat. Append errors are ignored. For `write` and `edit-file`, a refused current-file
+`host.disk` is `files::RealDisk`, and `host.moot` supplies the program's `MootRunner`. The command logic accepts
+`&dyn ting::Ting`, `&dyn files::Disk` and `&dyn MootRunner`, so tests can supply `ting::FakeTing`,
+`files::MemoryDisk` and a runner stand-in. `MootRunner::locate(&self, env)` returns an optional program path;
+`run(&self, program, args, deadline)` returns whether the run succeeded. `commit_planned` takes the supplied disk and
+passes it to `edits::apply_within_on`. Target and new-folder checks, current-file reads, symbol and ordinary batch
+writes, savings-log append and its rotation size check, and MOOT day-marker reads and writes use the supplied disk.
+Undo and recovery still use `RealDisk` directly. Append errors are ignored. For `write` and `edit-file`, a refused current-file
 read maps to a refused answer with kind `path_refused`; a disk read error remains a failed answer (exit 5).
 
 ### Edits refusal kinds
