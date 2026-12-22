@@ -249,7 +249,8 @@ metadata, canonicalization, directory operations, file creation and removal, ren
 `append(path, bytes)` creates a missing file or appends to an existing file, returns `io::Result<()>`, and refuses a
 final symlink or folder. `RealDisk` opens without following a final link and checks the opened handle for a Windows
 reparse point. An `Other` entry is refused by `RealDisk::append` with `InvalidInput` before opening it.
-`DiskEntry` holds an `EntryKind` (`File`, `Dir`, `Symlink` or `Other`) and a mode. `Other` covers entries that are
+`DiskEntry` holds an `EntryKind` (`File`, `Dir`, `Symlink` or `Other`), a mode and `len: u64`, the length in bytes
+for a `File` entry. The length of other kinds is not promised. `Other` covers entries that are
 not regular files, folders or links, such as FIFOs, sockets and devices. `RealDisk` uses the host filesystem;
 `MemoryDisk` is an in-memory implementation exposed with the `test-support` feature, which is off by default.
 
