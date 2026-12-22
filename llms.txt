@@ -7,12 +7,7 @@ humans and AI agents to the maintained sources.
 
 ## Status
 
-Gamma. First release 12 December 2026; beta by 24 December 2026. Today the `ccxiu` binary builds, and `edit-file`,
-`write`, `batch`, `undo`, `stats` and `serve --mcp` run; `edit`, `rename`, `move`, `inline` and `delete` are not
-wired yet. No release is published yet, so install.sh and install.ps1 find nothing to install. The planned first
-release, v0.1.0-gamma1, is a GitHub
-pre-release with zips and tarballs and minisign-signed checksums, installed with install.sh (macOS, Linux) or
-install.ps1 (Windows) and CCXIU_VERSION=v0.1.0-gamma1.
+The current workspace version is 1.0.0. The binary includes file-editing and symbol commands; build it from source as described in README.md.
 
 ## Start here
 
@@ -32,7 +27,7 @@ A specification says what Xiu must do. It does not say the code already does it.
 
 ## The facts an agent needs
 
-This is the surface the specification defines. `edit-file`, `write`, `batch`, `undo`, `stats` and `serve --mcp` are wired in the binary; `edit`, `rename`, `move`, `inline` and `delete` are not yet.
+This is the surface the specification defines. The binary includes `edit-file`, `write`, `batch`, `undo`, `stats`, `serve --mcp`, `edit`, `rename`, `move`, `inline` and `delete`.
 
 - Binary: `ccxiu`, the `ccxiu` bin of the `cli` package (crates/cli). Use `ccxiu` in scripts, hooks and MCP
   configuration.

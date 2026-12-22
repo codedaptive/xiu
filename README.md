@@ -8,7 +8,7 @@
 
 [First run](#first-run) · [Why not the harness's own edit](#why-not-the-harnesss-own-edit) · [What it needs and what it touches](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Status](#status) · [Contribute](#contribute)
 
-**Gamma: in active development. First release, v0.1.0-gamma1, on 12 December 2026; beta by 24 December 2026.**
+**Current workspace version: 1.0.0.**
 
 [![release](https://img.shields.io/github/v/release/codedaptive/xiu?label=release&color=success)](https://github.com/codedaptive/xiu/releases)
 ![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
@@ -19,13 +19,11 @@
 To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
 its context on every later turn. Code Chi Xiu (`ccxiu`) takes the change and the file's last hash instead, checks
 that a source file still parses, writes the change whole or not at all, and returns the new hash so the next edit
-needs no read. Editing, renaming, deleting, moving and inlining code by name, across files, is built next (see
-[What ships first](#what-ships-first)).
+needs no read. It also edits, renames, deletes, moves and inlines code by name across files.
 
 ## First run
 
-There is no release to install until 12 December 2026, so today you build it from source on the `develop` branch,
-where the code is (a stable Rust toolchain). The parse check uses [Code Chi Ting](https://github.com/codedaptive/ting):
+Build it from source on the `develop` branch with a stable Rust toolchain. The parse check uses [Code Chi Ting](https://github.com/codedaptive/ting):
 install `ccting` and run `ccting init` once in your repository.
 
 ```sh
@@ -78,7 +76,7 @@ read either.
 
 - **Platforms:** macOS | Linux | Windows.
 - **Required tools:** a stable Rust toolchain to build it. [Code Chi Ting](https://github.com/codedaptive/ting)
-  (`ccting` on the `PATH`) for the parse check, and later for the commands that work by name. Without it, `edit-file`,
+  (`ccting` on the `PATH`) for the parse check and for commands that work by name. Without it, `edit-file`,
   `write`, `batch`, `undo` and `stats` still work and say in their answer that the parse check was not run.
 - **Files it writes:** only the files you name, inside the repository; each write is atomic. A batch keeps its undo
   record in `.xiu/batches/` in the repository, and writes `.xiu/.gitignore` (containing `*`) so git ignores the
@@ -89,7 +87,7 @@ read either.
 
 ## What ships first
 
-The 12 December 2026 release, v0.1.0-gamma1, carries these commands, and all ten of their acceptance checks pass:
+The 1.0.0 workspace carries these file-editing commands:
 
 | Command | What it does |
 |---|---|
@@ -103,7 +101,7 @@ The 12 December 2026 release, v0.1.0-gamma1, carries these commands, and all ten
 Every command takes `--dry-run`, which writes nothing and answers as a real run would. Exit codes: 0 done, 1 refused,
 2 the command could not be read, 3 Ting is not available, 4 stale, 5 the disk failed with nothing left half-written.
 
-**Built next, not in the first release, in this order:** `edit <symbol>` (one function or type by name), `rename`,
+The symbol commands are `edit <symbol>` (one function or type by name), `rename`,
 `delete --cascade`, `move` and `inline`. Each changes only the references Ting verifies, lists name-only places without changing them,
 and refuses an ambiguous name or an incomplete answer.
 
