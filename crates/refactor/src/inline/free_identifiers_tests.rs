@@ -1,5 +1,6 @@
+// codechi:test zut
+use crate::language::Language::{Python, Rust};
 use super::free_identifiers::free_identifiers;
-use super::language::Language::{Python, Rust};
 
 #[test]
 fn free_identifiers_rows() {

@@ -1,7 +1,8 @@
+// codechi:test zit
 //! plan_batch_within with no walls: the changes a batch would make, with the files left as they were and no `.xiu`
 //! made.
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{plan_batch_within, BatchItem, BatchOutcome, FileChange, RecordOp};
 use std::fs;
 

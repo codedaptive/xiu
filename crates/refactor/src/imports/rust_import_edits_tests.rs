@@ -1,6 +1,8 @@
+// codechi:test zit
 // tests for rust_import_edits.rs
 
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, rust_import_edits};
+use super::rust_import_edits;
+use crate::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath};
 
 // One row: its name, C2's imports, the file's lines (none: each import's text at its line), the expected answer.
 type Row = (

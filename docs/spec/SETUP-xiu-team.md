@@ -1,6 +1,6 @@
-# Setting up team-xiu (for creator)
+# Setting up the Xiu development team
 
-From Bob's Claude chat session, 2026-11-28, signed as mine. Set it up like team-jin and team-tao, on branch flow v5.5, with codeteam-jj's checkout running it. The rest of this pack is in this folder (`README.md` lists it). Copy the pack into the repository's `docs/spec/`, the way htao was given its spec.
+Set up the workspace with branch flow v5.5 and the team harness checkout. The rest of this pack is in this folder (`README.md` lists it). Copy the pack into the repository's `docs/spec/`.
 
 ## Repository
 
@@ -15,7 +15,7 @@ From Bob's Claude chat session, 2026-11-28, signed as mine. Set it up like team-
 ## Manifest: `~/devlop/team-xiu/team/manifest/xiu.toml`
 
 - Product `xiu`, repo `~/devlop/xiu`, `v55 = true`, `status_lists = true`.
-- Models as team-jin's manifest: the orchestrator `claude-sonnet-5-5` and the lanes `claude-opus-5-5`, unless Bob says otherwise.
+- Models: the orchestrator `claude-sonnet-5-5` and the lanes `claude-opus-5-5`, unless otherwise directed.
 - `root_files`: `Cargo.toml`, `Cargo.lock`, `Makefile`, `scripts`, `crates`, `tao.toml`, `rules`, `jin.toml`, `validation`, `.gitattributes`, `docs`.
 - `ZONE_CHECK_CMD`: `make check`, then `tool-check`, as on the other tool teams.
 
@@ -27,12 +27,12 @@ From Bob's Claude chat session, 2026-11-28, signed as mine. Set it up like team-
 | ting | `crates/ting` | The client for `SPEC-ting-xiu.md`. The only place Xiu talks to Ting | nothing |
 | cli | `crates/cli` | The `ccxiu` binary: arguments, text and JSON answers, exit codes, `serve --mcp`, the tokens-saved line, `batch` and `undo` | every crate |
 
-- Seats: the orchestrator `Orc-Xiu`, `Designer-Xiu`, Kong, Nagatha and a Backporter, as on team-jin.
+- Seats: an orchestrator, designer, specification reviewer, integration builder and release maintainer.
 
-## The start message to Orc-Xiu and Designer-Xiu
+## The start message
 
-> Build Code Chi Xiu (`ccxiu`) to its charter, `docs/spec/CHARTER-xiu.md`, by `docs/spec/MISSION-xiu.md`, one step at a time. The charter wins where any file disagrees. Steps 2 to 4 need Ting's answers in `docs/spec/SPEC-ting-xiu.md`. Team Tessera builds those; until each part is on Ting's develop, build the next thing that does not need it. Report to Bob's chat session (sender `Bob-chat-session`) at the end of each step. Rules come only from Bob's "make this a rule". Your todo list holds work in hand only.
+> Build Code Chi Xiu (`ccxiu`) to its charter, `docs/spec/CHARTER-xiu.md`, by `docs/spec/MISSION-xiu.md`, one step at a time. The charter wins where any file disagrees. Steps 2 to 4 need Ting's answers in `docs/spec/SPEC-ting-xiu.md`. Until each part is on Ting's develop, build the next thing that does not need it. Report progress at the end of each step. Rules require an explicit rule-making decision. Your todo list holds work in hand only.
 
 ## And to team Tessera, at the same time
 
-> `SPEC-ting-xiu.md` (copy in `~/dev_docs/forge-design/charters/xiu/`) is the contract for Code Chi Xiu, the new editing tool. Its part A is your mission addition 1 (the source of one symbol), plus a parse check and a "these files changed" call. Build A, then B, then C, in your plan where they fit, and tell Orc-Xiu as each part reaches develop.
+> `SPEC-ting-xiu.md` is the contract for Code Chi Xiu, the editing tool. Its part A covers the source of one symbol, a parse check and a "these files changed" call. Build A, then B, then C, in the plan where they fit, and report as each part reaches develop.

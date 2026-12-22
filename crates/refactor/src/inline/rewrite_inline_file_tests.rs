@@ -1,5 +1,7 @@
+// codechi:test zit
+use crate::language::Language::{Python, Rust};
 use super::inline_body::InlineBody;
-use super::language::Language::{Python, Rust};
+use super::read_inline_body::read_inline_body;
 use super::rewrite_inline_file::rewrite_inline_file;
 use super::{CallPlace, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind, InlineRewrite};
 
@@ -10,9 +12,13 @@ fn rewrite_inline_file_rows() {
         let start = input.find("inc(").unwrap();
         vec![CallPlace { end_byte: start + 3, ..at(start) }]
     };
-    let captured = "def g(i):\n    return f(i)\n";
-    let safe = "y = f(k)\n";
-    let comprehension = "[i * x for i in range(3)]";
+    let captured = "fn g(v: u8) -> u8 {\n    f(v)\n}\n";
+    let safe = "let y = f(k);\n";
+    let nested = "{ fn h(v: u8) -> u8 { v } h(x) }";
+    assert_eq!(
+        read_inline_body("fn f(x: u8) -> u8 { { fn h(v: u8) -> u8 { v } h(x) } }", nested, Rust),
+        Ok(InlineBody::Value(nested.into())),
+    );
     let x = &[InlineParam { name: Some("x".into()), text: "x".into() }][..];
     let glob = "from math import *\ndef g(y):\n    return inc(y)\n";
     let imported_macro = "use other::vec;\nfn g() { inc(1); }";
@@ -50,18 +56,25 @@ fn rewrite_inline_file_rows() {
             kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(3),
             reason: "the body of `inc` reads `len`, which the calling code may bind at b.py line 3".into(),
         })),
-        ("captured elsewhere", captured, vec![at(captured.find("f(").unwrap())], "f", comprehension, x, Python, false,
+        ("captured elsewhere", captured, vec![at(captured.find("f(").unwrap())], "f", nested, x, Rust, false,
             Err(InlineRefusal {
-                kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(2),
-                reason: "the body of `f` binds `i`, which an argument of the call at b.py line 2 names".into(),
+                kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(2),
+                reason: "the body of `f` binds `v`, which an argument of the call at b.rs line 2 names".into(),
             })),
-        ("captured", captured, vec![at(captured.find("f(").unwrap())], "f", comprehension, x, Python, true,
+        ("captured", captured, vec![at(captured.find("f(").unwrap())], "f", nested, x, Rust, true,
             Err(InlineRefusal {
-                kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(2),
-                reason: "the body of `f` binds `i`, which an argument of the call at b.py line 2 names".into(),
+                kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(2),
+                reason: "the body of `f` binds `v`, which an argument of the call at b.rs line 2 names".into(),
             })),
-        ("not captured", safe, vec![at(4)], "f", comprehension, x, Python, true,
-            Ok(("y = [i * k for i in range(3)]\n", vec![1]))),
+        ("not captured", safe, vec![at(8)], "f", nested, x, Rust, true,
+            Ok(("let y = ({ fn h(v: u8) -> u8 { v } h(k) });\n", vec![1]))),
+        ("argument k + v binds v", "let y = f(k + v);\n", vec![at(8)], "f", nested, x, Rust, true,
+            Err(InlineRefusal {
+                kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(1),
+                reason: "the body of `f` binds `v`, which an argument of the call at b.rs line 1 names".into(),
+            })),
+        ("argument obj.v is no capture", "let y = f(obj.v);\n", vec![at(8)], "f", nested, x, Rust, true,
+            Ok(("let y = ({ fn h(v: u8) -> u8 { v } h(obj.v) });\n", vec![1]))),
         ("Python local", py_local, inc(py_local), "inc", "a + STEP", a, Python, true, Err(InlineRefusal {
             kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(4),
             reason: "the body of `inc` reads `STEP`, which the calling code may bind at b.py line 4".into(),

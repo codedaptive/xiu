@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_bound_names::rust_bound_names;
 
 #[test]

@@ -1,12 +1,10 @@
-// The Rust imports a move touches, each read.
-
-use super::code_part::code_part;
-use super::has_word::has_word;
+use crate::has_whole_name::has_whole_name;
+use crate::language::Language;
+use crate::line_comment_start::line_comment_start;
 use super::parse_rust_use::parse_rust_use;
 use super::rust_use::RustUse;
 use super::{ImportLine, ImportRefusal};
 
-/// The imports touching any of `words`, or globbing `old`, each read, with its line.
 pub(crate) fn rust_read_touching(
     words: &[String],
     old: &str,
@@ -15,9 +13,11 @@ pub(crate) fn rust_read_touching(
     let glob = format!("{old}::*");
     (imports.iter())
         .filter(|import| {
-            let code: Vec<&str> = import.text.split('\n').map(|line| code_part(line, "//")).collect();
-            let code = code.join("\n");
-            words.iter().any(|word| import.names.contains(word) || has_word(&code, word)) || globs(&code, &glob)
+            let code = import.text.split('\n')
+                .map(|line| &line[..line_comment_start(line, Language::Rust).unwrap_or(line.len())])
+                .collect::<Vec<_>>().join("\n");
+            words.iter().any(|word| import.names.contains(word) || has_whole_name(code.as_bytes(), word))
+                || globs(&code, &glob)
         })
         .map(|import| parse_rust_use(import).map(|parsed| (import.line, parsed)))
         .collect()

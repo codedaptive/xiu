@@ -1,4 +1,5 @@
-use super::{answer_tests::Answer, assert_answer_tests::assert_answer, entry_tests::Entry, fixture_tests::Fixture, snapshot_tests::snapshot, target_refusal_rows_tests::rows};
+// codechi:test zit
+use super::{answer::Answer, assert_answer::assert_answer, entry::Entry, fixture::Fixture, snapshot::snapshot, target_refusal_rows::rows};
 use crate::{write_atomic_within, TargetOp};
 use std::fs;
 use std::path::PathBuf;
@@ -31,7 +32,7 @@ fn write_atomic_within_outcomes() {
 #[cfg(unix)]
 #[test]
 fn write_atomic_within_keeps_the_target_mode() {
-    use super::scratch_dir_tests::ScratchDir;
+    use super::scratch_dir::ScratchDir;
     use std::os::unix::fs::PermissionsExt;
     use std::path::Path;
 

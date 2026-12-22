@@ -1,9 +1,9 @@
-//! apply_item: a create in a new folder, a replace, a move into a new folder and a delete, each new folder handed
-//! back in `made`; a create onto a file and a move without its old bytes are refused.
+// codechi:test zit
 
+use crate::disk::RealDisk;
 use crate::batch::{apply_item, BatchItem};
 use crate::walls::Fence;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::FilesError;
 use std::fs;
 use std::path::PathBuf;
@@ -33,8 +33,7 @@ fn apply_item_cases() {
         fs::write(dir.path().join("a.txt"), "old\n").unwrap();
         let mut made = Vec::new();
         let fence = Fence { walls: None };
-        let outcome = apply_item(dir.path(), fence, &item, old_bytes, None, &mut made).map_err(|error| match error {
-            // The create names the path as the item gave it.
+        let outcome = apply_item(&RealDisk, dir.path(), fence, &item, old_bytes, None, &mut made).map_err(|error| match error {
             FilesError::Exists { path, folder: false } => format!("exists {}", path.display()),
             FilesError::Missing { path } => format!("missing {}", path.strip_prefix(dir.path()).unwrap().display()),
             other => format!("{other:?}"),

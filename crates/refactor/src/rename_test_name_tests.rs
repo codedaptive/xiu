@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::rename_test_name::rename_test_name;
 
 #[test]

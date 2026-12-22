@@ -1,21 +1,25 @@
-//! ccxiu: the Code Chi Xiu binary.
+mod exit_after;
+
+use exit_after::ExitAfter;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 fn main() {
     let words: Vec<String> =
         std::env::args_os().skip(1).map(|word| word.to_string_lossy().into_owned()).collect();
-    // With no readable working folder the repository resolves to an empty path, which the run reports as not a
-    // folder.
     let cwd = std::env::current_dir().unwrap_or_default();
-    let now_secs = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_secs());
+    let stop = cli::stop_after(std::env::var("XIU_TEST_STOP_AFTER").ok().as_deref()).map(ExitAfter);
+    let host = cli::Host {
+        env: &|key| std::env::var(key).ok(),
+        now_secs: &|| SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_secs()),
+        stop: stop.as_ref().map(|hook| hook as &dyn files::StopHook),
+    };
     let code = cli::run_main(
         &words,
-        &|key| std::env::var(key).ok(),
+        &host,
         &cwd,
         &mut std::io::stdin().lock(),
         &mut std::io::stdout().lock(),
         &mut std::io::stderr().lock(),
-        now_secs,
     );
     std::process::exit(code);
 }

@@ -1,5 +1,8 @@
-use super::language::Language;
-use super::skip_literal::skip_literal;
+use super::word::word;
+use crate::language::Language;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::unclosed::Unclosed;
 use std::collections::HashSet;
 
 type MarkBindings = fn(bool, &[(&str, usize)], &mut [bool], &mut [bool]);
@@ -52,10 +55,19 @@ fn tokenize(text: &str, language: Language) -> Result<Vec<(&str, usize)>, String
             at += len;
             continue;
         }
-        if let Some(end) = skip_literal(text.as_bytes(), at, language).map_err(|_| "an unclosed string")? {
-            tokens.push(("\"", depth));
-            at = end;
-            continue;
+        match lexeme_at(text.as_bytes(), at, language) {
+            Ok(Some(Lexeme::Literal(end))) => {
+                tokens.push(("\"", depth));
+                at = end;
+                continue;
+            }
+            Ok(Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
+                at = end;
+                continue;
+            }
+            Err(Unclosed::BlockComment(_)) => break,
+            Err(Unclosed::Literal) => return Err("an unclosed string".into()),
+            Ok(None) => {}
         }
         let token = next_token(tail, language);
         if matches!(token, ")" | "]" | "}") {
@@ -69,9 +81,9 @@ fn tokenize(text: &str, language: Language) -> Result<Vec<(&str, usize)>, String
 }
 
 fn next_token(tail: &str, language: Language) -> &str {
-    let len = tail.bytes().take_while(|b| b.is_ascii_alphanumeric() || *b == b'_' || *b >= 128).count();
-    if len > 0 {
-        return &tail[..len];
+    let token = word(tail);
+    if !token.is_empty() {
+        return token;
     }
     let pair = match language {
         Language::Rust => ["::", "=>", "==", "->", ".."],
@@ -88,28 +100,8 @@ fn trivia(tail: &str, language: Language) -> Option<usize> {
         return Some(1);
     }
     match language {
-        Language::Rust if tail.starts_with("/*") => Some(block_end(tail.as_bytes())),
-        Language::Rust if tail.starts_with("//") => Some(tail.find('\n').unwrap_or(tail.len())),
-        Language::Python if tail.starts_with('#') => Some(tail.find('\n').unwrap_or(tail.len())),
         Language::Python if tail.starts_with("\\\n") => Some(2),
         Language::Python if tail.starts_with("\\\r\n") => Some(3),
         _ => None,
     }
-}
-
-fn block_end(bytes: &[u8]) -> usize {
-    let mut depth = 1;
-    let mut at = 2;
-    while at < bytes.len() && depth > 0 {
-        match &bytes[at..] {
-            [b'/', b'*', ..] => depth += 1,
-            [b'*', b'/', ..] => depth -= 1,
-            _ => {
-                at += 1;
-                continue;
-            }
-        }
-        at += 2;
-    }
-    at
 }

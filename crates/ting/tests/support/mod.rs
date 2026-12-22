@@ -1,9 +1,22 @@
 use std::path::PathBuf;
-use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+mod bounded;
+mod bounded_within;
+mod call_bound;
+mod in_worker;
+mod init_repo;
 mod remove_repo;
+mod run_held;
+mod run_worker;
 mod scratch_state;
+
+pub use bounded::bounded;
+use bounded_within::bounded_within;
+use call_bound::CALL_BOUND;
+pub use in_worker::in_worker;
+use run_held::run_held;
+use run_worker::run_worker;
 use scratch_state::ScratchState;
 
 pub struct Repo(
@@ -12,22 +25,9 @@ pub struct Repo(
 );
 
 impl Repo {
+    #[allow(dead_code, reason = "only part_c uses the default fixture")]
     pub fn new() -> Self {
-        let state = ScratchState::new();
-        #[cfg(unix)]
-        let base = PathBuf::from("/tmp");
-        #[cfg(not(unix))]
-        let base = std::env::temp_dir();
-        let path = base.join(format!(
-            "ting-part-c-{}-{}",
-            std::process::id(),
-            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
-        ));
-        std::fs::create_dir(&path).unwrap();
-        let repo = Self(path, state);
-        std::fs::create_dir_all(repo.0.join("src/deep")).unwrap();
-        std::fs::create_dir(repo.0.join("pkg")).unwrap();
-        for (file, contents) in [
+        Self::with("ting-part-c", &[
             ("Cargo.toml", "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"),
             ("main.go", "package main\n\nimport \"fmt\"\n\nfunc Hello() { fmt.Println(\"hi\") }\n"),
             ("src/lib.rs", concat!(
@@ -54,14 +54,29 @@ impl Repo {
                 "\nvalue = 0\n\ndef global_use():\n    global value\n    value = 1\n",
                 "\nclass Box:\n    def method(self):\n        return 1\n",
             )),
-        ] {
-            std::fs::write(repo.0.join(file), contents).unwrap();
+        ])
+    }
+
+    pub fn with(prefix: &str, files: &[(&str, &str)]) -> Self {
+        let state = ScratchState::new();
+        #[cfg(unix)]
+        let base = PathBuf::from("/tmp");
+        #[cfg(not(unix))]
+        let base = std::env::temp_dir();
+        let path = base.join(format!(
+            "{prefix}-{}-{}",
+            std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+        ));
+        std::fs::create_dir(&path).unwrap();
+        std::env::set_var("TING_TEST_REPO", &path);
+        let repo = Self(path, state);
+        for (file, contents) in files {
+            let path = repo.0.join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
         }
-        for (program, args) in [("git", vec!["init", "-q"]), ("ccting", vec!["init", "-y"])] {
-            let output = Command::new(program).args(args).arg(&repo.0).output()
-                .unwrap_or_else(|e| panic!("could not run {program}: {e}"));
-            assert!(output.status.success(), "{program} init failed: {}", String::from_utf8_lossy(&output.stderr));
-        }
+        init_repo::init_repo(&repo.0).unwrap_or_else(|message| panic!("{message}"));
         repo
     }
 }
@@ -69,9 +84,11 @@ impl Repo {
 impl Drop for Repo {
     fn drop(&mut self) {
         remove_repo::remove_repo(&self.0);
+        std::env::remove_var("TING_TEST_REPO");
     }
 }
 
+#[allow(dead_code, reason = "the shared contract does not check disk hashes")]
 pub fn assert_hash(hash: Option<&str>) {
     let hash = hash.expect("missing disk hash");
     assert!(hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)), "invalid hash: {hash}");

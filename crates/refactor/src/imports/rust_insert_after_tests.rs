@@ -1,10 +1,22 @@
-// tests for rust_insert_after.rs
+// codechi:test zut
 
 use super::rust_insert_after::rust_insert_after;
 
 #[test]
 fn rust_insert_after_rows() {
-    let rows: [(&str, &[&str], usize); 26] = [
+    let rows: [(&str, &[&str], usize); 35] = [
+        (
+            "block comment nested open across lines",
+            &["/* a /* b", "c */ */", "//! Docs.", "fn main() {}"],
+            3,
+        ),
+        ("outer doc block comment", &["/** outer", "*/", "fn main() {}"], 0),
+        ("block comment never closes", &["/* open", "still open"], 0),
+        ("bracket and block comment both open across lines", &["#![a([", "1] /* x", "y */ )]"], 3),
+        ("block comment inside an open attribute", &["#![a( /* x", "y */ )]", "fn f() {}"], 2),
+        ("nested bracket across lines", &["#![a([", "1]", ")]"], 3),
+        ("code after inner attribute", &["#![a] fn f() {}", "//! late"], 1),
+        ("code before trailing block", &["#![a] fn f() {} /*", "*/", "//! late"], 1),
         ("empty", &[], 0),
         ("inner doc then fn", &["//! Docs.", "fn main() {}"], 1),
         (
@@ -69,6 +81,11 @@ fn rust_insert_after_rows() {
         (
             "block comment opener inside a string before the attribute's end",
             &["#![doc = \"a]/*\"] /* c", "d */", "#![x]", "fn main() {}"],
+            3,
+        ),
+        (
+            "nested block comment after inner attribute",
+            &["#![allow(x)] /* a /* b */ ]", "use x;", "*/", "fn f() {}"],
             3,
         ),
     ];

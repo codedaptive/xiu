@@ -1,5 +1,4 @@
-use crate::a19_move::{check, lockfile};
-use crate::support::{ccxiu, Item, Scratch, TingIndex};
+use crate::support::{ccxiu, check, lockfile, Item, Scratch, TingIndex};
 
 fn inline(s: &Scratch, path: &str, definition: &str, delete: bool) -> String {
     let call = ccxiu(s, "inline").positional("bump");

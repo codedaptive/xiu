@@ -1,5 +1,4 @@
-//! outside_root names an absolute path relative to the root, else the canonical root, when under it, else as given,
-//! and keeps the path field.
+// codechi:test zut
 
 use super::outside_root::outside_root;
 use crate::FilesError;
@@ -17,13 +16,21 @@ fn outside_root_reason() {
     } else {
         "outside the repository root: /elsewhere/x"
     };
+    let rooted_driveless: &[(&str, &str, &str)] = if cfg!(windows) {
+        &[
+            ("rooted driveless under root", "\\r\\x", "outside the repository root: x"),
+            ("rooted driveless elsewhere", "\\other\\x", "outside the repository root: C:\\other\\x"),
+        ]
+    } else {
+        &[]
+    };
     let cases = [
         ("relative", "a/b", "outside the repository root: a/b"),
         ("absolute under root", under, "outside the repository root: a/b"),
         ("absolute elsewhere", elsewhere, elsewhere_reason),
         ("absolute under canonical root", under_canonical, "outside the repository root: a/b"),
     ];
-    for (name, given, expected) in cases {
+    for &(name, given, expected) in cases.iter().chain(rooted_driveless) {
         let error = outside_root(Path::new(root), Path::new(canonical), Path::new(given));
         assert!(
             matches!(&error, FilesError::Refused { path, reason } if path == Path::new(given) && reason == expected),

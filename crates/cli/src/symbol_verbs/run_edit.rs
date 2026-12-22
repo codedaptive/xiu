@@ -19,7 +19,7 @@ pub fn run_edit(
     if let Err(answer) = check_edit_target(Verb::Edit, repo, walls, kept, resolved.path()) {
         return *answer;
     }
-    match edits::plan_resolved_edit_symbol(repo, walls, request, &resolved, ting) {
+    match edits::plan_resolved_edit_symbol_on(&files::RealDisk, repo, walls, request, &resolved, ting) {
         Ok(plan) => commit_planned(Verb::Edit, plan, request.dry_run, repo, walls, ting),
         Err(refusal) => edit_refusal_answer(Verb::Edit, refusal),
     }

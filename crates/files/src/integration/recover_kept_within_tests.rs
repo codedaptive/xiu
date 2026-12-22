@@ -1,6 +1,7 @@
+// codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::{plan_recovery_within, recover_within, FilesError, Kept, KeptOp, KeptSide, Recovered, RecoveryAction};
 use std::fs;
 use std::os::unix::fs::symlink;
@@ -41,6 +42,8 @@ fn recover_within_kept_cases() {
             Some(record)
         } else { None };
         let first = pending(root, "a", "outside/f.txt");
+        let temp = root.join("outside/.f.txt.xiu-tmp-1");
+        fs::write(&temp, b"temp").unwrap();
         let report = recover_within(root, Some("inside"));
         let expected_kept = if kept_second.is_some() {
             vec![Kept { batch_id: "a".into(), paths: vec!["outside/f.txt".into()], sides: vec![
@@ -60,6 +63,7 @@ fn recover_within_kept_cases() {
         let expected = if second.is_some() { vec![Recovered { batch_id: "b".into(), action: RecoveryAction::Undone, files: vec!["inside/f.txt".into()] }] } else { vec![] };
         assert_eq!(report.recovered, expected, "{name}");
         assert!(first.exists(), "{name}");
+        assert_eq!(fs::read(temp).unwrap(), b"temp", "{name}");
         assert_eq!(fs::read(root.join("outside/f.txt")).unwrap(), b"new\n", "{name}");
         if let Some(record) = kept_second {
             assert!(record.exists());

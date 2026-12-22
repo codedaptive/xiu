@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{parse_note, FakeTing};
 use crate::{Outcome, Verb};
 use std::path::Path;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Eol's JSON form both ways.
 
 use super::Eol;

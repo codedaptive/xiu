@@ -1,13 +1,24 @@
+// codechi:test zit
 //! ACCEPT A7: a killed batch is undone and its pending record removed.
 
 mod support;
 
 mod integration {
     use super::support::{read, records, temp_files, write, ScratchDir};
-    use files::{apply_batch_within, hash_bytes, recover_within, BatchItem, RecoveryAction};
+    use files::{apply_batch_with_stop, hash_bytes, recover_within, BatchItem, RecoveryAction, StopHook};
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
+
+    struct ExitAfterTwo;
+
+    impl StopHook for ExitAfterTwo {
+        fn after_item(&self, done: usize) {
+            if done == 2 {
+                std::process::exit(9);
+            }
+        }
+    }
 
     const CANONICAL: &[u8] = b"A7 four writes";
     const FILES: [(&str, &[u8], &[u8]); 4] = [
@@ -23,7 +34,7 @@ mod integration {
             let items: Vec<_> = FILES.iter().map(|(path, old, new)| BatchItem::Write {
                 path: (*path).into(), old_hash: Some(hash_bytes(old)), bytes: new.to_vec(),
             }).collect();
-            apply_batch_within(Path::new(&root), None, CANONICAL, &items).unwrap();
+            apply_batch_with_stop(Path::new(&root), None, CANONICAL, &items, Some(&ExitAfterTwo)).unwrap();
             return;
         }
         let dir = ScratchDir::new();
@@ -33,9 +44,8 @@ mod integration {
         }
         let status = Command::new(std::env::current_exe().unwrap())
             .args(["integration::killed_batch_is_recovered", "--exact", "--nocapture", "--test-threads=1"])
-            .env("XIU_TEST_STOP_AFTER", "2")
             .env("XIU_FILES_ZIT_CHILD", root)
-            .status().unwrap();
+            .output().unwrap().status;
         assert_eq!(status.code(), Some(9));
         for (index, (path, old, new)) in FILES.iter().enumerate() {
             assert_eq!(read(root, path).as_deref(), Some(if index < 2 { *new } else { *old }), "{path}");

@@ -1,7 +1,10 @@
+use super::trailing_word_len::trailing_word_len;
+use crate::language::Language;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::unclosed::Unclosed;
 use super::call_text::CallText;
-use super::language::Language;
 use super::scan_args::scan_args;
-use super::skip_literal::skip_literal;
 use super::CallPlace;
 use crate::matches_whole_name::matches_whole_name;
 
@@ -28,10 +31,15 @@ pub(super) fn read_call(
         return Err(format!("is not a call of `{name}`"));
     }
     let (end, args) = scan_args(content, open, name, language)?;
-    let after = content.get(next(content, end));
+    let after_at = next(content, end);
+    let after = content.get(after_at);
     let statement = match language {
         Language::Rust => after == Some(&b';') && matches!(code.last(), None | Some(b'{' | b'}' | b';')),
-        Language::Python => matches!(after, None | Some(b'\n' | b'\r' | b'#')) && python_statement(before),
+        Language::Python => {
+            (matches!(after, None | Some(b'\n' | b'\r'))
+                || matches!(lexeme_at(content, after_at, Language::Python), Ok(Some(Lexeme::LineComment(_)))))
+                && python_statement(before)
+        }
     };
     Ok(CallText { start, end, args, statement })
 }
@@ -40,20 +48,14 @@ fn through_last_code(bytes: &[u8], language: Language) -> &[u8] {
     let mut at = 0;
     let mut last = 0;
     while at < bytes.len() {
-        match (language, &bytes[at..]) {
-            (Language::Rust, [b'/', b'/', ..]) | (Language::Python, [b'#', ..]) => {
-                at += bytes[at..].iter().take_while(|b| **b != b'\n').count();
+        match lexeme_at(bytes, at, language) {
+            Ok(Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
+                at = end;
                 continue;
             }
-            (Language::Rust, [b'/', b'*', ..]) => {
-                at = block_end(bytes, at + 2);
-                continue;
-            }
-            _ => {}
-        }
-        match skip_literal(bytes, at, language) {
-            Ok(Some(end)) => at = end,
-            Err(()) => return &bytes[..=at],
+            Err(Unclosed::BlockComment(_)) => break,
+            Ok(Some(Lexeme::Literal(end))) => at = end,
+            Err(Unclosed::Literal) => return &bytes[..=at],
             Ok(None) if bytes[at].is_ascii_whitespace() => {
                 at += 1;
                 continue;
@@ -63,22 +65,6 @@ fn through_last_code(bytes: &[u8], language: Language) -> &[u8] {
         last = at;
     }
     &bytes[..last]
-}
-
-fn block_end(bytes: &[u8], mut at: usize) -> usize {
-    let mut depth = 1;
-    while at < bytes.len() && depth > 0 {
-        match &bytes[at..] {
-            [b'/', b'*', ..] => depth += 1,
-            [b'*', b'/', ..] => depth -= 1,
-            _ => {
-                at += 1;
-                continue;
-            }
-        }
-        at += 2;
-    }
-    at
 }
 
 fn python_statement(before: &[u8]) -> bool {
@@ -97,16 +83,15 @@ fn outside_brackets(bytes: &[u8]) -> bool {
     let mut closes = Vec::new();
     let mut at = 0;
     while at < bytes.len() {
-        match skip_literal(bytes, at, Language::Python) {
-            Err(()) => return false,
-            Ok(Some(end)) => {
+        match lexeme_at(bytes, at, Language::Python) {
+            Err(_) => return false,
+            Ok(Some(Lexeme::Literal(end) | Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
                 at = end;
                 continue;
             }
             Ok(None) => {}
         }
         match bytes[at] {
-            b'#' => at += bytes[at..].iter().take_while(|b| **b != b'\n').count(),
             b'(' => closes.push(b')'),
             b'[' => closes.push(b']'),
             b'{' => closes.push(b'}'),
@@ -124,7 +109,7 @@ fn next(bytes: &[u8], at: usize) -> usize {
 
 fn path_start(mut prefix: &[u8]) -> usize {
     while let Some(left) = prefix.strip_suffix(b"::") {
-        let len = left.iter().rev().take_while(|b| b.is_ascii_alphanumeric() || **b == b'_' || **b >= 128).count();
+        let len = trailing_word_len(left);
         let start = left.len() - len;
         if len == 0 || left[start].is_ascii_digit() {
             break;

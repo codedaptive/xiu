@@ -1,6 +1,6 @@
 # Spec: what Code Chi Xiu asks Code Chi Ting
 
-For team Tessera (Ting), which builds these answers, and team Xiu, which calls them. Written 2026-11-28.
+This is the contract between Code Chi Ting, which provides these answers, and Xiu, which calls them.
 
 Each answer is a Ting MCP tool and a `ccting` command with `--json`, answered from the asker's own working folder as it is now (Ting's "always true" 1). Every answer that names a file also carries that file's **hash**: the SHA-256, lowercase hex, of its bytes on disk when Ting read it. If Ting's index for the file is behind the disk, the answer says `stale: true` and gives the disk hash, never an old one.
 
@@ -37,6 +37,23 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 - **C3 `inline-check <id>`** answers whether a function is a candidate for inlining:
   - `{inlinable: true, body: "<one statement or expression>", params:[...]}`;
   - or `{inlinable: false, reason: defer|spawn|captures|multi-return|side-effect-arg|not-single-statement}`, together with each call site from B1 and, for each call site, whether any argument has side effects.
+
+## Xiu's Ting interface
+
+The `ting` crate exposes a `Ting` trait with `answers(part)` and the typed calls `symbol`, `symbols_in`,
+`parse_check`, `changed`, `references`, `reachable`, `orphaned_by`, `module_path`, `imports` and `inline_check`.
+`LiveTing` implements it using the crate's live calls. The existing typed free functions remain available.
+
+With the `test-support` feature, `FakeTing` supplies configured answers without running Ting; it records `changed`
+paths. Missing configured lookups return `NotAvailable`, while an unconfigured parse check succeeds and an
+unconfigured `changed` accepts its paths. The feature also exports `ting_contract` and `CONTRACT_REPO` for the
+shared client contract suite.
+
+## Freshness
+
+Ting checks a file's content hash when it answers about the file, and re-indexes the file only when its size or
+modification time differs from what it indexed. A file changed with the same size and modification time keeps its
+old index entries until it is re-indexed. Xiu's stale and index-behind refusals rest on this rule.
 
 ## Not part of this contract
 

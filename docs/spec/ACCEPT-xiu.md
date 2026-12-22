@@ -28,32 +28,35 @@
 ## Step 3: rename and delete
 
 - **A14.** `rename Get Fetch` changes every verified reference and every test name that contains `Get` as a whole word, and leaves `GetUser` alone. Rust and Python fixtures.
-- **A15.** `rename` where one target file changed after Ting answered exits 4 and writes no file.
+- **A15.** `rename` where one target file changed after Ting answered exits 4 and writes no file. The changed file differs from Ting's index in size or modification time, which is when Ting re-indexes it (`SPEC-ting-xiu.md`, "Freshness").
 - **A16.** `rename` lists the name-only (unverified) places in its answer and does not change them.
 - **A17.** `delete` of a symbol that something reaches exits 1 and names the caller. `delete` of a symbol only tests reach exits 1 unless `allow_test_callers` is given.
 - **A18.** `delete --cascade apply` removes a chain of three symbols left unreached, one by one, and stops at the first that is still reached. `--cascade preview` lists the same chain and writes nothing.
 
 ## Step 4: move and inline (Rust and Python)
 
-- **A19.** `move` to another module rewrites every importing file. The project still builds (`cargo check`, or `python -m py_compile` on every changed file), and its tests pass under `ccjin run`.
+- **A19.** `move` to another module rewrites every importing file. The project still builds (`cargo check`, or `python -m py_compile` on every changed file), and its tests pass under the sample's own test command.
 - **A20.** `move` to a file that does not exist creates it with the right module header and imports.
 - **A21.** `inline` of a one-expression function replaces every call, and the tests pass. With `--delete`, the definition is gone.
+
+The A19–A21 probes run the sample project's own check commands directly in the throwaway repository: Rust uses `cargo check --offline` and `cargo test --offline`; Python uses `python3 -m py_compile` and a `python3 -c` probe. It sets an isolated `CARGO_TARGET_DIR`, `CARGO_NET_OFFLINE=true` and `PYTHONPYCACHEPREFIX`.
+
 - **A22.** `inline` refuses, one case each, with the reason named: a body that defers or uses `Drop` order (Rust) or `finally` (Python); one that starts a thread or task; one that captures surrounding variables; one that returns several values; and one call whose argument has side effects.
 - **A23.** `move` and `inline` on a language other than Rust and Python exit 3 with "not supported for <language> yet".
-- **A24.** The Windows run passes A1 to A23.
+- **A24.** The Windows run passes the rows whose behaviour depends on the operating system: A1 to A9 (atomic writes and replacing a file, line endings, the batch record and recovery after a kill, exit codes) and A25 (paths and walls). The other rows are proven on macOS.
 
 ## Step 5
 
-- **A25.** In a team session with zone walls, `xiu_edit_file` on a path outside the walls is refused by the zone guard. `xiu_rename` whose references reach outside the walls is refused by Xiu itself (exit 1, the zone guard's text). In both cases nothing is written.
+- **A25.** In a session with zone walls, `xiu_edit_file` on a path outside the walls is refused by the caller's zone guard. `xiu_rename` whose references reach outside the walls is refused by Xiu itself (exit 1, the zone guard's text). In both cases nothing is written.
 
-## MOOT-aware mode (added 2026-12-10)
+## MOOT-aware mode (added 2026-12-10, ADR 0002)
 
 - **A26.** With a stand-in `mootx01` first on the `PATH` that records its arguments (no MOOT running):
   - with the mode off, nothing is called;
   - with `CCXIU_MOOT=1`, a refused `edit-file` makes one call whose JSON has the refusal's kind and no path or text, and a clean write makes none;
   - a stand-in that fails or hangs changes neither the answer nor the exit code, and the call ends within the 5-second limit.
 
-## Install (added 2026-12-11)
+## Install (added 2026-12-11, ADR 0005)
 
 - **A27.** With a temporary home and stand-in `claude`, `codex` and `grok` programs first on the `PATH`, each recording its arguments:
   - `ccxiu install --target grok` places `ccxiu` in the home's `.local/bin`, makes one `grok mcp add ccxiu -- ccxiu serve --mcp` call, writes `.grok/skills/ccxiu/`, and touches neither Claude Code nor Codex;

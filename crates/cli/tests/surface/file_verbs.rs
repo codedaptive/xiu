@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::sha256;
 use super::support::{entries, field, Scratch};
 use std::fs;
@@ -495,7 +496,7 @@ fn write_savings_baseline(initial: Option<&str>, expected: &str) {
     let path = s.repo.join("a.txt");
     if let Some(contents) = initial { fs::write(&path, contents).unwrap(); }
     let content = "x".repeat(80);
-    let output = s.command().env("CODETEAM_SESSION", "test-session").arg("--json")
+    let output = s.command().env("CODETEAM_SESSION", "zit-session").arg("--json")
         .arg("--repo").arg(&s.repo).args(["write", "a.txt", "--content", &content]).output().unwrap();
     check(&output, 0, Some("written"), true);
     assert_eq!(fs::read_to_string(&path).unwrap(), content);
@@ -559,7 +560,7 @@ fn written_savings() {
         let s = Scratch::new();
         fs::write(s.repo.join("a.txt"), format!("old{}", "x".repeat(20000))).unwrap();
         let mut command: Command = s.command();
-        command.env("CODETEAM_SESSION", "test-session");
+        command.env("CODETEAM_SESSION", "zit-session");
         if json { command.arg("--json"); }
         let output = command.arg("--repo").arg(&s.repo).args(["edit-file", "a.txt", "--old-string", "old", "--new-string", "new"]).output().unwrap();
         check(&output, 0, Some("written"), json);

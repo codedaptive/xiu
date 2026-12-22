@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{Answer, Outcome};
 use crate::args::Verb;
 
@@ -27,6 +28,9 @@ fn ok_is_true_for_written_and_planned_only() {
             next: String::new(),
             tokens_saved: 0,
             repeated: false,
+            kind: None,
+            ting_told: true,
+            parse_checked: true,
         };
         assert_eq!(answer.ok(), ok, "{outcome:?}");
     }

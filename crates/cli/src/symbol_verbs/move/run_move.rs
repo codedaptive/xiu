@@ -1,6 +1,7 @@
 use super::{move_completeness, move_error, move_ting_answers, plan_move_files, read_move_files, MoveRequest};
 use crate::answer::{Answer, Outcome};
 use crate::args::{Verb, VerbCall};
+use crate::batch_verbs::WriteScope;
 use crate::symbol_verbs::unverified_places;
 use crate::symbol_verbs::{lookup_refusal, resolve_symbol_place, source_language, symbol_canonical,
     write_symbol_batch, PartBTing, PartCTing};
@@ -11,12 +12,12 @@ use std::path::Path;
 pub fn run_move(
     request: &MoveRequest,
     call: &VerbCall,
-    repo: &Path,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     kept: &[files::Kept],
     ting: &dyn TingClient,
     parts: (&dyn PartBTing, &dyn PartCTing),
 ) -> Answer {
+    let WriteScope { repo, walls, .. } = scope;
     let verb = Verb::Move;
     let mut unverified = Vec::new();
     let mut run = || -> Result<Answer, Box<Answer>> {
@@ -40,7 +41,7 @@ pub fn run_move(
         let files = read_move_files(repo, walls, kept, &answers, &refs)?;
         let writes = plan_move_files(&files, &answers, &refs)?;
         let canonical = symbol_canonical(verb, &source.id, &call.args);
-        write_symbol_batch(verb, &canonical, writes, request.dry_run, repo, walls, ting)
+        write_symbol_batch(verb, &canonical, writes, request.dry_run, scope, ting)
     };
     let mut answer = run().unwrap_or_else(|answer| *answer);
     answer.unverified = unverified;

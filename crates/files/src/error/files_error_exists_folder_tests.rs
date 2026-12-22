@@ -1,3 +1,4 @@
+// codechi:test zut
 //! FilesError::exists_folder builds Exists with the folder flag from a &str, a &Path or a PathBuf.
 
 use super::FilesError;

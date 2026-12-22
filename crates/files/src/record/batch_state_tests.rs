@@ -1,3 +1,4 @@
+// codechi:test zut
 //! BatchState's JSON names: "pending", "done", both ways.
 
 use super::BatchState;

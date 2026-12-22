@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::{Path, PathBuf};
 
 use super::{resolve_settings, SharedFlags};

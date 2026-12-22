@@ -1,9 +1,8 @@
 use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
 use crate::args::Verb;
-use crate::batch_verbs::file_change_from_record;
+use crate::batch_verbs::{file_change_from_record, WriteScope};
 use edits::{tell_ting, LinesChanged, TingClient};
 use files::{BatchItem, Eol};
-use std::path::Path;
 
 type Write = (String, Option<String>, u64, Vec<u8>, LinesChanged, Eol);
 
@@ -12,10 +11,10 @@ pub fn write_symbol_batch(
     canonical: &[u8],
     writes: Vec<Write>,
     dry_run: bool,
-    repo: &Path,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     ting: &dyn TingClient,
 ) -> Result<Answer, Box<Answer>> {
+    let WriteScope { repo, walls, .. } = scope;
     let mut changes = Vec::new();
     let mut items = Vec::new();
     let mut notes = Vec::new();
@@ -31,10 +30,11 @@ pub fn write_symbol_batch(
     let outcome = if dry_run {
         files::plan_batch_within(repo, walls, canonical, &items)
     } else {
-        files::apply_batch_within(repo, walls, canonical, &items)
+        files::apply_batch_with_stop(repo, walls, canonical, &items, scope.stop)
     }.map_err(stop)?;
     let kind = if dry_run { Outcome::Planned } else { Outcome::Written };
     let mut answer = file_answer(verb, kind, changes, None);
+    answer.parse_checked = notes.is_empty();
     if outcome.already_done {
         let done = files::done_changes_within(repo, walls, &outcome.batch_id).map_err(stop)?.unwrap_or_default();
         answer.files = done.iter().map(file_change_from_record).collect();
@@ -47,6 +47,7 @@ pub fn write_symbol_batch(
     if !dry_run {
         let paths: Vec<_> = answer.files.iter().map(|f| f.path.as_str()).collect();
         if let Some(note) = tell_ting(ting, repo, &paths) {
+            answer.ting_told = false;
             notes.push(note);
             answer.next = ting_catch_up(&paths.into_iter().map(String::from).collect::<Vec<_>>());
         }

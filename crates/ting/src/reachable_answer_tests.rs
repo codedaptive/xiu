@@ -1,7 +1,8 @@
+// codechi:test zut
 use crate::completeness::Completeness;
 use crate::file_hash::FileHash;
 use crate::lookup::Lookup;
-use crate::parse_lookup::parse_lookup;
+use crate::parse::parse_lookup;
 use crate::reach_kind::ReachKind;
 use crate::reachable_answer::ReachableAnswer;
 use crate::reached_by::ReachedBy;
@@ -23,7 +24,6 @@ fn answer(reached: bool, by: Vec<ReachedBy>, from_outside: bool, stale: bool) ->
     }
 }
 
-/// An answer text for `src/lib.rs::helper` with the given `reached`, `by` list, `from_outside` and file staleness.
 fn text(reached: bool, by: &str, from_outside: bool, stale: bool) -> String {
     format!(r#"{{"id":"src/lib.rs::helper","reached":{reached},"by":[{by}],"from_outside":{from_outside},"files":[{{"file":"src/lib.rs","hash":"{H}","stale":{stale}}}],"completeness":{{"complete":true,"reasons":[]}},"indexState":[]}}"#)
 }

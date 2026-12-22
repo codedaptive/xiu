@@ -1,4 +1,4 @@
-use super::language::Language;
+use crate::language::Language;
 
 const RUST: &[&str] = &[
     "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern",

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::settle_savings;
 use crate::answer::{Answer, FileChange, Outcome};
 use crate::args::Verb;
@@ -29,6 +30,9 @@ fn answer(outcome: Outcome) -> Answer {
         next: "n".to_string(),
         tokens_saved: 7,
         repeated: false,
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
     }
 }
 

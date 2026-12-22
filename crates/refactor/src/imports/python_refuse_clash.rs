@@ -1,12 +1,9 @@
-// The Python writer's refusal of an import that binds the moved item's name to something else.
-
+use super::python_blank::python_blank;
 use super::python_from::PythonFrom;
+use super::python_import_statements::python_import_statements;
+use super::python_statement_body::python_statement_body;
 use super::{ImportLine, ImportRefusal};
 
-/// Refuses, as "a different item of the same name" at its line, an import that binds `bound`, the name the new line
-/// binds, with an entry that is not the item: any entry of `froms` (the file's `from` imports, read) other than
-/// `item` from one of `modules` (the old and the new module), or a name one of `plains` (the file's plain `import`
-/// lines) binds: each entry's alias, else the first part of its dotted module path.
 pub(crate) fn python_refuse_clash<'a>(
     item: &str,
     modules: [&str; 2],
@@ -19,7 +16,7 @@ pub(crate) fn python_refuse_clash<'a>(
         f.names.iter().any(|n| !is_item(&n.name) && n.alias.as_deref().unwrap_or(&n.name) == bound)
     };
     let from_clash = froms.iter().find(|(_, f)| other_binds(f)).map(|(import, _)| *import);
-    let plain_clash = || plains.find(|i| plain_binds(i).any(|name| name == bound));
+    let plain_clash = || plains.find(|i| plain_binds(i, bound));
     match from_clash.or_else(plain_clash) {
         Some(import) => Err(ImportRefusal::UnsafeForm {
             line: import.line,
@@ -29,12 +26,17 @@ pub(crate) fn python_refuse_clash<'a>(
     }
 }
 
-// The names a plain import binds: each entry's alias, else the first part of its dotted module path.
-fn plain_binds(import: &ImportLine) -> impl Iterator<Item = &str> {
-    let entries = import.text.trim_start()["import".len()..].split('#').next().unwrap_or_default();
-    entries.split(',').filter_map(|entry| match entry.split_whitespace().collect::<Vec<_>>()[..] {
-        [_, "as", alias] => Some(alias),
-        [path] => path.split('.').next(),
-        _ => None,
-    })
+fn plain_binds(import: &ImportLine, bound: &str) -> bool {
+    python_import_statements(&import.text)
+        .iter()
+        .map(|s| python_statement_body(s))
+        .filter_map(|statement| statement.strip_prefix("import"))
+        .filter(|rest| rest.starts_with(python_blank))
+        .flat_map(|entries| entries.split(','))
+        .filter_map(|entry| match entry.split(python_blank).filter(|s| !s.is_empty()).collect::<Vec<_>>()[..] {
+            [_, "as", alias] => Some(alias),
+            [path] => path.split('.').next(),
+            _ => None,
+        })
+        .any(|name| name == bound)
 }

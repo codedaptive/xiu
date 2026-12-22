@@ -1,4 +1,5 @@
-use super::language::Language;
+use crate::identifier_byte::identifier_byte;
+use crate::language::Language;
 use super::InlineParam;
 
 pub(super) fn bind_args(
@@ -51,6 +52,5 @@ fn keyword(arg: &str) -> Option<(&str, &str)> {
     if value.starts_with('=') || name.is_empty() || name.as_bytes()[0].is_ascii_digit() {
         return None;
     }
-    name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x80)
-        .then(|| (name, value.trim()))
+    name.bytes().all(identifier_byte).then(|| (name, value.trim()))
 }

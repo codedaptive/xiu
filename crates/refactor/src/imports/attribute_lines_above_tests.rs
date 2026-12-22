@@ -1,4 +1,4 @@
-// Tests for attribute_lines_above.
+// codechi:test zit
 
 use super::attribute_lines_above::attribute_lines_above;
 use crate::ImportRefusal;
@@ -11,7 +11,9 @@ const USE: &str = "use a::b;";
 #[test]
 fn attribute_lines_above_rows() {
     let separated = |line| Err(ImportRefusal::UnsafeForm { line, form: "an attribute separated from its use" });
-    let rows: [Row; 16] = [
+    let rows: [Row; 19] = [
+        ("two whole attributes", 2, &[r#"#[doc = "]"] #[cfg(test)]"#, USE], Ok(vec![1])),
+        ("attributed code ending in a bracket", 2, &["#[a] let x = [1]", USE], Ok(vec![])),
         ("none", 2, &["use a::c;", USE], Ok(vec![])),
         ("an attribute with a trailing comment", 2, &["#[cfg(test)] // note", USE], Ok(vec![1])),
         ("an attribute with a trailing block comment", 2, &["#[cfg(test)] /* note */", USE], Ok(vec![1])),
@@ -38,6 +40,7 @@ fn attribute_lines_above_rows() {
         ("an attribute on a use directly above", 2, &["#[cfg(test)] use a::c;", USE], Ok(vec![])),
         ("an attribute on a use past a gap", 3, &["#[cfg(test)] use a::c;", "", USE], Ok(vec![])),
         ("an attributed item past a gap", 3, &["#[test] fn t() {}", "", USE], Ok(vec![])),
+        ("nested block on one line", 2, &["/* a /* b */ c */", USE], Ok(vec![])),
     ];
     let failures: Vec<String> = (rows.into_iter())
         .filter_map(|(name, line, file, expected)| {

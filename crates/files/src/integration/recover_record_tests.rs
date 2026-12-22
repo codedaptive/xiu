@@ -1,7 +1,7 @@
-//! recover_record: a pending move undone with the temps beside both sides swept and the record deleted; a dry run
-//! touches nothing; a file at neither side is refused naming the record, and nothing is touched.
+// codechi:test zit
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::batch::{recover_record, Recovered, RecoveryAction};
 use crate::walls::Fence;
 use crate::record::{BatchRecord, BatchState, RecordFile, RecordOp};
@@ -51,7 +51,7 @@ fn recover_record_cases() {
             }
         }
         let record_file = dir.path().join(RECORD);
-        let outcome = recover_record(dir.path(), Fence { walls: None }, &record_file, &record, dry_run).map_err(|error| match error {
+        let outcome = recover_record(&RealDisk, dir.path(), Fence { walls: None }, &record_file, &record, dry_run).map_err(|error| match error {
             FilesError::Refused { path, reason } => format!("refused {}: {}", path.display(), reason),
             other => format!("{other:?}"),
         });

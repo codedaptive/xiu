@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_stop::rust_stop;
 
 #[test]

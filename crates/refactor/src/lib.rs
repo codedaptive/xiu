@@ -1,8 +1,17 @@
+mod after_outer_attributes;
+mod attribute_close;
+mod block_comment_close;
 mod delete;
 mod file_places;
 mod file_rewrite;
+mod has_whole_name;
+mod identifier_byte;
 mod imports;
 mod inline;
+mod language;
+mod lexeme;
+mod lexeme_at;
+mod line_comment_start;
 mod line_of;
 mod matches_whole_name;
 mod order_places;
@@ -17,7 +26,18 @@ mod removed_symbol;
 mod rename_test_name;
 mod rewrite_file;
 mod rewrite_plan;
+mod rust_line_code;
+mod skip_literal;
+mod symbol_line_range;
+mod symbol_lines;
+mod symbol_lines_refusal;
+mod symbol_lines_refusal_display;
+mod symbol_lines_refusal_line;
+mod symbol_lines_refusal_reason;
+mod symbol_run;
+mod unclosed;
 
+pub use after_outer_attributes::after_outer_attributes;
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
     delete_cascade,
@@ -26,7 +46,7 @@ pub use file_places::FilePlaces;
 pub use file_rewrite::FileRewrite;
 pub use imports::{
     ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
-    TargetRefusal, import_edits, plan_target_file, python_import_edits, rust_import_edits,
+    TargetRefusal, import_edits, plan_target_file,
 };
 pub use inline::{
     CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
@@ -41,7 +61,24 @@ pub use remove_symbol_lines::remove_symbol_lines;
 pub use removed_symbol::RemovedSymbol;
 pub use rewrite_file::rewrite_file;
 pub use rewrite_plan::rewrite_plan;
+pub use symbol_line_range::SymbolLineRange;
+pub use symbol_lines::symbol_lines;
+pub use symbol_lines_refusal::SymbolLinesRefusal;
 
+#[cfg(test)]
+mod after_outer_attributes_tests;
+#[cfg(test)]
+mod attribute_close_tests;
+#[cfg(test)]
+mod block_comment_close_tests;
+#[cfg(test)]
+mod has_whole_name_tests;
+#[cfg(test)]
+mod identifier_byte_tests;
+#[cfg(test)]
+mod lexeme_at_tests;
+#[cfg(test)]
+mod line_comment_start_tests;
 #[cfg(test)]
 mod line_of_tests;
 #[cfg(test)]
@@ -58,3 +95,15 @@ mod rename_test_name_tests;
 mod rewrite_file_tests;
 #[cfg(test)]
 mod rewrite_plan_tests;
+#[cfg(test)]
+mod rust_line_code_tests;
+#[cfg(test)]
+mod skip_literal_tests;
+#[cfg(test)]
+mod symbol_lines_refusal_display_tests;
+#[cfg(test)]
+mod symbol_lines_refusal_line_tests;
+#[cfg(test)]
+mod symbol_lines_refusal_reason_tests;
+#[cfg(test)]
+mod symbol_lines_tests;

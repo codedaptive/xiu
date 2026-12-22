@@ -1,6 +1,6 @@
 version = 1
-owner = "xiu"
-baseline = ["standard@2", "house@2"]
+owner = "orc"
+baseline = ["standard@3", "house@2"]
 
 [[rule]]
 id = "clippy-warnings"

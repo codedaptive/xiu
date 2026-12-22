@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::path_use;
 use ting::{PlaceKind, ReferencePlace};
 

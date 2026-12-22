@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::savings_log_line;
 
 #[test]

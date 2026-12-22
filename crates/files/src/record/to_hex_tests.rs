@@ -1,3 +1,4 @@
+// codechi:test zut
 //! to_hex: two lowercase hex digits per byte.
 
 use super::to_hex;

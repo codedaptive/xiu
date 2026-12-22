@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::BaseHash;
 use serde_json::json;
 

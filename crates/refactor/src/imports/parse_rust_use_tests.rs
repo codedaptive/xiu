@@ -1,3 +1,4 @@
+// codechi:test zit
 // tests for parse_rust_use.rs
 
 use super::import_name::ImportName;
@@ -38,6 +39,16 @@ fn parse_rust_use_rows() {
             "alias and comment",
             "use a::b::x as y; // keep\r",
             read("a::b", vec![name("x", Some("y"))], " // keep"),
+        ),
+        (
+            "unclosed block comment",
+            "use a::b; /* open",
+            read("a", vec![name("b", None)], " /* open"),
+        ),
+        (
+            "closed block comment",
+            "use a::b; /* c */",
+            read("a", vec![name("b", None)], " /* c */"),
         ),
         (
             "group with trailing comma",

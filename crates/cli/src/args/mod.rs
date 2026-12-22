@@ -1,5 +1,3 @@
-//! Reading the command line: the commands, their arguments and the shared flags.
-
 mod check_batch_items;
 #[cfg(test)]
 mod check_batch_items_tests;
@@ -20,6 +18,9 @@ mod resolve_settings;
 mod resolve_settings_tests;
 mod settings;
 mod shared_flags;
+mod stop_after;
+#[cfg(test)]
+mod stop_after_tests;
 mod usage_error;
 mod verb;
 mod verb_all;
@@ -55,6 +56,7 @@ pub use read_verb_args::read_verb_args;
 pub use resolve_settings::resolve_settings;
 pub use settings::Settings;
 pub use shared_flags::SharedFlags;
+pub use stop_after::stop_after;
 pub use usage_error::UsageError;
 pub use verb::Verb;
 pub use verb_call::VerbCall;

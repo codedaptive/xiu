@@ -1,4 +1,4 @@
-use super::language::Language;
+use crate::language::Language;
 use super::python_bound_names::python_bound_names;
 use super::rust_bound_names::rust_bound_names;
 

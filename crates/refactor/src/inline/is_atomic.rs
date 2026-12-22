@@ -1,5 +1,6 @@
-use super::language::Language;
-use super::skip_literal::skip_literal;
+use super::word_len::word_len;
+use crate::language::Language;
+use crate::skip_literal::skip_literal;
 
 pub(super) fn is_atomic(text: &str, language: Language) -> bool {
     let bytes = text.trim().as_bytes();
@@ -43,7 +44,7 @@ fn identifier(bytes: &[u8], at: usize) -> Option<usize> {
     if bytes.get(at)?.is_ascii_digit() {
         return None;
     }
-    let len = bytes[at..].iter().take_while(|b| b.is_ascii_alphanumeric() || **b == b'_' || **b >= 128).count();
+    let len = word_len(&bytes[at..]);
     (len > 0).then_some(at + len)
 }
 

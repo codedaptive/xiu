@@ -1,9 +1,10 @@
+// codechi:test zut
 use crate::completeness::Completeness;
 use crate::file_hash::FileHash;
 use crate::lookup::Lookup;
 use crate::orphan::Orphan;
 use crate::orphaned_by_answer::OrphanedByAnswer;
-use crate::parse_lookup::parse_lookup;
+use crate::parse::parse_lookup;
 
 const H: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
@@ -27,7 +28,6 @@ fn answer(orphaned: Vec<Orphan>) -> OrphanedByAnswer {
     }
 }
 
-/// An answer text for the id `src/lib.rs::caller` with the given `orphaned` list.
 fn text(orphaned: &str) -> String {
     format!(r#"{{"ids":["src/lib.rs::caller"],"orphaned":[{orphaned}],"files":[{{"file":"src/lib.rs","hash":"{H}","stale":false}}],"completeness":{{"complete":true,"reasons":[]}},"staleFiles":[]}}"#)
 }

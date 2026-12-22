@@ -1,5 +1,6 @@
 use crate::support::{ccxiu, Item, Json, Scratch, TingIndex};
 use std::fs::File;
+use std::time::{Duration, UNIX_EPOCH};
 
 #[test]
 #[ignore]
@@ -13,6 +14,10 @@ fn a15_rename_stale_refactor_b() {
     let changed = b"from inside.sample import Get\n\ndef caller():\n    return Get() + 2\n";
     s.write("inside/sample.py", definition);
     s.write("uses.py", b"from inside.sample import Get\n\ndef caller():\n    return Get() + 1\n");
+    let before_index = UNIX_EPOCH + Duration::from_secs(1_577_836_800);
+    for path in ["inside/sample.py", "uses.py"] {
+        File::options().write(true).open(s.path(path)).unwrap().set_modified(before_index).unwrap();
+    }
     let s = TingIndex::init(s);
 
     let file = File::options().write(true).open(s.path("uses.py")).unwrap();

@@ -1,29 +1,35 @@
-//! Shared support for the acceptance items: scratch repositories, running ccxiu, reading its JSON answer,
-//! SHA-256, the report line and folder snapshots.
-
 mod binary;
 mod call;
 mod ccxiu;
+mod check;
 mod diff;
 mod item;
 mod json;
 mod json_parser;
+mod lockfile;
 mod parse;
+mod python_fixture;
 mod run;
+mod rust_fixture;
 mod scratch;
 mod scratch_env;
 mod sha256;
 mod snapshot;
-mod stop_scratch_server;
+mod state_dir;
+mod teardown_problems;
 mod ting_index;
 
 pub use call::Call;
 pub use ccxiu::ccxiu;
+pub use check::check;
 pub use diff::diff;
 pub use item::Item;
 pub use json::Json;
+pub use lockfile::lockfile;
 pub use parse::parse;
+pub use python_fixture::python_fixture;
 pub use run::Run;
+pub use rust_fixture::rust_fixture;
 pub use scratch::Scratch;
 pub use scratch_env::scratch_env;
 pub use sha256::sha256_hex;

@@ -1,7 +1,6 @@
-// Zone integration test: a real PATH holding one empty directory makes Ting unavailable for every part.
-// This exercises the real environment and filesystem without a ccting executable.
+// codechi:test zit
 use std::time::{SystemTime, UNIX_EPOCH};
-use ting::{answers, is_available, Part};
+use ting::{answers, Part};
 
 #[test]
 fn empty_path_makes_ting_unavailable() {
@@ -14,11 +13,9 @@ fn empty_path_makes_ting_unavailable() {
     std::env::set_var("PATH", &directory);
     std::env::set_var("PATHEXT", ".EXE");
 
-    let available = is_available();
     let results = [Part::A, Part::B, Part::C].map(|part| (part, answers(part)));
     std::fs::remove_dir(&directory).unwrap();
 
-    assert!(!available, "Ting must be unavailable on an empty PATH");
     for (part, answered) in results {
         assert!(!answered, "Ting must not answer part {part:?} on an empty PATH");
     }

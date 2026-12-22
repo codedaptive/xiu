@@ -1,11 +1,25 @@
+// codechi:test zut
 use super::move_ting_answers_tests::{answers, source};
 use super::{apply_line_edits, target_changes, MoveFiles};
+use crate::answer::{Outcome, RefusalKind};
 use std::collections::BTreeMap;
 use ting::ImportLine;
 
 #[test]
-fn existing_target_insertion_and_append() {
+fn target_insertion_append_and_refusal() {
     let symbol = source();
+    let mut root = answers(&symbol);
+    root.modules.get_mut("b.rs").unwrap().parent = None;
+    for (language, outcome, kind) in [
+        ("rust", Outcome::Refused, Some(RefusalKind::TargetRefused)),
+        ("go", Outcome::Unavailable, None),
+    ] {
+        root.language = language;
+        let answer = target_changes(&root, &MoveFiles::default(), &[], vec![], &["pub fn f() {}"],
+            &mut BTreeMap::new()).unwrap_err();
+        assert_eq!((answer.outcome, answer.kind), (outcome, kind), "{language}");
+    }
+
     let mut a = answers(&symbol);
     a.modules.get_mut("b.rs").unwrap().hash = Some("target".into());
     for (old, has_import, expected) in [

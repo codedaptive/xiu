@@ -1,7 +1,5 @@
 use super::{CheckedItem, CheckedKind, PlannedBatch};
-use crate::answer::{
-    edit_refusal_answer, file_answer, file_change_from_entry, files_error_answer, Answer, FileChange,
-};
+use crate::answer::{edit_refusal_answer, file_change_from_entry, files_error_answer, Answer, FileChange};
 use crate::args::Verb;
 use crate::kept::check_edit_target;
 use edits::{plan_edit_file, LinesChanged, TingClient};
@@ -32,25 +30,24 @@ fn plan_item(
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
     let disk = |error| Box::new(files_error_answer(Verb::Batch, error));
+    let named = |mut answer: Box<Answer>| {
+        answer.reason = answer.reason.take().map(|reason| format!("item {index}: {reason}"));
+        answer
+    };
+    let refused = |refusal| named(Box::new(edit_refusal_answer(Verb::Batch, refusal)));
     let path = item.path;
     let plan = match item.kind {
         CheckedKind::Edit(request) => {
-            let named = |mut answer: Box<Answer>| {
-                answer.reason = answer.reason.take().map(|reason| format!("item {index}: {reason}"));
-                answer
-            };
-            let refused = |refusal| named(Box::new(edit_refusal_answer(Verb::Batch, refusal)));
             let resolved = edits::resolve_edit_symbol(repo, request, ting).map_err(refused)?;
             check_edit_target(Verb::Batch, repo, walls, kept, resolved.path()).map_err(named)?;
-            edits::plan_resolved_edit_symbol(repo, walls, request, &resolved, ting).map_err(refused)?
+            edits::plan_resolved_edit_symbol_on(&files::RealDisk, repo, walls, request, &resolved, ting)
+                .map_err(refused)?
         }
         CheckedKind::EditFile(request) => {
             files::check_target(repo, walls, Path::new(&path), TargetOp::Write).map_err(disk)?;
             let current = files::read_current_at(repo, Path::new(&path)).map_err(disk)?;
-            plan_edit_file(repo, &path, request, current.as_deref(), ting).map_err(|refusal| {
-                let reason = format!("item {index}: {}", refusal.reason);
-                Box::new(file_answer(Verb::Batch, refusal.outcome.into(), Vec::new(), Some(reason)))
-            })?
+            plan_edit_file(repo, &path, request, current.as_deref(), ting)
+                .map_err(|refusal| refused(refusal.into()))?
         }
         CheckedKind::Move { expected_hash, .. } | CheckedKind::Delete { expected_hash } => {
             files::check_target(repo, walls, Path::new(&path), TargetOp::Delete)

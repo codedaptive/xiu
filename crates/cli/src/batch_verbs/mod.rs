@@ -1,5 +1,3 @@
-//! The batch verbs, `batch` and `undo`, and the recovery every call runs first, on the files crate's batch writer.
-
 mod batch_item_from_json;
 #[cfg(test)]
 mod batch_item_from_json_tests;
@@ -16,6 +14,7 @@ mod read_batch_items;
 mod run_batch;
 mod run_recovery;
 mod run_undo;
+mod write_scope;
 
 pub use batch_item_from_json::batch_item_from_json;
 pub use batch_item_request::BatchItemRequest;
@@ -29,3 +28,4 @@ pub use read_batch_items::read_batch_items;
 pub use run_batch::run_batch;
 pub use run_recovery::run_recovery;
 pub use run_undo::run_undo;
+pub use write_scope::WriteScope;

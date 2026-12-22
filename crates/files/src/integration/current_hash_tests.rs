@@ -1,7 +1,8 @@
-//! current_hash: a file's hash, None when absent, a Disk error when it cannot be read.
+// codechi:test zit
 
+use crate::disk::RealDisk;
 use crate::record::current_hash;
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
 use crate::FilesError;
 use std::fs;
 
@@ -20,7 +21,7 @@ fn current_hash_cases() {
             "folder" => fs::create_dir(&path).unwrap(),
             _ => {}
         }
-        let outcome = current_hash(&path).map_err(|error| match error {
+        let outcome = current_hash(&RealDisk, &path).map_err(|error| match error {
             FilesError::Disk { action, .. } => format!("disk {action}"),
             other => format!("{other:?}"),
         });

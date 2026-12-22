@@ -11,6 +11,9 @@ mod files_error_exists_tests;
 mod files_error_is_outside_root;
 #[cfg(test)]
 mod files_error_is_outside_root_tests;
+mod files_error_refuse_folder;
+#[cfg(test)]
+mod files_error_refuse_folder_tests;
 mod files_error_refused;
 #[cfg(test)]
 mod files_error_refused_tests;

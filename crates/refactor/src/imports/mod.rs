@@ -1,10 +1,5 @@
-//! The import writers for move: given Ting's C1 and C2 answers as data, the line edits that make a file import a
-//! moved item from its new module; and what a move needs to create a target file that does not exist.
-
 mod attribute_lines_above;
 mod bound_name;
-mod code_part;
-mod has_word;
 mod import_edit;
 mod import_edits;
 mod import_line;
@@ -19,16 +14,22 @@ mod module_path;
 mod parse_python_from;
 mod parse_rust_use;
 mod plan_target_file;
+mod python_code_end;
 mod python_from;
+mod python_from_rest;
 mod python_import_edits;
+mod python_import_statements;
 mod python_insert_after;
 mod python_old_import_edits;
 mod python_refuse_clash;
+mod python_blank;
+mod python_statement_body;
+mod python_logical_lines;
+mod python_statements;
 mod python_target_file;
 mod reference_site;
 mod rust_import_edits;
 mod rust_insert_after;
-mod rust_line_code;
 mod rust_old_use_edits;
 mod rust_read_touching;
 mod rust_refuse_clash;
@@ -47,9 +48,9 @@ pub use import_refusal::ImportRefusal;
 pub use module_crates::ModuleCrates;
 pub use module_path::ModulePath;
 pub use plan_target_file::plan_target_file;
-pub use python_import_edits::python_import_edits;
+pub(crate) use python_import_edits::python_import_edits;
 pub use reference_site::ReferenceSite;
-pub use rust_import_edits::rust_import_edits;
+pub(crate) use rust_import_edits::rust_import_edits;
 pub use target_facts::TargetFacts;
 pub use target_file::TargetFile;
 pub use target_refusal::TargetRefusal;
@@ -58,10 +59,6 @@ pub use target_refusal::TargetRefusal;
 mod attribute_lines_above_tests;
 #[cfg(test)]
 mod bound_name_tests;
-#[cfg(test)]
-mod code_part_tests;
-#[cfg(test)]
-mod has_word_tests;
 #[cfg(test)]
 mod import_edits_tests;
 #[cfg(test)]
@@ -79,7 +76,13 @@ mod parse_rust_use_tests;
 #[cfg(test)]
 mod plan_target_file_tests;
 #[cfg(test)]
+mod python_code_end_tests;
+#[cfg(test)]
+mod python_from_rest_tests;
+#[cfg(test)]
 mod python_import_edits_tests;
+#[cfg(test)]
+mod python_import_statements_tests;
 #[cfg(test)]
 mod python_insert_after_tests;
 #[cfg(test)]
@@ -87,13 +90,19 @@ mod python_old_import_edits_tests;
 #[cfg(test)]
 mod python_refuse_clash_tests;
 #[cfg(test)]
+mod python_blank_tests;
+#[cfg(test)]
+mod python_statement_body_tests;
+#[cfg(test)]
+mod python_logical_lines_tests;
+#[cfg(test)]
+mod python_statements_tests;
+#[cfg(test)]
 mod python_target_file_tests;
 #[cfg(test)]
 mod rust_import_edits_tests;
 #[cfg(test)]
 mod rust_insert_after_tests;
-#[cfg(test)]
-mod rust_line_code_tests;
 #[cfg(test)]
 mod rust_old_use_edits_tests;
 #[cfg(test)]

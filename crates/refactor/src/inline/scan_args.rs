@@ -1,7 +1,11 @@
 use std::ops::Range;
 
-use super::language::Language;
-use super::skip_literal::skip_literal;
+use super::word_len::word_len;
+use crate::identifier_byte::identifier_byte;
+use crate::language::Language;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
+use crate::unclosed::Unclosed;
 
 pub(super) fn scan_args(
     content: &[u8],
@@ -14,15 +18,20 @@ pub(super) fn scan_args(
     let mut start = open + 1;
     let mut at = start;
     while at < content.len() {
-        if let Some(end) = skip_literal(content, at, language).map_err(|_| "an unclosed string")? {
-            at = end;
-            continue;
+        match lexeme_at(content, at, language) {
+            Ok(Some(Lexeme::Literal(end))) => {
+                at = end;
+                continue;
+            }
+            Err(Unclosed::Literal) => return Err("an unclosed string".into()),
+            Ok(Some(_)) | Err(Unclosed::BlockComment(_)) => return Err("a comment".into()),
+            Ok(None) => {}
         }
         if identifier_byte(content[at]) {
             at = check_word(content, at, name, language)?;
             continue;
         }
-        punctuation(&content[at..], language, &mut closes)?;
+        punctuation(content[at], &mut closes)?;
         if closes.is_empty() {
             if let Some(arg) = trimmed(content, start, at) {
                 args.push(arg);
@@ -38,15 +47,12 @@ pub(super) fn scan_args(
     Err("unbalanced brackets".into())
 }
 
-fn punctuation(bytes: &[u8], language: Language, closes: &mut Vec<u8>) -> Result<(), String> {
-    match (language, bytes) {
-        (Language::Python, [b'#', ..]) | (Language::Rust, [b'/', b'/' | b'*', ..]) => {
-            return Err("a comment".into());
-        }
-        (_, [b'(', ..]) => closes.push(b')'),
-        (_, [b'[', ..]) => closes.push(b']'),
-        (_, [b'{', ..]) => closes.push(b'}'),
-        (_, [close @ (b')' | b']' | b'}'), ..]) if closes.pop() != Some(*close) => {
+fn punctuation(byte: u8, closes: &mut Vec<u8>) -> Result<(), String> {
+    match byte {
+        b'(' => closes.push(b')'),
+        b'[' => closes.push(b']'),
+        b'{' => closes.push(b'}'),
+        b')' | b']' | b'}' if closes.pop() != Some(byte) => {
             return Err("unbalanced brackets".into());
         }
         _ => {}
@@ -54,12 +60,8 @@ fn punctuation(bytes: &[u8], language: Language, closes: &mut Vec<u8>) -> Result
     Ok(())
 }
 
-fn identifier_byte(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_' || b >= 128
-}
-
 fn check_word(content: &[u8], start: usize, name: &str, language: Language) -> Result<usize, String> {
-    let end = start + content[start..].iter().take_while(|b| identifier_byte(**b)).count();
+    let end = start + word_len(&content[start..]);
     let after = content[end..].trim_ascii_start();
     if after.starts_with(b"(") && &content[start..end] == name.as_bytes() {
         return Err(format!("another call of `{name}`"));

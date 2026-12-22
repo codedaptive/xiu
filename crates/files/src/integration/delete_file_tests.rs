@@ -1,6 +1,7 @@
-//! delete_file on a folder: a Disk error with action "delete", the folder and its child kept.
+// codechi:test zit
 
-use super::scratch_dir_tests::ScratchDir;
+use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
 use crate::FilesError;
 use std::fs;
 
@@ -10,7 +11,7 @@ fn delete_file_on_a_folder() {
     let path = dir.path().join("folder");
     fs::create_dir(&path).unwrap();
     fs::write(path.join("child"), b"child bytes\n").unwrap();
-    match crate::delete_file(&path) {
+    match crate::delete_file(&RealDisk, &path) {
         Err(FilesError::Disk { path: at, action, .. }) => {
             assert_eq!(at, path);
             assert_eq!(action, "delete");

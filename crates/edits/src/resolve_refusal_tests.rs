@@ -1,5 +1,6 @@
+// codechi:test zut
 use crate::resolve_refusal::resolve_refusal;
-use crate::{EditSymbolRefusal, Outcome};
+use crate::{EditSymbolRefusal, Outcome, RefusalCause};
 use files::FilesError;
 use std::io::{Error, ErrorKind};
 use std::path::Path;
@@ -12,7 +13,8 @@ fn resolve_refusal_answers_only_refused_paths() {
     };
     for (name, error) in [("refused", refused), ("disk", disk)] {
         match (name, resolve_refusal(error)) {
-            ("refused", EditSymbolRefusal::Answer { outcome: Outcome::Refused, reason, candidates }) => {
+            ("refused", EditSymbolRefusal::Answer { cause, outcome: Outcome::Refused, reason, candidates }) => {
+                assert_eq!(cause, RefusalCause::PathRefused);
                 assert_eq!(reason, "src/a.rs: outside the zone walls: src/a.rs");
                 assert!(candidates.is_empty());
             }

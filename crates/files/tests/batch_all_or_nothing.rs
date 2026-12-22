@@ -1,13 +1,13 @@
+// codechi:test zit
 //! ACCEPT A6: a stale fourth item leaves the entire batch untouched.
 
 mod support;
 
 mod integration {
     use super::support::{read, write, ScratchDir};
-    use files::{apply_batch_within, hash_bytes, plan_batch_within, BatchItem, BatchOutcome, FilesError};
+    use files::{apply_batch_with_stop, hash_bytes, plan_batch_within, BatchItem, BatchOutcome, FilesError};
     use std::path::Path;
 
-    /// plan_batch_within and apply_batch_within share this shape.
     type BatchCall = fn(&Path, Option<&str>, &[u8], &[BatchItem]) -> Result<BatchOutcome, FilesError>;
 
     #[test]
@@ -29,7 +29,10 @@ mod integration {
                 bytes: b"replacement\n".to_vec(),
             }
         }).collect();
-        let calls: [(&str, BatchCall); 2] = [("plan", plan_batch_within), ("apply", apply_batch_within)];
+        let calls: [(&str, BatchCall); 2] = [
+            ("plan", plan_batch_within),
+            ("apply", |r, w, c, i| apply_batch_with_stop(r, w, c, i, None)),
+        ];
         for (name, call) in calls {
             match call(root, None, b"A6 four writes", &items) {
                 Err(FilesError::Stale { path, expected, found }) => {

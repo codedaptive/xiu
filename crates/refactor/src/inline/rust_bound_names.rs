@@ -1,4 +1,4 @@
-use super::language::Language;
+use crate::language::Language;
 use super::rust_candidate::rust_candidate;
 use super::rust_item::rust_item;
 use super::rust_stop::rust_stop as stop;

@@ -1,8 +1,12 @@
+// codechi:test zit
 //! plan_recovery_within with no walls: a pending batch is reported as it would be undone, and a refusal is reported
 //! after the earlier successes, with every file and record left as it is.
 
-use super::recovery_fixture_tests::{assert_partial_report, pending_records_fixture, FIRST_RECORD, SECOND_RECORD};
-use super::scratch_dir_tests::ScratchDir;
+use super::assert_partial_report::assert_partial_report;
+use super::first_record::FIRST_RECORD;
+use super::pending_records_fixture::pending_records_fixture;
+use super::scratch_dir::ScratchDir;
+use super::second_record::SECOND_RECORD;
 use crate::{plan_recovery_within, Recovered, RecoveryAction};
 use std::fs;
 use std::path::PathBuf;

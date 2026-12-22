@@ -3,8 +3,8 @@
 # (PLAN-finish-jin step 1). Usage: sh scripts/windows_run.sh [<commit>] (default develop). Below, <short> is the
 # commit's first 12 hex digits.
 #
-# The machine clones from GitHub (a design decision): the commit is pushed to origin as a throwaway branch,
-# ci/<short>, so a commit on no branch (a request's) can be tested too; the branch is deleted after the
+# The machine clones from GitHub (Bob-chat-session #2725): the commit is pushed to origin as a throwaway branch,
+# ci/<short> (#2739), so a commit on no branch (a request's) can be tested too; the branch is deleted after the
 # run. The machine clones xiu at the commit into <home>\xiu-ci\<short>\, under the home of the user ssh logs in as, and cargo fetches ccvcslib by
 # the tag Cargo.lock pins, through the git CLI. There it runs
 #   1. cargo test --workspace --locked over the unit and integration groups (not validation, which measures and runs
@@ -35,10 +35,15 @@ out="$repo/target/windows-run/$short"
 
 # The unit and integration groups: every crate's library and binaries, and each test target in a crate's tests/
 # except `validation`.
-targets=$(git -C "$repo" ls-tree -r --name-only "$sha" crates \
-  | sed -n -e 's|^crates/[^/]*/tests/\([^/]*\)\.rs$|\1|p' -e 's|^crates/[^/]*/tests/\([^/]*\)/main\.rs$|\1|p' \
-  | grep -v '^validation$' | sort -u | sed 's/^/--test /' | tr '\n' ' ')
-suite="cargo test --workspace --locked --lib --bins $targets"
+if [ -n "${WINDOWS_TESTS:-}" ]; then
+  targets=$(printf '%s\n' $WINDOWS_TESTS | sed 's/^/--test /' | tr '\n' ' ')
+  suite="cargo test --workspace --locked $targets"
+else
+  targets=$(git -C "$repo" ls-tree -r --name-only "$sha" crates \
+    | sed -n -e 's|^crates/[^/]*/tests/\([^/]*\)\.rs$|\1|p' -e 's|^crates/[^/]*/tests/\([^/]*\)/main\.rs$|\1|p' \
+    | grep -v '^validation$' | sort -u | sed 's/^/--test /' | tr '\n' ' ')
+  suite="cargo test --workspace --locked --lib --bins $targets"
+fi
 
 # Pushed from a throwaway bare repository that borrows this one's objects (alternates), so the push and the delete
 # write nothing in the shared repository: a push from it, even by URL, was followed by a jj import in an open request

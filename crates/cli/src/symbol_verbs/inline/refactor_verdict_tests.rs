@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::refactor_verdict;
 use refactor::{InlineParam, InlineRefusalReason, InlineVerdict};
 use ting::RefusalReason;

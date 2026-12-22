@@ -1,3 +1,4 @@
+// codechi:test rit
 mod support;
 
 use edits::{plan_symbol_edit, LinesChanged};

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::render_answer;
 use crate::answer::{Answer, Outcome};
 use crate::args::Verb;
@@ -19,6 +20,9 @@ fn unavailable() -> Answer {
         next: "retry".to_string(),
         tokens_saved: 0,
         repeated: false,
+        kind: None,
+        ting_told: true,
+        parse_checked: true,
     }
 }
 

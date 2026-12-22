@@ -34,6 +34,13 @@ mod outcome_name;
 #[cfg(test)]
 mod outcome_name_tests;
 mod recovered;
+mod refusal_kind;
+mod refusal_kind_from_cause;
+#[cfg(test)]
+mod refusal_kind_from_cause_tests;
+mod refusal_kind_name;
+#[cfg(test)]
+mod refusal_kind_name_tests;
 mod unverified;
 mod ting_catch_up;
 #[cfg(test)]
@@ -54,6 +61,8 @@ pub use kept::Kept;
 pub use next_step::next_step;
 pub use outcome::Outcome;
 pub use recovered::Recovered;
+pub use refusal_kind::RefusalKind;
+pub use refusal_kind_from_cause::refusal_kind_from_cause;
 pub use ting_catch_up::ting_catch_up;
 pub use ting_unavailable::ting_unavailable;
 pub use unverified::Unverified;

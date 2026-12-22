@@ -1,22 +1,22 @@
 use super::{remove_member, DeleteRequest, DryView, TingReachAnswers};
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
+use crate::batch_verbs::WriteScope;
 use crate::kept::check_edit_target;
 use crate::symbol_verbs::{resolve_symbol_place, PartBTing};
 use edits::TingClient;
 use refactor::{delete_cascade, CascadeMode};
-use std::path::Path;
 use ting::{FileHash, Orphan};
 
 pub fn run_delete(
     request: &DeleteRequest,
     call: &VerbCall,
-    repo: &Path,
-    walls: Option<&str>,
+    scope: WriteScope<'_>,
     kept: &[files::Kept],
     ting: &dyn TingClient,
     part_b: &dyn PartBTing,
 ) -> Answer {
+    let WriteScope { repo, walls, .. } = scope;
     let verb = Verb::Delete;
     let place = match resolve_symbol_place(verb, ting, repo, &request.symbol) {
         Err(answer) => return *answer,
@@ -45,7 +45,7 @@ pub fn run_delete(
                 check_edit_target(verb, repo, walls, kept, &member.file)?;
             }
         }
-        let step = remove_member(&answers, id, call, planned.as_mut(), walls, ting)?;
+        let step = remove_member(&answers, id, call, planned.as_mut(), scope, ting)?;
         if let Some(removed) = &view.removed {
             removed.borrow_mut().push(id.to_owned());
         }
@@ -64,6 +64,7 @@ pub fn run_delete(
     let failed = result.is_err();
     let mut answer = super::delete_answer(answer, result);
     if failed && !pending.is_empty() {
+        answer.ting_told = false;
         answer.next = format!("{}; {}", answer.next, crate::answer::ting_catch_up(&pending));
     }
     answer

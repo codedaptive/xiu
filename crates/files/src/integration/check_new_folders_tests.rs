@@ -1,4 +1,5 @@
-use super::scratch_dir_tests::ScratchDir;
+// codechi:test zit
+use super::scratch_dir::ScratchDir;
 use crate::{check_new_folders, FilesError};
 use std::fs;
 use std::path::Path;

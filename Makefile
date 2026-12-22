@@ -27,7 +27,7 @@ test:
 # the test target accept (crates/cli/tests/accept) one at a time, and prints the report at $(ACCEPT_REPORT). Exits
 # with cargo test's status, or 1 when the Windows item fails. Its last item, "Windows run green at the commit", is
 # scripts/windows_run.sh at the checkout's HEAD; it adds its line to the report. make accept
-# is the orchestrator's.
+# is the orchestrator's (S-76: Done).
 ACCEPT_REPORT ?= $(CURDIR)/target/accept/report.txt
 accept:
 	$(CARGO) build -p cli --bins

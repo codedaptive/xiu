@@ -1,18 +1,13 @@
-use super::bound_names::bound_names;
-use super::free_identifiers::free_identifiers;
-use super::language::Language;
-
-pub(super) fn captured_name(body: &str, args: &[String], language: Language) -> Result<Option<String>, String> {
-    let local = bound_names(body, language, false)?;
+pub(super) fn captured_name<I>(local: &[String], args: I) -> Result<Option<String>, String>
+where
+    I: IntoIterator<Item = Result<Vec<String>, String>>,
+{
     if local.is_empty() {
         return Ok(None);
     }
     for arg in args {
-        for span in free_identifiers(arg, language)? {
-            let id = &arg[span];
-            if local.iter().any(|name| name == id) {
-                return Ok(Some(id.to_owned()));
-            }
+        if let Some(id) = arg?.into_iter().find(|id| local.contains(id)) {
+            return Ok(Some(id));
         }
     }
     Ok(None)

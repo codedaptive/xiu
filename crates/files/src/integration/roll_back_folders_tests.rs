@@ -1,8 +1,10 @@
+// codechi:test zit
 #![cfg(unix)]
 
-use super::scratch_dir_tests::ScratchDir;
-use crate::batch::remove_made_folders;
-use crate::{apply_batch_within, BatchItem, FilesError};
+use super::scratch_dir::ScratchDir;
+use crate::disk::RealDisk;
+use crate::write::remove_made_folders::remove_made_folders;
+use crate::{apply_batch_with_stop, BatchItem, FilesError};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
@@ -23,7 +25,7 @@ fn apply_batch_within_removes_folders_after_failed_item() {
         BatchItem::Write { path: "new/deep/a.txt".into(), old_hash: None, bytes: b"a".to_vec() },
         BatchItem::Write { path: "ro/b.txt".into(), old_hash: None, bytes: b"b".to_vec() },
     ];
-    let outcome = apply_batch_within(root, None, b"rollback folders", &items);
+    let outcome = apply_batch_with_stop(root, None, b"rollback folders", &items, None);
     fs::set_permissions(&ro, fs::Permissions::from_mode(0o755)).unwrap();
     assert!(matches!(outcome, Err(FilesError::Disk { .. })), "{outcome:?}");
     assert!(!root.join("new").exists());
@@ -43,7 +45,7 @@ fn remove_made_folders_keeps_non_empty_and_existing() {
         fs::create_dir(folder).unwrap();
     }
     fs::write(root.join("pre/a/foreign.txt"), b"x\n").unwrap();
-    remove_made_folders(&made);
+    remove_made_folders(&RealDisk, &made);
     assert!(!root.join("pre/a/b/c").exists(), "pre/a/b/c remains");
     assert!(!root.join("pre/a/b").exists(), "pre/a/b remains");
     assert!(root.join("pre/a").is_dir(), "pre/a removed");

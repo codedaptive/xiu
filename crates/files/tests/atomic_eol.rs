@@ -1,3 +1,4 @@
+// codechi:test zit
 mod support;
 
 use files::{create_atomic_within, detect_eol, hash_bytes, hash_file, to_eol, write_atomic_within, FilesError};

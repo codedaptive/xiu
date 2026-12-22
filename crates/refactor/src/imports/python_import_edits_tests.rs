@@ -1,13 +1,13 @@
-// tests for python_import_edits.rs
+// codechi:test zit
 
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath, python_import_edits};
+use super::python_import_edits;
+use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
 
 const NEW: &str = "from pkg.new import receipt";
 const BACKSLASH: &str = "a backslash continuation";
 const SAME: &str = "a different item of the same name";
+const UNREAD: &str = "an import form the writer does not read";
 
-// One row: name, the imports (line, Ting's text), the file's lines (none: each import's text at its line), the
-// expected answer. The item is `receipt`, moved from `pkg.old` to `pkg.new`.
 type Row = (
     &'static str,
     Vec<(usize, &'static str)>,
@@ -79,6 +79,84 @@ fn python_import_edits_rows() {
         ),
         ("plain import untouched", vec![(1, "import pkg.old")], vec![], Ok(vec![ins(1, NEW)])),
         (
+            "a from statement after a plain import on one line",
+            vec![(1, "import a; from pkg.old import receipt")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a plain import after a from statement on one line",
+            vec![(1, "from pkg.old import receipt; import r")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from line with another statement the move does not touch",
+            vec![(1, "from m import a; x = 1")],
+            vec![],
+            Ok(vec![ins(1, NEW)]),
+        ),
+        (
+            "a plain import beside a statement that names the item",
+            vec![(1, "import os; y = receipt")],
+            vec![],
+            Ok(vec![ins(1, NEW)]),
+        ),
+        (
+            "a plain import of the item beside another statement",
+            vec![(1, "import receipt; x = 1")],
+            vec![],
+            refused(1, SAME),
+        ),
+        (
+            "a from-old import continued by a backslash after a plain import",
+            vec![(1, "import a; \\\nfrom pkg.old import receipt")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from-old glob continued by a backslash after a plain import",
+            vec![(1, "import a; \\\nfrom pkg.old import *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from keyword continued by a backslash",
+            vec![(1, "from\\\npkg.old import receipt")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a backslash inside a comment does not continue the line",
+            vec![(1, "import a  # x \\\nfrom pkg.old import *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a plain import of the item with a trailing semicolon",
+            vec![(1, "import receipt;")],
+            vec![],
+            refused(1, SAME),
+        ),
+        (
+            "a from-old glob beside another statement",
+            vec![(1, "from pkg.old import *; x = 1")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "a from-old glob after another statement",
+            vec![(1, "x = 1; from pkg.old import *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
+            "an aliased from-old import beside another statement",
+            vec![(1, "from pkg.old import receipt as r; x = 1")],
+            vec![],
+            refused(1, UNREAD),
+        ),
+        (
             "dotted plain import beside old import",
             vec![(1, "import a.b"), (2, "from pkg.old import receipt")],
             vec![],
@@ -92,6 +170,15 @@ fn python_import_edits_rows() {
         ),
         ("glob", vec![(1, "from pkg.old import *")], vec![], refused(1, "a glob import")),
         ("relative", vec![(4, "from .old import receipt")], vec![], refused(4, "a relative import")),
+        ("relative with no space after from", vec![(1, "from.x import receipt")], vec![], refused(1, "a relative import")),
+        ("relative dot straight before import", vec![(1, "from.import receipt")], vec![], refused(1, "a relative import")),
+        ("relative spaced dot straight before import", vec![(1, "from .import receipt")], vec![], refused(1, "a relative import")),
+        (
+            "relative with no space naming another item as the name",
+            vec![(1, "from pkg.old import receipt"), (2, "from.x import y as receipt")],
+            vec![],
+            refused(2, "a relative import"),
+        ),
         ("future", vec![(1, "from __future__ import receipt")], vec![], refused(1, "a __future__ import")),
         (
             "name sharing a parenthesized line",
@@ -100,6 +187,18 @@ fn python_import_edits_rows() {
             refused(1, "a moved name sharing a line of a multi-line import"),
         ),
         ("backslash continuation", vec![(3, "from pkg.old import other, \\\n    receipt")], vec![], refused(3, BACKSLASH)),
+        (
+            "a from-old glob over a backslash continuation",
+            vec![(1, "from pkg.old import \\\n    *")],
+            vec![],
+            refused(1, BACKSLASH),
+        ),
+        (
+            "a from-old glob over a backslash continuation after a plain import",
+            vec![(1, "import a; from pkg.old import \\\n    *")],
+            vec![],
+            refused(1, UNREAD),
+        ),
         (
             "two old imports, plain then aliased, each keeps its binding",
             vec![(1, "from pkg.old import receipt"), (2, "from pkg.old import receipt as r")],
@@ -216,7 +315,6 @@ fn refused(line: usize, form: &'static str) -> Result<Vec<ImportEdit>, ImportRef
     Err(ImportRefusal::UnsafeForm { line, form })
 }
 
-// The file a row's writer reads: the row's own lines, or, when it gives none, each import's text at its line.
 fn file_of(imports: &[ImportLine], lines: &[&str]) -> Vec<String> {
     let mut file: Vec<String> = lines.iter().map(|line| line.to_string()).collect();
     if !lines.is_empty() {

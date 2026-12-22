@@ -1,34 +1,4 @@
-use crate::support::{ccxiu, Item, Scratch, TingIndex};
-use std::process::Command;
-
-pub(super) fn check(s: &Scratch, args: &[&str]) {
-    let output = Command::new("ccjin").args(["run", "--"]).args(args).current_dir(s.repo())
-        .env("CARGO_TARGET_DIR", s.empty_dir("cargo-target")).env("CARGO_NET_OFFLINE", "true")
-        .env("PYTHONPYCACHEPREFIX", s.empty_dir("pycache")).output().unwrap();
-    assert!(output.status.success(), "ccjin {args:?}: {} {}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
-}
-
-pub(super) fn rust_fixture(s: &Scratch, existing: bool) {
-    s.write("Cargo.toml", b"[package]\nname = \"sample\"\nversion = \"0.1.0\"\nedition = \"2021\"\n");
-    s.write("src/lib.rs", if existing { b"pub mod source;\npub mod target;\npub mod consumer;\npub mod consumer2;\n" } else { b"pub mod source;\npub mod consumer;\npub mod consumer2;\n" });
-    s.write("src/source.rs", b"use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n");
-    s.write("src/consumer.rs", b"use crate::source::get;\n\n#[test]\nfn works() { assert_eq!(get(), 2); }\n");
-    s.write("src/consumer2.rs", b"use crate::source::get;\n\npub fn result() -> i32 { get() }\n");
-    if existing { s.write("src/target.rs", b"pub fn other() {}\n"); }
-    lockfile(s);
-}
-
-pub(super) fn lockfile(s: &Scratch) {
-    let output = Command::new("cargo").args(["generate-lockfile", "--offline"]).current_dir(s.repo()).output().unwrap();
-    assert!(output.status.success(), "cargo generate-lockfile: {}", String::from_utf8_lossy(&output.stderr));
-}
-
-pub(super) fn python_fixture(s: &Scratch, existing: bool) {
-    s.write("source.py", b"from math import sqrt\n\ndef get():\n    return sqrt(4)\n");
-    s.write("test_consumer.py", b"from source import get\n\ndef test_get():\n    assert get() == 2\n");
-    s.write("consumer2.py", b"from source import get\n\nresult = get()\n");
-    if existing { s.write("target.py", b"value = 1\n"); }
-}
+use crate::support::{ccxiu, check, python_fixture, rust_fixture, Item, Scratch, TingIndex};
 
 #[test]
 #[ignore]
