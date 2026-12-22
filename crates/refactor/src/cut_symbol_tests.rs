@@ -7,10 +7,11 @@ type RefusalRow<'a> = (&'a str, &'a [u8], usize, usize, &'a str, &'a str, CutSym
 
 #[test]
 fn cut_symbol_success_rows() {
-    let rows: [SuccessRow; 4] = [
+    let rows: [SuccessRow; 5] = [
         ("rust attributes", b"fn a() {}\n#[test]\n/// docs\nfn b() {\n}\nfn c() {}\n", 4, 5, "b", "rust", "#[test]\n/// docs\nfn b() {\n}\n", b"fn a() {}\nfn c() {}\n", 2, 5),
         ("python decorator", b"x = 1\n@decorator\ndef f():\n    pass\ny = 2\n", 3, 4, "f", "python", "@decorator\ndef f():\n    pass\n", b"x = 1\ny = 2\n", 2, 4),
         ("plain rust", b"fn a() {}\nfn b() {}\nfn c() {}\n", 2, 2, "b", "rust", "fn b() {}\n", b"fn a() {}\nfn c() {}\n", 2, 2),
+        ("invalid utf8", b"\xff\nfn b() { \xff }\n\xff\n", 2, 2, "b", "rust", "fn b() { \u{fffd} }\n", b"\xff\n\xff\n", 2, 2),
         ("crlf", b"fn a() {}\r\n#[test]\r\nfn b() {\r\n}\r\nfn c() {}\r\n", 3, 4, "b", "rust", "#[test]\r\nfn b() {\r\n}\r\n", b"fn a() {}\r\nfn c() {}\r\n", 2, 4),
     ];
     for (case, content, start, end, name, language, text, kept, first, last) in rows {

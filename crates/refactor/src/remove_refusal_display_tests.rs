@@ -3,13 +3,13 @@ use crate::RemoveRefusal;
 
 #[test]
 fn remove_refusal_display_rows() {
-    let rows: [(RemoveRefusal, &[&str]); 3] = [
+    let rows: [(RemoveRefusal, &str); 3] = [
         (
             RemoveRefusal::EmptyRange {
                 start_line: 7,
                 end_line: 3,
             },
-            &["7", "3"],
+            "lines 7 to 3 are no range: the last line comes before the first",
         ),
         (
             RemoveRefusal::OutsideFile {
@@ -17,7 +17,7 @@ fn remove_refusal_display_rows() {
                 end_line: 5,
                 line_count: 4,
             },
-            &["3", "5", "4"],
+            "lines 3 to 5 are outside the file, which has 4 lines",
         ),
         (
             RemoveRefusal::NameNotInRange {
@@ -25,13 +25,10 @@ fn remove_refusal_display_rows() {
                 start_line: 12,
                 end_line: 19,
             },
-            &["parse_args", "12", "19"],
+            "`parse_args` is not on lines 12 to 19",
         ),
     ];
-    for (refusal, tokens) in rows {
-        let text = refusal.to_string();
-        for token in tokens {
-            assert!(text.contains(token), "{refusal:?}: {text:?} lacks {token:?}");
-        }
+    for (refusal, exact) in rows {
+        assert_eq!(refusal.to_string(), exact, "{refusal:?}");
     }
 }

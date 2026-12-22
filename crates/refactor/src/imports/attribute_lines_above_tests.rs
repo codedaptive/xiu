@@ -11,7 +11,7 @@ const USE: &str = "use a::b;";
 #[test]
 fn attribute_lines_above_rows() {
     let separated = |line| Err(ImportRefusal::UnsafeForm { line, form: "an attribute separated from its use" });
-    let rows: [Row; 27] = [
+    let rows: [Row; 28] = [
         ("a bracketed line that opens its own bracket", 2, &["[a, b]", USE], Ok(vec![])),
         (
             "the opening line of an attribute over several lines",
@@ -44,7 +44,13 @@ fn attribute_lines_above_rows() {
             "attribute with an extra closing bracket",
             2,
             &["#[a]]", USE],
-            Err(ImportRefusal::UnsafeForm { line: 2, form: "an attribute over several lines" }),
+            Err(ImportRefusal::UnsafeForm { line: 2, form: "a stray closing bracket" }),
+        ),
+        (
+            "two whole attributes with an extra closing bracket",
+            2,
+            &["#[a] #[b]]", USE],
+            Err(ImportRefusal::UnsafeForm { line: 2, form: "a stray closing bracket" }),
         ),
         ("indexing directly above", 2, &["let a = v[0]", USE], Ok(vec![])),
         ("code above a blank line", 3, &["use a::c;", "", USE], Ok(vec![])),

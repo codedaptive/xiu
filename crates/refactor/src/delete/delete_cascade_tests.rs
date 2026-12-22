@@ -4,8 +4,6 @@ use std::collections::HashMap;
 
 use crate::delete::{delete_cascade, Caller, CallerKind, CascadeMode, CascadeOutcome, ReachAnswers, Reachability};
 
-/// B3 answers keyed by the length of the set asked about, and B2 answers by id; an id with no B2 entry is not
-/// reached. Counts the B3 questions asked.
 struct Answers {
     b3: HashMap<usize, Vec<&'static str>>,
     b2: HashMap<&'static str, Reachability>,
@@ -32,7 +30,6 @@ fn ids(list: &[&str]) -> Vec<String> {
     list.iter().map(|id| id.to_string()).collect()
 }
 
-/// The outcome with its reason blanked, so rows compare the rest exactly and check the reason by token.
 fn without_reason(outcome: CascadeOutcome) -> (CascadeOutcome, String) {
     match outcome {
         CascadeOutcome::Refused { reason } => (CascadeOutcome::Refused { reason: String::new() }, reason),
@@ -50,8 +47,6 @@ const C: &str = "src/a.rs::c";
 #[test]
 fn delete_cascade_rows() {
     let chain = || vec![(1, vec![B]), (2, vec![C])];
-    // (row, mode, allow_test_callers, B3 by set length, B2 by id, id the remover fails on,
-    //  expected outcome with reason blank, token the reason carries, expected ids removed, B3 may be asked)
     type Row = (
         &'static str,
         CascadeMode,
@@ -76,6 +71,30 @@ fn delete_cascade_rows() {
             "app::run",
             vec![],
             true,
+        ),
+        (
+            "refused root in off",
+            CascadeMode::Off,
+            true,
+            chain(),
+            vec![(ROOT, reached_by("app::run", CallerKind::Call))],
+            None,
+            Ok(CascadeOutcome::Refused { reason: String::new() }),
+            "app::run",
+            vec![],
+            false,
+        ),
+        (
+            "refused root in preview",
+            CascadeMode::Preview,
+            true,
+            chain(),
+            vec![(ROOT, reached_by("app::run", CallerKind::Call))],
+            None,
+            Ok(CascadeOutcome::Refused { reason: String::new() }),
+            "app::run",
+            vec![],
+            false,
         ),
         (
             "preview of a three-symbol chain",

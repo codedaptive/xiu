@@ -67,6 +67,8 @@ mod free_identifier_strings_tests;
 #[cfg(test)]
 mod free_identifiers_tests;
 #[cfg(test)]
+mod inline_request_default_tests;
+#[cfg(test)]
 mod refusal_reason_text_tests;
 #[cfg(test)]
 mod is_atomic_tests;

@@ -9,9 +9,14 @@ pub(crate) fn attribute_lines_above(line: usize, file_lines: &[&str]) -> Result<
     let mut above = Vec::new();
     let mut past_run = None;
     for (at, code) in codes.by_ref() {
-        match code.as_deref().map(outer_attribute_line) {
-            Some(AttributeLine::Whole) => above.push(at),
-            Some(AttributeLine::Parted) => return refuse("an attribute over several lines"),
+        match code.as_deref().map(|s| (outer_attribute_line(s), s)) {
+            Some((AttributeLine::Whole, _)) => above.push(at),
+            Some((AttributeLine::Parted, s)) => {
+                if s.starts_with("#[") && crate::after_outer_attributes(s).starts_with(']') {
+                    return refuse("a stray closing bracket");
+                }
+                return refuse("an attribute over several lines");
+            }
             _ => {
                 past_run = Some(code);
                 break;

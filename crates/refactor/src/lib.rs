@@ -48,7 +48,7 @@ pub use cut_symbol::cut_symbol;
 pub use cut_symbol_refusal::CutSymbolRefusal;
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
-    delete_cascade, removed_line_change, shift_members,
+    delete_cascade, shift_members,
 };
 pub use file_places::FilePlaces;
 pub use file_rewrite::FileRewrite;

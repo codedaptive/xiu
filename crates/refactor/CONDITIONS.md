@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 1764. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -46,6 +46,10 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 - The extracted function includes its final newline: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
 - Only functions a and c remain: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
 - The removal reports line 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
+- The symbol range stays on line 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
+- The extracted text replaces the invalid byte with U+FFFD: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
+- Invalid bytes outside the cut remain unchanged: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
+- The removal reports line 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
 - The symbol range widens to lines 2–4: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
 - The attribute and function retain CRLF in the extracted text: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
 - Both remaining functions retain CRLF: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
@@ -87,6 +91,14 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 - Apply refuses a reached root: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in apply)
 - The reason names app::run: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in apply)
 - No removals are recorded: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in apply)
+- Off refuses a reached root: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in off)
+- The reason names app::run: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in off)
+- No removals are recorded: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in off)
+- No orphan queries are made: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in off)
+- Preview refuses a reached root: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in preview)
+- The reason names app::run: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in preview)
+- No removals are recorded: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in preview)
+- No orphan queries are made: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: refused root in preview)
 - Preview lists root then b then c: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: preview of a three-symbol chain)
 - Preview records no removals: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: preview of a three-symbol chain)
 - Apply stops at c: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: apply stops at a still-reached member (A18))
@@ -102,13 +114,6 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 - The remover records all three despite the test caller of b: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: allow_test_callers lets a test-only member through in apply)
 - A remover failure on b returns the error: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: remover error on b comes back)
 - Only the root is recorded as removed: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: remover error on b comes back)
-
-## removed_line_change
-
-- A first-line removal marks only line 1: `src/delete/removed_line_change_tests.rs::removed_line_change_rows` (row: first line)
-- A start at 3 in two remaining lines marks only line 2: `src/delete/removed_line_change_tests.rs::removed_line_change_rows` (row: clamped to line count)
-- A single unterminated line is marked as line 1: `src/delete/removed_line_change_tests.rs::removed_line_change_rows` (row: unterminated line)
-- Empty remaining content gives no changed range: `src/delete/removed_line_change_tests.rs::removed_line_change_rows` (row: empty content)
 
 ## shift_members
 
@@ -126,10 +131,8 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 ## Display for TargetRefusal
 
 - The exact message is “not supported for go yet”: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: go)
-- The clash message includes 14: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: receipt)
-- The clash message includes receipt: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: receipt)
-- The refusal mentions the crate root: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: TargetRefusal::CrateRoot)
-- The refusal says nothing was changed: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: TargetRefusal::CrateRoot)
+- The exact clash message is “line 14: the parent module already declares mod receipt; nothing was changed”: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: receipt)
+- The exact crate root message is “the target is a crate root, which has no parent module to declare it in; nothing was changed”: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: TargetRefusal::CrateRoot)
 
 ## import_edits
 
@@ -294,6 +297,7 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 ## place_span
 
 - ASCII columns 2–5 give bytes 2..5: `src/place_span_tests.rs::spans_are_absolute_bytes_from_utf16_columns` (row: a Get)
+- Reversed columns 5–2 give no span: `src/place_span_tests.rs::spans_are_absolute_bytes_from_utf16_columns` (row: a Get)
 - Two CRLF lines put third-line columns 0–3 at bytes 6..9: `src/place_span_tests.rs::spans_are_absolute_bytes_from_utf16_columns` (row: a\r\nb\r\nGet\r\n)
 - Three UTF-16 units before Get put it at bytes 6..9: `src/place_span_tests.rs::spans_are_absolute_bytes_from_utf16_columns` (row: é𐐀Get)
 - A start column inside a surrogate pair yields no span: `src/place_span_tests.rs::spans_are_absolute_bytes_from_utf16_columns` (row: é𐐀Get)
@@ -304,14 +308,9 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 
 ## Display for RemoveRefusal
 
-- The empty-range message contains the number 7: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: EmptyRange)
-- The empty-range message contains the number 3: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: EmptyRange)
-- The outside-file message contains the number 3: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: OutsideFile)
-- The outside-file message contains the number 5: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: OutsideFile)
-- The outside-file message contains the number 4: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: OutsideFile)
-- The missing-name message contains parse_args: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: NameNotInRange)
-- The missing-name message contains the number 12: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: NameNotInRange)
-- The missing-name message contains the number 19: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: NameNotInRange)
+- The exact empty-range message is “lines 7 to 3 are no range: the last line comes before the first”: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: EmptyRange)
+- The exact outside-file message is “lines 3 to 5 are outside the file, which has 4 lines”: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: OutsideFile)
+- The exact missing-name message is “`parse_args` is not on lines 12 to 19”: `src/remove_refusal_display_tests.rs::remove_refusal_display_rows` (row: NameNotInRange)
 
 ## remove_symbol_lines
 
@@ -525,7 +524,8 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 - A complete and an open attribute together across a gap cause a separation refusal at line 3: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: whole and open attributes past a gap)
 - Indexing across a blank line yields no attribute lines: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: indexing past a gap)
 - A bracketed list across a blank line yields no attribute lines: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: bracketed line past a gap)
-- An extra closing bracket causes a multiline attribute refusal at line 2: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: attribute with an extra closing bracket)
+- Whole attributes followed by a stray closing bracket cause a stray closing bracket refusal at line 2: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: attribute with an extra closing bracket)
+- Two whole attributes followed by a stray closing bracket cause a stray closing bracket refusal at line 2: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: two whole attributes with an extra closing bracket)
 - Indexing directly above a use yields no attribute lines: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: indexing directly above)
 - A use above a blank line yields no attribute lines: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: code above a blank line)
 - Only the outer attribute on line 2 is returned below an inner attribute: `src/imports/attribute_lines_above_tests.rs::attribute_lines_above_rows` (row: an inner attribute ends the run)
@@ -803,6 +803,16 @@ Conditions: 1754. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 - Leading spaces in Ting’s text do not prevent a match with an unindented import: `src/imports/import_text_at_tests.rs::import_text_at_rows` (row: Ting's text trimmed)
 - The returned Python import retains the two spaces and # noqa from the file: `src/imports/import_text_at_tests.rs::import_text_at_rows` (row: Ting's text trimmed)
 - The import retains line 1 and its original names and source module: `src/imports/import_text_at_tests.rs::import_text_at_rows` (row: Ting's text trimmed)
+
+## inline_request_default
+
+- The default name is empty: `src/inline/inline_request_default_tests.rs::inline_request_default` (row: default)
+- The default language is empty: `src/inline/inline_request_default_tests.rs::inline_request_default` (row: default)
+- The default definition path is empty: `src/inline/inline_request_default_tests.rs::inline_request_default` (row: default)
+- The default definition source is empty: `src/inline/inline_request_default_tests.rs::inline_request_default` (row: default)
+- The default verdict refuses with an empty Other reason: `src/inline/inline_request_default_tests.rs::inline_request_default` (row: default)
+- The default files list is empty: `src/inline/inline_request_default_tests.rs::inline_request_default` (row: default)
+- The default delete lines are absent: `src/inline/inline_request_default_tests.rs::inline_request_default` (row: default)
 
 ## is_atomic
 
