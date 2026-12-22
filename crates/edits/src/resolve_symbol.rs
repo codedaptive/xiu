@@ -1,9 +1,9 @@
-use crate::{Candidate, EditSymbolRefusal, Outcome, RefusalCause, TingClient};
+use crate::{Candidate, EditSymbolRefusal, Outcome, RefusalCause};
 use std::path::Path;
 use ting::{FoundSymbol, SymbolAnswer, TingError};
 
-pub fn resolve_symbol<T: TingClient + ?Sized>(
-    ting: &T,
+pub fn resolve_symbol(
+    ting: &dyn ting::Ting,
     repo: &Path,
     symbol: &str,
 ) -> Result<FoundSymbol, EditSymbolRefusal> {

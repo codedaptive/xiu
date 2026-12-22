@@ -17,22 +17,6 @@ fn note(reason: &str) -> Result<Option<String>, FileRefusal> {
 }
 
 #[test]
-fn parse_gate_accepts_dyn_ting() {
-    let rows = [
-        (ParseCheckAnswer::Parses, Ok(None)),
-        (
-            ParseCheckAnswer::Unsupported { reason: "unknown language".to_string() },
-            note("the parse check was not run: unknown language"),
-        ),
-    ];
-    for (answer, want) in rows {
-        let fake = FakeTing { parse: Some(Ok(answer)), ..Default::default() };
-        let dyn_ting: &dyn ting::Ting = &fake;
-        assert_eq!(parse_gate(dyn_ting, Path::new("/repo"), "src/a.rs", b"fn a() {}\n"), want);
-    }
-}
-
-#[test]
 fn parse_gate_refuses_what_would_not_parse_and_notes_a_check_not_run() {
     let rows = [
         ("parses", true, Ok(ParseCheckAnswer::Parses), Ok(None)),

@@ -1,32 +1,64 @@
 // codechi:test zut
-use crate::{plan_resolved_edit_symbol_on, resolve_edit_symbol, EditSymbolRefusal, EditSymbolRequest, Outcome, TingClient};
+use crate::{plan_resolved_edit_symbol_on, resolve_edit_symbol, EditSymbolRefusal, EditSymbolRequest, Outcome};
 use crate::RefusalCause::{IndexBehind, PathRefused};
 use files::{Disk, MemoryDisk};
 use std::cell::Cell;
 use std::path::Path;
-use ting::{ChangedAnswer, FakeTing, FoundSymbol, ParseCheckAnswer, Part, SymbolAnswer, SymbolPlace, TingError};
+use ting::{
+    ChangedAnswer, FakeTing, FoundSymbol, ImportsAnswer, InlineCheckLookup, Lookup, ModulePathAnswer,
+    OrphanedByAnswer, ParseCheckAnswer, Part, ReachableAnswer, ReferencesAnswer, SymbolAnswer,
+    SymbolPlace, SymbolsInAnswer, TingError,
+};
 
 struct CountingTing<'a> {
     inner: &'a FakeTing,
     parse_checks: Cell<usize>,
 }
 
-impl TingClient for CountingTing<'_> {
+impl ting::Ting for CountingTing<'_> {
     fn answers(&self, part: Part) -> bool {
-        TingClient::answers(self.inner, part)
+        self.inner.answers(part)
     }
 
     fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError> {
-        TingClient::symbol(self.inner, repo, id_or_name)
+        self.inner.symbol(repo, id_or_name)
+    }
+
+    fn symbols_in(&self, repo: &Path, file: &str) -> Result<SymbolsInAnswer, TingError> {
+        self.inner.symbols_in(repo, file)
     }
 
     fn parse_check(&self, repo: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
         self.parse_checks.set(self.parse_checks.get() + 1);
-        TingClient::parse_check(self.inner, repo, path, content)
+        self.inner.parse_check(repo, path, content)
     }
 
     fn changed(&self, repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError> {
-        TingClient::changed(self.inner, repo, paths)
+        self.inner.changed(repo, paths)
+    }
+
+    fn references(&self, repo: &Path, id_or_name: &str) -> Result<Lookup<ReferencesAnswer>, TingError> {
+        self.inner.references(repo, id_or_name)
+    }
+
+    fn reachable(&self, repo: &Path, id_or_name: &str) -> Result<Lookup<ReachableAnswer>, TingError> {
+        self.inner.reachable(repo, id_or_name)
+    }
+
+    fn orphaned_by(&self, repo: &Path, ids: &[&str]) -> Result<Lookup<OrphanedByAnswer>, TingError> {
+        self.inner.orphaned_by(repo, ids)
+    }
+
+    fn module_path(&self, repo: &Path, file: &str, language: &str) -> Result<ModulePathAnswer, TingError> {
+        self.inner.module_path(repo, file, language)
+    }
+
+    fn imports(&self, repo: &Path, file: &str) -> Result<ImportsAnswer, TingError> {
+        self.inner.imports(repo, file)
+    }
+
+    fn inline_check(&self, repo: &Path, id_or_name: &str) -> Result<InlineCheckLookup, TingError> {
+        self.inner.inline_check(repo, id_or_name)
     }
 }
 

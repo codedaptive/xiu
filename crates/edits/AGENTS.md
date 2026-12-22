@@ -21,7 +21,7 @@ and `PlannedWrite`. The files crate handles hashing and line endings.
 `apply_within_on` writes the plan atomically through a `files::Disk`, within the root and walls, then tells Ting
 and returns `Applied`. The cli passes `files::RealDisk`.
 `join_notes` is public: it joins notes in order with `; ` between them, and is the one note joiner cli uses.
-The planners and `apply_within_on` take any `TingClient`, `&dyn ting::Ting` included. `LiveTing` calls the ting crate.
+The planners and `apply_within_on` take `&dyn ting::Ting`; the program passes `ting::LiveTing`, and tests pass `ting::FakeTing`.
 
 ## Refusals
 
@@ -45,8 +45,8 @@ One test file: `make zone-test-one DIR=crates/edits CARGO_TEST_ARGS="-- <name>_t
 Every test in `src/` is `zut`. Tests that need Ting use `ting::FakeTing` from the `ting` dev-dependency with
 `test-support` enabled. `plan_resolved_edit_symbol_on_tests` runs the planner on `files::MemoryDisk`.
 
-Files with logic have a sibling `<name>_tests.rs` except `resolved_edit_new`, `resolved_edit_path`,
-`resolved_edit_found` and `live_ting_client`. `apply_within_on` has `apply_within_on_tests.rs`.
+Files with logic have a sibling `<name>_tests.rs` except `resolved_edit_new`, `resolved_edit_path`
+and `resolved_edit_found`. `apply_within_on` has `apply_within_on_tests.rs`.
 The module list and files that only declare types or traits need no sibling test.
 
 `crates/edits/jin.toml` declares `edits-unit` and `edits-zone`. `edits-zone` selects the two targets in `tests/`.

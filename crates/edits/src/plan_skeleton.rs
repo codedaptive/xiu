@@ -1,10 +1,10 @@
 use crate::pass_guard::pass_guard;
 use crate::plan_draft::PlanDraft;
-use crate::{char_count, check_base_hash, parse_gate, BaseHash, FileEntry, FileRefusal, PlannedWrite, TingClient};
+use crate::{char_count, check_base_hash, parse_gate, BaseHash, FileEntry, FileRefusal, PlannedWrite};
 use std::path::Path;
 
-pub(crate) fn plan_skeleton<E: From<FileRefusal>, T: TingClient + ?Sized>(
-    ting: &T,
+pub(crate) fn plan_skeleton<E: From<FileRefusal>>(
+    ting: &dyn ting::Ting,
     repo: &Path,
     path: &str,
     base_hash: Option<&BaseHash>,

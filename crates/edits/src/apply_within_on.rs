@@ -1,16 +1,16 @@
 use crate::join_notes::join_notes;
 use crate::tell_ting::tell_ting;
-use crate::{Applied, PlannedWrite, TingClient};
+use crate::{Applied, PlannedWrite};
 use files::FilesError;
 use std::path::Path;
 
-pub fn apply_within_on<T: TingClient + ?Sized>(
+pub fn apply_within_on(
     disk: &dyn files::Disk,
     repo: &Path,
     walls: Option<&str>,
     target: &Path,
     plan: &PlannedWrite,
-    ting: &T,
+    ting: &dyn ting::Ting,
 ) -> Result<Applied, FilesError> {
     if plan.create {
         files::create_atomic_within_on(disk, repo, walls, target, &plan.bytes)?;
