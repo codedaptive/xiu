@@ -1,5 +1,6 @@
 use super::ImportRefusal;
-use crate::after_outer_attributes;
+use crate::attribute_line::AttributeLine;
+use crate::outer_attribute_line::outer_attribute_line;
 use crate::rust_line_code::rust_line_code;
 
 pub(crate) fn attribute_lines_above(line: usize, file_lines: &[&str]) -> Result<Vec<usize>, ImportRefusal> {
@@ -8,10 +9,10 @@ pub(crate) fn attribute_lines_above(line: usize, file_lines: &[&str]) -> Result<
     let mut above = Vec::new();
     let mut past_run = None;
     for (at, code) in codes.by_ref() {
-        match code {
-            Some(code) if outer_attribute(&code) => above.push(at),
-            Some(code) if attribute_tail(&code) => return refuse("an attribute over several lines"),
-            code => {
+        match code.as_deref().map(outer_attribute_line) {
+            Some(AttributeLine::Whole) => above.push(at),
+            Some(AttributeLine::Parted) => return refuse("an attribute over several lines"),
+            _ => {
                 past_run = Some(code);
                 break;
             }
@@ -27,15 +28,7 @@ pub(crate) fn attribute_lines_above(line: usize, file_lines: &[&str]) -> Result<
 fn past_gap_refusal(mut codes: impl Iterator<Item = Option<String>>) -> Option<&'static str> {
     match codes.find(|code| code.as_deref() != Some(""))? {
         None => Some("a block comment over several lines above a use"),
-        Some(code) if outer_attribute(&code) || attribute_tail(&code) => Some("an attribute separated from its use"),
+        Some(code) if outer_attribute_line(&code) != AttributeLine::Other => Some("an attribute separated from its use"),
         Some(_) => None,
     }
-}
-
-fn outer_attribute(code: &str) -> bool {
-    code.starts_with("#[") && after_outer_attributes(code).is_empty()
-}
-
-fn attribute_tail(code: &str) -> bool {
-    code.ends_with(']') && !code.starts_with("#[") && !code.starts_with("#![")
 }

@@ -1,4 +1,5 @@
 use crate::has_whole_name::has_whole_name;
+use super::import_line_number::import_line_number;
 use super::import_text_at::import_text_at;
 use super::parse_python_from::parse_python_from;
 use super::python_code_end::python_code_end;
@@ -10,7 +11,8 @@ use super::python_old_import_edits::python_old_import_edits;
 use super::python_refuse_clash::python_refuse_clash;
 use super::python_statement_body::python_statement_body;
 use super::sort_edits::sort_edits;
-use super::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
+use super::{ImportEdit, ImportRefusal, ModulePath};
+use ting::ImportLine;
 
 const FUTURE: &str = "__future__";
 
@@ -26,7 +28,9 @@ pub(crate) fn python_import_edits(
     let read: Vec<_> = (imports.iter().filter(|i| !is_plain(i))).map(|i| (i, parse_python_from(i))).collect();
     let froms: Vec<_> = read.iter().filter_map(|(i, parsed)| Some((*i, parsed.clone().ok()?))).collect();
     let olds: Vec<(usize, &PythonFrom, usize)> = (froms.iter().filter(|(_, f)| f.module == old))
-        .filter_map(|(i, f)| Some((i.line, f, f.names.iter().position(|n| n.name == item)?)))
+        .filter_map(|(i, f)| {
+            Some((import_line_number(i), f, f.names.iter().position(|n| n.name == item)?))
+        })
         .collect();
     let mut binds: Vec<&str> = olds.iter().map(|(_, f, pos)| f.names[*pos].alias.as_deref().unwrap_or(item)).collect();
     if binds.is_empty() {
@@ -42,7 +46,8 @@ pub(crate) fn python_import_edits(
     let mut bound: Vec<&str> = (froms.iter().filter(|(i, f)| f.module == new && !indented(i)))
         .flat_map(|(_, f)| f.names.iter().filter(|n| n.name == item).map(|n| n.alias.as_deref().unwrap_or(item)))
         .collect();
-    let last = imports.iter().filter(|i| !indented(i)).map(|i| i.line + i.text.matches('\n').count()).max();
+    let last = imports.iter().filter(|i| !indented(i))
+        .map(|i| import_line_number(i) + i.text.matches('\n').count()).max();
     let insert_at = last.unwrap_or_else(|| python_insert_after(file_lines));
     let mut edits = Vec::new();
     for (line, from, pos) in &olds {
@@ -103,8 +108,9 @@ fn check_touching(
     old: &str,
     new: &str,
 ) -> Result<(), ImportRefusal> {
+    let line = import_line_number(import);
     if indented(import) {
-        return Err(refuse(import.line, "an import inside a block"));
+        return Err(refuse(line, "an import inside a block"));
     }
     let from = parsed.as_ref().map_err(Clone::clone)?;
     let form = if from.module.starts_with('.') {
@@ -116,7 +122,7 @@ fn check_touching(
     } else {
         return Ok(());
     };
-    Err(refuse(import.line, form))
+    Err(refuse(line, form))
 }
 
 fn is_plain(import: &ImportLine) -> bool {

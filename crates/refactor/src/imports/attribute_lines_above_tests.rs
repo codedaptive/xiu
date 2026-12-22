@@ -11,7 +11,14 @@ const USE: &str = "use a::b;";
 #[test]
 fn attribute_lines_above_rows() {
     let separated = |line| Err(ImportRefusal::UnsafeForm { line, form: "an attribute separated from its use" });
-    let rows: [Row; 19] = [
+    let rows: [Row; 27] = [
+        ("a bracketed line that opens its own bracket", 2, &["[a, b]", USE], Ok(vec![])),
+        (
+            "the opening line of an attribute over several lines",
+            2,
+            &["#[cfg(any(", USE],
+            Err(ImportRefusal::UnsafeForm { line: 2, form: "an attribute over several lines" }),
+        ),
         ("two whole attributes", 2, &[r#"#[doc = "]"] #[cfg(test)]"#, USE], Ok(vec![1])),
         ("attributed code ending in a bracket", 2, &["#[a] let x = [1]", USE], Ok(vec![])),
         ("none", 2, &["use a::c;", USE], Ok(vec![])),
@@ -29,6 +36,17 @@ fn attribute_lines_above_rows() {
         ("an attribute above a blank line", 3, &["#[cfg(test)]", "", USE], separated(3)),
         ("an attribute above a comment and a blank line", 4, &["#[cfg(test)]", "// note", "", USE], separated(4)),
         ("a run, a gap, then another attribute", 4, &["#[a]", "", "#[b]", USE], separated(4)),
+        ("open attribute past a gap", 3, &["#[cfg(any(", "", USE], separated(3)),
+        ("whole and open attributes past a gap", 3, &["#[a] #[b(", "", USE], separated(3)),
+        ("indexing past a gap", 3, &["v[0]", "", USE], Ok(vec![])),
+        ("bracketed line past a gap", 3, &["[a, b]", "", USE], Ok(vec![])),
+        (
+            "attribute with an extra closing bracket",
+            2,
+            &["#[a]]", USE],
+            Err(ImportRefusal::UnsafeForm { line: 2, form: "an attribute over several lines" }),
+        ),
+        ("indexing directly above", 2, &["let a = v[0]", USE], Ok(vec![])),
         ("code above a blank line", 3, &["use a::c;", "", USE], Ok(vec![])),
         ("an inner attribute ends the run", 3, &["#![deny(x)]", "#[cfg(test)]", USE], Ok(vec![2])),
         (

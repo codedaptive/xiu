@@ -1,9 +1,10 @@
-// codechi:test zut
+// codechi:test zit
 
 use super::import_name::ImportName;
 use super::parse_python_from::parse_python_from;
 use super::python_from::PythonFrom;
-use crate::{ImportLine, ImportRefusal};
+use crate::ImportRefusal;
+use ting::ImportLine;
 
 #[test]
 fn parse_python_from_rows() {

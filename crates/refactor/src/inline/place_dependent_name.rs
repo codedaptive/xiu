@@ -1,6 +1,6 @@
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
-use super::InlineParam;
+use ting::InlineParam;
 
 const RUST: &[&str] = &[
     "line", "column", "file", "module_path", "include", "include_str", "include_bytes",

@@ -1,7 +1,8 @@
 // codechi:test zit
 
 use super::python_import_edits;
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModulePath};
+use crate::{ImportEdit, ImportRefusal, ModulePath};
+use ting::ImportLine;
 
 const NEW: &str = "from pkg.new import receipt";
 const BACKSLASH: &str = "a backslash continuation";
@@ -10,7 +11,7 @@ const UNREAD: &str = "an import form the writer does not read";
 
 type Row = (
     &'static str,
-    Vec<(usize, &'static str)>,
+    Vec<(u32, &'static str)>,
     Vec<&'static str>,
     Result<Vec<ImportEdit>, ImportRefusal>,
 );
@@ -321,7 +322,7 @@ fn file_of(imports: &[ImportLine], lines: &[&str]) -> Vec<String> {
         return file;
     }
     for import in imports {
-        for (at, text) in (import.line - 1..).zip(import.text.split('\n')) {
+        for (at, text) in (usize::try_from(import.line).unwrap() - 1..).zip(import.text.split('\n')) {
             if file.len() <= at {
                 file.resize(at + 1, String::new());
             }

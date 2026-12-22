@@ -1,13 +1,11 @@
 // codechi:test zit
-// tests for rust_read_touching.rs
 
 use super::import_name::ImportName;
 use super::rust_read_touching::rust_read_touching;
 use super::rust_use::RustUse;
-use super::{ImportLine, ImportRefusal};
+use super::ImportRefusal;
+use ting::ImportLine;
 
-// One row: its name, the import's text and C2 names, the expected answer. The import sits at line 7; the word is
-// `receipt` and the old module `crate::old`.
 type Row = (&'static str, &'static str, Vec<&'static str>, Result<Vec<(usize, RustUse)>, ImportRefusal>);
 
 fn picked(module: &str, names: &[&str]) -> Result<Vec<(usize, RustUse)>, ImportRefusal> {

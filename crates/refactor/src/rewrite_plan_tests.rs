@@ -2,7 +2,7 @@
 use crate::file_places::FilePlaces;
 use crate::file_rewrite::FileRewrite;
 use crate::place::Place;
-use crate::place_kind::PlaceKind::{Import, Use};
+use ting::PlaceKind::{Import, Use};
 use crate::plan_refusal::PlanRefusal;
 use crate::refusal::Refusal;
 use crate::rewrite_plan::rewrite_plan;

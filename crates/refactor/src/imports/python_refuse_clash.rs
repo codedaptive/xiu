@@ -1,8 +1,10 @@
+use super::import_line_number::import_line_number;
 use super::python_blank::python_blank;
 use super::python_from::PythonFrom;
 use super::python_import_statements::python_import_statements;
 use super::python_statement_body::python_statement_body;
-use super::{ImportLine, ImportRefusal};
+use super::ImportRefusal;
+use ting::ImportLine;
 
 pub(crate) fn python_refuse_clash<'a>(
     item: &str,
@@ -19,7 +21,7 @@ pub(crate) fn python_refuse_clash<'a>(
     let plain_clash = || plains.find(|i| plain_binds(i, bound));
     match from_clash.or_else(plain_clash) {
         Some(import) => Err(ImportRefusal::UnsafeForm {
-            line: import.line,
+            line: import_line_number(import),
             form: "a different item of the same name",
         }),
         None => Ok(()),

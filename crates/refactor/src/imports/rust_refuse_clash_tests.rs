@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 // tests for rust_refuse_clash.rs
 
 use super::ImportRefusal;

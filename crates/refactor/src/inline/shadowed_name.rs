@@ -1,7 +1,7 @@
 use crate::language::Language;
 use super::bound_names::bound_names;
 use super::free_identifier_strings::free_identifier_strings;
-use super::InlineParam;
+use ting::InlineParam;
 
 pub(super) fn shadowed_name(
     body: &str,

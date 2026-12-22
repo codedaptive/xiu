@@ -1,11 +1,10 @@
-// codechi:test zit
-// Tests for import_text_at.
+// codechi:test zut
 
 use super::import_text_at::import_text_at;
-use crate::{ImportLine, ImportRefusal};
+use crate::ImportRefusal;
+use ting::ImportLine;
 
-// One row: name, Ting's line and text, the file's lines, the expected text or refusal.
-type Row = (&'static str, usize, &'static str, &'static [&'static str], Result<&'static str, ImportRefusal>);
+type Row = (&'static str, u32, &'static str, &'static [&'static str], Result<&'static str, ImportRefusal>);
 
 #[test]
 fn import_text_at_rows() {

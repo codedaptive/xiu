@@ -3,7 +3,8 @@ use crate::language::Language::{Python, Rust};
 use super::inline_body::InlineBody;
 use super::read_inline_body::read_inline_body;
 use super::rewrite_inline_file::rewrite_inline_file;
-use super::{CallPlace, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind, InlineRewrite};
+use super::{CallPlace, InlineFile, InlineRefusal, InlineRefusalKind, InlineRewrite};
+use ting::InlineParam;
 
 #[test]
 fn rewrite_inline_file_rows() {

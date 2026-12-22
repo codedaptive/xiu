@@ -1,7 +1,7 @@
 // codechi:test zit
 use crate::language::Language;
 use super::check_names::check_names;
-use super::InlineParam;
+use ting::InlineParam;
 
 #[test]
 fn check_names_rows() {

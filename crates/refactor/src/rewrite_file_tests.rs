@@ -1,11 +1,10 @@
 // codechi:test zit
 use crate::file_rewrite::FileRewrite;
 use crate::place::Place;
-use crate::place_kind::PlaceKind::{self, Definition, Import, TestName, Use};
+use ting::PlaceKind::{self, Definition, Import, TestName, Use};
 use crate::refusal::Refusal;
 use crate::rewrite_file::rewrite_file;
 
-/// The place on `text`, found as part of the first `needle` in `src`.
 fn at(src: &str, needle: &str, text: &str, kind: PlaceKind, verified: bool) -> Place {
     let start = src.find(needle).expect("needle in src") + needle.find(text).expect("text in needle");
     Place { start_byte: start, end_byte: start + text.len(), kind, verified }

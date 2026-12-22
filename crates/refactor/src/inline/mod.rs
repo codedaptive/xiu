@@ -12,15 +12,12 @@ mod free_identifier_strings;
 mod free_identifiers;
 mod inline_body;
 mod inline_file;
-mod inline_param;
 mod inline_refusal;
 mod inline_refusal_kind;
-mod inline_refusal_reason;
-mod inline_refusal_reason_display;
+mod refusal_reason_text;
 mod inline_request;
+mod inline_request_default;
 mod inline_rewrite;
-mod inline_verdict;
-mod inline_verdict_default;
 mod is_atomic;
 mod known_name;
 mod match_line_endings;
@@ -49,13 +46,10 @@ mod word_len;
 pub use call_place::CallPlace;
 pub use definition_lines::DefinitionLines;
 pub use inline_file::InlineFile;
-pub use inline_param::InlineParam;
 pub use inline_refusal::InlineRefusal;
 pub use inline_refusal_kind::InlineRefusalKind;
-pub use inline_refusal_reason::InlineRefusalReason;
 pub use inline_request::InlineRequest;
 pub use inline_rewrite::InlineRewrite;
-pub use inline_verdict::InlineVerdict;
 pub use plan_inline::plan_inline;
 
 #[cfg(test)]
@@ -73,7 +67,7 @@ mod free_identifier_strings_tests;
 #[cfg(test)]
 mod free_identifiers_tests;
 #[cfg(test)]
-mod inline_refusal_reason_display_tests;
+mod refusal_reason_text_tests;
 #[cfg(test)]
 mod is_atomic_tests;
 #[cfg(test)]

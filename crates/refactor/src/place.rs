@@ -1,8 +1,5 @@
-// One place to rename in a file, as a byte span.
-use crate::place_kind::PlaceKind;
+use ting::PlaceKind;
 
-/// One place in a file: the byte span [start_byte, end_byte) into the file's exact bytes. Ting's B1 file/line/col
-/// answer is mapped onto it by the caller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Place {
     pub start_byte: usize,

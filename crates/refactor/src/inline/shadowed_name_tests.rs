@@ -1,7 +1,7 @@
 // codechi:test zit
 use crate::language::Language::{Python, Rust};
 use super::shadowed_name::shadowed_name;
-use super::InlineParam;
+use ting::InlineParam;
 
 #[test]
 fn shadowed_name_rows() {

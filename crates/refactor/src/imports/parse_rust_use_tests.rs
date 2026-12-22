@@ -1,10 +1,10 @@
 // codechi:test zit
-// tests for parse_rust_use.rs
 
 use super::import_name::ImportName;
 use super::parse_rust_use::parse_rust_use;
 use super::rust_use::RustUse;
-use crate::{ImportLine, ImportRefusal};
+use crate::ImportRefusal;
+use ting::ImportLine;
 
 fn name(name: &str, alias: Option<&str>) -> ImportName {
     ImportName {

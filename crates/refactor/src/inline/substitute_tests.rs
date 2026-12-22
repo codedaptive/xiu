@@ -1,7 +1,7 @@
 // codechi:test zit
 use crate::language::Language::{Python, Rust};
 use super::substitute::substitute;
-use super::InlineParam;
+use ting::InlineParam;
 
 #[test]
 fn substitute_rows() {

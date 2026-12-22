@@ -1,10 +1,9 @@
 // codechi:test zit
-// tests for rust_import_edits.rs
 
 use super::rust_import_edits;
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath};
+use crate::{ImportEdit, ImportRefusal, ModuleCrates, ModulePath};
+use ting::ImportLine;
 
-// One row: its name, C2's imports, the file's lines (none: each import's text at its line), the expected answer.
 type Row = (
     &'static str,
     Vec<ImportLine>,
@@ -12,7 +11,7 @@ type Row = (
     Result<Vec<ImportEdit>, ImportRefusal>,
 );
 
-fn import(line: usize, text: &str, names: &[&str], from: &str) -> ImportLine {
+fn import(line: u32, text: &str, names: &[&str], from: &str) -> ImportLine {
     ImportLine {
         line,
         text: text.to_string(),
@@ -21,7 +20,7 @@ fn import(line: usize, text: &str, names: &[&str], from: &str) -> ImportLine {
     }
 }
 
-fn old(line: usize, text: &str, names: &[&str]) -> ImportLine {
+fn old(line: u32, text: &str, names: &[&str]) -> ImportLine {
     import(line, text, names, "crate::old")
 }
 
@@ -44,7 +43,7 @@ fn file_of(imports: &[ImportLine], lines: &[&str]) -> Vec<String> {
         return file;
     }
     for import in imports {
-        for (at, text) in (import.line - 1..).zip(import.text.split('\n')) {
+        for (at, text) in (usize::try_from(import.line).unwrap() - 1..).zip(import.text.split('\n')) {
             if file.len() <= at {
                 file.resize(at + 1, String::new());
             }

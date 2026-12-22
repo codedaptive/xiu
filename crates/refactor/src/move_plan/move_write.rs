@@ -1,5 +1,5 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InlineParam {
-    pub name: Option<String>,
+pub struct MoveWrite {
+    pub path: String,
     pub text: String,
 }

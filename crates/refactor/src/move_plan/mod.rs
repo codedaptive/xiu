@@ -1,0 +1,52 @@
+mod apply_line_edits;
+mod check_move_places;
+mod header_facts;
+mod header_lines;
+mod import_bound_names;
+mod import_changes;
+mod move_input;
+mod move_outcome;
+mod move_refusal;
+mod move_refusal_kind;
+mod move_write;
+mod path_use;
+mod plan_move;
+mod target_changes;
+mod top_level;
+
+pub(crate) use apply_line_edits::apply_line_edits;
+pub(crate) use check_move_places::check_move_places;
+pub(crate) use header_facts::HeaderFacts;
+pub(crate) use header_lines::header_lines;
+pub(crate) use import_bound_names::import_bound_names;
+pub(crate) use import_changes::import_changes;
+pub use move_input::MoveInput;
+pub use move_outcome::MoveOutcome;
+pub use move_refusal::MoveRefusal;
+pub use move_refusal_kind::MoveRefusalKind;
+pub use move_write::MoveWrite;
+pub(crate) use path_use::path_use;
+pub use plan_move::plan_move;
+pub(crate) use target_changes::target_changes;
+pub(crate) use top_level::top_level;
+
+#[cfg(test)]
+mod apply_line_edits_tests;
+#[cfg(test)]
+mod check_move_places_tests;
+#[cfg(test)]
+mod header_lines_tests;
+#[cfg(test)]
+mod import_bound_names_tests;
+#[cfg(test)]
+mod import_changes_tests;
+#[cfg(test)]
+mod move_input_tests;
+#[cfg(test)]
+mod path_use_tests;
+#[cfg(test)]
+mod plan_move_tests;
+#[cfg(test)]
+mod target_changes_tests;
+#[cfg(test)]
+mod top_level_tests;

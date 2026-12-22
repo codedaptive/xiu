@@ -1,4 +1,4 @@
-// codechi:test zut
+// codechi:test zit
 use crate::language::Language::{Python, Rust};
 use super::is_atomic::is_atomic;
 

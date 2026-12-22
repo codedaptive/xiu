@@ -1,7 +1,7 @@
 use crate::language::Language;
 use super::free_identifiers::free_identifiers;
 use super::known_name::known_name;
-use super::InlineParam;
+use ting::InlineParam;
 
 pub(super) fn check_names(text: &str, params: &[InlineParam], language: Language, site: &str) -> Result<(), String> {
     for span in free_identifiers(text, language).map_err(|f| format!("cannot be read safely: {f}"))? {
