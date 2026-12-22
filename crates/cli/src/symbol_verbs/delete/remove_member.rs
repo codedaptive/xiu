@@ -41,7 +41,7 @@ pub(super) fn remove_member(
     let removed = refactor::remove_symbol_lines(bytes, first, end, &member.name).map_err(|error| {
         Box::new(file_answer(verb, Outcome::Refused, vec![], Some(format!("{path}: {error}"))))
     })?;
-    let chars = text.chars().count().try_into().unwrap_or(u64::MAX);
+    let chars = edits::char_count(Some(text.as_bytes()));
     let line = first.min(removed.content.split_inclusive(|b| *b == b'\n').count());
     let changed = LinesChanged((line > 0).then_some((line, line)));
     let first = u32::try_from(first).map_err(|_| stale())?;
