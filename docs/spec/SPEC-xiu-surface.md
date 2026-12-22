@@ -916,7 +916,7 @@ the folder it kept.
 
 For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists` and `FileMissing` to `path_missing`. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups.
 
-The 24 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
+The 23 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
 
 ### The command line
 
