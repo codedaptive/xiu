@@ -45,7 +45,9 @@ The `ting` crate exposes a `Ting` trait with `answers(part)` and the typed calls
 `LiveTing` implements it using the crate's live calls. The existing typed free functions remain available.
 
 With the `test-support` feature, `FakeTing` supplies configured answers without running Ting; it records `changed`
-paths. Missing configured lookups return `NotAvailable`, while an unconfigured parse check succeeds and an
+paths. Its public `parse_check_paths: RefCell<Vec<String>>` starts empty and records each `parse_check` path in
+call order before answering, including calls that return an error. Missing configured lookups return `NotAvailable`,
+while an unconfigured parse check succeeds and an
 unconfigured `changed` accepts its paths. `unavailable_parts` is a public list of parts, empty by default;
 `answers(part)` is false if `unavailable` is true or the part is in that list, and true otherwise. The feature
 also exports `ting_contract` and `CONTRACT_REPO` for the shared client contract suite.

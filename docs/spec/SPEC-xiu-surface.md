@@ -220,15 +220,15 @@ or a folder renamed onto a nonempty folder, returns `IsADirectory`. A folder can
 ### Hash
 
 For `hash_bytes` see line 7. `hash_file(path)` hashes the bytes at `path` as they are now, a link followed. Nothing
-there, a link whose target is gone included, is `Missing`; any other read failure is `Disk` with action "read". `link_hash` is the hash a caller passes as `old_hash` to delete or move a symlink: see [Paths, links and folders](#paths-links-and-folders), line 107. No prefix is added to file hashes, so a regular file whose bytes
+there, a link whose target is gone included, is `Missing`; a non-regular file is `Refused` as "is not a regular file". Other read failures are `Disk` with action "read". `link_hash` is the hash a caller passes as `old_hash` to delete or move a symlink: see [Paths, links and folders](#paths-links-and-folders), line 107. No prefix is added to file hashes, so a regular file whose bytes
 are `link:` and that text has the same hash.
 
 ### Reads
 
 `read_current_at(root, path)` gives the bytes of `root` joined with `path` as they are now, or `None` when nothing is
 there. A link is followed, and one whose target is gone reads `None`. A `path` that is empty, absolute, names the root
-itself or has a `..` part is `Refused`, as in [Paths as given](#paths-links-and-folders) (line 103), and nothing is read. Any other read
-failure, a folder for one, is `Disk` with action "read", naming `path` as the caller gave it, never the joined
+itself or has a `..` part is `Refused`, as in [Paths as given](#paths-links-and-folders) (line 103), and nothing is read. A non-regular file is
+`Refused` as "is not a regular file" before it is opened. Other read failures, a folder for one, are `Disk` with action "read", naming `path` as the caller gave it, never the joined
 absolute path. It does not check the root or the walls: a caller does that first (line 104).
 `read_current_at_on(disk, root, path)` uses the supplied `&dyn Disk` for the same read and checks;
 `read_current_at` calls it with `RealDisk`.
@@ -240,14 +240,17 @@ absolute path. It does not check the root or the walls: a caller does that first
 `None` when the file is absent or a followed final link is dangling, and otherwise `CurrentFile { bytes, hash }`,
 where `hash` is `hash_bytes` of the bytes. A final link whose target leads outside the root is refused. A folder is
 `Refused` ("is a folder"). `current_hash_within` takes the same arguments, does not follow the final link, and returns
-its `link_hash` for a link, the bytes' hash for a file, or `None` when absent; a folder is refused. Both accept an
+its `link_hash` for a link, the bytes' hash for a file, or `None` when absent; a folder is refused. Both refuse an
+`Other` entry as "is not a regular file" before opening it. Both accept an
 inner `..` that stays inside the root and enforce the root and walls as the `_within` writes do.
 
 `Disk` is the public disk interface for these reads, the finished-batch lookup, the `_within_on` writes and `resolve_path_on`. It covers file and link reads,
 metadata, canonicalization, directory operations, file creation and removal, renaming, links, permissions and append.
 `append(path, bytes)` creates a missing file or appends to an existing file, returns `io::Result<()>`, and refuses a
 final symlink or folder. `RealDisk` opens without following a final link and checks the opened handle for a Windows
-reparse point. `DiskEntry` holds an `EntryKind` (`File`, `Dir` or `Symlink`) and a mode. `RealDisk` uses the host filesystem;
+reparse point. An `Other` entry is refused by `RealDisk::append` with `InvalidInput` before opening it.
+`DiskEntry` holds an `EntryKind` (`File`, `Dir`, `Symlink` or `Other`) and a mode. `Other` covers entries that are
+not regular files, folders or links, such as FIFOs, sockets and devices. `RealDisk` uses the host filesystem;
 `MemoryDisk` is an in-memory implementation exposed with the `test-support` feature, which is off by default.
 
 ### Writes
@@ -259,17 +262,17 @@ Callers pass `root` and `walls`. Files reads no environment: `walls` is the CODE
 For atomicity see [Writing](#writing), line 86. `write_atomic_within` writes the whole file. It replaces or creates the file and keeps an existing file's permissions.
 It follows a symlink at the path and writes its target whole, so the link stays a link and the temp sits beside the
 target. A missing parent folder is created one folder at a time, inside the root and walls; a folder at the path is
-`Refused` ("is a folder"). On failure the target is unchanged, no temp is left (except after a kill), and only the
+`Refused` ("is a folder"); an `Other` target is `Refused` ("is not a regular file") before opening it. On failure the target is unchanged, no temp is left (except after a kill), and only the
 folders the call made are removed.
 
 `create_atomic_within`: only for a path where nothing is. Anything already at the path, by lstat (a file, a folder, or
-a symlink, whether live, dangling or pointing out of the root or walls), gives `Exists` (exit 1) and nothing changes.
+a symlink, whether live, dangling or pointing out of the root or walls, or an `Other` entry), gives `Exists` (exit 1) and nothing changes.
 Missing parent folders are created as for `write_atomic_within`, and a failed call removes only the folders it made.
 When the link succeeds but the temp cannot be removed, it returns Ok: the target is whole, and the temp stays under its
 `.<name>.xiu-tmp-<pid>-<n>` name.
 
 `delete_file_within`: nothing at the path, a missing parent folder included, gives `Missing`; a folder at the path is
-`Refused` ("is a folder"). Line 110 also covers a link to a folder.
+`Refused` ("is a folder"). An `Other` entry can be deleted outside a batch. Line 110 also covers a link to a folder.
 
 For root and wall checks see lines 103–104. Single-file `_within` forms start at the canonical root.
 Climbing out with `..` or meeting a dangling link outside gives `Refused` as outside the root.
@@ -343,6 +346,7 @@ For the batch id see line 91. `already_done` is true when nothing needed changin
 - a Move or Delete of an absent path is `Stale`, or `Missing` when its `old_hash` is `None`;
 - a Move onto an existing path is `Exists`;
 - a Write onto a folder is `Refused` with `is a folder`;
+- a Write, Delete or Move of an `Other` entry is `Refused` with `is not a regular file` before it is opened;
 - a path named twice in the batch is `Refused`.
 
 A disk failure reading an item's old content or checking a Move destination names the item's path or destination as
@@ -494,8 +498,7 @@ or record is left unchanged, and records recovery undid before the refusal stay 
 between them, or returns `None` for an empty iterator.
 
 The Ting arguments of `parse_gate`, `plan_write`, `plan_edit_file`, `plan_resolved_edit_symbol_on`,
-`resolve_edit_symbol`, `resolve_symbol`, `tell_ting` and `apply_within_on` accept `&T` for
-`T: TingClient + ?Sized`, including `&dyn ting::Ting`.
+`resolve_edit_symbol`, `resolve_symbol`, `tell_ting` and `apply_within_on` take `&dyn ting::Ting`.
 
 ### Answer field types
 
@@ -571,8 +574,8 @@ A failure to tell Ting never fails a write.
 
 What the planners and `apply_within_on` ask of Ting: whether it answers a part, the place and source of one symbol (A1), the
 parse check, and the notice that files changed. `symbol` is required: every client implements it.
-`edit` answers unavailable when the client's `symbol` returns `Err(TingError::NotAvailable)`. `LiveTing` is the implementation over
-`ting::answers`, `ting::symbol`, `ting::parse_check` and `ting::changed`, which run the installed `ccting`. Tests give their own implementation.
+`edit` answers unavailable when the client's `symbol` returns `Err(TingError::NotAvailable)`. The program passes
+`ting::LiveTing`; tests can pass a `ting::Ting` implementation such as `ting::FakeTing`.
 
 ### String edit
 
@@ -706,6 +709,15 @@ for `OutsideFile`. A caller that names the file builds its text from `line()` an
 `after_outer_attributes(line)` gives a Rust line's text after the outer attributes it starts with: each `#[` ... `]`
 that closes on the line, with the literals in it read as literals, and the whitespace after it. When one does not
 close on the line, it gives the text from that attribute's `#[` on. Leading whitespace is skipped first.
+
+### Plan a move
+
+`plan_move(input, refs)` plans a move from text the cli has already read. It takes Ting's answers, the contents of
+every file the move touches and each file's line separator; a file it creates takes the source file's separator.
+It returns the whole new text of every file it changes, as `MoveWrite`s in path order, or a refusal. A refusal
+says `Refused` or `Unavailable`, its kind (`TargetRefused`, `ImportRefused` or none) and its reason; a refused
+symbol range reads `file:line: reason`. It reads nothing from disk and writes nothing: the cli keeps the reads,
+hashes, character counts and the batch. What it refuses and writes is as in "Move" under "Zone promises: cli".
 
 ### Place span
 
@@ -1187,7 +1199,8 @@ Ting is told of each path (A4).
     and before Ting is asked anything more;
   - in Rust, a symbol that is not `pub` or `pub(crate)` and has a place outside the target file, since the move
     would hide it from that place. A name-only place counts. The visibility is read from A1's first line after its
-    outer attributes, which refactor's `after_outer_attributes` gives (see "Symbol lines");
+    outer attributes, which refactor's `after_outer_attributes` gives (see "Symbol lines"), with comments left out;
+    when a block comment is still open at the line's end, it is read from that text as it stands;
   - a header line with a relative path (`super::`, `self::` or a leading `::`, or Python's `from .`);
   - a header line that binds a name the existing target already binds to something else
     (`a different item of the same name`), or that binds only part of what the target already imports from it, since
