@@ -726,12 +726,17 @@ trailing carriage return is not part of the line.
 
 ### Symbol cut
 
+`symbol_text(text, range)` gives the text of a symbol's lines: lines `range.start_line` to `range.end_line` of
+`text`, counted from 1, each with its own line ending (`\n` or `\r\n`). A last line with no final newline comes
+back without one. The range is the one `symbol_lines` gives (see "Symbol lines"). A `start_line` of 0 reads as
+line 1. An `end_line` past the last line gives the lines that exist.
+
 `cut_symbol(content, start_line, end_line, name, language)` reads `content` as UTF-8, with invalid bytes replaced,
 widens Ting's range over the attribute, doc or decorator run as "Symbol lines" does, and removes the lines from the
 widened start to `end_line`. It refuses when `name` is not a whole identifier in those lines. It returns a
 `SymbolCut`:
 - `symbol`: the widened range;
-- `text`: the symbol's lines with their line endings;
+- `text`: `symbol_text` of the widened range;
 - `removed`: the file without them, every other byte unchanged.
 
 A refusal is `CutSymbolRefusal::Lines(SymbolLinesRefusal)` or `CutSymbolRefusal::Remove(RemoveRefusal)`, and
@@ -740,8 +745,8 @@ changes nothing.
 ### Inline
 
 The caller (cli) passes Ting's C3 answer, the definition's source, each calling file's bytes and the language
-(see "A file's language" in "Zone promises: cli"). The definition's source is the text of the definition's lines,
-which `symbol_lines` gives (see "Symbol lines"): A1's lines with the attribute, decorator and `///` lines directly
+(see "A file's language" in "Zone promises: cli"). The definition's source is `symbol_text` of the range
+`symbol_lines` gives (see "Symbol lines"): A1's lines with the attribute, decorator and `///` lines directly
 above them. A `symbol_lines` refusal refuses the inline. The caller maps each call
 site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
