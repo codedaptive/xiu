@@ -45,6 +45,6 @@ else
 ZONE_TEST = $(MAKE) --no-print-directory test-group GROUP=$(GROUP)
 endif
 
-# The unit and integration suite run for real on the Windows machine (gammaAI): a convenience test, never a gate.
+# The unit and integration suite run for real on the Windows machine: a convenience test, never a gate.
 windows-run:
 	@sh "$(CURDIR)/scripts/windows_run.sh" "$$(git rev-parse HEAD)"

@@ -1,6 +1,6 @@
 # Acceptance: Code Chi Xiu
 
-`make accept` runs every item below on this Mac, plus the Windows run on gammaAI (`make windows-run`). It passes only when every item passes on both. Each item is one test against the real built `ccxiu`, in a scratch git repository it makes itself. Items that need Ting run against the real installed `ccting`; on a machine without it, they report "not run", never "passed".
+`make accept` runs every item below on this Mac, plus the Windows run on a Windows machine (`make windows-run`). It passes only when every item passes on both. Each item is one test against the real built `ccxiu`, in a scratch git repository it makes itself. Items that need Ting run against the real installed `ccting`; on a machine without it, they report "not run", never "passed".
 
 ## Step 1: files
 
@@ -49,14 +49,14 @@ The A19–A21 probes run the sample project's own check commands directly in the
 
 - **A25.** In a session with zone walls, `xiu_edit_file` on a path outside the walls is refused by the caller's zone guard. `xiu_rename` whose references reach outside the walls is refused by Xiu itself (exit 1, the zone guard's text). In both cases nothing is written.
 
-## MOOT-aware mode (added 2026-12-10, ADR 0002)
+## MOOT-aware mode (added 2026-12-10)
 
 - **A26.** With a stand-in `mootx01` first on the `PATH` that records its arguments (no MOOT running):
   - with the mode off, nothing is called;
   - with `CCXIU_MOOT=1`, a refused `edit-file` makes one call whose JSON has the refusal's kind and no path or text, and a clean write makes none;
   - a stand-in that fails or hangs changes neither the answer nor the exit code, and the call ends within the 5-second limit.
 
-## Install (added 2026-12-11, ADR 0005)
+## Install (added 2026-12-11)
 
 - **A27.** With a temporary home and stand-in `claude`, `codex` and `grok` programs first on the `PATH`, each recording its arguments:
   - `ccxiu install --target grok` places `ccxiu` in the home's `.local/bin`, makes one `grok mcp add ccxiu -- ccxiu serve --mcp` call, writes `.grok/skills/ccxiu/`, and touches neither Claude Code nor Codex;

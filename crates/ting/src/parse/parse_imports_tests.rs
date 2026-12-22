@@ -49,8 +49,8 @@ fn parse_imports_rows() {
         ),
         (
             "not indexed",
-            format!(r#"{{"file":"Cargo.toml","hash":"{H}","stale":false,"not_indexed":"Tessera does not index this file: it is not in a language Tessera parses.","imports":[]}}"#),
-            Some(found("Cargo.toml", Some(H), vec![], Some("Tessera does not index this file: it is not in a language Tessera parses."), None)),
+            format!(r#"{{"file":"Cargo.toml","hash":"{H}","stale":false,"not_indexed":"Ting does not index this file: it is not in a language Ting parses.","imports":[]}}"#),
+            Some(found("Cargo.toml", Some(H), vec![], Some("Ting does not index this file: it is not in a language Ting parses."), None)),
         ),
         (
             "not on disk, hash null",

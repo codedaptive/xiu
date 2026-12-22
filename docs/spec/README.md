@@ -9,9 +9,8 @@ Read the files in this order. Where they disagree, the charter wins.
 | `../CHARTER-xiu.md` | everyone | What Xiu is, does, does not do, and what is always true |
 | `MISSION-xiu.md` | the team | Decisions already made, the steps in order, what done means |
 | `SPEC-xiu-surface.md` | the team | Every command and MCP tool, its arguments, its JSON answer, its exit codes |
-| `SPEC-ting-xiu.md` | the team, and team Tessera | What Xiu asks Code Chi Ting and what Ting answers. Ting builds to it |
+| `SPEC-ting-xiu.md` | Xiu and Ting | What Xiu asks Code Chi Ting and what Ting answers. Ting builds to it |
 | `ACCEPT-xiu.md` | contributors | What `make accept` proves |
-| `SETUP-xiu-team.md` | maintainers | The repository, workspace layout and setup |
 
 Also binding: `../CLI-SPEC-codechi.md` v0.2 (the shared flags and exit codes), the small-files rule, and the catalog as it stands; rules require an explicit rule-making decision.
 

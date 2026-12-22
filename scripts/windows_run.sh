@@ -3,7 +3,7 @@
 # (PLAN-finish-jin step 1). Usage: sh scripts/windows_run.sh [<commit>] (default develop). Below, <short> is the
 # commit's first 12 hex digits.
 #
-# The machine clones from GitHub (Bob-chat-session #2725): the commit is pushed to origin as a throwaway branch,
+# The machine clones from GitHub: the commit is pushed to origin as a throwaway branch,
 # ci/<short> (#2739), so a commit on no branch (a request's) can be tested too; the branch is deleted after the
 # run. The machine clones xiu at the commit into <home>\xiu-ci\<short>\, under the home of the user ssh logs in as, and cargo fetches ccvcslib by
 # the tag Cargo.lock pins, through the git CLI. There it runs
@@ -15,10 +15,10 @@
 # test names, and deletes the folder on the machine. Nothing else there is touched: cargo's home is inside the folder.
 #
 # Exit 0 when both runs exit 0; 1 when either does not; 2 when the run could not be made (no machine, no push).
-# Settings: WINDOWS_HOST (default gammaAI), XIU_REPO (default this checkout).
+# Settings: WINDOWS_HOST (default windows), XIU_REPO (default this checkout).
 set -eu
 
-host=${WINDOWS_HOST:-gammaAI}
+host=${WINDOWS_HOST:-windows}
 repo=${XIU_REPO:-$(git rev-parse --show-toplevel)}
 sha=$(git -C "$repo" rev-parse --verify "${1:-develop}^{commit}") || exit 2
 short=$(printf '%s' "$sha" | cut -c1-12)
