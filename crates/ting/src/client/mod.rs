@@ -35,3 +35,5 @@ mod part_commands_tests;
 mod probe_args_tests;
 #[cfg(all(test, feature = "test-support"))]
 mod ting_contract_tests;
+#[cfg(all(test, feature = "test-support"))]
+mod fake_ting_tests;

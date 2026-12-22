@@ -61,6 +61,13 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 - A fake with only part B listed unavailable answers A and C but not B, and ting_contract panics with answers: unavailable B: `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part B unavailable)
 - A fake with only part C listed unavailable answers A and B but not C, and ting_contract panics with answers: unavailable C: `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part C unavailable)
 
+## FakeTing
+
+- No calls leave the path list empty: `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: no calls)
+- Two calls record a.rs then b.rs in call order: `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: two calls in order)
+- An error answer still records the path: `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: error answer)
+- Recording the path preserves the configured error: `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: error answer)
+
 ## LiveTing
 
 - The live client answers part A: `tests/contract_live.rs::contract_live` (checked in `src/client/ting_contract.rs::ting_contract`)
@@ -791,15 +798,17 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## Totals
 
-Conditions: 599
+Conditions: 603
 
-Tests: 59 (before this order: 59)
+Tests: 60 (before this order: 59)
 
 Tests deleted (0)
 
-Tests added (0)
+Tests added (1):
 
-Table rows added (21):
+- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths`
+
+Table rows added (24):
 
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: table ends at blank line)
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: short indentation)
@@ -822,3 +831,6 @@ Table rows added (21):
 - `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part A unavailable)
 - `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part B unavailable)
 - `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part C unavailable)
+- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: no calls)
+- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: two calls in order)
+- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: error answer)

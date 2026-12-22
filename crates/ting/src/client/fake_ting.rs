@@ -23,6 +23,7 @@ pub struct FakeTing {
     pub parse: Option<Result<ParseCheckAnswer, TingError>>,
     pub change: Option<Result<ChangedAnswer, TingError>>,
     pub changed: RefCell<Vec<Vec<String>>>,
+    pub parse_check_paths: RefCell<Vec<String>>,
 }
 
 impl Ting for FakeTing {
@@ -38,7 +39,8 @@ impl Ting for FakeTing {
         self.symbols_in.get(file).cloned().unwrap_or(Err(TingError::NotAvailable))
     }
 
-    fn parse_check(&self, _: &Path, _: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+    fn parse_check(&self, _: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+        self.parse_check_paths.borrow_mut().push(path.to_string());
         self.parse_checks.get(content).or(self.parse.as_ref()).cloned().unwrap_or(Ok(ParseCheckAnswer::Parses))
     }
 
