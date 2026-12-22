@@ -12,8 +12,10 @@ fn entry(metadata: fs::Metadata) -> DiskEntry {
         EntryKind::Symlink
     } else if metadata.is_dir() {
         EntryKind::Dir
-    } else {
+    } else if metadata.is_file() {
         EntryKind::File
+    } else {
+        EntryKind::Other
     };
     #[cfg(unix)]
     let mode = metadata.permissions().mode() & 0o7777;

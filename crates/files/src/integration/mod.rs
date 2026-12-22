@@ -24,6 +24,8 @@ mod fixture;
 mod hash_file_tests;
 mod link_read_within_tests;
 mod link_restore_within_tests;
+#[cfg(unix)]
+mod other_entry_tests;
 mod pending_records_tests;
 mod plan_batch_within_tests;
 mod plan_recovery_within_tests;

@@ -352,14 +352,14 @@ fn batch_hash_boundaries() {
 
 #[cfg(unix)]
 #[test]
-fn batch_read_failure_names_link() {
+fn batch_refuses_socket_through_link() {
     let dir = ScratchDir::new();
     let root = dir.path();
     let _socket = std::os::unix::net::UnixDatagram::bind(root.join("t")).unwrap();
     symlink("t", root.join("link")).unwrap();
     let item = BatchItem::Write { path: "link".into(), old_hash: Some(OLD.into()), bytes: vec![] };
     let result = apply_batch_with_stop(root, None, b"batch", &[item], None);
-    assert!(matches!(result, Err(FilesError::Disk { path, action: "read", .. }) if path == std::path::Path::new("link")));
+    assert!(matches!(result, Err(FilesError::Refused { path, reason }) if path == std::path::Path::new("link") && reason == "is not a regular file"));
     assert!(!root.join(".xiu").exists());
 }
 

@@ -3,4 +3,5 @@ pub enum EntryKind {
     File,
     Dir,
     Symlink,
+    Other,
 }

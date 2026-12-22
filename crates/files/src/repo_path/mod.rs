@@ -5,6 +5,8 @@ mod plain_path;
 mod resolve_repo_parent_on;
 mod resolve_repo_path_on;
 #[cfg(test)]
+mod canonical_repo_tests;
+#[cfg(test)]
 mod leads_out_reason_tests;
 #[cfg(test)]
 mod normalise_repo_path_tests;

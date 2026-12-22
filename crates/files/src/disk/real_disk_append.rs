@@ -7,6 +7,7 @@ use std::path::Path;
 pub(super) fn real_disk_append(path: &Path, bytes: &[u8]) -> io::Result<()> {
     match fs::symlink_metadata(path) {
         Ok(meta) if is_link_metadata(&meta) => return Err(ErrorKind::InvalidInput.into()),
+        Ok(meta) if !meta.is_file() && !meta.is_dir() => return Err(ErrorKind::InvalidInput.into()),
         Err(error) if error.kind() != ErrorKind::NotFound => return Err(error),
         _ => {}
     }

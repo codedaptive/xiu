@@ -10,6 +10,8 @@ mod entry_kind;
 mod impl_disk_for_memory_disk;
 mod impl_disk_for_real_disk;
 pub(crate) mod is_link;
+#[cfg(test)]
+mod is_link_tests;
 mod is_link_metadata;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk;
