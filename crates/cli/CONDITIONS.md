@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3580. Test functions: 514. Test files: 110 zut, 16 zit.
+Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 
 ## Answer::ok
 
@@ -3733,15 +3733,6 @@ Conditions: 3580. Test functions: 514. Test files: 110 zut, 16 zit.
 - The files are root.py then mid.py: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [true, true])
 - The next step omits ccting changed: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [true, true])
 
-## modules
-
-- The import scan finds only std::fs: `tests/surface/layer_check.rs::module_rows` (row: fs)
-- The import scan finds only std::env and std::process: `tests/surface/layer_check.rs::module_rows` (row: braces)
-- The import scan finds no restricted modules: `tests/surface/layer_check.rs::module_rows` (row: collections)
-- The import scan finds std::env, std::fs and std::process: `tests/surface/layer_check.rs::module_rows` (row: glob)
-- The import scan finds std::env, std::fs and std::process: `tests/surface/layer_check.rs::module_rows` (row: alias)
-- The import scan finds std::env, std::fs and std::process: `tests/surface/layer_check.rs::module_rows` (row: glob in braces)
-
 ## move_completeness
 
 - The completeness check succeeds: `src/symbol_verbs/move/move_completeness_tests.rs::only_name_only_is_safe` (row: true, vec![], false)
@@ -3889,10 +3880,6 @@ Conditions: 3580. Test functions: 514. Test files: 110 zut, 16 zit.
 - A failed rename rewrite gives Refused: `src/symbol_verbs/rename/rewrite_refusal_tests.rs::rewrite_refusal_names_the_failed_place`
 - The kind is RewriteRefused: `src/symbol_verbs/rename/rewrite_refusal_tests.rs::rewrite_refusal_names_the_failed_place`
 - The reason reads “src/lib.rs:7: expected Get”: `src/symbol_verbs/rename/rewrite_refusal_tests.rs::rewrite_refusal_names_the_failed_place`
-
-## scan
-
-- The scan of edits, refactor and cli excluding cli/src/main.rs and cli/src/program/ finds no std::fs, std::env or std::process use: `tests/surface/layer_check.rs::std_calls`
 
 ## stale
 
