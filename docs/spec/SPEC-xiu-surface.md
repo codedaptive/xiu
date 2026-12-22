@@ -585,7 +585,9 @@ it starts; it has no `Display`. The cli renders it as in line 40.
 
 ## Zone promises: refactor
 
-All operations are pure. There is no I/O and there are no dependencies. The caller passes Ting's answers as data.
+All operations are pure. There is no I/O. refactor depends on ting for its data types only (Ting's answers, such as
+`ImportLine`, `InlineVerdict`, `InlineParam`, `InlineRefusalReason` and `PlaceKind`) and never calls Ting. The
+caller passes Ting's answers as data.
 Line numbers are 1-based and inclusive.
 
 ### Rename
@@ -617,8 +619,9 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 `symbol_lines` gives a symbol's lines from its file's text, its A1 first and last lines and the file's language (see
 "A file's language" in "Zone promises: cli"), or refuses, naming the line and why. A1 leaves out the lines above a
 symbol that belong to it. Read upward from the line above A1's first line, these form its run:
-- **Rust:** a whole-line outer attribute (its code, comment left out, starts with `#[` and ends with the `]` that
-  closes it) or a `///` doc line. A `////` line is a plain comment.
+- **Rust:** a whole-line outer attribute line (its code, comment left out, is one or more whole outer attributes,
+  each starting with `#[` and ending with the `]` that closes it, as in `#[a] #[b]`) or a `///` doc line. A line
+  holding an attribute and any other code is code. A `////` line is a plain comment.
 - **Python:** a whole-line decorator (`@`).
 - **Any other language:** no run.
 
@@ -668,6 +671,19 @@ for `OutsideFile`. A caller that names the file builds its text from `line()` an
 that closes on the line, with the literals in it read as literals, and the whitespace after it. When one does not
 close on the line, it gives the text from that attribute's `#[` on. Leading whitespace is skipped first.
 
+### Symbol cut
+
+`cut_symbol(content, start_line, end_line, name, language)` reads `content` as UTF-8, with invalid bytes replaced,
+widens Ting's range over the attribute, doc or decorator run as "Symbol lines" does, and removes the lines from the
+widened start to `end_line`. It refuses when `name` is not a whole identifier in those lines. It returns a
+`SymbolCut`:
+- `symbol`: the widened range;
+- `text`: the symbol's lines with their line endings;
+- `removed`: the file without them, every other byte unchanged.
+
+A refusal is `CutSymbolRefusal::Lines(SymbolLinesRefusal)` or `CutSymbolRefusal::Remove(RemoveRefusal)`, and
+changes nothing.
+
 ### Inline
 
 The caller (cli) passes Ting's C3 answer, the definition's source, each calling file's bytes and the language
@@ -679,7 +695,6 @@ function's name. Every byte outside a replaced call stays as it was. A refusal c
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
 the language gate below, `Refused` for everything else.
 
-`InlineVerdict::default()` is `Refused` with `InlineRefusalReason::Other` containing an empty string.
 `InlineRequest::default()` has empty `name`, `language`, `definition_path` and `definition_source` strings, that
 default verdict, an empty `files` list and no `delete` lines.
 
@@ -782,7 +797,8 @@ C1 gives no crate for Python or a file outside a library's module tree.
 - A sole old use is replaced where it stands by `use <new_module>::<entry>;` (`<new_module>` as the file spells it, above). When the name is already bound by a use of `new_module`, it is deleted instead. An entry in a group leaves the group (without braces when one name is left), and `use <new_module>::<entry>;` is inserted unless the name is already bound.
 - "Already imported" counts only a use of `new_module` that binds the same name, alias included. With no use from `old_module`, `use <new_module>::<item>;` is added unless that holds.
 - A new line goes after the last unindented import. With none, after the leading inner block: the last line of the last `//!` line, `/*! */` block or `#![...]` attribute, reached over blank lines, `//` and `/* */` comments (nested ones too), and over what follows a closing `*/` on its line; with none of those, before line 1. An inner attribute can span lines with both brackets and nested block comments open; both depths carry across lines. The rest of its closing line is read for further inner constructs. An indented import is never the insertion point.
-- Attributes: a deleted use takes the outer attribute lines directly above it with it; a use replaced in place keeps them.
+- Attributes: a deleted use takes the outer attribute lines directly above it with it (an attribute line as in
+  "Symbol lines"); a use replaced in place keeps them.
 - Refused, naming the line and form, with nothing edited:
   - a glob, `self` in a group, nested braces, a leading `::`, a relative path, a use over several lines, a use inside a block, a re-export, two statements on one line, any other form not read;
   - where the writer reads the lines above a use (a deleted use, a group whose name moves, a use of the new module): an attribute over several lines, an attribute separated from its use by a gap, and a multi-line block comment above the use;

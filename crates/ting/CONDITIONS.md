@@ -1,6 +1,6 @@
 # ting: conditions
 
-Each line names a condition a function of the ting crate must meet and the test that checks it. Most sections cover public functions and types. Paths are relative to `crates/ting`.
+Each line names a condition a function of the ting crate must meet and the test or contract-check function that checks it. Most sections cover public functions and types. Paths are relative to `crates/ting`.
 Crate-internal functions are listed where their tests carry conditions: the `*_with` seams, `run_ccting`, `locate_ccting`, the process helpers and the parse functions.
 The `tests/` targets also check two pieces of `tests/support`: `ScratchState::drop` and `bounded_within`.
 
