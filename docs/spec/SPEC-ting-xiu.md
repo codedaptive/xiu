@@ -20,7 +20,7 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 ## Part B: references and reachability (Xiu step 3)
 
 - **B1 `references <id>`** answers every place the symbol is named:
-  - each place is `{file, line, col, end_col, kind: definition|use|import|test-name, verified: true|false}`, with the hash of each file;
+  - each place is `{file, line, col, end_col, kind: definition|use|import|test-name, verified: true|false}`, with the hash of each file; `line` is 1-based, and `col` and `end_col` are counted from 0 in UTF-16 code units;
   - `test-name` is a test function whose own name contains the symbol's name as a whole word;
   - `verified: false` marks a place matched by name only (Ting mission addition 5).
   - Xiu renames only verified places and `test-name` places, and lists the unverified ones in its answer without touching them.

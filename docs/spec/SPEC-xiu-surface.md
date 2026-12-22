@@ -446,10 +446,10 @@ text as `read_link` gives it. It appears only for a Delete or Move of a symlink,
 is `link_hash` of `link`, and `new_hash` is null. It is left out when absent, and a record without it reads as not a
 link. A link on a write, a link with `old_content`, or an empty link makes the record unreadable.
 
-`apply_batch_with_stop` takes the same arguments as `apply_batch_with_stop` and an optional `StopHook`. After each
-successfully applied item, it calls `after_item(done)` with the one-based count, while the record is still pending.
-With no hook it does not stop; an already-done batch does not call the hook. Otherwise its answer and batch behavior
-are the same as `apply_batch_with_stop`.
+`plan_batch_on(disk, root, walls, canonical, items)`, `apply_batch_with_stop_on(disk, root, walls, canonical,
+items, stop)` and `done_changes_on(disk, root, walls, batch_id)` use the supplied `&dyn Disk` for the same
+operations as `plan_batch_within`, `apply_batch_with_stop` and `done_changes_within`, respectively. Those three
+existing forms delegate to their `_on` counterparts with `RealDisk`.
 
 `apply_batch_with_stop(root, walls, canonical, items, stop)` accepts `stop: Option<&dyn StopHook>`. After each
 successful item, before marking the record done, it calls a supplied hook's `after_item(done)` with a count starting at
@@ -706,6 +706,13 @@ for `OutsideFile`. A caller that names the file builds its text from `line()` an
 `after_outer_attributes(line)` gives a Rust line's text after the outer attributes it starts with: each `#[` ... `]`
 that closes on the line, with the literals in it read as literals, and the whitespace after it. When one does not
 close on the line, it gives the text from that attribute's `#[` on. Leading whitespace is skipped first.
+
+### Place span
+
+`place_span(content, line, col, end_col)` gives the byte span, from the start of `content`, of a Ting place (B1):
+columns `col` to `end_col` on the 1-based `line`, counted from 0 in UTF-16 code units. It gives `None` for line 0,
+a line past the end, `col` greater than `end_col`, or a column inside a character or past the line's end. A
+trailing carriage return is not part of the line.
 
 ### Symbol cut
 
@@ -964,6 +971,12 @@ The caller decides what a report fails: a marker left behind is a server still r
 the folder it kept.
 
 ## Zone promises: cli
+
+The binary constructs `ting::LiveTing` and passes it to `run_main(words, host, ting, cwd, stdin, stdout, stderr)`;
+`host.disk` is `files::RealDisk`. The command logic accepts `&dyn ting::Ting` and a `&dyn files::Disk`, so tests can
+supply `ting::FakeTing` and `files::MemoryDisk`. `commit_planned` takes the supplied disk and passes it to
+`edits::apply_within_on`. Some operations still use `RealDisk` directly, including savings-log append, target and
+new-folder checks, current-file reads and symbol batch writes.
 
 ### Edits refusal kinds
 
