@@ -1,5 +1,4 @@
-use crate::file_verbs::normalise_repo_path;
-use files::{KeptOp, KeptSide};
+use files::{normalise_repo_path, KeptOp, KeptSide};
 use std::path::{Path, PathBuf};
 
 pub fn kept_overlap<'a>(

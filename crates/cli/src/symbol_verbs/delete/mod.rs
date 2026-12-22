@@ -12,6 +12,8 @@ use merge_member::merge_member;
 #[cfg(test)]
 mod merge_member_tests;
 mod remove_member;
+#[cfg(test)]
+mod remove_member_tests;
 mod shift_members;
 use shift_members::shift_members;
 #[cfg(test)]

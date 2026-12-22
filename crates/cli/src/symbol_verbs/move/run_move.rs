@@ -5,7 +5,8 @@ use crate::batch_verbs::WriteScope;
 use crate::symbol_verbs::unverified_places;
 use crate::symbol_verbs::{lookup_refusal, resolve_symbol_place, source_language, symbol_canonical,
     write_symbol_batch};
-use crate::file_verbs::{normalise_repo_path, slashed_path};
+use crate::file_verbs::slashed_path;
+use files::normalise_repo_path;
 use std::path::Path;
 
 pub fn run_move(

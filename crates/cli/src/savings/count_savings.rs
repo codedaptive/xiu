@@ -55,7 +55,7 @@ pub fn count_savings(
             session,
             &credited,
         );
-        append_savings_log(log, &line);
+        append_savings_log(disk, log, &line);
     }
     let variable = env("CCXIU_TOKENS_SAVED");
     (savings, line_switched_on(variable.as_deref(), config.savings_line, plain))

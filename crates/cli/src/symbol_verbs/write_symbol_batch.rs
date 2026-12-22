@@ -12,7 +12,7 @@ pub fn write_symbol_batch(
     scope: WriteScope<'_>,
     ting: &dyn ting::Ting,
 ) -> Result<Answer, Box<Answer>> {
-    let WriteScope { repo, walls, .. } = scope;
+    let WriteScope { disk, repo, walls, .. } = scope;
     let mut changes = Vec::new();
     let mut items = Vec::new();
     let mut notes = Vec::new();
@@ -28,15 +28,15 @@ pub fn write_symbol_batch(
     }
     let stop = |e| Box::new(files_error_answer(verb, e));
     let outcome = if dry_run {
-        files::plan_batch_within(repo, walls, canonical, &items)
+        files::plan_batch_on(disk, repo, walls, canonical, &items)
     } else {
-        files::apply_batch_with_stop(repo, walls, canonical, &items, scope.stop)
+        files::apply_batch_with_stop_on(disk, repo, walls, canonical, &items, scope.stop)
     }.map_err(stop)?;
     let kind = if dry_run { Outcome::Planned } else { Outcome::Written };
     let mut answer = file_answer(verb, kind, changes, None);
     answer.parse_checked = notes.is_empty();
     if outcome.already_done {
-        let done = files::done_changes_within(repo, walls, &outcome.batch_id).map_err(stop)?.unwrap_or_default();
+        let done = files::done_changes_on(disk, repo, walls,&outcome.batch_id).map_err(stop)?.unwrap_or_default();
         answer.files = done.iter().map(file_change_from_record).collect();
         answer.batch_id = Some(outcome.batch_id);
         answer.repeated = !dry_run;

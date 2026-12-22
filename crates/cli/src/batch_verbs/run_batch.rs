@@ -50,17 +50,17 @@ fn write_batch(
     let WriteScope { disk, repo, walls, .. } = scope;
     let files_stop = |error| Box::new(files_error_answer(Verb::Batch, error));
     let checked = check_item_paths(disk, repo, walls, kept, requests, ting)?;
-    let repeat = files::plan_batch_within(repo, walls, canonical, &[]).map_err(files_stop)?;
+    let repeat = files::plan_batch_on(disk, repo, walls, canonical, &[]).map_err(files_stop)?;
     if repeat.already_done {
-        let done = files::done_changes_within(repo, walls, &repeat.batch_id).map_err(files_stop)?.unwrap_or_default();
+        let done = files::done_changes_on(disk, repo, walls,&repeat.batch_id).map_err(files_stop)?.unwrap_or_default();
         let files = done.iter().map(file_change_from_record).collect();
         return Ok((PlannedBatch { files, ..PlannedBatch::default() }, repeat));
     }
     let planned = plan_batch_items(disk, repo, walls, kept, checked, ting)?;
     let written = if dry_run {
-        files::plan_batch_within(repo, walls, canonical, &planned.items)
+        files::plan_batch_on(disk, repo, walls, canonical, &planned.items)
     } else {
-        files::apply_batch_with_stop(repo, walls, canonical, &planned.items, scope.stop)
+        files::apply_batch_with_stop_on(disk, repo, walls, canonical, &planned.items, scope.stop)
     };
     Ok((planned, written.map_err(files_stop)?))
 }

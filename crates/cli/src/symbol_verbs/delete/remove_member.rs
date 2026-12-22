@@ -24,7 +24,7 @@ pub(super) fn remove_member(
     };
     let path = &member.file;
     let stale = || Box::new(file_answer(verb, Outcome::Stale, vec![], Some(format!("{path}: stale hash"))));
-    let disk = files::read_current_at(answers.repo, Path::new(path))
+    let disk = files::read_current_at_on(scope.disk, answers.repo, Path::new(path))
         .map_err(|error| Box::new(files_error_answer(verb, error)))?.ok_or_else(stale)?;
     let disk_hash = files::hash_bytes(&disk);
     if answers.files.borrow().iter().any(|f| f.file == *path && (f.stale || f.hash.as_ref() != Some(&disk_hash))) {

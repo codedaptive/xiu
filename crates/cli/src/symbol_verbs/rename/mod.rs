@@ -1,4 +1,6 @@
 mod read_rename_files;
+#[cfg(test)]
+mod read_rename_files_tests;
 mod rename_request;
 mod rewrite_refusal;
 #[cfg(test)]

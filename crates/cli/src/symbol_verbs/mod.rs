@@ -26,6 +26,8 @@ mod lines_refusal_tests;
 mod symbol_canonical;
 pub use symbol_canonical::symbol_canonical;
 mod write_symbol_batch;
+#[cfg(test)]
+mod write_symbol_batch_tests;
 pub use write_symbol_batch::write_symbol_batch;
 mod delete;
 pub use delete::{DeleteRequest, run_delete};

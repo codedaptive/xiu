@@ -34,7 +34,7 @@ pub(super) fn read_inline_files(
     let read_checked = |path: &str| {
         let stale = || inline_error(Outcome::Stale, format!("{path}: stale hash"));
         let hash = expected.get(path).copied().flatten().ok_or_else(stale)?;
-        let content = files::read_current_at(repo, Path::new(path))
+        let content = files::read_current_at_on(disk, repo, Path::new(path))
             .map_err(|e| Box::new(files_error_answer(Verb::Inline, e)))?.ok_or_else(stale)?;
         if files::hash_bytes(&content) != *hash {
             return Err(stale());

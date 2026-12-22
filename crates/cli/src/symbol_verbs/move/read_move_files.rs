@@ -18,7 +18,7 @@ pub(super) fn read_move_files(
         check(a.target, Write)?;
     } else {
         check(a.target, Create).map_err(|error| {
-            match files::check_target(repo, walls, Path::new(a.target), Create) {
+            match files::check_target_on(disk, repo, walls, Path::new(a.target), Create) {
                 Err(files::FilesError::Exists { .. }) => stale(a.target),
                 _ => error,
             }
@@ -34,14 +34,17 @@ pub(super) fn read_move_files(
     let parent = target.parent.iter().filter(|_| target.hash.is_none() && a.language == "rust");
     for path in a.imports.keys().chain(parent) {
         if files.contents.contains_key(path) { continue; }
-        let content = read_file(repo, path, a, refs)?;
+        let content = read_file(disk, repo, path, a, refs)?;
         files.contents.insert(path.clone(), content);
     }
     Ok(files)
 }
 
-fn read_file(repo: &Path, path: &str, a: &MoveAnswers<'_>, refs: &ReferencesAnswer) -> Result<String, Box<Answer>> {
-    let bytes = files::read_current_at(repo, Path::new(path))
+fn read_file(
+    disk: &dyn files::Disk,
+    repo: &Path, path: &str, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
+) -> Result<String, Box<Answer>> {
+    let bytes = files::read_current_at_on(disk, repo, Path::new(path))
         .map_err(|e| Box::new(files_error_answer(Verb::Move, e)))?.ok_or_else(|| stale(path))?;
     let hash = files::hash_bytes(&bytes);
     let indexed = a.modules.values().flat_map(|m| m.files.iter().flatten()).chain(&refs.files);

@@ -46,13 +46,13 @@ fn plan_item(
                 .map_err(refused)?
         }
         CheckedKind::EditFile(request) => {
-            files::check_target(repo, walls, Path::new(&path), TargetOp::Write).map_err(disk_error)?;
-            let current = files::read_current_at(repo, Path::new(&path)).map_err(disk_error)?;
+            files::check_target_on(disk, repo, walls, Path::new(&path), TargetOp::Write).map_err(disk_error)?;
+            let current = files::read_current_at_on(disk, repo, Path::new(&path)).map_err(disk_error)?;
             plan_edit_file(repo, &path, request, current.as_deref(), ting)
                 .map_err(|refusal| refused(refusal.into()))?
         }
         CheckedKind::Move { expected_hash, .. } | CheckedKind::Delete { expected_hash } => {
-            files::check_target(repo, walls, Path::new(&path), TargetOp::Delete)
+            files::check_target_on(disk, repo, walls, Path::new(&path), TargetOp::Delete)
                 .map_err(|error| disk_error(missing_as_stale(error, &item.kind)))?;
             let destination = match item.kind {
                 CheckedKind::Move { destination, .. } => Some(destination),
@@ -80,10 +80,10 @@ fn plan_move_or_delete(
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
     let disk_error = |error| Box::new(files_error_answer(Verb::Batch, error));
-    let link = link_text(disk, target, &path).map_err(disk_error)?;
+    let link = files::link_text_on(disk, target, Path::new(&path)).map_err(disk_error)?;
     let current = match link {
         Some(_) => None,
-        None => files::read_current_at(repo, Path::new(&path)).map_err(disk_error)?,
+        None => files::read_current_at_on(disk, repo, Path::new(&path)).map_err(disk_error)?,
     };
     let old_hash = expected_hash.cloned()
         .or_else(|| link.as_deref().map(files::link_hash))
@@ -116,15 +116,6 @@ fn missing_as_stale(error: FilesError, kind: &CheckedKind) -> FilesError {
             CheckedKind::Move { expected_hash: Some(hash), .. } | CheckedKind::Delete { expected_hash: Some(hash) },
         ) => FilesError::Stale { path, expected: Some((*hash).clone()), found: None },
         (error, _) => error,
-    }
-}
-
-fn link_text(disk: &dyn files::Disk, target: &Path, path: &str) -> Result<Option<PathBuf>, FilesError> {
-    match disk.symlink_metadata(target) {
-        Ok(meta) if meta.kind == files::EntryKind::Symlink => disk.read_link(target)
-            .map(Some)
-            .map_err(|source| FilesError::Disk { path: PathBuf::from(path), action: "read", source }),
-        _ => Ok(None),
     }
 }
 

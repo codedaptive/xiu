@@ -34,7 +34,7 @@ pub fn read_rename_files(
     let mut hashes = Vec::new();
     for file in files {
         let path = &file.file;
-        let content = files::read_current_at(repo, Path::new(path))
+        let content = files::read_current_at_on(disk, repo, Path::new(path))
             .map_err(|e| Box::new(files_error_answer(verb, e)))?.ok_or_else(|| stale(path))?;
         let hash = files::hash_bytes(&content);
         if file.hash.as_ref() != Some(&hash) {

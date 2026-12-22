@@ -12,7 +12,7 @@ pub fn check_path_target(
     path: &str,
     op: files::TargetOp,
 ) -> Result<(), Box<Answer>> {
-    files::check_target(repo, walls, Path::new(path), op)
+    files::check_target_on(disk, repo, walls, Path::new(path), op)
         .map_err(|error| Box::new(files_error_answer(verb, error)))?;
     if let Some((record, overlap)) = kept_overlap(disk, repo, &[path.to_owned()], kept) {
         return Err(Box::new(kept_refusal(verb, record, &overlap)));

@@ -1,8 +1,9 @@
 use super::{BatchItemRequest, CheckedItem, CheckedKind};
 use crate::answer::{file_answer, files_error_answer, ting_unavailable, Answer, Outcome};
 use crate::args::Verb;
-use crate::file_verbs::{leads_out_reason, normalise_repo_path, resolve_repo_parent, resolve_repo_path, slashed_path};
+use crate::file_verbs::slashed_path;
 use crate::kept::{kept_overlap, kept_refusal};
+use files::{leads_out_reason, normalise_repo_path, resolve_repo_parent_on, resolve_repo_path_on};
 use std::path::{Path, PathBuf};
 use ting::Part;
 
@@ -44,18 +45,18 @@ fn check_item<'a>(
     let ((path, target), kind) = match request {
         BatchItemRequest::Edit(request) => ((String::new(), PathBuf::new()), CheckedKind::Edit(request)),
         BatchItemRequest::EditFile(request) => {
-            (source(&request.path, resolve_repo_path(disk, repo, &request.path), true)?, CheckedKind::EditFile(request))
+            (source(&request.path, resolve_repo_path_on(disk, repo, &request.path), true)?, CheckedKind::EditFile(request))
         }
         BatchItemRequest::MoveFile { path, destination: given, expected_hash } => {
-            let from = source(path, resolve_repo_parent(disk, repo, path), false)?;
+            let from = source(path, resolve_repo_parent_on(disk, repo, path), false)?;
             let destination = slashed_path(&normalise_repo_path(given).map_err(refuse)?);
             check_side(disk, repo, walls, kept, given, &destination, false)?;
-            files::check_new_folders(repo, walls, Path::new(&destination))
+            files::check_new_folders_on(disk, repo, walls, Path::new(&destination))
                 .map_err(|error| files_refusal(given, error))?;
             (from, CheckedKind::Move { destination, expected_hash: expected_hash.as_ref() })
         }
         BatchItemRequest::DeleteFile { path, expected_hash } => {
-            let from = source(path, resolve_repo_parent(disk, repo, path), false)?;
+            let from = source(path, resolve_repo_parent_on(disk, repo, path), false)?;
             (from, CheckedKind::Delete { expected_hash: expected_hash.as_ref() })
         }
     };

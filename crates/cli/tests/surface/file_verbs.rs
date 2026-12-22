@@ -23,6 +23,38 @@ fn check(output: &std::process::Output, code: i32, outcome: Option<&str>, json: 
 }
 
 #[cfg(unix)]
+#[test]
+fn fifo_target_is_path_refused() {
+    use std::os::unix::fs::{FileTypeExt, PermissionsExt};
+
+    let s = Scratch::new();
+    assert!(Command::new("mkfifo").current_dir(&s.repo).arg("fifo").status().unwrap().success());
+    let root = s.repo.parent().unwrap();
+    let script = root.join("empty-path/mootx01");
+    fs::write(&script, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$MOOT_RECORD\"\n").unwrap();
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    let base_hash = sha256::sha256_hex(b"old");
+    for args in [
+        vec!["write", "fifo", "--content", "new\n", "--base-hash", &base_hash],
+        vec!["edit-file", "fifo", "--old-string", "old", "--new-string", "new"],
+    ] {
+        let record = root.join(format!("moot-{}", args[0]));
+        let output = s.command().env("CCXIU_MOOT", "1").env("MOOT_RECORD", &record)
+            .env_remove("XIU_TEST_STOP_AFTER").arg("--json").arg("--repo").arg(&s.repo)
+            .args(&args).output().unwrap();
+        check(&output, 1, Some("refused"), true);
+        let answer: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(answer["reason"], "fifo: is not a regular file", "{answer}");
+        assert!(fs::symlink_metadata(s.repo.join("fifo")).unwrap().file_type().is_fifo());
+        let calls = fs::read_to_string(record).unwrap();
+        let recorded: Vec<_> = calls.lines().collect();
+        assert_eq!(&recorded[..4], ["query", "file_memory", "--json", "--content"]);
+        let content: serde_json::Value = serde_json::from_str(recorded[4]).unwrap();
+        assert_eq!(content["kind"], "path_refused");
+    }
+}
+
+#[cfg(unix)]
 fn disk_relative_file(args: &[&str]) {
     use std::os::unix::fs::PermissionsExt;
 

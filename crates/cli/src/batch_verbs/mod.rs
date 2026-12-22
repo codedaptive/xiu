@@ -9,9 +9,13 @@ mod file_change_from_record;
 #[cfg(test)]
 mod file_change_from_record_tests;
 mod plan_batch_items;
+#[cfg(test)]
+mod plan_batch_items_tests;
 mod planned_batch;
 mod read_batch_items;
 mod run_batch;
+#[cfg(test)]
+mod run_batch_tests;
 mod run_recovery;
 mod run_undo;
 mod write_scope;
