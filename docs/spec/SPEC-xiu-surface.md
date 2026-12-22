@@ -695,8 +695,9 @@ function's name. Every byte outside a replaced call stays as it was. A refusal c
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
 the language gate below, `Refused` for everything else.
 
-`InlineRequest::default()` has empty `name`, `language`, `definition_path` and `definition_source` strings, that
-default verdict, an empty `files` list and no `delete` lines.
+`InlineRequest::default()` has empty `name`, `language`, `definition_path` and `definition_source` strings, a
+`Refused` verdict with `InlineRefusalReason::Other` containing an empty string, an empty `files` list and no
+`delete` lines.
 
 - **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
   that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs
