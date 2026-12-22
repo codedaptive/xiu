@@ -2,65 +2,8 @@
 use crate::{plan_resolved_edit_symbol_on, resolve_edit_symbol, EditSymbolRefusal, EditSymbolRequest, Outcome};
 use crate::RefusalCause::{IndexBehind, PathRefused};
 use files::{Disk, MemoryDisk};
-use std::cell::Cell;
 use std::path::Path;
-use ting::{
-    ChangedAnswer, FakeTing, FoundSymbol, ImportsAnswer, InlineCheckLookup, Lookup, ModulePathAnswer,
-    OrphanedByAnswer, ParseCheckAnswer, Part, ReachableAnswer, ReferencesAnswer, SymbolAnswer,
-    SymbolPlace, SymbolsInAnswer, TingError,
-};
-
-struct CountingTing<'a> {
-    inner: &'a FakeTing,
-    parse_checks: Cell<usize>,
-}
-
-impl ting::Ting for CountingTing<'_> {
-    fn answers(&self, part: Part) -> bool {
-        self.inner.answers(part)
-    }
-
-    fn symbol(&self, repo: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError> {
-        self.inner.symbol(repo, id_or_name)
-    }
-
-    fn symbols_in(&self, repo: &Path, file: &str) -> Result<SymbolsInAnswer, TingError> {
-        self.inner.symbols_in(repo, file)
-    }
-
-    fn parse_check(&self, repo: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
-        self.parse_checks.set(self.parse_checks.get() + 1);
-        self.inner.parse_check(repo, path, content)
-    }
-
-    fn changed(&self, repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError> {
-        self.inner.changed(repo, paths)
-    }
-
-    fn references(&self, repo: &Path, id_or_name: &str) -> Result<Lookup<ReferencesAnswer>, TingError> {
-        self.inner.references(repo, id_or_name)
-    }
-
-    fn reachable(&self, repo: &Path, id_or_name: &str) -> Result<Lookup<ReachableAnswer>, TingError> {
-        self.inner.reachable(repo, id_or_name)
-    }
-
-    fn orphaned_by(&self, repo: &Path, ids: &[&str]) -> Result<Lookup<OrphanedByAnswer>, TingError> {
-        self.inner.orphaned_by(repo, ids)
-    }
-
-    fn module_path(&self, repo: &Path, file: &str, language: &str) -> Result<ModulePathAnswer, TingError> {
-        self.inner.module_path(repo, file, language)
-    }
-
-    fn imports(&self, repo: &Path, file: &str) -> Result<ImportsAnswer, TingError> {
-        self.inner.imports(repo, file)
-    }
-
-    fn inline_check(&self, repo: &Path, id_or_name: &str) -> Result<InlineCheckLookup, TingError> {
-        self.inner.inline_check(repo, id_or_name)
-    }
-}
+use ting::{FakeTing, FoundSymbol, ParseCheckAnswer, SymbolAnswer, SymbolPlace};
 
 #[test]
 fn plans_resolved_symbol_on_disk() {
@@ -114,8 +57,7 @@ fn plans_resolved_symbol_on_disk() {
         let resolved = resolve_edit_symbol(repo, &request, &ting).unwrap();
         let target = repo.join("src/a.rs");
         let before = (disk.symlink_metadata(&target).ok(), disk.read(&target).ok());
-        let counting = CountingTing { inner: &ting, parse_checks: Cell::new(0) };
-        let actual = plan_resolved_edit_symbol_on(&disk, repo, walls, &request, &resolved, &counting);
+        let actual = plan_resolved_edit_symbol_on(&disk, repo, walls, &request, &resolved, &ting);
         assert_eq!((disk.symlink_metadata(&target).ok(), disk.read(&target).ok()), before, "{name}");
         match (actual, expected) {
             (Err(EditSymbolRefusal::Answer { cause, outcome, reason, candidates }), Some((want_cause, want_outcome, want_reason))) => {
@@ -124,12 +66,12 @@ fn plans_resolved_symbol_on_disk() {
                 assert_eq!(reason, want_reason, "{name}");
                 assert!(candidates.is_empty(), "{name}");
                 assert!(ting.changed.borrow().is_empty(), "{name}");
-                assert_eq!(counting.parse_checks.get(), 0, "{name}");
+                assert!(ting.parse_check_paths.borrow().is_empty(), "{name}");
             }
             (Ok(plan), None) => {
                 assert_eq!(plan.entry.path, "src/a.rs", "{name}");
                 assert_eq!(plan.bytes, b"fn a() {\r\n    2\r\n}\r\n", "{name}");
-                assert_eq!(counting.parse_checks.get(), 1, "{name}");
+                assert_eq!(*ting.parse_check_paths.borrow(), vec!["src/a.rs".to_string()], "{name}");
             }
             (actual, _) => panic!("{name}: unexpected result {actual:?}"),
         }
