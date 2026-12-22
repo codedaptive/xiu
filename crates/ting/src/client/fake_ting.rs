@@ -10,6 +10,7 @@ use std::path::Path;
 #[derive(Default)]
 pub struct FakeTing {
     pub unavailable: bool,
+    pub unavailable_parts: Vec<Part>,
     pub symbols: HashMap<String, Result<SymbolAnswer, TingError>>,
     pub references: HashMap<String, Result<Lookup<ReferencesAnswer>, TingError>>,
     pub reachable: HashMap<String, Result<Lookup<ReachableAnswer>, TingError>>,
@@ -25,8 +26,8 @@ pub struct FakeTing {
 }
 
 impl Ting for FakeTing {
-    fn answers(&self, _: Part) -> bool {
-        !self.unavailable
+    fn answers(&self, part: Part) -> bool {
+        !self.unavailable && !self.unavailable_parts.contains(&part)
     }
 
     fn symbol(&self, _: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError> {

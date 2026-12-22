@@ -56,7 +56,10 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 ## ting_contract
 
 - The fixture causes exactly one changed request containing only src/lib.rs: `src/client/ting_contract_tests.rs::ting_contract_accepts_fixture_answers`
-- An unavailable fake triggers a panic containing answers: unavailable: `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable`
+- A fake with unavailable set answers no part and ting_contract panics with answers: unavailable A: `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: all parts unavailable)
+- A fake with only part A listed unavailable answers B and C but not A, and ting_contract panics with answers: unavailable A: `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part A unavailable)
+- A fake with only part B listed unavailable answers A and C but not B, and ting_contract panics with answers: unavailable B: `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part B unavailable)
+- A fake with only part C listed unavailable answers A and B but not C, and ting_contract panics with answers: unavailable C: `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part C unavailable)
 
 ## LiveTing
 
@@ -788,7 +791,7 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## Totals
 
-Conditions: 596
+Conditions: 599
 
 Tests: 59 (before this order: 59)
 
@@ -796,7 +799,7 @@ Tests deleted (0)
 
 Tests added (0)
 
-Table rows added (17):
+Table rows added (21):
 
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: table ends at blank line)
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: short indentation)
@@ -815,3 +818,7 @@ Table rows added (17):
 - `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: found Python module)
 - `src/process/find_on_path_tests.rs::find_on_path_rows` (row: skip empty entry)
 - `src/process/find_on_path_tests.rs::find_on_path_rows` (row: second name before next dir)
+- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: all parts unavailable)
+- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part A unavailable)
+- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part B unavailable)
+- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part C unavailable)

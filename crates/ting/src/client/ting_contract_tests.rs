@@ -86,8 +86,21 @@ fn ting_contract_accepts_fixture_answers() {
 
 #[test]
 fn ting_contract_rejects_unavailable() {
-    let message = std::panic::catch_unwind(|| {
-        ting_contract(&FakeTing { unavailable: true, ..Default::default() }, Path::new("repo"));
-    }).unwrap_err().downcast::<String>().unwrap();
-    assert!(message.contains("answers: unavailable"), "{message}");
+    let rows = [
+        ("all parts unavailable", true, vec![], [false, false, false], "answers: unavailable A"),
+        ("part A unavailable", false, vec![Part::A], [false, true, true], "answers: unavailable A"),
+        ("part B unavailable", false, vec![Part::B], [true, false, true], "answers: unavailable B"),
+        ("part C unavailable", false, vec![Part::C], [true, true, false], "answers: unavailable C"),
+    ];
+    for (case, unavailable, unavailable_parts, expected, expected_message) in rows {
+        let fake = FakeTing { unavailable, unavailable_parts, ..Default::default() };
+        assert_eq!(
+            [fake.answers(Part::A), fake.answers(Part::B), fake.answers(Part::C)],
+            expected, "{case}"
+        );
+        let message = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            ting_contract(&fake, Path::new("repo"));
+        })).unwrap_err().downcast::<String>().unwrap();
+        assert!(message.contains(expected_message), "{case}: {message}");
+    }
 }
