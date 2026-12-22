@@ -10,6 +10,7 @@ use ting::{ReferencePlace, ReferencesAnswer};
 type Inputs = (Vec<FilePlaces>, Vec<(String, u64)>);
 
 pub fn read_rename_files(
+    disk: &dyn files::Disk,
     repo: &Path, walls: Option<&str>, kept: &[files::Kept], verb: Verb, answer: &ReferencesAnswer,
 ) -> Result<Inputs, Box<Answer>> {
     let mut targets: HashMap<&str, Vec<&ReferencePlace>> = HashMap::new();
@@ -20,13 +21,13 @@ pub fn read_rename_files(
     }
     let files: Vec<_> = answer.files.iter().filter(|f| targets.contains_key(f.file.as_str())).collect();
     for file in &files {
-        check_edit_target(verb, repo, walls, kept, &file.file)?;
+        check_edit_target(disk, verb, repo, walls, kept, &file.file)?;
     }
     let stale = |path: &str| Box::new(file_answer(verb, Outcome::Stale, vec![], Some(format!("{path}: stale hash"))));
     if let Some(place) = answer.places.iter().find(|p| {
         targets.contains_key(p.file.as_str()) && !files.iter().any(|f| f.file == p.file)
     }) {
-        check_edit_target(verb, repo, walls, kept, &place.file)?;
+        check_edit_target(disk, verb, repo, walls, kept, &place.file)?;
         return Err(stale(&place.file));
     }
     let mut inputs = Vec::new();

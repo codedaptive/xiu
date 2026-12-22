@@ -1,22 +1,6 @@
 mod run_edit;
 
 pub use run_edit::run_edit;
-#[cfg(test)]
-mod fake_ting;
-#[cfg(test)]
-pub use fake_ting::FakeTing;
-#[cfg(test)]
-mod fake_ting_client;
-#[cfg(test)]
-mod fake_ting_part_b;
-#[cfg(test)]
-mod fake_ting_part_c;
-mod part_b_ting;
-pub use part_b_ting::PartBTing;
-mod live_part_b_ting;
-mod part_c_ting;
-pub use part_c_ting::PartCTing;
-mod live_part_c_ting;
 mod incomplete_reason;
 pub use incomplete_reason::incomplete_reason;
 mod name_only_alone;

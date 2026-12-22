@@ -9,10 +9,7 @@ pub(super) fn merge_member(answer: &mut Answer, step: Answer, pending: &mut Vec<
     answer.parse_checked &= step.parse_checked;
     answer.next = if pending.is_empty() { step.next } else { ting_catch_up(pending) };
     answer.files.extend(step.files);
-    answer.reason = match (answer.reason.take(), step.reason) {
-        (Some(previous), Some(note)) => Some(format!("{previous}; {note}")),
-        (previous, note) => previous.or(note),
-    };
+    answer.reason = edits::join_notes(answer.reason.take().into_iter().chain(step.reason));
     answer.outcome = step.outcome;
     answer.batch_id = step.batch_id;
     answer.repeated = step.repeated;

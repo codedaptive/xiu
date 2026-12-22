@@ -10,6 +10,7 @@ use ting::{CallSite, InlineCheckAnswer, SymbolPlace};
 type InlineInputs = (Vec<InlineFile>, Vec<String>, Vec<u8>);
 
 pub(super) fn read_inline_files(
+    disk: &dyn files::Disk,
     repo: &Path,
     walls: Option<&str>,
     kept: &[files::Kept],
@@ -26,7 +27,7 @@ pub(super) fn read_inline_files(
         targets.entry(&place.file).or_default();
     }
     for path in targets.keys() {
-        check_edit_target(Verb::Inline, repo, walls, kept, path)?;
+        check_edit_target(disk, Verb::Inline, repo, walls, kept, path)?;
     }
     let mut expected: HashMap<_, _> = answer.files.iter().map(|f| (f.file.as_str(), f.hash.as_ref())).collect();
     expected.entry(&place.file).or_insert(Some(&place.hash));

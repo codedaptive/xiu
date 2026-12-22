@@ -1,33 +1,9 @@
 // codechi:test rit
 use cli::{commit_planned, Outcome, Verb};
-use edits::{FileEntry, LinesChanged, PlannedWrite, TingClient};
+use edits::{FileEntry, LinesChanged, PlannedWrite};
 use files::Eol;
 use std::fs;
-use std::path::Path;
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
-
-/// A Ting that answers part A and gives `changed` its one answer.
-struct FakeTing {
-    changed: Result<ChangedAnswer, TingError>,
-}
-
-impl TingClient for FakeTing {
-    fn answers(&self, part: Part) -> bool {
-        part == Part::A
-    }
-
-    fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
-
-    fn changed(&self, _repo: &Path, _paths: &[&str]) -> Result<ChangedAnswer, TingError> {
-        self.changed.clone()
-    }
-
-    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
-}
+use ting::{ChangedAnswer, FakeTing, TingError};
 
 struct Row {
     name: &'static str,
@@ -199,8 +175,8 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             create: row.create,
             note: Some("the parse check was not run".to_string()),
         };
-        let ting = FakeTing { changed: row.changed };
-        let answer = commit_planned(Verb::Write, plan, row.dry_run, &repo, row.walls, &ting);
+        let ting = FakeTing { change: Some(row.changed), ..Default::default() };
+        let answer = commit_planned(&files::RealDisk, Verb::Write, plan, row.dry_run, &repo, row.walls, &ting);
         let files: Vec<&str> = answer.files.iter().map(|file| file.path.as_str()).collect();
         let disk = fs::read(&target).ok();
         fs::remove_dir_all(&root).unwrap();

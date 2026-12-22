@@ -3,8 +3,7 @@ use super::{delete_unverified, inline_error, inline_refusal_answer, inline_ting_
 use crate::answer::{Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
-use crate::symbol_verbs::{resolve_symbol_place, source_language, symbol_canonical, write_symbol_batch, PartCTing};
-use edits::TingClient;
+use crate::symbol_verbs::{resolve_symbol_place, source_language, symbol_canonical, write_symbol_batch};
 use refactor::plan_inline;
 
 pub fn run_inline(
@@ -12,10 +11,9 @@ pub fn run_inline(
     call: &VerbCall,
     scope: WriteScope<'_>,
     kept: &[files::Kept],
-    ting: &dyn TingClient,
-    part_c: &dyn PartCTing,
+    ting: &dyn ting::Ting,
 ) -> Answer {
-    let WriteScope { repo, walls, .. } = scope;
+    let WriteScope { disk, repo, walls, .. } = scope;
     let verb = Verb::Inline;
     let mut unverified = Vec::new();
     let mut run = || -> Result<Answer, Box<Answer>> {
@@ -23,11 +21,11 @@ pub fn run_inline(
         let language = source_language(&place.file).map_err(|lang| {
             inline_error(Outcome::Unavailable, format!("not supported for {lang} yet"))
         })?;
-        let c3 = inline_ting_answer(&place.id, &place.file, part_c.inline_check(repo, &place.id), &mut unverified)?;
+        let c3 = inline_ting_answer(&place.id, &place.file, ting.inline_check(repo, &place.id), &mut unverified)?;
         if request.delete {
             delete_unverified(&c3, &place.name)?;
         }
-        let (files, hashes, definition) = read_inline_files(repo, walls, kept, &place, &c3, request.delete)?;
+        let (files, hashes, definition) = read_inline_files(disk, repo, walls, kept, &place, &c3, request.delete)?;
         let canonical = symbol_canonical(verb, &place.id, &call.args);
         let input = refactor_inline_request(place, language, c3.verdict, files, &definition, request.delete)?;
         let plan = plan_inline(&input).map_err(inline_refusal_answer)?;

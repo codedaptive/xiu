@@ -2,32 +2,9 @@
 use super::{check_call, CheckedCall};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::BatchItemRequest;
-use edits::{EditFileRequest, TingClient};
+use edits::EditFileRequest;
 use serde_json::{json, Value};
-use std::path::Path;
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
-
-struct FakeTing {
-    answers: &'static [Part],
-}
-
-impl TingClient for FakeTing {
-    fn answers(&self, part: Part) -> bool {
-        self.answers.contains(&part)
-    }
-
-    fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
-
-    fn changed(&self, _repo: &Path, _paths: &[&str]) -> Result<ChangedAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
-
-    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
-}
+use ting::{FakeTing, Part};
 
 fn call(verb: Verb, dry_run: bool, args: Value) -> VerbCall {
     let Value::Object(args) = args else { panic!("args must be an object") };
@@ -161,8 +138,8 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
         ),
     ];
     for (row, call, answers, want) in rows {
-        let answers: &[Part] = if answers { &[Part::A, Part::B, Part::C] } else { &[] };
-        let got = check_call(&call, &FakeTing { answers }).map_err(|error| error.message);
+        let ting = FakeTing { unavailable: !answers, ..Default::default() };
+        let got = check_call(&call, &ting).map_err(|error| error.message);
         assert_eq!(got, want, "{row}");
     }
 }
@@ -170,7 +147,8 @@ fn check_call_reads_every_command_or_names_the_usage_error() {
 #[test]
 fn move_requires_both_parts() {
     let request = call(Verb::Move, false, json!({"symbol":"f", "target_path":"util.rs"}));
-    for answers in [&[Part::B], &[Part::C]] {
-        assert_eq!(check_call(&request, &FakeTing { answers }), Ok(CheckedCall::Unavailable), "{answers:?}");
+    for missing in [Part::C, Part::B] {
+        let ting = FakeTing { unavailable_parts: vec![missing], ..Default::default() };
+        assert_eq!(check_call(&request, &ting), Ok(CheckedCall::Unavailable), "{missing:?}");
     }
 }

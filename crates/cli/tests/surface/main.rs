@@ -20,6 +20,7 @@ mod surface_file_verbs;
 mod surface_mcp;
 #[path = "shared_flags.rs"]
 mod surface_shared_flags;
+mod run_main;
 mod savings;
 #[path = "../accept/support/sha256.rs"]
 mod sha256;

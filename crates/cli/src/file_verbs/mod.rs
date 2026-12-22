@@ -13,7 +13,11 @@ mod request_json;
 #[cfg(test)]
 mod request_json_tests;
 mod resolve_repo_parent;
+#[cfg(test)]
+mod resolve_repo_parent_tests;
 mod resolve_repo_path;
+#[cfg(test)]
+mod resolve_repo_path_tests;
 mod resolve_verb_target;
 mod run_edit_file;
 mod run_write;

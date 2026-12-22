@@ -2,9 +2,8 @@ use super::CheckedCall;
 use crate::args::{UsageError, Verb, VerbCall};
 use crate::batch_verbs::read_batch_items;
 use crate::file_verbs::request_json;
-use edits::TingClient;
 
-pub fn check_call(call: &VerbCall, ting: &dyn TingClient) -> Result<CheckedCall, UsageError> {
+pub fn check_call(call: &VerbCall, ting: &dyn ting::Ting) -> Result<CheckedCall, UsageError> {
     let usage = |error: serde_json::Error| UsageError { message: error.to_string() };
     if call.verb.ting_parts().iter().any(|&part| !ting.answers(part)) {
         return Ok(CheckedCall::Unavailable);

@@ -10,6 +10,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 pub fn moot_after_call(
+    disk: &dyn files::Disk,
     answer: &Answer,
     exit: i32,
     repo: &Path,
@@ -19,7 +20,7 @@ pub fn moot_after_call(
 ) {
     let variable = env("CCXIU_MOOT");
     let enabled = moot_variable_decides(variable.as_deref()).unwrap_or_else(|| {
-        let config = savings_paths(env).and_then(|(path, _)| read_savings_config(&path, &mut |_| {}).moot);
+        let config = savings_paths(env).and_then(|(path, _)| read_savings_config(disk, &path, &mut |_| {}).moot);
         moot_switch(None, config)
     });
     if !enabled {

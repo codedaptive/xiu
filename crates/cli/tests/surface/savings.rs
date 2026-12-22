@@ -136,7 +136,7 @@ fn count_savings(case: Case) {
     };
 
     let mut warnings = Vec::new();
-    let result = cli::count_savings(&answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
+    let result = cli::count_savings(&files::RealDisk, &answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
     #[cfg(unix)]
     if matches!(case, Case::UnreadableConfig) {
         use std::os::unix::fs::PermissionsExt;
@@ -197,7 +197,7 @@ fn count_savings(case: Case) {
 
     if matches!(case, Case::Undo) {
         let write = Answer { verb: Verb::Write, ..answer.clone() };
-        let again = cli::count_savings(&write, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
+        let again = cli::count_savings(&files::RealDisk, &write, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
         assert_eq!(again, (Savings { baseline_tokens: 10, output_tokens: 2, saved: 8 }, true));
         let after = fs::read_to_string(&log).unwrap();
         let lines: Vec<_> = after.lines().collect();
@@ -210,7 +210,7 @@ fn count_savings(case: Case) {
         if matches!(case, Case::NewSession) {
             vars.insert("CODETEAM_SESSION", "session-two".into());
         }
-        let again = cli::count_savings(&answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
+        let again = cli::count_savings(&files::RealDisk, &answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
         if matches!(case, Case::Repeat | Case::Created) {
             assert_eq!(again, (Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }, true));
             let after = fs::read_to_string(&log).unwrap();
@@ -315,8 +315,10 @@ fn stats(case: StatsCase) {
     let env = |key: &str| match key { "HOME" | "USERPROFILE" => Some(home.clone()), _ => None };
     let mut stdout = Vec::new();
     let mut stderr = Vec::new();
-    let host = cli::Host { env: &env, now_secs: &|| NOW, stop: None };
-    let code = cli::run_main(&words, &host, &scratch.repo.join("missing"), &mut &b""[..], &mut stdout, &mut stderr);
+    let host = cli::Host { disk: &files::RealDisk, env: &env, now_secs: &|| NOW, stop: None };
+    let code = cli::run_main(
+        &words, &host, &ting::FakeTing::default(), &scratch.repo.join("missing"), &mut &b""[..], &mut stdout, &mut stderr,
+    );
     if matches!(case, StatsCase::BadSince) {
         assert_eq!(code, 2);
         return;

@@ -20,7 +20,11 @@ mod plain_session;
 #[cfg(test)]
 mod plain_session_tests;
 mod read_savings_config;
+#[cfg(test)]
+mod read_savings_config_tests;
 mod read_savings_stats;
+#[cfg(test)]
+mod read_savings_stats_tests;
 mod repo_stats;
 #[allow(clippy::module_inception)]
 mod savings;

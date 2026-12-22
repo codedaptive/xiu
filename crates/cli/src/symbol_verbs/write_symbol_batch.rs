@@ -1,7 +1,7 @@
 use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
 use crate::args::Verb;
 use crate::batch_verbs::{file_change_from_record, WriteScope};
-use edits::{tell_ting, TingClient};
+use edits::tell_ting;
 use files::BatchItem;
 
 pub fn write_symbol_batch(
@@ -10,7 +10,7 @@ pub fn write_symbol_batch(
     writes: Vec<super::SymbolWrite>,
     dry_run: bool,
     scope: WriteScope<'_>,
-    ting: &dyn TingClient,
+    ting: &dyn ting::Ting,
 ) -> Result<Answer, Box<Answer>> {
     let WriteScope { repo, walls, .. } = scope;
     let mut changes = Vec::new();
@@ -52,6 +52,6 @@ pub fn write_symbol_batch(
             answer.next = ting_catch_up(&paths.into_iter().map(String::from).collect::<Vec<_>>());
         }
     }
-    answer.reason = (!notes.is_empty()).then(|| notes.join("; "));
+    answer.reason = edits::join_notes(notes);
     Ok(answer)
 }

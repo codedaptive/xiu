@@ -4,6 +4,7 @@ use crate::args::Verb;
 use std::path::Path;
 
 pub fn check_path_target(
+    disk: &dyn files::Disk,
     verb: Verb,
     repo: &Path,
     walls: Option<&str>,
@@ -13,7 +14,7 @@ pub fn check_path_target(
 ) -> Result<(), Box<Answer>> {
     files::check_target(repo, walls, Path::new(path), op)
         .map_err(|error| Box::new(files_error_answer(verb, error)))?;
-    if let Some((record, overlap)) = kept_overlap(repo, &[path.to_owned()], kept) {
+    if let Some((record, overlap)) = kept_overlap(disk, repo, &[path.to_owned()], kept) {
         return Err(Box::new(kept_refusal(verb, record, &overlap)));
     }
     Ok(())

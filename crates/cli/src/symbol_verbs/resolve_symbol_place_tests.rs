@@ -1,9 +1,9 @@
 // codechi:test zut
-use super::{resolve_symbol_place, FakeTing};
+use super::resolve_symbol_place;
 use crate::answer::RefusalKind;
 use crate::{Outcome, Verb};
 use std::path::Path;
-use ting::{SymbolAnswer, TingError};
+use ting::{FakeTing, SymbolAnswer, TingError};
 
 #[test]
 fn a1_refusals() {

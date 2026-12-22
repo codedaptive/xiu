@@ -4,6 +4,7 @@ use crate::answer::{answer_json, answer_text, Answer};
 use crate::savings::{count_savings, savings_line};
 
 pub fn settle_savings(
+    disk: &dyn files::Disk,
     answer: &mut Answer,
     json: bool,
     repo: &Path,
@@ -21,7 +22,7 @@ pub fn settle_savings(
         answer_text(answer, None)
     };
     let output_chars = edits::char_count(Some(printed.as_bytes()));
-    let (savings, switched_on) = count_savings(answer, output_chars, repo, env, now_secs, warn);
+    let (savings, switched_on) = count_savings(disk, answer, output_chars, repo, env, now_secs, warn);
     answer.tokens_saved = savings.saved;
     (switched_on && !json).then(|| savings_line(&savings))
 }

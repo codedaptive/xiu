@@ -4,24 +4,23 @@ use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
 use crate::symbol_verbs::{
     incomplete_reason, lookup_refusal, name_only_alone, resolve_symbol_place, symbol_canonical,
-    unverified_places, write_symbol_batch, PartBTing,
+    unverified_places, write_symbol_batch,
 };
-use edits::{LinesChanged, TingClient};
+use edits::LinesChanged;
 
 pub fn run_rename(
     request: &RenameRequest,
     call: &VerbCall,
     scope: WriteScope<'_>,
     kept: &[files::Kept],
-    ting: &dyn TingClient,
-    part_b: &dyn PartBTing,
+    ting: &dyn ting::Ting,
 ) -> Answer {
-    let WriteScope { repo, walls, .. } = scope;
+    let WriteScope { disk, repo, walls, .. } = scope;
     let verb = Verb::Rename;
     let run = || -> Result<Answer, Box<Answer>> {
         let found = resolve_symbol_place(verb, ting, repo, &request.symbol)?;
         let id = &found.place.id;
-        let refs = lookup_refusal(verb, id, part_b.references(repo, id))?;
+        let refs = lookup_refusal(verb, id, ting.references(repo, id))?;
         if let Some(file) = refs.files.iter().find(|f| f.stale) {
             let reason = format!("{}: Code Chi Ting's index is stale", file.file);
             return Ok(file_answer(verb, Outcome::Stale, vec![], Some(reason)));
@@ -33,7 +32,7 @@ pub fn run_rename(
                 return Ok(answer);
             }
         }
-        let (inputs, hashes) = read_rename_files(repo, walls, kept, verb, &refs)?;
+        let (inputs, hashes) = read_rename_files(disk, repo, walls, kept, verb, &refs)?;
         let plan = refactor::rewrite_plan(&inputs, &found.place.name, &request.new_name)
             .map_err(|stop| rewrite_refusal(verb, &stop))?;
         let mut writes = Vec::new();

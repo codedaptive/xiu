@@ -3,7 +3,7 @@ use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
 use crate::symbol_verbs::{lines_refusal, source_language, symbol_canonical, write_symbol_batch};
-use edits::{LinesChanged, TingClient};
+use edits::LinesChanged;
 use std::collections::HashMap;
 use std::path::Path;
 use ting::FileHash;
@@ -14,7 +14,7 @@ pub(super) fn remove_member(
     call: &VerbCall,
     planned: Option<&mut HashMap<String, Vec<u8>>>,
     scope: WriteScope<'_>,
-    ting: &dyn TingClient,
+    ting: &dyn ting::Ting,
 ) -> Result<Answer, Box<Answer>> {
     let verb = Verb::Delete;
     let mut members = answers.members.borrow_mut();

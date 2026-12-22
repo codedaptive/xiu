@@ -1,13 +1,13 @@
 use super::{leads_out_reason, normalise_repo_path, plain_path, slashed_path};
 use std::path::{Path, PathBuf};
 
-pub fn resolve_repo_path(repo: &Path, path: &str) -> Result<(String, PathBuf), String> {
+pub fn resolve_repo_path(disk: &dyn files::Disk, repo: &Path, path: &str) -> Result<(String, PathBuf), String> {
     let relative = normalise_repo_path(path)?;
-    let repo = std::fs::canonicalize(repo)
+    let repo = disk.canonicalize(repo)
         .map_err(|error| format!("The repository {} cannot be read: {error}.", repo.display()))?;
-    let target = match files::resolve_path(&repo, None, &relative, false) {
+    let target = match files::resolve_path_on(disk, &repo, None, &relative, false) {
         Ok(location) => {
-            files::resolve_path(&repo, None, &relative, true).map_err(|error| {
+            files::resolve_path_on(disk, &repo, None, &relative, true).map_err(|error| {
                 if error.is_outside_root() {
                     leads_out_reason(path)
                 } else {

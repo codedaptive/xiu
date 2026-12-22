@@ -1,6 +1,8 @@
 mod check_edit_target;
 mod check_path_target;
 mod kept_overlap;
+#[cfg(test)]
+mod kept_overlap_tests;
 mod kept_refusal;
 #[cfg(test)]
 mod kept_refusal_tests;

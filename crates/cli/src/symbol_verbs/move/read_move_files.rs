@@ -7,9 +7,10 @@ use std::path::Path;
 use ting::ReferencesAnswer;
 
 pub(super) fn read_move_files(
+    disk: &dyn files::Disk,
     repo: &Path, walls: Option<&str>, kept: &[files::Kept], a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
 ) -> Result<MoveFiles, Box<Answer>> {
-    let check = |file: &str, op| check_path_target(Verb::Move, repo, walls, kept, file, op);
+    let check = |file: &str, op| check_path_target(disk, Verb::Move, repo, walls, kept, file, op);
     let mut files = MoveFiles::default();
     let target = &a.modules[a.target];
     check(&a.source.file, Write)?;
@@ -25,7 +26,7 @@ pub(super) fn read_move_files(
         if a.language == "rust" {
             if let Some(parent) = &target.parent { check(parent, Write)?; }
         } else {
-            package_facts(repo, a.target, &mut files);
+            package_facts(disk, repo, a.target, &mut files);
             if !files.folder_has_init && files.siblings_have_init { check(&files.init_path, Create)?; }
         }
     }
@@ -53,19 +54,21 @@ fn read_file(repo: &Path, path: &str, a: &MoveAnswers<'_>, refs: &ReferencesAnsw
 }
 
 
-fn package_facts(repo: &Path, target: &str, files: &mut MoveFiles) {
+fn package_facts(disk: &dyn files::Disk, repo: &Path, target: &str, files: &mut MoveFiles) {
     let init = Path::new(target).with_file_name("__init__.py");
     files.init_path = init.to_string_lossy().into_owned();
-    files.folder_has_init = init == Path::new(target) || repo.join(&init).symlink_metadata().is_ok();
+    files.folder_has_init = init == Path::new(target) || disk.symlink_metadata(&repo.join(&init)).is_ok();
     if files.folder_has_init { return; }
     let Some(folder) = init.parent() else { return };
     let Some(parent) = folder.parent() else { return };
-    let Ok(root) = repo.canonicalize() else { return };
-    let Ok(parent) = repo.join(parent).canonicalize() else { return };
+    let Ok(root) = disk.canonicalize(repo) else { return };
+    let Ok(parent) = disk.canonicalize(&repo.join(parent)) else { return };
     if !parent.starts_with(root) { return; }
-    let Ok(entries) = parent.read_dir() else { return };
-    files.siblings_have_init = entries.flatten().any(|entry| {
-        entry.file_type().is_ok_and(|t| t.is_dir()) && entry.path().join("__init__.py")
-            .symlink_metadata().is_ok_and(|m| m.is_file())
+    let Ok(entries) = disk.read_dir(&parent) else { return };
+    files.siblings_have_init = entries.into_iter().any(|name| {
+        let child = parent.join(name);
+        disk.symlink_metadata(&child).is_ok_and(|entry| entry.kind == files::EntryKind::Dir)
+            && disk.symlink_metadata(&child.join("__init__.py"))
+                .is_ok_and(|entry| entry.kind == files::EntryKind::File)
     });
 }

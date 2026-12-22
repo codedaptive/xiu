@@ -1,6 +1,6 @@
 use crate::answer::{file_answer, Answer, Outcome, Unverified};
 use crate::args::Verb;
-use crate::symbol_verbs::{incomplete_reason, lookup_refusal, name_only_alone, unverified_places, PartBTing};
+use crate::symbol_verbs::{incomplete_reason, lookup_refusal, name_only_alone, unverified_places};
 use refactor::{Caller, CallerKind, ReachAnswers, Reachability};
 use std::cell::{OnceCell, RefCell};
 use std::path::Path;
@@ -8,7 +8,7 @@ use ting::{Completeness, FileHash, Lookup, Orphan, ReachKind, TingError};
 
 pub(super) struct TingReachAnswers<'a> {
     pub repo: &'a Path,
-    pub ting: &'a dyn PartBTing,
+    pub ting: &'a dyn ting::Ting,
     pub members: RefCell<Vec<Orphan>>,
     pub files: RefCell<Vec<FileHash>>,
     pub unverified: RefCell<Vec<Unverified>>,
