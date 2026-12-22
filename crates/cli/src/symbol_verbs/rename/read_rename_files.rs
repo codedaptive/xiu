@@ -39,7 +39,7 @@ pub fn read_rename_files(
         if file.hash.as_ref() != Some(&hash) {
             return Err(stale(path));
         }
-        hashes.push((hash, String::from_utf8_lossy(&content).chars().count().try_into().unwrap_or(u64::MAX)));
+        hashes.push((hash, edits::char_count(Some(&content))));
         inputs.push(FilePlaces { path: path.clone(), content, places: vec![] });
     }
     for input in &mut inputs {

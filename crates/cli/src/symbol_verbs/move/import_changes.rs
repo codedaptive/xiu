@@ -12,7 +12,7 @@ pub(super) fn import_changes(
         file: a.modules[path].crate_name.clone(),
     };
     let imports: Vec<_> = imports.iter().map(|i| ImportLine {
-        line: usize::try_from(i.line).unwrap_or(usize::MAX), text: i.text.clone(),
+        line: i.line.try_into().unwrap_or_default(), text: i.text.clone(),
         names: i.names.clone(), from: i.from.clone(),
     }).collect();
     let module = |m: &ting::FileModulePath| m.module_path.clone().map(ModulePath)

@@ -88,9 +88,7 @@ fn plan_move_or_delete(
     let old_hash = expected_hash.cloned()
         .or_else(|| link.as_deref().map(files::link_hash))
         .or_else(|| current.as_deref().map(files::hash_bytes));
-    let old_chars = current.as_deref().map_or(0, |bytes| {
-        u64::try_from(String::from_utf8_lossy(bytes).chars().count()).unwrap_or(u64::MAX)
-    });
+    let old_chars = edits::char_count(current.as_deref());
     match destination {
         Some(destination) => {
             planned.items.push(BatchItem::Move {

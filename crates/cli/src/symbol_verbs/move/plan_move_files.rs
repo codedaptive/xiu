@@ -1,16 +1,14 @@
 use super::{apply_line_edits, check_move_places, header_lines, import_changes, move_error,
     target_changes, MoveAnswers, MoveFiles};
-use crate::symbol_verbs::lines_refusal;
+use crate::symbol_verbs::{lines_refusal, SymbolWrite};
 use crate::answer::{Answer, Outcome};
 use refactor::ImportEdit;
 use std::collections::{BTreeMap, HashSet};
 use ting::ReferencesAnswer;
 
-type Write = (String, Option<String>, u64, Vec<u8>, edits::LinesChanged, files::Eol);
-
 pub(super) fn plan_move_files(
     files: &MoveFiles, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
-) -> Result<Vec<Write>, Box<Answer>> {
+) -> Result<Vec<SymbolWrite>, Box<Answer>> {
     let contents = &files.contents;
     let source = &a.source.file;
     let lines: Vec<_> = contents[source].lines().collect();
@@ -43,7 +41,7 @@ pub(super) fn plan_move_files(
         let text = apply_line_edits(old, changes, ending)
             .map_err(|why| move_error(Outcome::Refused, format!("{path}: {why}")))?;
         let hash = original.map(|s| files::hash_bytes(s.as_bytes()));
-        let chars = old.chars().count().try_into().unwrap_or(u64::MAX);
+        let chars = edits::char_count(Some(old.as_bytes()));
         let changed = span(old, &text);
         Ok((path, hash, chars, text.into_bytes(), changed, ending))
     }).collect()

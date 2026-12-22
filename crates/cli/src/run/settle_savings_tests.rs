@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::settle_savings;
 use crate::answer::{Answer, FileChange, Outcome};
 use crate::args::Verb;

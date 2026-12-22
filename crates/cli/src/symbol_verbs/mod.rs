@@ -33,8 +33,8 @@ mod place_span;
 pub use place_span::place_span;
 mod resolve_symbol_place;
 pub use resolve_symbol_place::resolve_symbol_place;
-mod parse_note;
-pub use parse_note::parse_note;
+mod symbol_write;
+pub(crate) use symbol_write::SymbolWrite;
 mod lines_refusal;
 pub use lines_refusal::lines_refusal;
 #[cfg(test)]
@@ -59,8 +59,6 @@ mod lookup_refusal_tests;
 mod place_span_tests;
 #[cfg(test)]
 mod resolve_symbol_place_tests;
-#[cfg(test)]
-mod parse_note_tests;
 #[cfg(test)]
 mod symbol_canonical_tests;
 mod source_language;
