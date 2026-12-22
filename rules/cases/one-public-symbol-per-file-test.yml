@@ -27,8 +27,8 @@ valid:
     pub use refs::Refs;
   # A file of related constants: rule 1 counts functions, types and traits.
   - |
-    pub const MORTAR_ZONE: &str = "Mortar-Zone";
-    pub const MORTAR_REQUEST: &str = "Mortar-Request";
+    pub const EXAMPLE_ZONE: &str = "Example-Zone";
+    pub const EXAMPLE_REQUEST: &str = "Example-Request";
   # One function under two cfgs is one symbol.
   - |
     #[cfg(unix)]
