@@ -1,6 +1,6 @@
 // codechi:test zut
 use super::write_symbol_batch;
-use crate::answer::Outcome;
+use crate::answer::{Outcome, RefusalKind};
 use crate::args::Verb;
 use crate::batch_verbs::WriteScope;
 use edits::LinesChanged;
@@ -51,10 +51,10 @@ fn write_symbol_batch_results() {
 
 #[test]
 fn write_symbol_batch_parse_refusals() {
-    for (name, bytes, result, reason) in [
-        ("first write", b"first".as_slice(), Ok(ParseCheckAnswer::Errors(vec![])), "a.rs would not parse"),
-        ("second write", b"second".as_slice(), Ok(ParseCheckAnswer::Errors(vec![])), "b.rs would not parse"),
-        ("outside repo", b"second".as_slice(), Err(TingError::OutsideRepo { index: "/other".into() }), "/other"),
+    for (name, bytes, result, reason, kind) in [
+        ("first write", b"first".as_slice(), Ok(ParseCheckAnswer::Errors(vec![])), "a.rs would not parse", RefusalKind::ParseError),
+        ("second write", b"second".as_slice(), Ok(ParseCheckAnswer::Errors(vec![])), "b.rs would not parse", RefusalKind::ParseError),
+        ("outside repo", b"second".as_slice(), Err(TingError::OutsideRepo { index: "/other".into() }), "/other", RefusalKind::OtherFolderIndex),
     ] {
         let disk = MemoryDisk::new();
         let repo = Path::new("/repo");
@@ -68,6 +68,7 @@ fn write_symbol_batch_parse_refusals() {
         ];
         let answer = write_symbol_batch(Verb::Rename, b"request", writes, false, scope, &ting).unwrap_err();
         assert_eq!(answer.outcome, Outcome::Refused, "{name}");
+        assert_eq!(answer.kind, Some(kind), "{name}");
         assert!(answer.reason.as_deref().unwrap().contains(reason), "{name}");
         assert!(disk.read(&repo.join("a.rs")).is_err(), "{name}");
         assert!(disk.read(&repo.join("b.rs")).is_err(), "{name}");

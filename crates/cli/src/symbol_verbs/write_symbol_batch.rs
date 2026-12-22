@@ -1,4 +1,4 @@
-use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
+use crate::answer::{edit_refusal_answer, file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
 use crate::args::Verb;
 use crate::batch_verbs::{file_change_from_record, WriteScope};
 use edits::tell_ting;
@@ -17,9 +17,8 @@ pub fn write_symbol_batch(
     let mut items = Vec::new();
     let mut notes = Vec::new();
     for (path, hash, old_chars, bytes, lines_changed, eol) in writes {
-        notes.extend(edits::parse_gate(ting, repo, &path, &bytes).map_err(|refusal| {
-            Box::new(file_answer(verb, refusal.outcome.into(), vec![], Some(refusal.reason)))
-        })?);
+        notes.extend(edits::parse_gate(ting, repo, &path, &bytes)
+            .map_err(|refusal| Box::new(edit_refusal_answer(verb, refusal.into())))?);
         changes.push(FileChange {
             path: path.clone(), old_hash: hash.clone(), old_chars, lines_changed,
             new_hash: Some(files::hash_bytes(&bytes)), eol: Some(eol),

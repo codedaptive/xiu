@@ -14,23 +14,29 @@ pub fn plan_batch_items(
     checked: Vec<CheckedItem>,
     ting: &dyn ting::Ting,
 ) -> Result<PlannedBatch, Box<Answer>> {
+    let ctx = PlanContext { disk, repo, walls, kept, ting };
     let mut planned = PlannedBatch::default();
     for (index, item) in checked.into_iter().enumerate() {
-        plan_item(disk, repo, walls, kept, index, item, ting, &mut planned)?;
+        plan_item(&ctx, index, item, &mut planned)?;
     }
     Ok(planned)
 }
 
+struct PlanContext<'a> {
+    disk: &'a dyn files::Disk,
+    repo: &'a Path,
+    walls: Option<&'a str>,
+    kept: &'a [files::Kept],
+    ting: &'a dyn ting::Ting,
+}
+
 fn plan_item(
-    disk: &dyn files::Disk,
-    repo: &Path,
-    walls: Option<&str>,
-    kept: &[files::Kept],
+    ctx: &PlanContext,
     index: usize,
     item: CheckedItem,
-    ting: &dyn ting::Ting,
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
+    let PlanContext { disk, repo, walls, kept, ting } = *ctx;
     let disk_error = |error| Box::new(files_error_answer(Verb::Batch, error));
     let named = |mut answer: Box<Answer>| {
         answer.reason = answer.reason.take().map(|reason| format!("item {index}: {reason}"));
