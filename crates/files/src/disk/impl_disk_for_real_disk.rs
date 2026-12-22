@@ -21,7 +21,8 @@ fn entry(metadata: fs::Metadata) -> DiskEntry {
     let mode = metadata.permissions().mode() & 0o7777;
     #[cfg(not(unix))]
     let mode = if metadata.permissions().readonly() { 0o444 } else { 0o644 };
-    DiskEntry { kind, mode }
+    let len = metadata.len();
+    DiskEntry { kind, mode, len }
 }
 
 impl Disk for RealDisk {

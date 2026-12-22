@@ -4,4 +4,5 @@ use super::EntryKind;
 pub struct DiskEntry {
     pub kind: EntryKind,
     pub mode: u32,
+    pub len: u64,
 }

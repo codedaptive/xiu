@@ -12,7 +12,7 @@ fn refuse_other_entry_cases() {
         (EntryKind::Symlink, Ok(())),
         (EntryKind::Other, Err((PathBuf::from("named"), String::from("is not a regular file")))),
     ] {
-        let actual = refuse_other_entry(Path::new("named"), &DiskEntry { kind, mode: 0 })
+        let actual = refuse_other_entry(Path::new("named"), &DiskEntry { kind, mode: 0, len: 0 })
             .map_err(|error| match error {
                 FilesError::Refused { path, reason } => (path, reason),
                 other => panic!("{kind:?}: unexpected error: {other:?}"),

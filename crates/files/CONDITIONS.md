@@ -980,6 +980,12 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## Disk (crate-internal, MemoryDisk and RealDisk)
 
+- metadata gives a file's length in bytes: 0 when empty, its byte count, and the grown count after an append: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: metadata_len)
+- metadata gives a file's length in bytes: 0 when empty, its byte count, and the grown count after an append: `src/integration/real_disk_tests.rs::real_disk_contract` (row: metadata_len)
+- metadata follows a symlink and gives the target file's length in bytes: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: metadata_link_len)
+- metadata follows a symlink and gives the target file's length in bytes; the row is unix-only, so RealDisk's answer on Windows is untested: `src/integration/real_disk_tests.rs::real_disk_contract` (row: metadata_link_len)
+- symlink_metadata gives a file's length in bytes: 0 when empty, its byte count, and the grown count after an append: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: symlink_metadata_len)
+- symlink_metadata gives a file's length in bytes: 0 when empty, its byte count, and the grown count after an append: `src/integration/real_disk_tests.rs::real_disk_contract` (row: symlink_metadata_len)
 - A hard link shares its entry: a mode set through one name is seen through the other: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: hard_link_shares)
 - A hard link shares its entry: a mode set through one name is seen through the other: `src/integration/real_disk_tests.rs::real_disk_contract` (row: hard_link_shares)
 - A folder renamed onto an existing empty folder replaces it on unix; MemoryDisk follows unix on every platform: `src/disk/memory_disk_tests.rs::memory_disk_contract` (row: rename_onto_empty_folder)

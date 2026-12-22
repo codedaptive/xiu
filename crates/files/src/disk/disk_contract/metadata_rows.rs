@@ -6,7 +6,24 @@ use std::path::Path;
 pub(super) fn metadata_rows() -> Vec<Row> {
     vec![
         ("metadata_links", true, metadata_links),
+        ("metadata_len", false, metadata_len),
+        ("metadata_link_len", true, metadata_link_len),
     ]
+}
+
+fn metadata_len(disk: &dyn Disk, root: &Path) {
+    disk.write_new(&root.join("empty"), b"").unwrap();
+    assert_eq!(disk.metadata(&root.join("empty")).unwrap().len, 0);
+    disk.write_new(&root.join("file"), b"hello").unwrap();
+    assert_eq!(disk.metadata(&root.join("file")).unwrap().len, 5);
+    disk.append(&root.join("file"), b"abc").unwrap();
+    assert_eq!(disk.metadata(&root.join("file")).unwrap().len, 8);
+}
+
+fn metadata_link_len(disk: &dyn Disk, root: &Path) {
+    disk.write_new(&root.join("file"), b"hello").unwrap();
+    disk.symlink(Path::new("file"), &root.join("file_link")).unwrap();
+    assert_eq!(disk.metadata(&root.join("file_link")).unwrap().len, 5);
 }
 
 fn metadata_links(disk: &dyn Disk, root: &Path) {

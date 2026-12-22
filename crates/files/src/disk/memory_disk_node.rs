@@ -12,11 +12,11 @@ pub(super) enum MemoryDiskNode {
 
 impl MemoryDiskNode {
     pub(super) fn entry(&self) -> DiskEntry {
-        let (kind, mode) = match self {
-            Self::File(body) => (EntryKind::File, body.mode.get()),
-            Self::Dir { mode } => (EntryKind::Dir, *mode),
-            Self::Symlink { .. } => (EntryKind::Symlink, 0o777),
+        let (kind, mode, len) = match self {
+            Self::File(body) => (EntryKind::File, body.mode.get(), body.bytes.borrow().len() as u64),
+            Self::Dir { mode } => (EntryKind::Dir, *mode, 0),
+            Self::Symlink { .. } => (EntryKind::Symlink, 0o777, 0),
         };
-        DiskEntry { kind, mode }
+        DiskEntry { kind, mode, len }
     }
 }
