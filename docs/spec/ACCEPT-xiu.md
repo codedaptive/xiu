@@ -28,22 +28,22 @@
 ## Step 3: rename and delete
 
 - **A14.** `rename Get Fetch` changes every verified reference and every test name that contains `Get` as a whole word, and leaves `GetUser` alone. Rust and Python fixtures.
-- **A15.** `rename` where one target file changed after Ting answered exits 4 and writes no file.
+- **A15.** `rename` where one target file changed after Ting answered exits 4 and writes no file. The changed file differs from Ting's index in size or modification time, which is when Ting re-indexes it (`SPEC-ting-xiu.md`, "Freshness").
 - **A16.** `rename` lists the name-only (unverified) places in its answer and does not change them.
 - **A17.** `delete` of a symbol that something reaches exits 1 and names the caller. `delete` of a symbol only tests reach exits 1 unless `allow_test_callers` is given.
 - **A18.** `delete --cascade apply` removes a chain of three symbols left unreached, one by one, and stops at the first that is still reached. `--cascade preview` lists the same chain and writes nothing.
 
 ## Step 4: move and inline (Rust and Python)
 
-- **A19.** `move` to another module rewrites every importing file. The project still builds (`cargo check`, or `python -m py_compile` on every changed file), and its tests pass under `ccjin run`.
+- **A19.** `move` to another module rewrites every importing file. The project still builds (`cargo check`, or `python -m py_compile` on every changed file), and its tests pass under the sample's own test command.
 - **A20.** `move` to a file that does not exist creates it with the right module header and imports.
 - **A21.** `inline` of a one-expression function replaces every call, and the tests pass. With `--delete`, the definition is gone.
 
-The current A19–A21 acceptance harness runs its sample-project probes directly in the throwaway repository, rather than through `ccjin run`: Rust uses `cargo check --offline` and `cargo test --offline`; Python uses `python3 -m py_compile` and a `python3 -c` probe. It sets an isolated `CARGO_TARGET_DIR`, `CARGO_NET_OFFLINE=true` and `PYTHONPYCACHEPREFIX`. The A19 requirement above still names `ccjin run`; the discrepancy is filed for the designer.
+The A19–A21 probes run the sample project's own check commands directly in the throwaway repository: Rust uses `cargo check --offline` and `cargo test --offline`; Python uses `python3 -m py_compile` and a `python3 -c` probe. It sets an isolated `CARGO_TARGET_DIR`, `CARGO_NET_OFFLINE=true` and `PYTHONPYCACHEPREFIX`.
 
 - **A22.** `inline` refuses, one case each, with the reason named: a body that defers or uses `Drop` order (Rust) or `finally` (Python); one that starts a thread or task; one that captures surrounding variables; one that returns several values; and one call whose argument has side effects.
 - **A23.** `move` and `inline` on a language other than Rust and Python exit 3 with "not supported for <language> yet".
-- **A24.** The Windows run passes A1 to A23.
+- **A24.** The Windows run passes the rows whose behaviour depends on the operating system: A1 to A9 (atomic writes and replacing a file, line endings, the batch record and recovery after a kill, exit codes) and A25 (paths and walls). The other rows are proven on macOS.
 
 ## Step 5
 

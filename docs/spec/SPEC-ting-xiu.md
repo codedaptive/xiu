@@ -49,6 +49,12 @@ paths. Missing configured lookups return `NotAvailable`, while an unconfigured p
 unconfigured `changed` accepts its paths. The feature also exports `ting_contract` and `CONTRACT_REPO` for the
 shared client contract suite.
 
+## Freshness
+
+Ting checks a file's content hash when it answers about the file, and re-indexes the file only when its size or
+modification time differs from what it indexed. A file changed with the same size and modification time keeps its
+old index entries until it is re-indexed. Xiu's stale and index-behind refusals rest on this rule.
+
 ## Not part of this contract
 
 - Ting edits nothing and writes no file. Xiu writes.

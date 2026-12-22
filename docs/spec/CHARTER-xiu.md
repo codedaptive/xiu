@@ -1,7 +1,5 @@
 # Charter: Code Chi Xiu
 
-Loop 1, 2026-11-28. New. Bob: "xiu is the new tool; it get's a charter based on exactly this set of edit tools" (Gortex's).
-
 ---
 
 **What it is.** Code Chi Xiu (`ccxiu`, launcher `codechi edit`) changes source code by name. It edits one function or type, renames, moves, inlines or deletes code across files, and writes several changes as one, without the agent reading whole files first.

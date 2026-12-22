@@ -155,10 +155,12 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
   ```
 
   - The root id is the first 16 hex characters of the SHA-256 of the repository root's absolute path.
-  - The refusal kinds are `old_text_not_found`, `old_text_empty`, `old_text_ambiguous`, `old_source_not_found`,
-    `symbol_not_found`, `symbol_ambiguous`, `outside_repo`, `path_exists`, `path_missing`, `path_refused`,
+  - The CLI kind names are `old_text_not_found`, `old_text_empty`, `old_text_ambiguous`, `old_source_not_found`,
+    `symbol_not_found`, `symbol_ambiguous`, `index_behind`, `span_stale`, `stale_hash`, `not_utf8`, `parse_error`,
+    `other_folder_index`, `ting_unavailable`, `path_exists`, `path_missing`, `path_refused`,
     `kept_record`, `inline_refused`, `cascade_refused`, `import_refused`, `target_refused`, `rewrite_refused`, and
-    `other` for a refusal without a more specific kind.
+    `other` for a refusal without a more specific kind. Event memories include a kind only when the outcome is refused;
+    for other outcomes, including stale and unavailable, `kind` is null.
   - A summary memory has `"kind":"summary"` and `{"day", "calls":{"<verb>":n}, "tokens_saved"}` in place of the event fields.
 - **Never sent:**
   - file contents;
@@ -236,7 +238,7 @@ where `hash` is `hash_bytes` of the bytes. A final link whose target leads outsi
 its `link_hash` for a link, the bytes' hash for a file, or `None` when absent; a folder is refused. Both accept an
 inner `..` that stays inside the root and enforce the root and walls as the `_within` writes do.
 
-`Disk` is the public disk interface for these reads, the finished-batch lookup and the `_within_on` writes. It covers file and link reads,
+`Disk` is the public disk interface for these reads, the finished-batch lookup, the `_within_on` writes and `resolve_path_on`. It covers file and link reads,
 metadata, canonicalization, directory operations, file creation and removal, renaming, links and permissions.
 `DiskEntry` holds an `EntryKind` (`File`, `Dir` or `Symlink`) and a mode. `RealDisk` uses the host filesystem;
 `MemoryDisk` is an in-memory implementation exposed with the `test-support` feature, which is off by default.
@@ -285,8 +287,7 @@ path, `Missing` for a Delete of nothing, and `Ok` where the form would write, a 
 included. It answers `Disk` only for a root that cannot be canonicalised, or a link or metadata that cannot be read; a
 disk failure during the write itself is the one answer it cannot predict.
 
-`resolve_path` gives where a `_within` form would act for `path`, and writes, creates and
-removes nothing. Without `follow`, a symlink at the path answers its own location, as `delete_file_within` and
+`resolve_path_on(disk, root, walls, path, follow)` gives where a `_within` form would act for `path` on the supplied `&dyn Disk`, returning `Result<PathBuf, FilesError>` and writing, creating or removing nothing. `resolve_path` calls it with `RealDisk`. Without `follow`, a symlink at the path answers its own location, as `delete_file_within` and
 `check_target`'s `Delete` see it; with `follow` it answers the link's target, which must pass the same checks; a target
 that does not resolve (missing, looping or denied) is `Refused` as "is a dangling symlink", or as outside the root when
 the link's text leads outside it, and `Disk` on `path` only when the link's text cannot be read. It gives the same
@@ -454,6 +455,8 @@ the path relative to the root, or else to the canonical root, when it is absolut
 with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an absolute path outside the
 root keeps its "\" separators)), and false for every other error, including every other `Refused`.
 
+For these files path checks on Windows, a rooted path with no drive takes the root's drive before it is judged against the root and walls. In an outside-root reason it is then shown like an absolute path: relative to the root or canonical root when under it, otherwise as the full path with its drive and `\` separators. The `Refused` path field retains the caller's spelling.
+
 `FilesError::refused(path, reason)` builds `Refused { path, reason }`.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
@@ -525,7 +528,7 @@ not exist. It is the tokens-saved baseline.
 
 `RefusalCause` is a public enum with variants `OldTextNotFound`, `OldTextEmpty`, `OldTextAmbiguous`, `OldSourceNotFound`, `SymbolNotFound`, `SymbolAmbiguous`, `IndexBehind`, `SpanStale`, `StaleHash`, `FileExists`, `FileMissing`, `NotUtf8`, `ParseError`, `OtherFolderIndex`, `TingUnavailable` and `PathRefused`. It implements `Debug`, `Clone`, `Copy`, `PartialEq` and `Eq`. The planners select causes from the typed refusal, not its reason text: the text, source and symbol failures use their corresponding variants; an invalid or mismatched span is `SpanStale`, a stale base hash is `StaleHash`, an existing file refused by the guard is `FileExists`, and a files path refusal is `PathRefused`. A missing symbol file is `FileMissing`; a mismatch with Ting's hash or an index-behind answer is `IndexBehind`. A parse failure is `ParseError`, Ting's outside-repository error is `OtherFolderIndex`, and other errors resolving a symbol through Ting are `TingUnavailable`.
 
-`apply_within` writes the whole plan under the caller's root and walls, then tells Ting (line 99).
+`apply_within_on(disk, repo, walls, target, plan, ting)` writes the whole plan under the caller's root and walls using the supplied `&dyn files::Disk`, then tells Ting (line 99). It uses `files::create_atomic_within_on` when the plan creates a file and `files::write_atomic_within_on` otherwise. The cli supplies `files::RealDisk`.
 For write and create checks see [Zone promises: files](#zone-promises-files). Even a create gives `Refused`
 when the link itself lies outside. A failed write returns the files error without telling Ting. A failure to
 tell Ting never fails the write: the write stands, the outcome is written, `ting_told` is false and `note` says why.
@@ -535,10 +538,10 @@ there is neither). `ting_told` is whether Ting took the change.
 
 `tell_ting` tells Ting that `paths` (relative to `repo`) changed, in one A4 call. `None`: Ting took every change, or `paths` is
 empty (then Ting is not asked). `Some(note)`: Ting was not told, and the note says why: part A not answered, Ting's
-error, or each refused path as "Ting refused <path>: <reason>" joined by "; ". `apply_within` calls it with its one path.
+error, or each refused path as "Ting refused <path>: <reason>" joined by "; ". `apply_within_on` calls it with its one path.
 A failure to tell Ting never fails a write.
 
-What the planners and `apply_within` ask of Ting: whether it answers a part, the place and source of one symbol (A1), the
+What the planners and `apply_within_on` ask of Ting: whether it answers a part, the place and source of one symbol (A1), the
 parse check, and the notice that files changed. `symbol` is required: every client implements it.
 `edit` answers unavailable when the client's `symbol` returns `Err(TingError::NotAvailable)`. `LiveTing` is the implementation over
 `ting::answers`, `ting::symbol`, `ting::parse_check` and `ting::changed`, which run the installed `ccting`. Tests give their own implementation.
@@ -565,7 +568,7 @@ boundaries or does not start on `start_line` (`SpanMismatch`), or its text diffe
 
 `resolve_edit_symbol` asks Ting for the symbol (A1) without reading its file. It returns a `ResolvedEdit` whose
 `path()` gives the symbol's file path. A caller can use that path to check kept records before planning.
-`plan_resolved_edit_symbol_on(disk, repo, walls, request, resolved, ting)` reads the resolved symbol's file through `files::read_within` on the supplied `&dyn files::Disk` and plans the splice. `plan_resolved_edit_symbol` calls it with `RealDisk`. The planner checks `base_hash` and then Ting's hash against the file, and plans the splice in the file's own line endings, parse-checked. It writes nothing; `apply_within` writes.
+`plan_resolved_edit_symbol_on(disk, repo, walls, request, resolved, ting)` first resolves the symbol's file through `files::resolve_path_on` with `follow` true, then reads it through `files::read_within`, both on the supplied `&dyn files::Disk`, and plans the splice. The cli supplies `files::RealDisk`. The planner checks `base_hash` and then Ting's hash against the file, and plans the splice in the file's own line endings, parse-checked. It writes nothing; `apply_within_on` writes.
 
 A path refusal, including a folder at the symbol path or a dangling link, is an `Answer` with outcome refused (exit 1) and cause `PathRefused`; other files errors are `Disk`. A folder is refused as `is a folder` and a dangling link as `is a dangling symlink`. A disk read error names the repository-relative symbol path.
 After the caller's hash check, a missing file or a mismatch with Ting's hash is stale; non-UTF-8 text is refused.
@@ -790,8 +793,9 @@ C1 gives no crate for Python or a file outside a library's module tree.
 
 `python_import_edits` reads C2 and file lines the same way for `from <module> import <item>`.
 
-- Forms read: `from m import a, b`, aliases, and parenthesized imports over one or several lines. A one-line import keeps its trailing comment when rewritten in place.
+- Forms read: `from m import a, b`, aliases, and parenthesized imports over one or several lines. A one-line import keeps its trailing comment when rewritten in place. A `from` keyword followed directly by a dot starts a `from` import; `from.x import a`, `from.import a` and `from .import a` are relative imports and are refused when touched.
 - Plain `import m` lines are never edited, but count as imports when a line is placed and when a name clash is judged. An import line with at least one nonempty statement and no `from` statement is treated as plain. For clash checking, a plain import line may contain several statements separated by semicolons; each `import` statement among them is read. Semicolons inside strings or comments do not split statements.
+- For classifying an import and finding an old-module glob, a physical line ending in a backslash outside a comment is joined to the next line before statements are read; a backslash inside a comment does not continue it. A `from` keyword continued this way is recognized as a `from` statement. For plain-import clash checking, the same comment-aware logical lines are read: a backslash inside a comment does not hide the next line. A backslash continuation is treated as whitespace at a statement's start, after `import` and between entry parts.
 - An import line containing a `from` statement beside another statement is refused as `an import form the writer does not read` when the move touches it: the item's name or an old binding appears in Ting's names or as a whole word in its code, or it contains a glob from `old_module`. The refusal names the line; an untouched line is not refused on that account. A backslash-continued glob from `old_module` is also treated as touching: alone it is refused as `a backslash continuation`, and beside another statement as the unread form.
 - Each import from `old_module` keeps its own binding (its alias, else the item's name). A sole name is replaced where it stands by `from <new_module> import <item>` with its alias, or deleted when that name is already bound. When the item shares the import with other names, it loses the item, and the new line is added after the last unindented import.
 - "Already imported" counts only an unindented `from <new_module>` import of the item that binds the same name, alias included, or an earlier import from `old_module`. With no import from `old_module`, the line is added unless that holds.
@@ -908,11 +912,17 @@ the folder it kept.
 
 ## Zone promises: cli
 
+### Edits refusal kinds
+
+For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists` and `FileMissing` to `path_missing`. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups.
+
+The 24 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
+
 ### The command line
 
 `ccxiu --help` prints the commands and flags. See also `CLI-SPEC-codechi.md`. The shared flags on line 3
 come before the command. `-h`, `-q` and `--repo=<path>` are accepted. An unknown flag there exits 2.
-`--describe` prints one line, `ccxiu: change source code by name: ...`. `--version` prints `ccxiu 0.1.0-gamma1`.
+`--describe` prints one line, `ccxiu: change source code by name: ...`. `--version` prints `ccxiu 1.0.0`.
 
 For [Commands](#commands), lines 13–22, the first argument is positional except for `batch` and `stats`,
 which take no positional arguments. The second argument of `rename` and `move` is positional too.

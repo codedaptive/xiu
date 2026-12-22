@@ -1,6 +1,6 @@
 # Mission: Code Chi Xiu
 
-The target is `../CHARTER-xiu.md`. Done means every line of the charter's "what it does" and "always true" has landed, `make accept` passes (`ACCEPT-xiu.md`), and `ccxiu` v0.1.0 is released.
+The target is `../CHARTER-xiu.md`. Done means every line of the charter's "what it does" and "always true" has landed, `make accept` passes (`ACCEPT-xiu.md`), and `ccxiu` 1.0.0 is released.
 
 ## Decided already
 
@@ -27,7 +27,7 @@ Report progress at the end of each step.
    - The batch undo record, and recovery after a kill.
    - The CLI and the MCP server (`ccxiu serve --mcp`).
    - The exit codes and the tokens-saved line.
-   - `make accept` items A1 to A9, green on macOS and on the Windows run.
+   - `make accept` items A1 to A9, green on macOS and on the Windows run (A24).
 2. **Symbol edits** (needs Ting part A).
    - `edit <symbol>`.
    - The parse check before writing.
