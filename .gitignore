@@ -4,3 +4,4 @@ target/
 .jin/
 .codegraph/
 .test-record*
+.cargo-gate.lock
