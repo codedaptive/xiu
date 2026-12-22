@@ -3,7 +3,7 @@ use crate::TingClient;
 use std::path::Path;
 use ting::Part;
 
-pub fn tell_ting(ting: &dyn TingClient, repo: &Path, paths: &[&str]) -> Option<String> {
+pub fn tell_ting<T: TingClient + ?Sized>(ting: &T, repo: &Path, paths: &[&str]) -> Option<String> {
     if paths.is_empty() {
         return None;
     }

@@ -4,13 +4,13 @@ use crate::{Applied, PlannedWrite, TingClient};
 use files::FilesError;
 use std::path::Path;
 
-pub fn apply_within_on(
+pub fn apply_within_on<T: TingClient + ?Sized>(
     disk: &dyn files::Disk,
     repo: &Path,
     walls: Option<&str>,
     target: &Path,
     plan: &PlannedWrite,
-    ting: &dyn TingClient,
+    ting: &T,
 ) -> Result<Applied, FilesError> {
     if plan.create {
         files::create_atomic_within_on(disk, repo, walls, target, &plan.bytes)?;

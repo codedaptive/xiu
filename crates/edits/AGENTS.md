@@ -20,8 +20,8 @@ and `PlannedWrite`. The files crate handles hashing and line endings.
 
 `apply_within_on` writes the plan atomically through a `files::Disk`, within the root and walls, then tells Ting
 and returns `Applied`. The cli passes `files::RealDisk`.
-`join_notes` joins the plan's note and the notification note in that order with `; ` between them.
-The planners and `apply_within_on` use `TingClient`. `LiveTing` calls the ting crate.
+`join_notes` is public: it joins notes in order with `; ` between them, and is the one note joiner cli uses.
+The planners and `apply_within_on` take any `TingClient`, `&dyn ting::Ting` included. `LiveTing` calls the ting crate.
 
 ## Refusals
 

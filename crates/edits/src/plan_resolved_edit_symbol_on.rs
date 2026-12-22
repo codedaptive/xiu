@@ -3,13 +3,13 @@ use crate::resolve_refusal::resolve_refusal;
 use crate::{EditSymbolRefusal, EditSymbolRequest, PlannedWrite, ResolvedEdit, TingClient};
 use std::path::Path;
 
-pub fn plan_resolved_edit_symbol_on(
+pub fn plan_resolved_edit_symbol_on<T: TingClient + ?Sized>(
     disk: &dyn files::Disk,
     repo: &Path,
     walls: Option<&str>,
     request: &EditSymbolRequest,
     resolved: &ResolvedEdit,
-    ting: &dyn TingClient,
+    ting: &T,
 ) -> Result<PlannedWrite, EditSymbolRefusal> {
     let file = Path::new(resolved.path());
     files::resolve_path_on(disk, repo, walls, file, true).map_err(resolve_refusal)?;

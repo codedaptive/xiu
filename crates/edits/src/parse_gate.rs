@@ -2,8 +2,8 @@ use crate::{FileRefusal, Outcome, RefusalCause, TingClient};
 use std::path::Path;
 use ting::{ParseCheckAnswer, Part, TingError};
 
-pub fn parse_gate(
-    ting: &dyn TingClient,
+pub fn parse_gate<T: TingClient + ?Sized>(
+    ting: &T,
     repo: &Path,
     path: &str,
     bytes: &[u8],

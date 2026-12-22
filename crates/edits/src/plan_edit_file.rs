@@ -4,12 +4,12 @@ use crate::{plan_string_edit, BaseHash, EditFileRequest, FileRefusal, Outcome};
 use crate::{PlannedWrite, PlanRefusal, RefusalCause, TingClient};
 use std::path::Path;
 
-pub fn plan_edit_file(
+pub fn plan_edit_file<T: TingClient + ?Sized>(
     repo: &Path,
     path: &str,
     request: &EditFileRequest,
     current: Option<&[u8]>,
-    ting: &dyn TingClient,
+    ting: &T,
 ) -> Result<PlannedWrite, FileRefusal> {
     let base_hash = request.base_hash.clone().map(BaseHash::Hash);
     plan_skeleton(ting, repo, path, base_hash.as_ref(), current, |_| {

@@ -5,12 +5,12 @@ use crate::{Outcome, PlannedWrite, RefusalCause, SymbolRefusal, TingClient};
 use std::path::Path;
 use ting::FoundSymbol;
 
-pub(crate) fn plan_found_symbol(
+pub(crate) fn plan_found_symbol<T: TingClient + ?Sized>(
     repo: &Path,
     request: &EditSymbolRequest,
     found: &FoundSymbol,
     current: Option<&[u8]>,
-    ting: &dyn TingClient,
+    ting: &T,
 ) -> Result<PlannedWrite, EditSymbolRefusal> {
     let place = &found.place;
     let path = place.file.as_str();

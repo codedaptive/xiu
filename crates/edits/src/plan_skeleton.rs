@@ -3,8 +3,8 @@ use crate::plan_draft::PlanDraft;
 use crate::{char_count, check_base_hash, parse_gate, BaseHash, FileEntry, FileRefusal, PlannedWrite, TingClient};
 use std::path::Path;
 
-pub(crate) fn plan_skeleton<E: From<FileRefusal>>(
-    ting: &dyn TingClient,
+pub(crate) fn plan_skeleton<E: From<FileRefusal>, T: TingClient + ?Sized>(
+    ting: &T,
     repo: &Path,
     path: &str,
     base_hash: Option<&BaseHash>,

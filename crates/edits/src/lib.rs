@@ -65,6 +65,7 @@ pub use edit_symbol_request::EditSymbolRequest;
 pub use file_entry::FileEntry;
 pub use file_refusal::FileRefusal;
 pub(crate) use guard_decision::GuardDecision;
+pub use join_notes::join_notes;
 pub use line_span::line_span;
 pub use lines_changed::LinesChanged;
 pub use live_ting::LiveTing;

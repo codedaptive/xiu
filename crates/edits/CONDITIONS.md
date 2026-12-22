@@ -56,6 +56,7 @@ Each line names a condition a function of the edits crate must meet and the test
 
 - A syntax error gives `ParseError` with the first error's location: `src/parse_gate_tests.rs::parse_gate_refuses_what_would_not_parse_and_notes_a_check_not_run` (row: first error, column as ting gives it)
 - An answer from another folder's index gives `OtherFolderIndex`: `src/parse_gate_tests.rs::parse_gate_refuses_what_would_not_parse_and_notes_a_check_not_run` (row: answered from another folder's index)
+- Any `TingClient`, a `&dyn ting::Ting` included, gets the same answer: Parses gives no note; Unsupported gives "the parse check was not run: <reason>": `src/parse_gate_tests.rs::parse_gate_accepts_dyn_ting`
 
 ## plan_edit_file
 
