@@ -41,6 +41,7 @@ mod symbol_lines_refusal_display;
 mod symbol_lines_refusal_line;
 mod symbol_lines_refusal_reason;
 mod symbol_run;
+mod symbol_text;
 mod unclosed;
 
 pub use after_outer_attributes::after_outer_attributes;
@@ -63,8 +64,6 @@ pub use inline::{
 pub use move_plan::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move};
 pub use place::Place;
 pub use place_span::place_span;
-pub use ting::{ImportLine, InlineParam, InlineVerdict, PlaceKind};
-pub use ting::RefusalReason as InlineRefusalReason;
 pub use plan_refusal::PlanRefusal;
 pub use refusal::Refusal;
 pub use remove_refusal::RemoveRefusal;
@@ -76,6 +75,7 @@ pub use symbol_cut::SymbolCut;
 pub use symbol_line_range::SymbolLineRange;
 pub use symbol_lines::symbol_lines;
 pub use symbol_lines_refusal::SymbolLinesRefusal;
+pub use symbol_text::symbol_text;
 
 #[cfg(test)]
 mod after_outer_attributes_tests;
@@ -125,3 +125,5 @@ mod symbol_lines_refusal_line_tests;
 mod symbol_lines_refusal_reason_tests;
 #[cfg(test)]
 mod symbol_lines_tests;
+#[cfg(test)]
+mod symbol_text_tests;

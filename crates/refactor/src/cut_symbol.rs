@@ -13,10 +13,6 @@ pub fn cut_symbol(
         symbol,
         removed: crate::remove_symbol_lines(content, symbol.start_line, end_line, name)
             .map_err(CutSymbolRefusal::Remove)?,
-        text: text
-            .split_inclusive('\n')
-            .take(symbol.end_line)
-            .skip(symbol.start_line - 1)
-            .collect::<String>(),
+        text: crate::symbol_text(&text, symbol),
     })
 }

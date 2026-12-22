@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 1764. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 1769. Test functions: 109. Test files: 45 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -478,6 +478,14 @@ Conditions: 1764. Test functions: 108. Test files: 44 zut, 57 zit, and 3 that ho
 - BlockComment gives the reason “a block comment over several lines or a doc block, which may hide an attribute”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: BlockComment)
 - Unreadable gives the reason “a literal that does not close on the line”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: Unreadable)
 - Annotation gives the reason “an annotation or attribute Xiu does not read yet”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: Annotation)
+
+## symbol_text
+
+- Lines 2–3 of an LF text come back with their newlines: `src/symbol_text_tests.rs::symbol_text_rows` (row: LF middle lines)
+- CRLF line endings are kept: `src/symbol_text_tests.rs::symbol_text_rows` (row: CRLF)
+- A last line with no final newline comes back without one: `src/symbol_text_tests.rs::symbol_text_rows` (row: no final newline)
+- A one-line range gives that one line: `src/symbol_text_tests.rs::symbol_text_rows` (row: one line)
+- A start line of 0 reads as line 1: `src/symbol_text_tests.rs::symbol_text_rows` (row: zero start)
 
 ## apply_line_edits
 
