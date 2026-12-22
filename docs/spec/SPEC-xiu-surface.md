@@ -851,7 +851,7 @@ C1 gives no crate for Python or a file outside a library's module tree.
 
 ### Rust imports
 
-`rust_import_edits` returns the line edits that make a Rust file import `item` from `new_module` and stop importing it from `old_module`. `crates` gives C1's crate of the old module's file, of the new module's file and of the importing file. The old and new modules are compared and written as the file spells them: in a file of another crate, C1's `crate::rest` is `<lib>::rest`, `<lib>` being C1's crate of the module, as given. A file with no crate counts as another crate. A module with no crate is used as C1 gives it. `imports` is Ting's C2 answer, never a stale one: a stale answer (Ting's `stale: true`) is never given to a writer, and the caller answers it as stale (exit 4); `file_lines` is every line of the file in order (a trailing `\r` is ignored). C2 supplies `line`, `names` and `from`; each import's own lines are read from `file_lines` at `line`, so indentation and trailing comments come from the file.
+For `rust`, `import_edits` returns the line edits that make a Rust file import `item` from `new_module` and stop importing it from `old_module`. `crates` gives C1's crate of the old module's file, of the new module's file and of the importing file. The old and new modules are compared and written as the file spells them: in a file of another crate, C1's `crate::rest` is `<lib>::rest`, `<lib>` being C1's crate of the module, as given. A file with no crate counts as another crate. A module with no crate is used as C1 gives it. `imports` is Ting's C2 answer, never a stale one: a stale answer (Ting's `stale: true`) is never given to a writer, and the caller answers it as stale (exit 4); `file_lines` is every line of the file in order (a trailing `\r` is ignored). C2 supplies `line`, `names` and `from`; each import's own lines are read from `file_lines` at `line`, so indentation and trailing comments come from the file.
 
 - Refused before anything is read: an import whose lines are outside the file or do not start with Ting's text (`an import that does not match the file`), and a use with an attribute on its own line (`an attributed use`). This applies to every import in `imports`.
 - Forms read: `use a::b::x;`, the same with an `as` alias (kept), and a one-line `use a::b::{x, y};`, each with an optional trailing comment (kept when the use is rewritten in place).
@@ -869,7 +869,8 @@ C1 gives no crate for Python or a file outside a library's module tree.
 
 ### Python imports
 
-`python_import_edits` reads C2 and file lines the same way for `from <module> import <item>`.
+For `python`, `import_edits` reads C2 and file lines the same way for `from <module> import <item>`. The Rust and
+Python writers are reached only through `import_edits`; they are not refactor's public surface.
 
 - Forms read: `from m import a, b`, aliases, and parenthesized imports over one or several lines. A one-line import keeps its trailing comment when rewritten in place. A `from` keyword followed directly by a dot starts a `from` import; `from.x import a`, `from.import a` and `from .import a` are relative imports and are refused when touched.
 - Plain `import m` lines are never edited, but count as imports when a line is placed and when a name clash is judged. An import line with at least one nonempty statement and no `from` statement is treated as plain. For clash checking, a plain import line may contain several statements separated by semicolons; each `import` statement among them is read. Semicolons inside strings or comments do not split statements.
