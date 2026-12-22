@@ -34,7 +34,7 @@ pub(super) fn read_move_files(
     let parent = target.parent.iter().filter(|_| target.hash.is_none() && a.language == "rust");
     for path in a.imports.keys().chain(parent) {
         if files.contents.contains_key(path) { continue; }
-        let content = read_file(disk, repo, path, a, refs)?;
+        let content = read_file(disk, repo, walls, path, a, refs)?;
         files.contents.insert(path.clone(), content);
     }
     Ok(files)
@@ -42,11 +42,10 @@ pub(super) fn read_move_files(
 
 fn read_file(
     disk: &dyn files::Disk,
-    repo: &Path, path: &str, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
+    repo: &Path, walls: Option<&str>, path: &str, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
 ) -> Result<String, Box<Answer>> {
-    let bytes = files::read_current_at_on(disk, repo, Path::new(path))
+    let files::CurrentFile { bytes, hash } = files::read_within(disk, repo, walls, Path::new(path))
         .map_err(|e| Box::new(files_error_answer(Verb::Move, e)))?.ok_or_else(|| stale(path))?;
-    let hash = files::hash_bytes(&bytes);
     let indexed = a.modules.values().flat_map(|m| m.files.iter().flatten()).chain(&refs.files);
     if (path == a.source.file && a.source.hash != hash)
         || a.modules.get(path).is_some_and(|m| m.hash.as_ref() != Some(&hash))

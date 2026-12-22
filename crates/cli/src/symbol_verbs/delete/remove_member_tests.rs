@@ -8,6 +8,62 @@ use std::path::Path;
 use ting::{FakeTing, FileHash, Orphan};
 
 #[test]
+fn remove_member_planned_lines_and_read_refusals() {
+    let repo = Path::new("/repo");
+    let ting = FakeTing::default();
+    let call = VerbCall { verb: Verb::Delete, dry_run: true, args: Default::default() };
+    for (case, walls, expected) in [
+        ("middle", None, Ok((2, 2))),
+        ("last", None, Ok((1, 1))),
+        ("wall", Some("allowed"), Err("outside the zone walls")),
+        ("folder", None, Err("is a folder")),
+        ("link", None, Err("outside the repository")),
+    ] {
+        let disk = MemoryDisk::new();
+        disk.create_dir_all(repo).unwrap();
+        let path = repo.join("item.py");
+        let mut content = "x = 'é'\ndef member():\n    pass\n".to_owned();
+        if case == "middle" {
+            content.push_str("y = 2\n");
+        }
+        match case {
+            "folder" => disk.create_dir(&path).unwrap(),
+            "link" => {
+                let outside = Path::new("/other.py");
+                disk.write_new(outside, content.as_bytes()).unwrap();
+                disk.symlink(outside, &path).unwrap();
+            }
+            _ => disk.write_new(&path, content.as_bytes()).unwrap(),
+        }
+        let answers = TingReachAnswers {
+            repo, ting: &ting,
+            members: vec![Orphan {
+                id: "member".into(), name: "member".into(), kind: "function".into(),
+                file: "item.py".into(), start_line: 2, end_line: 3,
+            }].into(),
+            files: vec![FileHash {
+                file: "item.py".into(), hash: Some(files::hash_bytes(content.as_bytes())), stale: expected.is_err(),
+            }].into(),
+            unverified: Default::default(), problem: Default::default(),
+        };
+        let scope = WriteScope { disk: &disk, repo, walls, stop: None };
+        let result = remove_member(&answers, "member", &call, Some(&mut Default::default()), scope, &ting);
+        match expected {
+            Ok(lines) => {
+                let answer = result.unwrap();
+                assert_eq!(answer.outcome, Outcome::Planned, "{case}");
+                assert_eq!(answer.files[0].lines_changed, edits::LinesChanged(Some(lines)), "{case}");
+            }
+            Err(token) => {
+                let answer = result.unwrap_err();
+                assert_eq!(answer.outcome, Outcome::Refused, "{case}");
+                assert!(answer.reason.as_deref().unwrap().contains(token), "{case}: {:?}", answer.reason);
+            }
+        }
+    }
+}
+
+#[test]
 fn remove_member_refuses_unknown_or_stale_members() {
     for (id, exists, hash, member_name, end_line, outcome, reason) in [
         ("unknown", true, "wrong", "member", 2, Outcome::Refused, "unknown cascade member: unknown"),

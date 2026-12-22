@@ -1,6 +1,7 @@
 //! Acceptance item A9: one case for every exit code in SPEC-xiu-surface.md (docs/spec/ACCEPT-xiu.md, Step 1).
 
-use crate::support::{ccxiu, parse, sha256_hex, Item, Json, Run, Scratch};
+use crate::support::{ccxiu, parse, sha256_hex, Item, Run, Scratch};
+use serde_json::Value;
 use std::fs;
 use std::path::Path;
 
@@ -102,7 +103,7 @@ fn a9_exit_codes() {
 /// The answer's outcome, or None when stdout is not a JSON answer with an outcome: a row reports that instead of panicking, so
 /// every row still runs.
 fn outcome_of(run: &Run) -> Option<String> {
-    parse(run.stdout.trim()).ok()?.get("outcome").and_then(Json::as_str).map(str::to_string)
+    parse(run.stdout.trim()).ok()?.get("outcome").and_then(Value::as_str).map(str::to_string)
 }
 
 fn set_readonly(path: &Path, readonly: bool) {

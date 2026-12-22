@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use cli::{commit_planned, Outcome, Verb};
 use edits::{FileEntry, LinesChanged, PlannedWrite};
 use files::Eol;

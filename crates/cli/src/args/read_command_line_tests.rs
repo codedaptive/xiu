@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{read_command_line, CommandLine, SharedFlags};
 
 #[test]

@@ -1,8 +1,7 @@
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::Verb;
 use crate::kept::check_edit_target;
-use crate::symbol_verbs::place_span;
-use refactor::{FilePlaces, Place, PlaceKind};
+use refactor::{place_span, FilePlaces, Place};
 use std::collections::HashMap;
 use std::path::Path;
 use ting::{ReferencePlace, ReferencesAnswer};
@@ -34,9 +33,8 @@ pub fn read_rename_files(
     let mut hashes = Vec::new();
     for file in files {
         let path = &file.file;
-        let content = files::read_current_at_on(disk, repo, Path::new(path))
+        let files::CurrentFile { bytes: content, hash } = files::read_within(disk, repo, walls, Path::new(path))
             .map_err(|e| Box::new(files_error_answer(verb, e)))?.ok_or_else(|| stale(path))?;
-        let hash = files::hash_bytes(&content);
         if file.hash.as_ref() != Some(&hash) {
             return Err(stale(path));
         }
@@ -56,11 +54,5 @@ fn mapped(verb: Verb, content: &[u8], place: &ReferencePlace) -> Result<Place, B
         let reason = format!("{}:{}: invalid reference span", place.file, place.line);
         return Err(Box::new(file_answer(verb, Outcome::Refused, vec![], Some(reason))));
     };
-    let kind = match place.kind {
-        ting::PlaceKind::Definition => PlaceKind::Definition,
-        ting::PlaceKind::Use => PlaceKind::Use,
-        ting::PlaceKind::Import => PlaceKind::Import,
-        ting::PlaceKind::TestName => PlaceKind::TestName,
-    };
-    Ok(Place { start_byte, end_byte, kind, verified: place.verified })
+    Ok(Place { start_byte, end_byte, kind: place.kind, verified: place.verified })
 }

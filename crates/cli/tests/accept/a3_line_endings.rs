@@ -1,6 +1,7 @@
 //! Acceptance item A3: `edit-file` matches across line endings and keeps the file's own
 //! (docs/spec/ACCEPT-xiu.md, Step 1).
 
+use serde_json::Value;
 use crate::support::{ccxiu, parse, Item, Scratch};
 
 /// One case: the file's name and bytes, the edit's old and new text, the bytes and `eol` expected after.
@@ -55,10 +56,9 @@ fn check(s: &Scratch, row: &Row) -> Option<String> {
     if bytes != row.after {
         return Some(format!("{}: file is {:?}, expected {:?}\n{}", row.file, bytes, row.after, run.describe()));
     }
-    // Read without panicking, so this row's bad answer is reported and the other row still runs.
     let answer = parse(run.stdout.trim()).ok();
-    let files = answer.as_ref().and_then(|a| a.get("files")).and_then(|f| f.as_array());
-    let eol = files.and_then(<[_]>::first).and_then(|f| f.get("eol")).and_then(|e| e.as_str()).map(str::to_string);
+    let files = answer.as_ref().and_then(|a| a.get("files")).and_then(Value::as_array);
+    let eol = files.and_then(|f| f.first()).and_then(|f| f.get("eol")).and_then(Value::as_str).map(str::to_string);
     if eol.as_deref() != Some(row.eol) {
         return Some(format!("{}: files[0].eol is {:?}, expected {}\n{}", row.file, eol, row.eol, run.describe()));
     }

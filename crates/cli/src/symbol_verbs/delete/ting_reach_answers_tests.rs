@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::TingReachAnswers;
 use crate::answer::{Outcome, Unverified};
 use ting::FakeTing;

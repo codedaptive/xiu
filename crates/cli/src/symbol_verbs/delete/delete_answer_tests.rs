@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::delete_answer;
 use crate::answer::{file_answer, Outcome, Unverified};
 use crate::args::Verb;

@@ -1,6 +1,7 @@
 // codechi:test zit
 use super::sha256;
-use super::support::{entries, field, Scratch};
+use super::support::Scratch;
+use serde_json::{json, Value};
 use std::fs;
 use std::process::Command;
 
@@ -10,16 +11,19 @@ fn invoke(s: &Scratch, json: bool, args: &[&str]) -> std::process::Output {
     command.arg("--repo").arg(&s.repo).args(args).output().unwrap()
 }
 
-fn check(output: &std::process::Output, code: i32, outcome: Option<&str>, json: bool) {
+fn check(output: &std::process::Output, code: i32, outcome: Option<&str>, json: bool) -> Option<Value> {
     let stdout = std::str::from_utf8(&output.stdout).unwrap();
     assert_eq!(output.status.code(), Some(code), "stdout: {stdout}\nstderr: {}", String::from_utf8_lossy(&output.stderr));
     if let Some(outcome) = outcome {
         if json {
-            assert_eq!(field(stdout, "outcome"), format!("\"{outcome}\""));
+            let answer = serde_json::from_str::<Value>(stdout).expect("JSON answer");
+            assert_eq!(answer.get("outcome").expect("outcome in answer"), &json!(outcome));
+            return Some(answer);
         } else {
             assert!(stdout.lines().last().unwrap_or("").starts_with("next: "), "{stdout}");
         }
     }
+    None
 }
 
 #[cfg(unix)]
@@ -42,15 +46,14 @@ fn fifo_target_is_path_refused() {
         let output = s.command().env("CCXIU_MOOT", "1").env("MOOT_RECORD", &record)
             .env_remove("XIU_TEST_STOP_AFTER").arg("--json").arg("--repo").arg(&s.repo)
             .args(&args).output().unwrap();
-        check(&output, 1, Some("refused"), true);
-        let answer: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-        assert_eq!(answer["reason"], "fifo: is not a regular file", "{answer}");
+        let answer = check(&output, 1, Some("refused"), true).expect("JSON answer");
+        assert_eq!(answer.get("reason").expect("reason in answer"), &json!("fifo: is not a regular file"), "{answer}");
         assert!(fs::symlink_metadata(s.repo.join("fifo")).unwrap().file_type().is_fifo());
         let calls = fs::read_to_string(record).unwrap();
         let recorded: Vec<_> = calls.lines().collect();
         assert_eq!(&recorded[..4], ["query", "file_memory", "--json", "--content"]);
         let content: serde_json::Value = serde_json::from_str(recorded[4]).unwrap();
-        assert_eq!(content["kind"], "path_refused");
+        assert_eq!(content.get("kind").expect("kind in content"), &json!("path_refused"));
     }
 }
 
@@ -100,9 +103,17 @@ disk_relative_file_rows! {
     ],
 }
 
-fn hash(answer: &str) -> &str {
-    let files = entries(field(answer, "files"), '[', ']');
-    field(files[0], "new_hash").trim_matches('"')
+fn files(answer: &Value) -> &[Value] {
+    answer.get("files").expect("files in answer").as_array().expect("files array")
+}
+
+fn reason_text(answer: &Value) -> &str {
+    answer.get("reason").expect("reason in answer").as_str().expect("reason string")
+}
+
+fn hash(answer: &Value) -> String {
+    files(answer)[0].get("new_hash").expect("new_hash in file")
+        .as_str().expect("new_hash string").to_owned()
 }
 
 #[derive(Clone, Copy)]
@@ -150,24 +161,25 @@ fn file_case(case: Case) {
             _ => (0, Some("written"), "new\n"),
         };
         let output = invoke(&s, json, &args);
-        check(&output, code, outcome, json);
+        let answer = check(&output, code, outcome, json);
         if matches!(case, Case::AbsentEdit) {
             assert!(String::from_utf8_lossy(&output.stderr).contains("absent"), "{:?}", output);
         }
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
-        if matches!(case, Case::AbsentExisting) { assert_reason(stdout, json, "a.txt already exists"); }
+        if matches!(case, Case::AbsentExisting) { assert_reason(stdout, answer.as_ref(), "a.txt already exists"); }
         if matches!(case, Case::Missing) { assert!(stdout.contains("a.txt"), "{stdout}"); }
         if matches!(case, Case::NoTing) { assert!(stdout.contains("not run"), "{stdout}"); }
         if !matches!(case, Case::Missing) { assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), expected); }
         assert_eq!(fs::read_to_string(outside).unwrap(), "outside\n");
         if json && matches!(case, Case::LfToCrlf | Case::CrlfToLf | Case::AbsentNew | Case::DryRun | Case::NoTing) {
-            let files = entries(field(stdout, "files"), '[', ']');
+            let answer = answer.as_ref().expect("JSON answer");
             if matches!(case, Case::LfToCrlf | Case::CrlfToLf) {
-                assert_eq!(field(files[0], "eol"), if matches!(case, Case::LfToCrlf) { "\"crlf\"" } else { "\"lf\"" });
+                let eol = if matches!(case, Case::LfToCrlf) { "crlf" } else { "lf" };
+                assert_eq!(files(answer)[0].get("eol").expect("eol in file"), &json!(eol));
             }
             let bytes = if matches!(case, Case::DryRun) { b"new\n".as_slice() } else { expected.as_bytes() };
-            assert_eq!(hash(stdout), sha256::sha256_hex(bytes));
-            if matches!(case, Case::NoTing) { assert!(field(stdout, "reason").contains("not run")); }
+            assert_eq!(hash(answer), sha256::sha256_hex(bytes));
+            if matches!(case, Case::NoTing) { assert!(reason_text(answer).contains("not run")); }
         }
     }
 }
@@ -183,12 +195,9 @@ rows! {
     parent_path => Parent, absolute_path => Absolute, no_ting => NoTing,
 }
 
-/// The answer's reason is exactly `expected`: the parsed JSON field, or a whole `reason: ` line of the text answer,
-/// so a reason carrying more (a verbatim prefix in front of the path) fails.
-fn assert_reason(stdout: &str, json: bool, expected: &str) {
-    if json {
-        let reason: String = serde_json::from_str(field(stdout, "reason")).unwrap();
-        assert_eq!(reason, expected, "{stdout}");
+fn assert_reason(stdout: &str, answer: Option<&Value>, expected: &str) {
+    if let Some(answer) = answer {
+        assert_eq!(reason_text(answer), expected, "{stdout}");
     } else {
         let line = format!("reason: {expected}");
         assert!(stdout.lines().any(|l| l == line), "{stdout}");
@@ -211,11 +220,11 @@ fn file_verbs_respect_zone_walls(verb: &str, path: &str, dry_run: bool, code: i3
         command.env("CODETEAM_ZONE_WALLS", "inside");
         if json { command.arg("--json"); }
         let output = command.arg("--repo").arg(&s.repo).args(args).output().unwrap();
-        check(&output, code, Some(outcome), json);
+        let answer = check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if code == 1 {
-            assert_reason(stdout, json, "a.txt: outside the zone walls: a.txt");
-            if json { assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}"); }
+            assert_reason(stdout, answer.as_ref(), "a.txt: outside the zone walls: a.txt");
+            if let Some(answer) = &answer { assert!(files(answer).is_empty(), "{stdout}"); }
         }
         assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
         assert_eq!(fs::read_to_string(s.repo.join("inside/in.txt")).unwrap(),
@@ -258,13 +267,13 @@ fn file_verbs_missing_parents(case: FolderCase, code: i32, outcome: &str, reason
         if matches!(case, FolderCase::OutsideWalls) { command.env("CODETEAM_ZONE_WALLS", "inside"); }
         if json { command.arg("--json"); }
         let output = command.arg("--repo").arg(&s.repo).args(args).output().unwrap();
-        check(&output, code, Some(outcome), json);
+        let answer = check(&output, code, Some(outcome), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         if matches!(case, FolderCase::OutsideWalls) {
-            assert_reason(stdout, json, "missing/a.txt: outside the zone walls: missing/a.txt");
+            assert_reason(stdout, answer.as_ref(), "missing/a.txt: outside the zone walls: missing/a.txt");
         } else if !reason.is_empty() {
             assert!(stdout.contains(reason), "{stdout}");
-            if json { assert!(field(stdout, "reason").contains(reason), "{stdout}"); }
+            if let Some(answer) = &answer { assert!(reason_text(answer).contains(reason), "{stdout}"); }
         }
         if matches!(case, FolderCase::Write) {
             assert_eq!(fs::read_to_string(s.repo.join(path)).unwrap(), "new\n");
@@ -332,10 +341,10 @@ fn link_out_of_walls_dry_run_answers_as_real() {
         if dry_run { args.push("--dry-run"); }
         let output = s.command().env("CODETEAM_ZONE_WALLS", "inside").arg("--json")
             .arg("--repo").arg(&s.repo).args(args).output().unwrap();
-        check(&output, 1, Some("refused"), true);
+        let answer = check(&output, 1, Some("refused"), true).expect("JSON answer");
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
-        assert!(entries(field(stdout, "files"), '[', ']').is_empty(), "{stdout}");
-        assert_reason(stdout, true, "inside/link.txt: outside the zone walls: a.txt");
+        assert!(files(&answer).is_empty(), "{stdout}");
+        assert_reason(stdout, Some(&answer), "inside/link.txt: outside the zone walls: a.txt");
         assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
         assert!(fs::symlink_metadata(s.repo.join("inside/link.txt")).unwrap().file_type().is_symlink());
     }
@@ -346,12 +355,11 @@ fn hash_chain() {
     let s = Scratch::new();
     fs::write(s.repo.join("a.txt"), "old\n").unwrap();
     let first = invoke(&s, true, &["edit-file", "a.txt", "--old-string", "old", "--new-string", "middle"]);
-    check(&first, 0, Some("written"), true);
-    let text = std::str::from_utf8(&first.stdout).unwrap();
-    assert_eq!(hash(text), sha256::sha256_hex(b"middle\n"));
-    let second = invoke(&s, true, &["write", "a.txt", "--content", "final\n", "--base-hash", hash(text)]);
-    check(&second, 0, Some("written"), true);
-    assert_eq!(hash(std::str::from_utf8(&second.stdout).unwrap()), sha256::sha256_hex(b"final\n"));
+    let first_hash = hash(&check(&first, 0, Some("written"), true).expect("JSON answer"));
+    assert_eq!(first_hash, sha256::sha256_hex(b"middle\n"));
+    let second = invoke(&s, true, &["write", "a.txt", "--content", "final\n", "--base-hash", &first_hash]);
+    let answer = check(&second, 0, Some("written"), true).expect("JSON answer");
+    assert_eq!(hash(&answer), sha256::sha256_hex(b"final\n"));
     assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"final\n");
 }
 
@@ -394,13 +402,13 @@ fn resolver_swap_file_in(verb: &str, case: ResolverCase, dry_run: bool, json: bo
     let mut command = s.command();
     if json { command.arg("--json"); }
     let output = command.arg("--repo").arg(&repo).args(args).output().unwrap();
-    check(&output, 1, Some("refused"), json);
+    let answer = check(&output, 1, Some("refused"), json);
     let reason = if let Some(link) = link {
         format!("{path}: is under a dangling symlink: {link}")
     } else {
         format!("`{path}` leads out of the repository.")
     };
-    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json, &reason);
+    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), answer.as_ref(), &reason);
     assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
     assert!(!s.repo.join("missing").exists());
     assert!(!outside.join("missing").exists());
@@ -477,8 +485,8 @@ fn symlink_file_outside() {
         fs::write(&outside, "old\n").unwrap();
         symlink(&outside, s.repo.join("a.txt")).unwrap();
         let output = invoke(&s, json, &["edit-file", "a.txt", "--old-string", "old", "--new-string", "new"]);
-        check(&output, 1, Some("refused"), json);
-        assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json, "`a.txt` leads out of the repository.");
+        let answer = check(&output, 1, Some("refused"), json);
+        assert_reason(std::str::from_utf8(&output.stdout).unwrap(), answer.as_ref(), "`a.txt` leads out of the repository.");
         assert_eq!(fs::read(&outside).unwrap(), b"old\n");
         assert!(fs::symlink_metadata(s.repo.join("a.txt")).unwrap().file_type().is_symlink());
         assert_eq!(fs::read_link(s.repo.join("a.txt")).unwrap(), outside);
@@ -523,7 +531,7 @@ fn read_only_directory() {
     }
 }
 
-fn write_savings_baseline(initial: Option<&str>, expected: &str) {
+fn write_savings_baseline(initial: Option<&str>, expected: u64) {
     let s = Scratch::new();
     let path = s.repo.join("a.txt");
     if let Some(contents) = initial { fs::write(&path, contents).unwrap(); }
@@ -536,8 +544,9 @@ fn write_savings_baseline(initial: Option<&str>, expected: &str) {
     let text = fs::read_to_string(log).unwrap();
     let lines: Vec<_> = text.lines().collect();
     assert_eq!(lines.len(), 1);
-    assert_eq!(field(lines[0], "baseline_tokens"), expected);
-    assert_eq!(entries(field(lines[0], "files"), '[', ']'), vec![format!("{:?}", path.to_string_lossy())]);
+    let record = serde_json::from_str::<Value>(lines[0]).expect("JSON savings record");
+    assert_eq!(record.get("baseline_tokens").expect("baseline_tokens in record"), &json!(expected));
+    assert_eq!(files(&record), &[json!(path.to_string_lossy())]);
 }
 
 macro_rules! savings_baseline_rows {
@@ -547,8 +556,8 @@ macro_rules! savings_baseline_rows {
 }
 
 savings_baseline_rows! {
-    savings_grow => (Some("0123456789"), "3"),
-    savings_create => (None, "0"),
+    savings_grow => (Some("0123456789"), 3),
+    savings_create => (None, 0),
 }
 
 fn dotdot_file(verb: &str, dry_run: bool, json: bool) {
@@ -564,8 +573,8 @@ fn dotdot_file(verb: &str, dry_run: bool, json: bool) {
     let mut command = s.command();
     if json { command.arg("--json"); }
     let output = command.arg("--repo").arg(fs::canonicalize(&s.repo).unwrap()).args(args).output().unwrap();
-    check(&output, 1, Some("refused"), json);
-    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), json,
+    let answer = check(&output, 1, Some("refused"), json);
+    assert_reason(std::str::from_utf8(&output.stdout).unwrap(), answer.as_ref(),
         "`a/../b.rs` has a `..` part; give the path from the repository root without one.");
     assert_eq!(fs::read(s.repo.join("b.rs")).unwrap(), b"old\n");
 }
@@ -595,9 +604,11 @@ fn written_savings() {
         command.env("CODETEAM_SESSION", "zit-session");
         if json { command.arg("--json"); }
         let output = command.arg("--repo").arg(&s.repo).args(["edit-file", "a.txt", "--old-string", "old", "--new-string", "new"]).output().unwrap();
-        check(&output, 0, Some("written"), json);
+        let answer = check(&output, 0, Some("written"), json);
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
-        if json { assert!(field(stdout, "tokens_saved").parse::<u64>().unwrap() > 0); }
+        if let Some(answer) = answer {
+            assert!(answer.get("tokens_saved").expect("tokens_saved in answer").as_u64().expect("unsigned count") > 0);
+        }
         else { assert!(stdout.lines().any(|line| line.starts_with("[ccxiu] saved ≈")), "{stdout}"); }
         assert!(fs::read_to_string(s.repo.join("a.txt")).unwrap().starts_with("new"));
     }

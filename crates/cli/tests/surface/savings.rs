@@ -1,11 +1,12 @@
-// codechi:test rit
+// codechi:test zit
 use std::collections::HashMap;
 use std::fs;
 
 use cli::{Answer, FileChange, Outcome, Savings, Verb};
 use edits::LinesChanged;
+use serde_json::{json, Value};
 
-use super::support::{entries, field, Scratch};
+use super::support::Scratch;
 
 #[derive(Clone, Copy)]
 enum Case {
@@ -185,15 +186,16 @@ fn count_savings(case: Case) {
     let lines: Vec<_> = text.lines().collect();
     assert_eq!(lines.len(), 1);
     let sessionless = matches!(case, Case::NoSession | Case::InvalidSession | Case::SessionlessRepeat | Case::ConfigOn | Case::EnvOn | Case::EnvOffConfigOn);
-    assert_eq!(field(lines[0], "session"), if sessionless { "\"\"" } else { "\"session-one\"" });
+    let first = serde_json::from_str::<Value>(lines[0]).expect("JSON savings record");
+    assert_eq!(first.get("session").expect("session in record"), &json!(if sessionless { "" } else { "session-one" }));
     if matches!(case, Case::Created | Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated | Case::Undo) {
-        assert_eq!(field(lines[0], "baseline_tokens"), "0");
+        assert_eq!(first.get("baseline_tokens").expect("baseline_tokens in record"), &json!(0));
     }
-    let paths = entries(field(lines[0], "files"), '[', ']');
+    let paths = first.get("files").expect("files in record").as_array().expect("files array");
     let credited = match case { Case::TenFiles => 8, Case::OlderKey | Case::Planned | Case::Refused | Case::Repeated | Case::Undo => 0, _ => 1 };
     let expected_paths: Vec<_> = answer.files.iter().take(credited)
-        .map(|file| format!("{:?}", scratch.repo.join(&file.path).to_string_lossy())).collect();
-    assert_eq!(paths, expected_paths);
+        .map(|file| json!(scratch.repo.join(&file.path).to_string_lossy())).collect();
+    assert_eq!(paths, &expected_paths);
 
     if matches!(case, Case::Undo) {
         let write = Answer { verb: Verb::Write, ..answer.clone() };
@@ -202,32 +204,34 @@ fn count_savings(case: Case) {
         let after = fs::read_to_string(&log).unwrap();
         let lines: Vec<_> = after.lines().collect();
         assert_eq!(lines.len(), 2);
-        assert_eq!(field(lines[1], "session"), "\"session-one\"");
-        assert_eq!(field(lines[1], "baseline_tokens"), "10");
-        assert_eq!(entries(field(lines[1], "files"), '[', ']'), [format!("{:?}", scratch.repo.join("file0.txt").to_string_lossy())]);
+        let second = serde_json::from_str::<Value>(lines[1]).expect("JSON savings record");
+        assert_eq!(second.get("session").expect("session in record"), &json!("session-one"));
+        assert_eq!(second.get("baseline_tokens").expect("baseline_tokens in record"), &json!(10));
+        assert_eq!(second.get("files").expect("files in record").as_array().expect("files array"),
+            &[json!(scratch.repo.join("file0.txt").to_string_lossy())]);
     }
     if matches!(case, Case::Repeat | Case::NewSession | Case::Created | Case::SessionlessRepeat) {
         if matches!(case, Case::NewSession) {
             vars.insert("CODETEAM_SESSION", "session-two".into());
         }
         let again = cli::count_savings(&files::RealDisk, &answer, 8, &scratch.repo, &|key| vars.get(key).cloned(), 0, &mut |w| warnings.push(w));
+        let after = fs::read_to_string(&log).unwrap();
+        let lines: Vec<_> = after.lines().collect();
+        assert_eq!(lines.len(), 2);
+        let second = serde_json::from_str::<Value>(lines[1]).expect("JSON savings record");
+        let paths = second.get("files").expect("files in record").as_array().expect("files array");
         if matches!(case, Case::Repeat | Case::Created) {
             assert_eq!(again, (Savings { baseline_tokens: 0, output_tokens: 2, saved: 0 }, true));
-            let after = fs::read_to_string(&log).unwrap();
-            let lines: Vec<_> = after.lines().collect();
-            assert_eq!(lines.len(), 2);
             assert_eq!(lines[0], text.trim_end_matches('\n'));
-            assert_eq!(field(lines[1], "session"), "\"session-one\"");
-            assert_eq!(field(lines[1], "baseline_tokens"), "0");
-            assert_eq!(field(lines[1], "output_tokens"), "2");
-            assert!(entries(field(lines[1], "files"), '[', ']').is_empty());
+            assert_eq!(second.get("session").expect("session in record"), &json!("session-one"));
+            assert_eq!(second.get("baseline_tokens").expect("baseline_tokens in record"), &json!(0));
+            assert_eq!(second.get("output_tokens").expect("output_tokens in record"), &json!(2));
+            assert!(paths.is_empty());
         } else {
             assert_eq!(again, (expected, !matches!(case, Case::SessionlessRepeat)));
-            let after = fs::read_to_string(&log).unwrap();
-            let lines: Vec<_> = after.lines().collect();
-            assert_eq!(lines.len(), 2);
-            assert_eq!(field(lines[1], "session"), if matches!(case, Case::SessionlessRepeat) { "\"\"" } else { "\"session-two\"" });
-            assert_eq!(entries(field(lines[1], "files"), '[', ']'), expected_paths);
+            let session = if matches!(case, Case::SessionlessRepeat) { "" } else { "session-two" };
+            assert_eq!(second.get("session").expect("session in record"), &json!(session));
+            assert_eq!(paths, &expected_paths);
         }
         assert!(warnings.is_empty());
     }
@@ -337,32 +341,34 @@ fn stats(case: StatsCase) {
         return;
     }
     assert_eq!(text.lines().count(), 1);
-    let since = if matches!(case, StatsCase::Hours | StatsCase::Date) { "\"2026-01-09T00:00:00Z\"" } else { "\"2026-01-03T00:00:00Z\"" };
-    assert_eq!(field(text, "since"), since);
-    let repos = entries(field(text, "repos"), '[', ']');
-    let expected: &[(&str, &str, &str)] = match case {
+    let stats = serde_json::from_str::<Value>(text).expect("JSON stats");
+    let since = if matches!(case, StatsCase::Hours | StatsCase::Date) { "2026-01-09T00:00:00Z" } else { "2026-01-03T00:00:00Z" };
+    assert_eq!(stats.get("since").expect("since in stats"), &json!(since));
+    let repos = stats.get("repos").expect("repos in stats").as_array().expect("repos array");
+    let expected: &[(&str, u64, u64)] = match case {
         StatsCase::Empty => &[],
-        StatsCase::Hours | StatsCase::Date => &[("/beta", "2", "900"), ("/alpha", "1", "100")],
-        StatsCase::Tie => &[("/alpha", "1", "900"), ("/beta", "1", "900")],
-        _ => &[("/alpha", "2", "1500"), ("/beta", "2", "900")],
+        StatsCase::Hours | StatsCase::Date => &[("/beta", 2, 900), ("/alpha", 1, 100)],
+        StatsCase::Tie => &[("/alpha", 1, 900), ("/beta", 1, 900)],
+        _ => &[("/alpha", 2, 1500), ("/beta", 2, 900)],
     };
     assert_eq!(repos.len(), expected.len());
     for (repo, (name, calls, saved)) in repos.iter().zip(expected) {
-        assert_eq!(field(repo, "repo"), format!("\"{name}\""));
-        assert_eq!(field(repo, "calls"), *calls);
-        assert_eq!(field(repo, "tokens_saved"), *saved);
+        assert_eq!(repo.get("repo").expect("repo in repo"), &json!(name));
+        assert_eq!(repo.get("calls").expect("calls in repo"), &json!(calls));
+        assert_eq!(repo.get("tokens_saved").expect("tokens_saved in repo"), &json!(saved));
     }
     let (calls, saved) = match case {
-        StatsCase::Empty => ("0", "0"),
-        StatsCase::Hours | StatsCase::Date => ("3", "1000"),
-        StatsCase::Tie => ("2", "1800"),
-        _ => ("4", "2400"),
+        StatsCase::Empty => (0, 0),
+        StatsCase::Hours | StatsCase::Date => (3, 1000),
+        StatsCase::Tie => (2, 1800),
+        _ => (4, 2400),
     };
-    assert_eq!(field(field(text, "total"), "calls"), calls);
-    assert_eq!(field(field(text, "total"), "tokens_saved"), saved);
+    let total = stats.get("total").expect("total in stats");
+    assert_eq!(total.get("calls").expect("calls in total"), &json!(calls));
+    assert_eq!(total.get("tokens_saved").expect("tokens_saved in total"), &json!(saved));
     assert_eq!(
-        field(text, "estimate"),
-        "\"characters / 4 of each changed file the agent did not have to read (at most 8 files a call, each once per named session), less the answer's own size\""
+        stats.get("estimate").expect("estimate in stats"),
+        &json!("characters / 4 of each changed file the agent did not have to read (at most 8 files a call, each once per named session), less the answer's own size")
     );
 }
 

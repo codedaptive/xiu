@@ -1,54 +1,53 @@
-use super::{apply_line_edits, check_move_places, header_lines, import_changes, move_error,
-    target_changes, MoveAnswers, MoveFiles};
-use crate::symbol_verbs::{lines_refusal, SymbolWrite};
-use crate::answer::{Answer, Outcome};
-use refactor::ImportEdit;
-use std::collections::{BTreeMap, HashSet};
+use super::{changed_span, move_error, MoveAnswers, MoveFiles};
+use crate::answer::{Answer, Outcome, RefusalKind};
+use crate::symbol_verbs::SymbolWrite;
+use files::{detect_eol, Eol};
+use refactor::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite};
 use ting::ReferencesAnswer;
 
 pub(super) fn plan_move_files(
     files: &MoveFiles, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
 ) -> Result<Vec<SymbolWrite>, Box<Answer>> {
     let contents = &files.contents;
-    let source = &a.source.file;
-    let lines: Vec<_> = contents[source].lines().collect();
-    let target: Vec<_> = contents.get(a.target).into_iter().flat_map(|s| s.lines()).collect();
-    let a1_start = usize::try_from(a.source.start_line).unwrap_or(usize::MAX);
-    let end = usize::try_from(a.source.end_line).unwrap_or(usize::MAX);
-    let start = refactor::symbol_lines(&contents[source], a1_start, end, a.language)
-        .map_err(|why| move_error(Outcome::Refused, lines_refusal(source, &why)))?.start_line;
-    refactor::remove_symbol_lines(contents[source].as_bytes(), start, end, &a.source.name)
-        .map_err(|e| move_error(Outcome::Refused, format!("{source}: {e}")))?;
-    let moved = &lines[start - 1..end];
-    let words: HashSet<_> = moved.iter().flat_map(|line| {
-        line.split(|c: char| !c.is_alphanumeric() && c != '_')
-    }).collect();
-    check_move_places(a, refs, contents, moved, start, &words)?;
-    let headers = header_lines(a, &lines, &target, &words)?;
-    let mut edits: BTreeMap<String, Vec<ImportEdit>> = BTreeMap::new();
-    edits.insert(source.clone(), (start..=end).map(|line| ImportEdit::Delete { line }).collect());
-    for file in &a.importers {
-        let lines: Vec<_> = contents[file].lines().collect();
-        let changes = import_changes(a, file, &a.imports[file], &lines)?;
-        edits.entry(file.clone()).or_default().extend(changes);
-    }
-    target_changes(a, files, &target, headers, moved, &mut edits)?;
-    let eol = files::detect_eol(&contents[source]);
-    edits.into_iter().map(|(path, changes)| {
+    let input = MoveInput {
+        source: a.source,
+        target: a.target,
+        language: a.language,
+        importers: a.importers.clone(),
+        modules: a.modules.clone(),
+        imports: a.imports.clone(),
+        symbols: a.symbols.clone(),
+        contents: contents.clone(),
+        separators: contents.iter().map(|(path, text)| {
+            let separator = match detect_eol(text) { Eol::Lf => "\n", Eol::Crlf => "\r\n" };
+            (path.clone(), separator.into())
+        }).collect(),
+        folder_has_init: files.folder_has_init,
+        siblings_have_init: files.siblings_have_init,
+        init_path: files.init_path.clone(),
+    };
+    let writes = refactor::plan_move(&input, refs).map_err(move_refusal)?;
+    let eol = detect_eol(&contents[&a.source.file]);
+    Ok(writes.into_iter().map(|MoveWrite { path, text }| {
         let original = contents.get(&path);
-        let ending = original.map_or(eol, |s| files::detect_eol(s));
+        let ending = original.map_or(eol, |s| detect_eol(s));
         let old = original.map_or("", String::as_str);
-        let text = apply_line_edits(old, changes, ending)
-            .map_err(|why| move_error(Outcome::Refused, format!("{path}: {why}")))?;
         let hash = original.map(|s| files::hash_bytes(s.as_bytes()));
         let chars = edits::char_count(Some(old.as_bytes()));
-        let changed = span(old, &text);
-        Ok((path, hash, chars, text.into_bytes(), changed, ending))
-    }).collect()
+        let changed = changed_span(old, &text);
+        (path, hash, chars, text.into_bytes(), changed, ending)
+    }).collect())
 }
 
-fn span(old: &str, new: &str) -> edits::LinesChanged {
-    let start = old.bytes().zip(new.bytes()).take_while(|(a, b)| a == b).count();
-    let suffix = old.bytes().rev().zip(new.bytes().rev()).take_while(|(a, b)| a == b).count();
-    edits::line_span(new, start, new.len() - suffix)
+fn move_refusal(error: MoveRefusal) -> Box<Answer> {
+    let outcome = match error.outcome {
+        MoveOutcome::Refused => Outcome::Refused,
+        MoveOutcome::Unavailable => Outcome::Unavailable,
+    };
+    let mut answer = move_error(outcome, error.reason);
+    answer.kind = error.kind.map(|kind| match kind {
+        MoveRefusalKind::TargetRefused => RefusalKind::TargetRefused,
+        MoveRefusalKind::ImportRefused => RefusalKind::ImportRefused,
+    });
+    answer
 }

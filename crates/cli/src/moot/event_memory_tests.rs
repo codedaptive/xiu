@@ -41,7 +41,7 @@ fn one_private_memory_only_for_events() {
         assert_eq!(memory.is_some(), expected.is_some(), "{verb:?} {exit}");
         if let Some(row) = memory {
             assert_eq!(row["outcome"].as_str(), expected);
-            assert_eq!(row["kind"], Value::Null);
+            assert_eq!(row.get("kind"), Some(&Value::Null));
             assert_eq!(row["ting_told"], told);
             assert_eq!(row["parse_checked"], checked);
         }

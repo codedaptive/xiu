@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{answer_json, Answer, FileChange, Kept, Outcome, Recovered};
 use crate::args::Verb;
 use edits::{Candidate, LinesChanged};

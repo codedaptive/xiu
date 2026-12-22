@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::support::Scratch;
 use serde_json::{json, Value};
 use std::fs;

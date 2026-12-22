@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{move_ting_answers, MoveAnswers};
 use crate::answer::Outcome;
 use ting::FakeTing;

@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::move_completeness;
 use crate::answer::Outcome;
 use ting::{Completeness, CompletenessReason, FileHash, ReasonKind, ReferencesAnswer};

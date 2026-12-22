@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{check_call, CheckedCall};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::BatchItemRequest;

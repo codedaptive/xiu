@@ -1,4 +1,5 @@
-use crate::support::{ccxiu, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, Item, Scratch, TingIndex};
+use serde_json::Value;
 
 #[test]
 #[ignore]
@@ -21,13 +22,13 @@ fn a12_symbol_edit_ambiguous_name() {
     assert_eq!(edit.code, 1, "{}", edit.describe());
     assert_eq!(edit.outcome(), "refused", "{}", edit.describe());
     let answer = edit.answer();
-    let candidates = answer.get("candidates").and_then(Json::as_array).expect("candidates array");
+    let candidates = answer.get("candidates").and_then(Value::as_array).expect("candidates array");
     assert_eq!(candidates.len(), 2, "{}", edit.describe());
     for (id, file) in [("src/a.rs::twin", "src/a.rs"), ("src/b.rs::twin", "src/b.rs")] {
         let found = candidates.iter().any(|candidate| {
-            candidate.get("id").and_then(Json::as_str) == Some(id)
-                && candidate.get("file").and_then(Json::as_str) == Some(file)
-                && candidate.get("start_line").and_then(Json::as_i64) == Some(1)
+            candidate.get("id").and_then(Value::as_str) == Some(id)
+                && candidate.get("file").and_then(Value::as_str) == Some(file)
+                && candidate.get("start_line").and_then(Value::as_i64) == Some(1)
         });
         assert!(found, "missing {id} at {file}:1\n{}", edit.describe());
         assert_eq!(s.read(file), original);

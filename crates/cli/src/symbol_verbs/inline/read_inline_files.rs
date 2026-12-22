@@ -34,23 +34,26 @@ pub(super) fn read_inline_files(
     let read_checked = |path: &str| {
         let stale = || inline_error(Outcome::Stale, format!("{path}: stale hash"));
         let hash = expected.get(path).copied().flatten().ok_or_else(stale)?;
-        let content = files::read_current_at_on(disk, repo, Path::new(path))
+        files::normalise_repo_path(path).map_err(|reason| {
+            Box::new(files_error_answer(Verb::Inline, files::FilesError::Refused { path: path.into(), reason }))
+        })?;
+        let current = files::read_within(disk, repo, walls, Path::new(path))
             .map_err(|e| Box::new(files_error_answer(Verb::Inline, e)))?.ok_or_else(stale)?;
-        if files::hash_bytes(&content) != *hash {
+        if current.hash != *hash {
             return Err(stale());
         }
-        Ok((content, hash))
+        Ok(current)
     };
     let mut inputs = Vec::new();
     let mut hashes = Vec::new();
     for path in targets.keys().copied() {
-        let (content, hash) = read_checked(path)?;
-        hashes.push(hash.clone());
+        let files::CurrentFile { bytes: content, hash } = read_checked(path)?;
+        hashes.push(hash);
         inputs.push(InlineFile { path: path.into(), content, calls: vec![] });
     }
     let definition = match inputs.iter().find(|file| file.path == place.file) {
         Some(file) => file.content.clone(),
-        None => read_checked(&place.file)?.0,
+        None => read_checked(&place.file)?.bytes,
     };
     for file in &mut inputs {
         for site in &targets[file.path.as_str()] {

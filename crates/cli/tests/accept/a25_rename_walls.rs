@@ -1,4 +1,5 @@
-use crate::support::{ccxiu, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, Item, Scratch, TingIndex};
+use serde_json::Value;
 
 #[test]
 #[ignore]
@@ -20,7 +21,7 @@ fn a25_rename_walls_refactor_b() {
         .env("CODETEAM_ZONE_WALLS", "inside")
         .run();
     assert_eq!(rename.code, 1, "{}", rename.describe());
-    assert_eq!(rename.answer().get("reason").and_then(Json::as_str),
+    assert_eq!(rename.answer().get("reason").and_then(Value::as_str),
         Some("uses.py: outside the zone walls: uses.py"), "{}", rename.describe());
     assert_eq!(s.read("inside/sample.py"), definition);
     assert_eq!(s.read("uses.py"), caller);

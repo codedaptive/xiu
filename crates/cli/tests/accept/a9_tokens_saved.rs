@@ -1,6 +1,7 @@
 //! Acceptance item A9: tokens saved (docs/spec/ACCEPT-xiu.md A9; SPEC-xiu-surface.md "Tokens saved").
 
-use crate::support::{ccxiu, parse, Item, Json, Run, Scratch};
+use crate::support::{ccxiu, parse, Item, Run, Scratch};
+use serde_json::Value;
 use std::fs;
 use std::path::Path;
 
@@ -35,8 +36,8 @@ fn credit_record_and_stats(wrong: &mut Vec<String>) {
     let mut want = |label: &str, run: &Run, code: i32, outcome: &str, ok: &dyn Fn(i64) -> bool| {
         calls += 1;
         let answer = parse(run.stdout.trim()).ok();
-        let got_outcome = answer.as_ref().and_then(|a| a.get("outcome")).and_then(Json::as_str);
-        let got = answer.as_ref().and_then(|a| a.get("tokens_saved")).and_then(Json::as_i64);
+        let got_outcome = answer.as_ref().and_then(|a| a.get("outcome")).and_then(Value::as_str);
+        let got = answer.as_ref().and_then(|a| a.get("tokens_saved")).and_then(Value::as_i64);
         saved_sum += got.unwrap_or(0);
         if run.code != code || got_outcome != Some(outcome) || !got.is_some_and(ok) {
             let seen = format!("exit {}, outcome {got_outcome:?}, tokens_saved {got:?}", run.code);
@@ -69,7 +70,7 @@ fn credit_record_and_stats(wrong: &mut Vec<String>) {
 
     let run = ccxiu(&s, "stats").run();
     let total = parse(run.stdout.trim()).ok().and_then(|a| a.get("total").cloned());
-    let field = |key: &str| total.as_ref().and_then(|t| t.get(key)).and_then(Json::as_i64);
+    let field = |key: &str| total.as_ref().and_then(|t| t.get(key)).and_then(Value::as_i64);
     let want_calls = i64::try_from(calls).ok();
     if run.code != 0 || field("calls") != want_calls || field("tokens_saved") != Some(saved_sum) {
         let seen = format!("calls {:?}, tokens_saved {:?}", field("calls"), field("tokens_saved"));
@@ -80,8 +81,8 @@ fn credit_record_and_stats(wrong: &mut Vec<String>) {
 /// The record line for `label` credits `files` files with `baseline` baseline tokens.
 fn record_is(wrong: &mut Vec<String>, label: &str, line: Option<&String>, files: usize, baseline: i64) {
     let record = line.and_then(|l| parse(l).ok());
-    let got_files = record.as_ref().and_then(|r| r.get("files")).and_then(Json::as_array).map(<[Json]>::len);
-    let got_baseline = record.as_ref().and_then(|r| r.get("baseline_tokens")).and_then(Json::as_i64);
+    let got_files = record.as_ref().and_then(|r| r.get("files")).and_then(Value::as_array).map(Vec::len);
+    let got_baseline = record.as_ref().and_then(|r| r.get("baseline_tokens")).and_then(Value::as_i64);
     if got_files != Some(files) || got_baseline != Some(baseline) {
         wrong.push(format!(
             "{label} record: want {files} files, baseline_tokens {baseline}; got {got_files:?}, {got_baseline:?}\n{line:?}"

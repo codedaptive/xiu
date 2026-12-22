@@ -14,10 +14,6 @@ mod merge_member_tests;
 mod remove_member;
 #[cfg(test)]
 mod remove_member_tests;
-mod shift_members;
-use shift_members::shift_members;
-#[cfg(test)]
-mod shift_members_tests;
 mod run_delete;
 mod ting_reach_answers;
 

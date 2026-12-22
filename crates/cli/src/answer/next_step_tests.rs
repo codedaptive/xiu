@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use super::{next_step, Outcome};
 
 #[test]

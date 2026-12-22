@@ -1,4 +1,5 @@
 use crate::support::{ccxiu, parse, sha256_hex, Item, Scratch};
+use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -49,8 +50,13 @@ fn a7_batch_kill_recovery() {
         }
     }
     let answer = parse(next.stdout.trim()).ok();
-    let entries = answer.as_ref().and_then(|a| a.get("recovered")).and_then(|r| r.as_array()).unwrap_or_default();
-    let field = |key: &str| entries.first().and_then(|e| e.get(key)).and_then(|v| v.as_str()).map(str::to_string);
+    let entries = answer
+        .as_ref()
+        .and_then(|a| a.get("recovered"))
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let field = |key: &str| entries.first().and_then(|e| e.get(key)).and_then(Value::as_str).map(str::to_string);
     if entries.len() != 1 {
         wrong.push(format!("recovered has {} entries (want 1): {entries:?}", entries.len()));
     }

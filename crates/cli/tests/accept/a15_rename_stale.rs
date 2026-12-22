@@ -1,4 +1,5 @@
-use crate::support::{ccxiu, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, Item, Scratch, TingIndex};
+use serde_json::Value;
 use std::fs::File;
 use std::time::{Duration, UNIX_EPOCH};
 
@@ -29,7 +30,7 @@ fn a15_rename_stale_refactor_b() {
     assert_eq!(rename.code, 4, "{}", rename.describe());
     assert_eq!(rename.outcome(), "stale", "{}", rename.describe());
     let answer = rename.answer();
-    let reason = answer.get("reason").and_then(Json::as_str).expect("refusal reason");
+    let reason = answer.get("reason").and_then(Value::as_str).expect("refusal reason");
     assert!(reason.contains("uses.py"), "{}", rename.describe());
     assert_eq!(s.read("inside/sample.py"), definition);
     assert_eq!(s.read("uses.py"), changed);

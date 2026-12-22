@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::name_only_alone;
 use ting::{Completeness, CompletenessReason, ReasonKind};
 

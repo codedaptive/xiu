@@ -3,6 +3,7 @@
 #![cfg(unix)]
 
 use crate::support::{parse, scratch_env, sha256_hex, Item, Scratch};
+use serde_json::Value;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -133,13 +134,13 @@ esac
     let memory = parse(args[4]).expect("MOOT content JSON");
     for (key, expected) in [("tool", "ccxiu"), ("repository", id), ("verb", "edit-file"),
         ("outcome", "refused"), ("kind", "old_text_not_found")] {
-        assert_eq!(memory.get(key).and_then(|v| v.as_str()), Some(expected), "{key}");
+        assert_eq!(memory.get(key).and_then(Value::as_str), Some(expected), "{key}");
     }
     for (key, expected) in [("format", 1), ("exit", 1), ("files", 0), ("recovered", 0)] {
-        assert_eq!(memory.get(key).and_then(|v| v.as_i64()), Some(expected), "{key}");
+        assert_eq!(memory.get(key).and_then(Value::as_i64), Some(expected), "{key}");
     }
     let answer = parse(std::str::from_utf8(&result.stdout).unwrap()).expect("answer JSON");
-    let reason = answer.get("reason").and_then(|v| v.as_str()).expect("refusal reason");
+    let reason = answer.get("reason").and_then(Value::as_str).expect("refusal reason");
     for secret in [FILE, s.path(FILE).to_str().unwrap(), OLD, NEW, CONTENT.trim(), reason] {
         assert!(!calls.contains(secret), "MOOT arguments exposed {secret:?}");
     }

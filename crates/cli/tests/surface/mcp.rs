@@ -1,7 +1,8 @@
 // codechi:test zit
 #[cfg(unix)]
 use super::edit::{found, BEFORE, NEW, OLD};
-use super::support::{entries, field, Scratch};
+use super::support::Scratch;
+use serde_json::{json, Value};
 use std::io::Write;
 use std::process::Stdio;
 
@@ -86,59 +87,64 @@ fn tools_list_and_call() {
     let output = child.wait_with_output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let text = std::str::from_utf8(&output.stdout).unwrap();
-    let lines: Vec<_> = text.lines().collect();
-    assert_eq!(lines.len(), 5, "{text}");
-    assert_eq!(field(lines[0], "id"), "1");
-    assert_eq!(field(lines[1], "id"), "2");
-    assert_eq!(field(lines[2], "id"), "3");
-    let tools = entries(field(field(lines[1], "result"), "tools"), '[', ']');
-    let names: Vec<_> = tools.iter().map(|tool| field(tool, "name")).collect();
-    assert_eq!(names, ["\"xiu_edit\"", "\"xiu_edit_file\"", "\"xiu_write\"", "\"xiu_rename\"", "\"xiu_move\"", "\"xiu_inline\"", "\"xiu_delete\"", "\"xiu_batch\"", "\"xiu_undo\"", "\"xiu_stats\""]);
+    let replies: Vec<_> = text.lines().map(|line| serde_json::from_str::<Value>(line).expect("JSON-RPC reply")).collect();
+    assert_eq!(replies.len(), 5, "{text}");
+    for (reply, id) in replies.iter().zip([1, 2, 3, 4, 5]) {
+        assert_eq!(reply.get("id").expect("id in reply"), &json!(id));
+    }
+    let tools = replies[1].get("result").expect("result in list reply")
+        .get("tools").expect("tools in list result").as_array().expect("tools array");
+    let names: Vec<_> = tools.iter().map(|tool| tool.get("name").expect("name in tool").as_str().expect("string name")).collect();
+    assert_eq!(names, ["xiu_edit", "xiu_edit_file", "xiu_write", "xiu_rename", "xiu_move", "xiu_inline", "xiu_delete", "xiu_batch", "xiu_undo", "xiu_stats"]);
     for (name, params) in [
-        ("\"xiu_edit\"", &["symbol", "old_source", "new_source", "base_hash"][..]),
-        ("\"xiu_edit_file\"", &["path", "old_string", "new_string", "replace_all", "base_hash"][..]),
-        ("\"xiu_write\"", &["path", "content", "base_hash"][..]),
-        ("\"xiu_rename\"", &["symbol", "new_name"][..]),
-        ("\"xiu_move\"", &["symbol", "target_path"][..]),
-        ("\"xiu_inline\"", &["symbol", "delete"][..]),
-        ("\"xiu_delete\"", &["symbol", "cascade", "allow_test_callers"][..]),
-        ("\"xiu_stats\"", &["since"][..]),
+        ("xiu_edit", &["symbol", "old_source", "new_source", "base_hash"][..]),
+        ("xiu_edit_file", &["path", "old_string", "new_string", "replace_all", "base_hash"][..]),
+        ("xiu_write", &["path", "content", "base_hash"][..]),
+        ("xiu_rename", &["symbol", "new_name"][..]),
+        ("xiu_move", &["symbol", "target_path"][..]),
+        ("xiu_inline", &["symbol", "delete"][..]),
+        ("xiu_delete", &["symbol", "cascade", "allow_test_callers"][..]),
+        ("xiu_stats", &["since"][..]),
     ] {
-        let tool = tools.iter().find(|tool| field(tool, "name") == name).unwrap();
-        let schema = field(tool, "inputSchema");
-        assert_eq!(field(schema, "type"), "\"object\"");
-        let properties = field(schema, "properties");
-        assert_eq!(entries(properties, '{', '}').len(), params.len() + 1, "{name}: {properties}");
+        let tool = tools.iter().find(|tool| tool.get("name").expect("name in tool") == name).unwrap();
+        let schema = tool.get("inputSchema").expect("inputSchema in tool");
+        assert_eq!(schema.get("type").expect("type in schema"), &json!("object"));
+        let properties = schema.get("properties").expect("properties in schema").as_object().expect("properties object");
+        assert_eq!(properties.len(), params.len() + 1, "{name}: {properties:?}");
         for param in params {
             let kind = match *param {
-                "delete" | "allow_test_callers" | "replace_all" => "\"boolean\"",
-                _ => "\"string\"",
+                "delete" | "allow_test_callers" | "replace_all" => json!("boolean"),
+                _ => json!("string"),
             };
-            assert_eq!(field(field(properties, param), "type"), kind, "{name}: {param}");
+            let property = properties.get(*param).expect("parameter in properties");
+            assert_eq!(property.get("type").expect("type in parameter"), &kind, "{name}: {param}");
         }
-        assert_eq!(field(field(properties, "dry_run"), "type"), "\"boolean\"");
+        let dry_run = properties.get("dry_run").expect("dry_run in properties");
+        assert_eq!(dry_run.get("type").expect("type in dry_run"), &json!("boolean"));
     }
-    let result = field(lines[2], "result");
-    assert_eq!(field(result, "isError"), "true");
-    assert_eq!(field(field(result, "structuredContent"), "outcome"), "\"unavailable\"");
-    assert_eq!(field(lines[3], "id"), "4");
-    let answer = field(field(lines[3], "result"), "structuredContent");
-    assert_eq!(field(answer, "outcome"), "\"written\"");
-    let files = entries(field(answer, "files"), '[', ']');
-    assert_eq!(field(files[0], "new_hash"), "\"7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c\"");
+    let result = replies[2].get("result").expect("result in rename reply");
+    assert_eq!(result.get("isError").expect("isError in rename result"), &json!(true));
+    let rename = result.get("structuredContent").expect("structuredContent in rename result");
+    assert_eq!(rename.get("outcome").expect("outcome in rename"), &json!("unavailable"));
+    let answer = replies[3].get("result").expect("result in edit reply")
+        .get("structuredContent").expect("structuredContent in edit result");
+    assert_eq!(answer.get("outcome").expect("outcome in edit"), &json!("written"));
+    let files = answer.get("files").expect("files in edit").as_array().expect("files array");
+    assert_eq!(files[0].get("new_hash").expect("new_hash in file"), &json!("7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"));
     assert_eq!(std::fs::read(scratch.repo.join("a.txt")).unwrap(), b"new\n");
-    assert_eq!(field(lines[4], "id"), "5");
-    let stats = field(field(lines[4], "result"), "structuredContent");
-    assert!(field(stats, "since").ends_with("Z\""));
-    assert_eq!(field(field(stats, "total"), "calls"), "2");
-    assert_eq!(field(field(stats, "total"), "tokens_saved"), "0");
-    let repos = entries(field(stats, "repos"), '[', ']');
+    let stats = replies[4].get("result").expect("result in stats reply")
+        .get("structuredContent").expect("structuredContent in stats result");
+    assert!(stats.get("since").expect("since in stats").as_str().expect("string since").ends_with('Z'));
+    let total = stats.get("total").expect("total in stats");
+    assert_eq!(total.get("calls").expect("calls in total"), &json!(2));
+    assert_eq!(total.get("tokens_saved").expect("tokens_saved in total"), &json!(0));
+    let repos = stats.get("repos").expect("repos in stats").as_array().expect("repos array");
     assert_eq!(repos.len(), 1);
-    assert_eq!(field(repos[0], "repo"), format!("{:?}", scratch.repo.to_string_lossy()));
-    assert_eq!(field(repos[0], "calls"), "2");
-    assert_eq!(field(repos[0], "tokens_saved"), "0");
+    assert_eq!(repos[0].get("repo").expect("repo in repo stats"), &json!(scratch.repo.to_string_lossy()));
+    assert_eq!(repos[0].get("calls").expect("calls in repo stats"), &json!(2));
+    assert_eq!(repos[0].get("tokens_saved").expect("tokens_saved in repo stats"), &json!(0));
     assert_eq!(
-        field(stats, "estimate"),
-        "\"characters / 4 of each changed file the agent did not have to read (at most 8 files a call, each once per named session), less the answer's own size\""
+        stats.get("estimate").expect("estimate in stats"),
+        &json!("characters / 4 of each changed file the agent did not have to read (at most 8 files a call, each once per named session), less the answer's own size")
     );
 }

@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{call_paths, CheckedCall};
 use edits::{EditFileRequest, WriteRequest};
 use std::path::PathBuf;
