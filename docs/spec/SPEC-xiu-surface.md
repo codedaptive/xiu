@@ -650,9 +650,6 @@ The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing
 `end_line - first + 1` lines. A member overlapping the removed lines gets `start_line` 0. Members in other files,
 and `member` itself, are unchanged.
 
-`removed_line_change(removed, first)` gives the lines a removal changed, as a `(line, line)` pair: `first`, clamped
-to the number of lines in `removed`. It gives `None` when `removed` has no lines.
-
 ### Symbol lines
 
 `symbol_lines` gives a symbol's lines from its file's text, its A1 first and last lines and the file's language (see
@@ -857,7 +854,7 @@ C1 gives no crate for Python or a file outside a library's module tree.
   "Symbol lines"); a use replaced in place keeps them.
 - Refused, naming the line and form, with nothing edited:
   - a glob, `self` in a group, nested braces, a leading `::`, a relative path, a use over several lines, a use inside a block, a re-export, two statements on one line, any other form not read;
-  - where the writer reads the lines above a use (a deleted use, a group whose name moves, a use of the new module): an attribute over several lines, an attribute separated from its use by a gap, and a multi-line block comment above the use;
+  - where the writer reads the lines above a use (a deleted use, a group whose name moves, a use of the new module): an attribute over several lines, an attribute separated from its use by a gap, a stray closing bracket after whole attributes, and a multi-line block comment above the use;
   - an attributed group whose name moves (`an attributed use group`), and an attributed use of the new module (`an attributed use of the new module`);
   - a touching import, from any module, that binds the name the item is bound by to a different item (`a different item of the same name`).
 
@@ -987,8 +984,10 @@ the folder it kept.
 The binary constructs `ting::LiveTing` and passes it to `run_main(words, host, ting, cwd, stdin, stdout, stderr)`;
 `host.disk` is `files::RealDisk`. The command logic accepts `&dyn ting::Ting` and a `&dyn files::Disk`, so tests can
 supply `ting::FakeTing` and `files::MemoryDisk`. `commit_planned` takes the supplied disk and passes it to
-`edits::apply_within_on`. Some operations still use `RealDisk` directly, including savings-log append, target and
-new-folder checks, current-file reads and symbol batch writes.
+`edits::apply_within_on`. Target and new-folder checks, current-file reads, symbol and ordinary batch writes, and
+savings-log append use the supplied disk. Undo and recovery still use `RealDisk` directly; the savings-log rotation
+size check uses a host filesystem stat. Append errors are ignored. For `write` and `edit-file`, a refused current-file
+read maps to a refused answer with kind `path_refused`; a disk read error remains a failed answer (exit 5).
 
 ### Edits refusal kinds
 
@@ -1140,12 +1139,15 @@ or the extension itself when the table has none. For a file without an extension
 - **A symbol's lines** are what refactor's `symbol_lines` gives (see "Symbol lines" in "Zone promises: refactor"):
   A1's lines with the attribute, decorator and doc lines directly above them, which A1 leaves out. `delete` removes a
   symbol's lines, and so do `inline --delete` and `move`, so no attribute, decorator or doc line is left to fall onto
-  the next item or to end a file. cli reads the file and calls `symbol_lines` for `delete` and `move`, and passes its
-  range to `plan_inline` for `inline --delete`. For `delete` and `move`, a `symbol_lines` refusal answers exit 1 as
+  the next item or to end a file. cli reads the file and calls refactor's `cut_symbol` for `delete` and `plan_move`
+  for `move`; `inline --delete` passes the range to `plan_inline`. For `delete` and `move`, a `symbol_lines` refusal answers exit 1 as
   `<file>:<line>: <reason>`; an outside-file range instead gives `<file>: <reason>` with the requested range and file
   line count. In `--cascade apply`, the root's run is checked before the first write and each later member's when that member is
   reached. A refusal there is a failure part-way (see "Where a cascade stops"): exit 1, naming the
   line, with the members already removed staying removed. `--dry-run` finds it without writing.
+- **Reads.** `rename`, `delete`, `move` and `inline` read through `files::read_within`, checking the root and walls
+  on each file read, including later cascade members and an inline definition file. A folder is refused as
+  `is a folder` (exit 1); a link leading outside the repository is refused at the read.
 - **Before the first write,** every file the call will change is checked against the root, the walls and kept
   records. For a cascade, that is every file of the chain.
 - **Batch ids.** A `rename` or `delete` is recorded under the SHA-256 of its canonical `{verb, symbol, args}`. Each
@@ -1165,7 +1167,7 @@ or the extension itself when the table has none. For a file without an extension
 
 ### Move
 
-`move` is put together in cli from refactor's parts: `remove_symbol_lines`, `import_edits` and `plan_target_file`.
+cli reads the files for `move` and passes them to refactor's `plan_move`; it prepares the returned writes for a files batch.
 Every file it changes is written in one files batch, recorded under the SHA-256 of `{verb, symbol, args}`, and then
 Ting is told of each path (A4).
 
@@ -1200,7 +1202,9 @@ Ting is told of each path (A4).
   - in Rust, a symbol that is not `pub` or `pub(crate)` and has a place outside the target file, since the move
     would hide it from that place. A name-only place counts. The visibility is read from A1's first line after its
     outer attributes, which refactor's `after_outer_attributes` gives (see "Symbol lines"), with comments left out;
-    when a block comment is still open at the line's end, it is read from that text as it stands;
+    when a block comment is still open at the line's end, it is read from that text as it stands. For example,
+    `#[a] /* c */ pub fn f()`, `#[inline] /* x */ pub fn f`, `/* x */ pub fn f` and
+    `pub(/* c */crate) fn f` have public visibility;
   - a header line with a relative path (`super::`, `self::` or a leading `::`, or Python's `from .`);
   - a header line that binds a name the existing target already binds to something else
     (`a different item of the same name`), or that binds only part of what the target already imports from it, since

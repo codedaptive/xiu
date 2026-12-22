@@ -133,4 +133,6 @@ Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
 
 The specification is in `docs/spec/`, and `docs/spec/CHARTER-xiu.md` wins where any file disagrees. Type-check with
 `make check`, run the unit tests with `make test`, and open an issue or a pull request.
-The Ting crate's tested conditions and their tests are listed in [`crates/ting/CONDITIONS.md`](crates/ting/CONDITIONS.md).
+The tested conditions and their tests are listed in [`crates/ting/CONDITIONS.md`](crates/ting/CONDITIONS.md),
+[`crates/refactor/CONDITIONS.md`](crates/refactor/CONDITIONS.md) and
+[`crates/cli/CONDITIONS.md`](crates/cli/CONDITIONS.md).
