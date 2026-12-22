@@ -1,0 +1,35 @@
+id: no-std-io
+valid:
+  - |
+    use std::collections::BTreeSet;
+  - |
+    use std::{io, path::Path};
+  - |
+    use std::{collections::{BTreeMap, BTreeSet}, fmt};
+  - |
+    fn run(disk: &dyn Disk) -> usize { disk.len() }
+  - |
+    use files::fs_like::Thing;
+invalid:
+  - |
+    use std::fs;
+  - |
+    use std::fs::File;
+  - |
+    use std::{env, process::Command};
+  - |
+    use std::{io, fs};
+  - |
+    use std::*;
+  - |
+    use std::{*};
+  - |
+    use std as s;
+  - |
+    fn read(p: &str) -> String { std::fs::read_to_string(p).unwrap() }
+  - |
+    fn quit() { ::std::process::exit(1) }
+  - |
+    fn home() -> String { std::env::var("HOME").unwrap() }
+  - |
+    pub(crate) use std::env::args;

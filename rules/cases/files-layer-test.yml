@@ -1,0 +1,33 @@
+id: files-layer
+valid:
+  - |
+    use std::Thing;
+  - |
+    fn f() -> usize { crate::helper::count() }
+  - |
+    use std::collections::BTreeSet;
+invalid:
+  - |
+    use ting::Thing;
+  - |
+    fn f() { ting::run(); }
+  - |
+    use ting::{a, b};
+  - |
+    use edits::Thing;
+  - |
+    fn f() { edits::run(); }
+  - |
+    use edits::{a, b};
+  - |
+    use refactor::Thing;
+  - |
+    fn f() { refactor::run(); }
+  - |
+    use refactor::{a, b};
+  - |
+    use cli::Thing;
+  - |
+    fn f() { cli::run(); }
+  - |
+    use cli::{a, b};

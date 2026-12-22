@@ -1,0 +1,20 @@
+id: edits-layer
+language: rust
+message: "edits depends only on files, ting (product.md's crate list)"
+severity: error
+rule:
+  any:
+    - kind: scoped_identifier
+      has:
+        field: path
+        kind: identifier
+        regex: '^(refactor|cli)$'
+    - kind: scoped_use_list
+      has:
+        field: path
+        kind: identifier
+        regex: '^(refactor|cli)$'
+    - kind: use_declaration
+      regex: '^(pub(\([^)]*\))?\s+)?use\s+(::\s*)?(refactor|cli)\b'
+    - kind: extern_crate_declaration
+      regex: '\b(refactor|cli)\b'

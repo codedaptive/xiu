@@ -1,0 +1,10 @@
+id: no-std-io
+language: rust
+message: "std::fs, std::process and std::env belong in cli's main.rs or src/program/, reached through an interface"
+severity: error
+rule:
+  any:
+    - kind: scoped_identifier
+      regex: '^(::\s*)?std\s*::\s*(fs|process|env)$'
+    - kind: use_declaration
+      regex: '(?s)^(pub(\([^)]*\))?\s+)?use\s+(::\s*)?std\s*(as\b|::\s*\*|::\s*\{\s*(\*|(fs|process|env)\b|.*[,{]\s*(\*|(fs|process|env)\b)))'
