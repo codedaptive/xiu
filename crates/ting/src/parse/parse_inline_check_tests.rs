@@ -27,6 +27,8 @@ fn parse_inline_check_rows() {
             r#"{"unsupported":"not supported for go yet","indexState":[]}"#.to_string(),
             Some(InlineCheckLookup::Unsupported { id: None, reason: "not supported for go yet".to_string() }),
         ),
+        ("stale without hash", r#"{"stale":true}"#.to_string(), None),
+        ("non-string unsupported", r#"{"unsupported":true}"#.to_string(), None),
         ("malformed", r#"{"id":"#.to_string(), None),
         (
             "checked",

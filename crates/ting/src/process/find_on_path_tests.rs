@@ -13,14 +13,27 @@ fn names(list: &[&str]) -> Vec<String> {
 
 #[test]
 fn find_on_path_rows() {
-    let files: [PathBuf; 4] = [
+    let files: [PathBuf; 5] = [
+        PathBuf::from("ccting"),
         PathBuf::from_iter(["dir_b", "ccting"]),
         PathBuf::from_iter(["dir_c", "ccting"]),
         PathBuf::from_iter(["dir_d", "ccting.exe"]),
         PathBuf::from_iter(["dir_d", "ccting.COM"]),
     ];
     let is_file = |candidate: &Path| files.iter().any(|file| file == candidate);
-    let rows: [(&str, OsString, Vec<String>, Option<PathBuf>); 5] = [
+    let rows: [(&str, OsString, Vec<String>, Option<PathBuf>); 7] = [
+        (
+            "skip empty entry",
+            path_of(&["", "dir_b"]),
+            names(&["ccting"]),
+            Some(PathBuf::from_iter(["dir_b", "ccting"])),
+        ),
+        (
+            "second name before next dir",
+            path_of(&["dir_d", "dir_b"]),
+            names(&["ccting", "ccting.COM"]),
+            Some(PathBuf::from_iter(["dir_d", "ccting.COM"])),
+        ),
         ("not found", path_of(&["dir_a"]), names(&["ccting"]), None),
         (
             "found in the second dir",

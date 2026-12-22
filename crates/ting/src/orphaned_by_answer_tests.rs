@@ -36,7 +36,15 @@ fn text(orphaned: &str) -> String {
 fn orphaned_by_answer_rows() {
     let leaf = r#"{"id":"src/lib.rs::leaf","name":"leaf","kind":"function","file":"src/lib.rs","start_line":2,"end_line":2}"#;
     let deep = r#"{"id":"src/lib.rs::deep","name":"deep","kind":"function","file":"src/lib.rs","start_line":8,"end_line":10}"#;
-    let rows: [(&str, String, OrphanedByAnswer); 2] = [
+    let rows: [(&str, String, OrphanedByAnswer); 3] = [
+        (
+            "stale file keeps its orphan",
+            text(leaf).replace(r#""stale":false"#, r#""stale":true"#),
+            OrphanedByAnswer {
+                files: vec![FileHash { file: "src/lib.rs".into(), hash: Some(H.into()), stale: true }],
+                ..answer(vec![orphan("leaf", 2, 2)])
+            },
+        ),
         (
             "two orphans",
             text(&format!("{leaf},{deep}")),

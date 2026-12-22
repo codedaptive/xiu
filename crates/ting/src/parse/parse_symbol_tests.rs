@@ -27,7 +27,8 @@ fn parse_symbol_rows() {
         place: place("src/lib.rs::check", "src/lib.rs", 3, 5, 20, 61),
         source: "fn check() {}".to_string(),
     });
-    let rows: [(&str, String, Option<SymbolAnswer>); 9] = [
+    let rows: [(&str, String, Option<SymbolAnswer>); 10] = [
+        ("candidate missing place", r#"{"candidates":[{"id":"x"}]}"#.to_string(), None),
         (
             "found",
             format!(r#"{{"id":"src/lib.rs::check","name":"check","kind":"function","file":"src/lib.rs","start_line":3,"end_line":5,"start_byte":20,"end_byte":61,"hash":"{H}","source":"fn check() {{}}","indexState":[{{"root":"."}}]}}"#),

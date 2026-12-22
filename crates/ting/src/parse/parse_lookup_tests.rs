@@ -30,7 +30,9 @@ fn dup(start_line: u32, end_line: u32, start_byte: u64, end_byte: u64) -> Symbol
 
 #[test]
 fn parse_lookup_rows() {
-    let rows: [(&str, String, Option<Lookup<Probe>>); 6] = [
+    let rows: [(&str, String, Option<Lookup<Probe>>); 8] = [
+        ("duplicate message", r#"{"message":"a","message":"b","completeness":{"complete":true,"reasons":[]}}"#.to_string(), None),
+        ("answer missing id", r#"{"indexState":[]}"#.to_string(), None),
         (
             "not found",
             r#"{"candidates":[],"not_found":"No symbol named \"nope\" in the index."}"#.to_string(),

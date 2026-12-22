@@ -30,7 +30,14 @@ fn not_found(file: &str, hash: Option<&str>, language: &str, message: &str) -> M
 
 #[test]
 fn parse_module_path_rows() {
-    let rows: [(&str, String, Option<ModulePathAnswer>); 8] = [
+    let rows: [(&str, String, Option<ModulePathAnswer>); 11] = [
+        ("not found without file", r#"{"language":"rust","not_found":"missing"}"#.to_string(), None),
+        ("found without file", r#"{"language":"rust","module_path":"crate"}"#.to_string(), None),
+        (
+            "found Python module",
+            format!(r#"{{"file":"pkg/mod.py","hash":"{H}","language":"python","module_path":"pkg.mod"}}"#),
+            Some(found("pkg/mod.py", "python", Some("pkg.mod"), None, None, None)),
+        ),
         (
             "found lib.rs",
             format!(r#"{{"file":"src/lib.rs","hash":"{H}","language":"rust","module_path":"crate","crate":"fixture","parent":null,"indexState":[]}}"#),

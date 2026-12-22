@@ -23,7 +23,9 @@ Commands:
 
 #[test]
 fn listed_commands_rows() {
-    let rows: [(&str, &str, &[&str]); 3] = [
+    let rows: [(&str, &str, &[&str]); 5] = [
+        ("table ends at blank line", "Commands:\n  symbol\n  \n  changed\n", &["symbol"]),
+        ("short indentation", "Commands:\nchanged\n symbol\n  imports\n", &["imports"]),
         ("real excerpt", HELP, &["sync", "daemon", "daemons", "symbols-in", "module-path", "help"]),
         ("no Commands table", "Usage: ccting [options]\n\nOptions:\n  -h, --help  display help\n", &[]),
         ("empty", "", &[]),
