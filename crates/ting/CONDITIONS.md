@@ -60,17 +60,17 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## LiveTing
 
-- The live client answers part A: `src/client/ting_contract.rs::ting_contract`
-- The live client answers part B: `src/client/ting_contract.rs::ting_contract`
-- The live client answers part C: `src/client/ting_contract.rs::ting_contract`
+- The live client answers part A: `tests/contract_live.rs::contract_live` (checked in `src/client/ting_contract.rs::ting_contract`)
+- The live client answers part B: `tests/contract_live.rs::contract_live` (checked in `src/client/ting_contract.rs::ting_contract`)
+- The live client answers part C: `tests/contract_live.rs::contract_live` (checked in `src/client/ting_contract.rs::ting_contract`)
 - Looking up plus_one finds a symbol named plus_one: `tests/contract_live.rs::contract_live`
 - The found plus_one is a function: `tests/contract_live.rs::contract_live`
 - The found plus_one belongs to src/lib.rs: `tests/contract_live.rs::contract_live`
 - The duplicate name returns exactly two ambiguous candidates: `tests/contract_live.rs::contract_live`
 - Looking up nope_nothing returns NotFound: `tests/contract_live.rs::contract_live`
-- The symbol list for src/lib.rs includes plus_one: `src/client/ting_contract.rs::check_symbols`
-- The symbol list for src/lib.rs includes caller: `src/client/ting_contract.rs::check_symbols`
-- The symbol list for src/lib.rs includes duplicate: `src/client/ting_contract.rs::check_symbols`
+- The symbol list for src/lib.rs includes plus_one: `tests/contract_live.rs::contract_live` (checked in `src/client/ting_contract.rs::check_symbols`)
+- The symbol list for src/lib.rs includes caller: `tests/contract_live.rs::contract_live` (checked in `src/client/ting_contract.rs::check_symbols`)
+- The symbol list for src/lib.rs includes duplicate: `tests/contract_live.rs::contract_live` (checked in `src/client/ting_contract.rs::check_symbols`)
 - Listing src/missing.rs returns NotFound: `tests/contract_live.rs::contract_live`
 - A valid Rust function returns Parses: `tests/contract_live.rs::contract_live`
 - Broken Rust returns at least one syntax error: `tests/contract_live.rs::contract_live`
