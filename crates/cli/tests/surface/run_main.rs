@@ -5,6 +5,8 @@ use serde_json::Value;
 use std::cell::Cell;
 use std::path::Path;
 
+use super::support::NoMoot;
+
 #[test]
 fn serve_reads_the_clock_for_each_stats_call() {
     let words = ["--repo", "/repo", "serve", "--mcp"].map(String::from);
@@ -15,7 +17,7 @@ fn serve_reads_the_clock_for_each_stats_call() {
     let mut stdout = Vec::new();
     let disk = files::MemoryDisk::new();
     disk.create_dir_all(Path::new("/repo")).unwrap();
-    let host = Host { disk: &disk, env: &|_| None, now_secs: &|| now.replace(1_768_867_200), stop: None };
+    let host = Host { disk: &disk, env: &|_| None, now_secs: &|| now.replace(1_768_867_200), moot: &NoMoot, stop: None };
     let code = run_main(&words, &host, &ting::FakeTing::default(), Path::new("/"), &mut input, &mut stdout, &mut Vec::new());
     assert_eq!(code, 0);
     let mut replies = std::str::from_utf8(&stdout).unwrap().lines();

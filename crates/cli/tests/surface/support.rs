@@ -93,3 +93,15 @@ impl Drop for Scratch {
         fs::remove_dir_all(&self.root).expect("remove scratch directory");
     }
 }
+
+pub struct NoMoot;
+
+impl cli::MootRunner for NoMoot {
+    fn locate(&self, _: &dyn Fn(&str) -> Option<String>) -> Option<std::path::PathBuf> {
+        None
+    }
+
+    fn run(&self, _: &std::path::Path, _: &[String], _: std::time::Instant) -> bool {
+        false
+    }
+}

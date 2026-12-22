@@ -2,7 +2,8 @@
 use super::rewrite_refusal;
 use crate::answer::{Outcome, RefusalKind};
 use crate::args::Verb;
-use refactor::{Place, PlaceKind, PlanRefusal, Refusal};
+use refactor::{Place, PlanRefusal, Refusal};
+use ting::PlaceKind;
 
 #[test]
 fn rewrite_refusal_names_the_failed_place() {

@@ -13,8 +13,7 @@ pub(crate) fn append_savings_log(disk: &dyn files::Disk, log: &Path, line: &str)
     if disk.create_dir_all(folder).is_err() {
         return;
     }
-    if existing.is_ok()
-        && std::fs::symlink_metadata(log).is_ok_and(|meta| meta.len() >= BOUND)
+    if existing.as_ref().is_ok_and(|entry| entry.kind == files::EntryKind::File && entry.len >= BOUND)
         && disk.rename(log, &log.with_extension("jsonl.1")).is_err()
     {
         return;

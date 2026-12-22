@@ -1,4 +1,4 @@
-use super::{inline_error, refactor_verdict};
+use super::inline_error;
 use crate::answer::{Answer, Outcome};
 use crate::symbol_verbs::lines_refusal;
 use refactor::{DefinitionLines, InlineFile, InlineRequest};
@@ -22,7 +22,7 @@ pub(super) fn refactor_inline_request(
     Ok(InlineRequest {
         name: place.name,
         language: language.into(),
-        verdict: refactor_verdict(verdict),
+        verdict,
         definition_path: place.file,
         files,
         definition_source: text.split_inclusive('\n').take(range.end_line).skip(range.start_line - 1).collect(),

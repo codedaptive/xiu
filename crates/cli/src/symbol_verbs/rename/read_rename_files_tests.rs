@@ -3,9 +3,10 @@ use super::read_rename_files::read_rename_files;
 use crate::answer::{Outcome, RefusalKind};
 use crate::args::Verb;
 use files::{Disk, MemoryDisk};
-use refactor::{FilePlaces, Place, PlaceKind};
+use refactor::{FilePlaces, Place};
 use serde_json::json;
 use std::path::Path;
+use ting::PlaceKind;
 
 #[test]
 fn read_rename_files_rows() {

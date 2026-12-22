@@ -10,13 +10,6 @@ const CRATES: &[(&str, &[&str])] = &[
     ("refactor", &["edits", "ting"]),
     ("cli", &["edits", "files", "refactor", "ting"]),
 ];
-const ALLOWED: &[(&str, &str)] = &[
-    ("crates/cli/src/exit_after.rs", "std::process"),
-    ("crates/cli/src/savings/append_savings_log.rs", "std::fs"),
-    ("crates/cli/src/moot/find_mootx01.rs", "std::env"),
-    ("crates/cli/src/moot/moot_after_call.rs", "std::fs"),
-    ("crates/cli/src/moot/process_moot_runner.rs", "std::process"),
-];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -190,7 +183,9 @@ fn scan(dir: &Path, root: &Path, found: &mut BTreeSet<(String, &'static str)>) {
             scan(&path, root, found);
         } else if path.extension().is_some_and(|ext| ext == "rs") {
             let relative = path.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
-            if relative == "crates/cli/src/main.rs" { continue; }
+            if relative == "crates/cli/src/main.rs" || relative.starts_with("crates/cli/src/program/") {
+                continue;
+            }
             for module in modules(&fs::read_to_string(&path).unwrap()) {
                 found.insert((relative.clone(), module));
             }
@@ -205,9 +200,5 @@ fn std_calls() {
     for name in ["edits", "refactor", "cli"] {
         scan(&root.join("crates").join(name).join("src"), &root, &mut found);
     }
-    assert_eq!(ALLOWED.len(), 5, "allowlist only shrinks; lower this count when an entry is removed");
-    let allowed: BTreeSet<_> = ALLOWED.iter().map(|(path, module)| (path.to_string(), *module)).collect();
-    let new: Vec<_> = found.difference(&allowed).collect();
-    let stale: Vec<_> = allowed.difference(&found).collect();
-    assert!(new.is_empty() && stale.is_empty(), "new breach: {new:#?}\nno longer needed: remove it: {stale:#?}");
+    assert!(found.is_empty(), "std::fs, std::env or std::process outside main.rs and src/program/: {found:#?}");
 }

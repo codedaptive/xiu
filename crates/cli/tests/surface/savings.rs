@@ -6,7 +6,7 @@ use cli::{Answer, FileChange, Outcome, Savings, Verb};
 use edits::LinesChanged;
 use serde_json::{json, Value};
 
-use super::support::Scratch;
+use super::support::{NoMoot, Scratch};
 
 #[derive(Clone, Copy)]
 enum Case {
@@ -319,7 +319,7 @@ fn stats(case: StatsCase) {
     let env = |key: &str| match key { "HOME" | "USERPROFILE" => Some(home.clone()), _ => None };
     let mut stdout = Vec::new();
     let mut stderr = Vec::new();
-    let host = cli::Host { disk: &files::RealDisk, env: &env, now_secs: &|| NOW, stop: None };
+    let host = cli::Host { disk: &files::RealDisk, env: &env, now_secs: &|| NOW, moot: &NoMoot, stop: None };
     let code = cli::run_main(
         &words, &host, &ting::FakeTing::default(), &scratch.repo.join("missing"), &mut &b""[..], &mut stdout, &mut stderr,
     );

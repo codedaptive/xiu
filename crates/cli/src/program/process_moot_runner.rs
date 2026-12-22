@@ -1,12 +1,16 @@
-use super::MootRunner;
-use std::path::Path;
+use super::find_mootx01;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 pub struct ProcessMootRunner;
 
-impl MootRunner for ProcessMootRunner {
-    fn run(&mut self, program: &Path, args: &[String], deadline: Instant) -> bool {
+impl cli::MootRunner for ProcessMootRunner {
+    fn locate(&self, env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
+        find_mootx01(env)
+    }
+
+    fn run(&self, program: &Path, args: &[String], deadline: Instant) -> bool {
         let Ok(mut child) = Command::new(program)
             .args(args)
             .stdin(Stdio::null())

@@ -6,7 +6,7 @@ pub fn file_moot_memories(
     memories: &[String],
     root_id: &str,
     program: &Path,
-    runner: &mut dyn MootRunner,
+    runner: &dyn MootRunner,
     deadline: Instant,
     now: &dyn Fn() -> Instant,
 ) {

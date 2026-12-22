@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3585. Test functions: 514. Test files: 109 zut, 16 zit.
+Conditions: 3580. Test functions: 514. Test files: 110 zut, 16 zit.
 
 ## Answer::ok
 
@@ -2224,6 +2224,12 @@ Conditions: 3585. Test functions: 514. Test files: 109 zut, 16 zit.
 - Each attempt uses the shared deadline: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: deadline)
 - Each subject argument is ccxiu abc: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: deadline)
 
+## moot_after_call
+
+- The first call writes 1970-01-01 816fc349d3faebf8 to moot-days: `src/moot/moot_after_call_tests.rs::records_each_day_once` (row: 86_400)
+- A second call on the same day leaves moot-days at one line: `src/moot/moot_after_call_tests.rs::records_each_day_once` (row: 86_401)
+- The next day adds 1970-01-02 816fc349d3faebf8 as the second line of moot-days: `src/moot/moot_after_call_tests.rs::records_each_day_once` (row: 172_800)
+
 ## moot_args
 
 - The arguments begin with query file_memory --json: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
@@ -3529,6 +3535,13 @@ Conditions: 3585. Test functions: 514. Test files: 109 zut, 16 zit.
 - The unsupported language error returns “csharp”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.cs)
 - The unsupported language error returns “files without an extension”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: Makefile)
 
+## append_savings_log
+
+- A log one byte under 16 MiB is not rotated: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: below)
+- The appended log is one byte under 16 MiB plus the four bytes of the new line: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: below)
+- At 16 MiB the old bytes move to savings.jsonl.1: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: at bound)
+- After rotation the log holds only the new line: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: at bound)
+
 ## call_place
 
 - UTF-16 column 3 after the supplementary character on line 2 maps to byte 8: `src/symbol_verbs/inline/call_place_tests.rs::call_place_maps_utf16_and_keeps_both_flags`
@@ -3843,20 +3856,6 @@ Conditions: 3585. Test functions: 514. Test files: 109 zut, 16 zit.
 - A separated attribute gives Refused: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: b.rs)
 - The reason reads “b.rs:1: an attribute, decorator or doc line parted from the symbol”: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: b.rs)
 
-## refactor_verdict
-
-- The verdict is Refused with reason InlineRefusalReason::Defer: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_maps_each_reason_without_losing_unknown_text` (row: RefusalReason::Defer)
-- The verdict is Refused with reason InlineRefusalReason::Spawn: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_maps_each_reason_without_losing_unknown_text` (row: RefusalReason::Spawn)
-- The verdict is Refused with reason InlineRefusalReason::Captures: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_maps_each_reason_without_losing_unknown_text` (row: RefusalReason::Captures)
-- The verdict is Refused with reason InlineRefusalReason::MultiReturn: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_maps_each_reason_without_losing_unknown_text` (row: RefusalReason::MultiReturn)
-- The verdict is Refused with reason InlineRefusalReason::SideEffectArg: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_maps_each_reason_without_losing_unknown_text` (row: RefusalReason::SideEffectArg)
-- The verdict is Refused with reason InlineRefusalReason::NotSingleStatement: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_maps_each_reason_without_losing_unknown_text` (row: RefusalReason::NotSingleStatement)
-- The verdict is Refused with reason InlineRefusalReason::Other("Custom-kind".into()): `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_maps_each_reason_without_losing_unknown_text` (row: RefusalReason::Other("Custom-kind".into()))
-- The verdict remains Inlinable: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_preserves_body_and_parameter_order_including_patterns`
-- The body stays x + y: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_preserves_body_and_parameter_order_including_patterns`
-- The first parameter keeps name x and text “x: i32”: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_preserves_body_and_parameter_order_including_patterns`
-- The second parameter stays unnamed with pattern “(y, z): (i32, i32)”: `src/symbol_verbs/inline/refactor_verdict_tests.rs::refactor_verdict_preserves_body_and_parameter_order_including_patterns`
-
 ## remove_member
 
 - The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: middle)
@@ -3893,8 +3892,7 @@ Conditions: 3585. Test functions: 514. Test files: 109 zut, 16 zit.
 
 ## scan
 
-- The standard library allowlist contains five entries: `tests/surface/layer_check.rs::std_calls`
-- The scan of edits, refactor and cli excluding cli/src/main.rs finds exactly the allowed file and module pairs: `tests/surface/layer_check.rs::std_calls`
+- The scan of edits, refactor and cli excluding cli/src/main.rs and cli/src/program/ finds no std::fs, std::env or std::process use: `tests/surface/layer_check.rs::std_calls`
 
 ## stale
 

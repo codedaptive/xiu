@@ -10,7 +10,7 @@ use crate::args::{read_command_line, read_verb_args, resolve_settings, CommandLi
 use crate::exit::exit_code_for;
 use crate::help::{describe_line, help_text, version_line};
 use crate::mcp::serve_mcp;
-use crate::moot::{moot_after_call, ProcessMootRunner};
+use crate::moot::moot_after_call;
 use crate::savings::read_savings_stats;
 
 pub fn run_main(
@@ -49,7 +49,7 @@ fn run_command(
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
 ) -> i32 {
-    let Host { disk, env, now_secs, .. } = *host;
+    let Host { disk, env, now_secs, moot, .. } = *host;
     let Some(word) = line.verb.as_deref() else {
         return usage(stderr, "no command given");
     };
@@ -91,7 +91,7 @@ fn run_command(
     let text = render_answer(&answer, settings.json, savings.as_deref());
     let _ = stdout.write_all(text.as_bytes());
     let code = exit_code_for(answer.outcome).number();
-    moot_after_call(disk, &answer, code, &settings.repo, env, now_secs, &mut ProcessMootRunner);
+    moot_after_call(disk, &answer, code, &settings.repo, env, now_secs, moot);
     code
 }
 
@@ -103,7 +103,7 @@ fn serve(
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
 ) -> i32 {
-    let Host { disk, env, now_secs, .. } = *host;
+    let Host { disk, env, now_secs, moot, .. } = *host;
     let mut warn = warner(settings.quiet, stderr);
     let pending = RefCell::new(None);
     let mut run = |call: VerbCall| -> Result<Value, UsageError> {
@@ -119,7 +119,7 @@ fn serve(
     };
     let mut after = || {
         if let Some((answer, code, now_secs)) = pending.take() {
-            moot_after_call(disk, &answer, code, &settings.repo, env, now_secs, &mut ProcessMootRunner);
+            moot_after_call(disk, &answer, code, &settings.repo, env, now_secs, moot);
         }
     };
     match serve_mcp(stdin, stdout, &mut run, &mut after) {

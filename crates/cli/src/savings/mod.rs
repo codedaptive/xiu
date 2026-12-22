@@ -1,4 +1,6 @@
 mod append_savings_log;
+#[cfg(test)]
+mod append_savings_log_tests;
 mod count_savings;
 #[cfg(test)]
 mod count_savings_tests;
