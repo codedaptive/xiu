@@ -809,16 +809,29 @@ the language gate below, `Refused` for everything else.
   When the definition's source cannot be read as one of the two, including when it is empty, the body is refused.
   A Python backslash followed by LF or CRLF continues the same statement.
 
-  Anything else is refused as not one statement or expression: a `let`, an assignment, a loop, several statements.
-  A body holding a form that binds a name is refused in this build, though it is one expression: a closure, a
-  `match`, an `if let`, a lambda, a comprehension or a walrus (`:=`). Inlining one would need the substitution to
-  skip the names it binds.
+  Anything else is refused as not one statement or expression: a `let`, an assignment, a loop (`while let`
+  included), a `let ... else`, several statements, and Python's `match` statement.
+- **Binding forms in the body.** An expression may hold forms that bind names: in Rust a closure, a `match` and an
+  `if let`; in Python a lambda, a comprehension (list, set, dict or generator) and a walrus (`:=`). Each binds names
+  over a scope inside the body:
+  - a closure's or lambda's parameters: its body (a lambda's defaults are outside it);
+  - a `match` arm's pattern: that arm's guard and expression;
+  - an `if let` pattern: its first block, not its `else`;
+  - a comprehension's `for` targets: the element (key and value for a dict), its `if` conditions and every later
+    `for` clause's iterable; the first `for`'s iterable is outside it;
+  - a walrus target: Python binds it in the scope where the call stands, so it is judged as below.
+
+  In a Rust pattern, an identifier binds when it starts with a lowercase letter or `_`, with or without `ref` and
+  `mut`, and so does the name before `@`. A path (`A::B`), a literal, a struct or tuple-struct name before `{` or
+  `(`, and `None`, `Some`, `Ok` and `Err` do not bind. Any other bare identifier (such as `Red` or `MAX`) may be a
+  constant or a unit variant: the body is refused, `a pattern name refactor cannot read`.
 - **The call's arguments** run from the `(` after the name to its matching `)`, across lines if need be. They split at
   top-level commas, outside brackets and outside string and character literals. A comment, a macro or an unbalanced
   form among them is refused, and so is an argument holding another call of the same function.
 - **Matching arguments to parameters.** The counts must match. Python keyword arguments map to parameters by name. An
   unknown keyword, `*args`, `**kwargs` and an omitted parameter that has a default are refused.
-- **Substitution.** Each parameter in the body is replaced by its argument's text. An argument that is not atomic is
+- **Substitution.** Each parameter in the body is replaced by its argument's text, except where a binding form in
+  the body binds the same name: inside that scope the name is the form's own and is kept as written. An argument that is not atomic is
   put in parentheses. Atomic means an identifier, a literal, a call, or a field or index chain. A number literal is
   not atomic where the body puts a `.` straight after the parameter, so `1` there is written `(1)`.
 - **Where the call stands.**
@@ -843,8 +856,13 @@ the language gate below, `Refused` for everything else.
   - a name the body reads, other than its parameters, that the calling code binds where the call stands (a local, a
     parameter of the calling function, a closure, lambda or loop variable) is refused, since the body would read the
     caller's;
-  - an argument naming something the body binds itself is refused, since the body would capture it. While binding
-    forms are refused (see "The body"), this holds only for what a nested function body binds.
+  - an argument naming something the body binds itself (a binding form above, or a nested function body) is refused
+    when the argument is substituted inside that form's scope, since the form would capture it;
+  - a walrus target binds where the call stands: the body is refused when the target is a parameter, or when the
+    calling file names the target anywhere outside the call, since the caller's name would change.
+
+  A name a binding form binds is not a name the body reads from outside within its scope: it counts neither for
+  shadowing nor for "Names the body uses".
 
   The shadowing check scans the whole calling file conservatively, not just the call's scope. In a file other than
   the definition's, module-level bindings count too; in the definition's file, module-level items do not count as
