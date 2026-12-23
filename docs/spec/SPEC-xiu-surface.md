@@ -122,6 +122,7 @@ A **hash** is the SHA-256, in lowercase hex, of the file's bytes on disk.
   - A pending record that names a path inside the root but outside the walls is left whole. Each call reports it: its batch id, its outside paths and `next: recover it from a session without walls`.
   - Only a call whose own paths overlap that record's paths is refused (exit 1). Two paths overlap when they are equal, or one is a folder that holds the other.
   - Every side of the record counts, inside the walls too. Paths are compared as written, joined to the root, and also in their resolved forms wherever both resolve; either overlapping refuses. A link that the record deletes or moves, at its source or its destination, counts at its own location only.
+  - A path Ting answers with, which may hold an inner `..` that files accepts (`read_within`), is compared at the place files resolves it to before the write. An empty, root, absolute or climbing path gives no overlap. The `..` refusal for a path in a call or a batch record (line 103) is unchanged.
 
 ## MOOT-aware mode
 
