@@ -7,6 +7,7 @@ use std::process::Output;
 #[cfg(unix)]
 use super::sha256;
 
+#[cfg(unix)]
 const STEP: &str = "recover it from a session without walls";
 
 fn invoke(s: &Scratch, walls: bool, args: &[&str]) -> Output {
