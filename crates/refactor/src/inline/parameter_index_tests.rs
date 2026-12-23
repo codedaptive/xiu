@@ -11,7 +11,7 @@ fn parameter_index_rows() {
         InlineParam { name: Some("x".into()), text: "x".into() },
         InlineParam { name: Some("y".into()), text: "y".into() },
     ];
-    let forms = [Form { names: vec!["x".into()], scopes: Vec::from([1..6]), call_site: false }];
+    let forms = [Form { names: vec!["x".into()], scopes: vec![1..6; 1], call_site: false }];
     for (label, body, span, language, expected) in [
         ("Named parameter keeps its position", "x + y", 4..5, Rust, Some(2)),
         ("Unknown name has no index", "z", 0..1, Rust, None),

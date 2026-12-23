@@ -32,7 +32,7 @@ pub fn plan_move(
         source_imports: &input.imports[source],
         target_imports: input.imports.get(input.target).map_or(&[], Vec::as_slice),
         target_symbols: input.symbols.get(input.target).map_or(&[], Vec::as_slice),
-    }, &lines, &target, &words(&rewritten)).map_err(refused)?;
+    }, &lines, &target, &words(&rewritten), start..=end).map_err(refused)?;
     let mut edits: BTreeMap<String, Vec<ImportEdit>> = BTreeMap::new();
     edits.insert(source.clone(), (start..=end).map(|line| ImportEdit::Delete { line }).collect());
     for file in input.importers.difference(&paths.path_only) {

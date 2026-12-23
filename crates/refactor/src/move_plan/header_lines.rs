@@ -1,5 +1,6 @@
 use crate::move_plan::{HeaderFacts, import_bound_names, top_level};
 use std::collections::{HashMap, HashSet};
+use std::ops::RangeInclusive;
 use ting::ImportLine;
 
 pub(crate) fn header_lines(
@@ -7,6 +8,7 @@ pub(crate) fn header_lines(
     source: &[&str],
     target: &[&str],
     words: &HashSet<&str>,
+    moved: RangeInclusive<usize>,
 ) -> Result<Vec<String>, String> {
     let bindings = target_bindings(facts);
     if let Some((line, _)) = bindings.get(facts.name) {
@@ -15,10 +17,13 @@ pub(crate) fn header_lines(
     let cross = facts.source_crate.filter(|_| facts.source_crate != facts.target_crate);
     let mut headers = Vec::new();
     for import in facts.source_imports {
+        let line = usize::try_from(import.line).unwrap_or(0);
+        if moved.contains(&line) {
+            continue;
+        }
         let file = facts.source_file;
         if import.names.iter().any(|name| name == "*") {
-            let index = usize::try_from(import.line).unwrap_or(0).saturating_sub(1);
-            if source.get(index).is_some_and(|s| !s.starts_with(char::is_whitespace)) {
+            if source.get(line.saturating_sub(1)).is_some_and(|s| !s.starts_with(char::is_whitespace)) {
                 return Err(format!("{file}:{}: a glob import the moved text may need", import.line));
             }
             continue;

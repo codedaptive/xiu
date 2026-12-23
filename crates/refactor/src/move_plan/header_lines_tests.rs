@@ -29,6 +29,10 @@ fn header_lines_preserve_spelling_and_check_bindings() {
         Case { name: "already spelled", target_crate: "lib", source_imports: std::slice::from_ref(&alias),
             target_imports: &[], source: &["use crate::a::x as y; // note"],
             target: &["use crate::a::x as y; // note"], words: &["y"], expected: Ok(vec![]) },
+        Case { name: "moved import", target_crate: "lib",
+            source_imports: &[ImportLine { line: 3, ..alias.clone() }], target_imports: &[],
+            source: &["", "pub fn f() {", "    use crate::a::x as y;", "    y(); }"],
+            target: &[], words: &["y"], expected: Ok(vec![]) },
         Case { name: "unused", target_crate: "lib", source_imports: std::slice::from_ref(&alias),
             target_imports: &[], source: &["use crate::a::x as y; // note"], target: &[], words: &["yy"],
             expected: Ok(vec![]) },
@@ -60,7 +64,7 @@ fn header_lines_preserve_spelling_and_check_bindings() {
             source_crate: Some("lib"), target_crate: Some(row.target_crate),
             source_imports: row.source_imports, target_imports: row.target_imports, target_symbols: &[] };
         let words: HashSet<_> = row.words.iter().copied().collect();
-        let result = header_lines(&facts, row.source, row.target, &words);
+        let result = header_lines(&facts, row.source, row.target, &words, 2..=4);
         assert_eq!(result.as_ref().map(|lines| lines.iter().map(String::as_str).collect::<Vec<_>>())
             .map_err(String::as_str), row.expected, "{}", row.name);
     }

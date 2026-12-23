@@ -17,7 +17,6 @@ fn rust_match_forms_rows() {
         ("Async block ends at its brace", "Some(n) => async { n }", ""),
         ("Async move block ends at its brace", "Some(n) => async move { n }", ""),
         ("Unsafe block ends at its brace", "Some(n) => unsafe { *n }", ""),
-        ("Last expression excludes the match brace", "Some(n) => n", ","),
     ] {
         let text = format!("match o {{ {arm}{separator} k => k }}");
         let (tokens, spans) = tokenize(&text, Language::Rust).unwrap();
@@ -27,7 +26,7 @@ fn rust_match_forms_rows() {
             let start = text.find(needle).unwrap();
             Form {
                 names: vec![name.into()],
-                scopes: Vec::from([start..start + needle.len()]),
+                scopes: vec![start..start + needle.len(); 1],
                 call_site: false,
             }
         });

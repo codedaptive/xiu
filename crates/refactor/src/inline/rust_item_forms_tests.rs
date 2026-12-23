@@ -42,7 +42,7 @@ fn rust_item_forms_rows() {
             let start = text.find(needle).unwrap();
             Form {
                 names: names.iter().map(|&name| name.into()).collect(),
-                scopes: Vec::from([start..start + needle.len()]),
+                scopes: vec![start..start + needle.len(); 1],
                 call_site: false,
             }
         }).collect();

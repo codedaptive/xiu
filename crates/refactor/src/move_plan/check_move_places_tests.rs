@@ -37,4 +37,10 @@ fn check_move_places_visibility_rows() {
         assert_eq!(check_move_places(&a, &references, &moved, 1, &HashSet::new()),
             expected, "{name}");
     }
+    let mut recursive = refs();
+    recursive.places.push(ReferencePlace {
+        file: "a.rs".into(), line: 3, col: 9, end_col: 10, kind: PlaceKind::Use, verified: true,
+    });
+    assert_eq!(check_move_places(&a, &recursive, &["fn f() { f() }"], 3, &HashSet::new()),
+        Ok(()), "private recursive call");
 }

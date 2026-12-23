@@ -16,8 +16,8 @@ pub(crate) fn plan_path_uses(
         let line = usize::try_from(place.line).unwrap_or(usize::MAX);
         let inside = file == &facts.source.file && moved.contains(&line);
         let needs_name = match place.kind {
-            PlaceKind::Import => true,
-            PlaceKind::Use => {
+            PlaceKind::Import if !inside => true,
+            PlaceKind::Import | PlaceKind::Use => {
                 let changes = lines.entry((file, line, inside)).or_default();
                 let destination = if inside { facts.target } else { file };
                 !plan_use(facts, place, destination, changes).map_err(|reason| MoveRefusal {
@@ -67,7 +67,7 @@ fn plan_use(
 ) -> Result<bool, &'static str> {
     let file = &place.file;
     let imports = &facts.imports[file];
-    if imports.iter().any(|import| {
+    if place.kind == PlaceKind::Use && imports.iter().any(|import| {
         place.line.checked_sub(import.line).and_then(|n| usize::try_from(n).ok())
             .is_some_and(|n| n < import.text.lines().count())
     }) {
@@ -75,6 +75,7 @@ fn plan_use(
     }
     let form = path_use(&facts.contents[file], place).ok_or("invalid reference span")?;
     let (start, end, segments) = match form {
+        PathForm::Bare if place.kind == PlaceKind::Import => return Err("a path the writer does not read"),
         PathForm::Bare => return Ok(false),
         PathForm::Dotted => return Err("cannot rewrite a qualified use"),
         _ if facts.language != "rust" => return Err("cannot rewrite a qualified use"),
