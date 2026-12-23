@@ -578,6 +578,18 @@ link_unsupported, matching_done_record, refuse_other_entry, refuse_target, and t
 - Stale has no source: `src/error/files_error_source_tests.rs::files_error_source` (row: stale)
 - Refused has no source: `src/error/files_error_source_tests.rs::files_error_source` (row: refused)
 
+## RefusedWhy
+
+- The value set is exactly OutsideRoot, OutsideWalls, Link, NotRegularFile, RecordPath, Record, OffUnix and Other: `src/error/refused_why_tests.rs::refused_why_values`
+- OutsideRoot debug-names as OutsideRoot, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: outside root)
+- OutsideWalls debug-names as OutsideWalls, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: outside walls)
+- Link debug-names as Link, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: link)
+- NotRegularFile debug-names as NotRegularFile, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: not regular file)
+- RecordPath debug-names as RecordPath, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: record path)
+- Record debug-names as Record, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: record)
+- OffUnix debug-names as OffUnix, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: off unix)
+- Other debug-names as Other, copies, and equals itself and no other value: `src/error/refused_why_tests.rs::refused_why_values` (row: other)
+
 ## hash_bytes
 
 - Empty bytes have the published SHA-256 digest: `src/hash/hash_bytes_tests.rs::hash_bytes_known_values` (row: empty)
@@ -619,6 +631,11 @@ link_unsupported, matching_done_record, refuse_other_entry, refuse_target, and t
 - Refuse an empty path: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: empty path)
 - Refuse dot naming the root: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: root itself)
 - Refuse a parent step returning to the root: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: root by climbing back)
+- An invalid read path gives Other: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: absolute)
+- An invalid read path gives Other: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: parent part)
+- An invalid read path gives Other: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: empty path)
+- An invalid read path gives Other: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: root itself)
+- An invalid read path gives Other: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: root by climbing back)
 - A missing intermediate folder gives None: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: missing parent)
 - Follow a file link when reading: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: link)
 - A link with no target gives None: `src/integration/read_current_at_tests.rs::read_current_at_outcomes` (row: dangling)
@@ -1140,6 +1157,6 @@ link_unsupported, matching_done_record, refuse_other_entry, refuse_target, and t
 
 ## Totals
 
-Conditions: 978
+Conditions: 992
 
-Tests: 157
+Tests: 158

@@ -24,6 +24,8 @@ mod files_error_source_tests;
 mod files_error_tests;
 mod outside_root;
 mod refused_why;
+#[cfg(test)]
+mod refused_why_tests;
 mod slash_path;
 #[cfg(test)]
 mod slash_path_tests;
