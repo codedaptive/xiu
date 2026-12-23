@@ -830,8 +830,8 @@ the language gate below, `Refused` for everything else.
   form's own. A walrus inside a lambda binds in the lambda's body and is judged there; a walrus inside a
   comprehension binds where the comprehension stands, as Python does; only a walrus outside every lambda is judged
   where the call stands. A closure with no parameters binds nothing. A nested `fn` in a body block binds as under
-  "Shadowing and capture". A Rust let-chain, and an `if let` in a `match` guard, are refused as
-  `a pattern name refactor cannot read`. A bitwise `|` is an operator, not a binding form. Where an arm or a
+  "Shadowing and capture". A Rust let-chain is refused as `a let chain`, and an `if let` in a
+  `match` guard as `an if let in a match guard`. A bitwise `|` is an operator, not a binding form. Where an arm or a
   closure body ends follows the language's grammar.
 - **The call's arguments** run from the `(` after the name to its matching `)`, across lines if need be. They split at
   top-level commas, outside brackets and outside string and character literals. A comment, a macro or an unbalanced
