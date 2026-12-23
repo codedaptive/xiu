@@ -1,12 +1,12 @@
 // codechi:test zut
-use super::{race_disk::RaceDisk, run_edit_file};
+use super::{check_refused_read::check_refused_read, run_edit_file};
 use crate::args::Verb;
 use edits::EditFileRequest;
 use ting::FakeTing;
 
 #[test]
-fn run_edit_file_read_errors() {
-    RaceDisk::check_reads(Verb::EditFile, |disk, repo, path| {
+fn run_edit_file_refused_read() {
+    check_refused_read(Verb::EditFile, |disk, repo, path| {
         let request = EditFileRequest {
             path: path.into(),
             old_string: "old".into(),

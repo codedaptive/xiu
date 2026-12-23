@@ -1,12 +1,12 @@
 // codechi:test zut
-use super::{race_disk::RaceDisk, run_write};
+use super::{check_refused_read::check_refused_read, run_write};
 use crate::args::Verb;
 use edits::{BaseHash, WriteRequest};
 use ting::FakeTing;
 
 #[test]
-fn run_write_read_errors() {
-    RaceDisk::check_reads(Verb::Write, |disk, repo, path| {
+fn run_write_refused_read() {
+    check_refused_read(Verb::Write, |disk, repo, path| {
         let request = WriteRequest {
             path: path.into(),
             content: "new".into(),

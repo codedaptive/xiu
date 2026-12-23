@@ -35,7 +35,7 @@ pub(super) fn read_inline_files(
         let stale = || inline_error(Outcome::Stale, format!("{path}: stale hash"));
         let hash = expected.get(path).copied().flatten().ok_or_else(stale)?;
         files::normalise_repo_path(path).map_err(|reason| {
-            Box::new(files_error_answer(Verb::Inline, files::FilesError::Refused { path: path.into(), reason }))
+            Box::new(files_error_answer(Verb::Inline, files::FilesError::refused(Path::new(path), reason)))
         })?;
         let current = files::read_within(disk, repo, walls, Path::new(path))
             .map_err(|e| Box::new(files_error_answer(Verb::Inline, e)))?.ok_or_else(stale)?;

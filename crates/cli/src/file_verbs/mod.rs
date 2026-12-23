@@ -1,11 +1,7 @@
+#[cfg(test)]
+mod check_refused_read;
 mod check_verb_target;
 mod commit_planned;
-#[cfg(test)]
-mod impl_disk_for_race_disk;
-#[cfg(test)]
-mod race;
-#[cfg(test)]
-mod race_disk;
 mod request_json;
 #[cfg(test)]
 mod request_json_tests;

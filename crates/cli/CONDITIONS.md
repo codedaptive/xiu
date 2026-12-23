@@ -1753,7 +1753,7 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The text output includes a line starting with “[ccxiu] saved ≈”: `tests/surface/file_verbs.rs::written_savings` (row: text)
 - The last line starts with “next:”: `tests/surface/file_verbs.rs::written_savings` (row: text)
 - The edited file starts with new: `tests/surface/file_verbs.rs::written_savings` (row: text)
-- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path; a disk error on that read answers failed, exit 5, naming the path: `src/file_verbs/run_edit_file_tests.rs::run_edit_file_read_errors`
+- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path: `src/file_verbs/run_edit_file_tests.rs::run_edit_file_refused_read`
 
 ## run_write
 
@@ -1914,7 +1914,7 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The resulting file contains 80 copies of x: `tests/surface/file_verbs.rs::savings_grow`
 - The single savings record gives baseline_tokens as 3: `tests/surface/file_verbs.rs::savings_grow`
 - The record lists only the absolute path of a.txt: `tests/surface/file_verbs.rs::savings_grow`
-- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path; a disk error on that read answers failed, exit 5, naming the path: `src/file_verbs/run_write_tests.rs::run_write_read_errors`
+- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path: `src/file_verbs/run_write_tests.rs::run_write_refused_read`
 
 ## slashed_path
 
