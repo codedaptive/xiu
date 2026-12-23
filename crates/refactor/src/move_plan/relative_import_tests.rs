@@ -33,6 +33,14 @@ fn relative_import_rows() {
         ("use crate::{a, /*\n, super::x\n */ b};", false),
         ("use crate::{a, /* c */super::x};", true),
         ("use/* c */super::x;", true),
+        ("use super :: a::x;", true),
+        ("use crate :: a::x;", false),
+        ("use super;", true),
+        ("import os; from . import x", true),
+        ("import os; from m import x", false),
+        ("from m import x; from . import y", true),
+        ("import os  # ; from . import x", false),
+        ("import os; x = 'from . import'", false),
     ] {
         let import = ImportLine { line: 1, text: text.into(), names: vec!["x".into()], from: None };
         assert_eq!(relative_import(&import), expected, "{text:?}");

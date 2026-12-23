@@ -105,10 +105,6 @@ fn needed(
     Ok(import_bound_names(import).any(|(name, _)| words.contains(name)))
 }
 
-fn use_path(import: &ImportLine) -> Option<&str> {
-    import.text.split_once("use ").map(|(_, s)| s.trim_start())
-}
-
 fn extract(
     import: &ImportLine,
     source: &[&str],
@@ -123,9 +119,8 @@ fn extract(
     let start = usize::try_from(import.line).ok().and_then(|l| l.checked_sub(1));
     let lines = start.and_then(|i| source.get(i..i + text.lines().count())).filter(|s| !s.is_empty())
         .ok_or_else(|| refuse("invalid import range"))?;
-    let mut result: Vec<_> = lines.iter().map(|line| line.to_string()).collect();
-    if let Some(lib) = cross.filter(|_| use_path(import).is_some_and(|s| s.starts_with("crate::"))) {
-        result[0] = result[0].replacen("crate::", &format!("{lib}::"), 1);
-    }
-    Ok(result)
+    Ok(match cross {
+        Some(lib) => super::respell_crate(lines, lib),
+        None => lines.iter().map(|line| line.to_string()).collect(),
+    })
 }

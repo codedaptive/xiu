@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2103. Test functions: 127. Test files: 58 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -835,6 +835,12 @@ Conditions: 2103. Test functions: 127. Test files: 58 zut, 61 zit, and 3 that ho
 - The word yy does not require an import of alias y: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: unused)
 - A cross-crate import replaces crate with lib: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: cross crate)
 - The alias y and trailing note are preserved: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: cross crate)
+- A cross-crate path changes to lib while keeping the tab after use and the trailing note: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: tab after use)
+- A cross-crate path inside braces adjacent to use changes to lib: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: brace after use)
+- A cross-crate path changes to lib without changing pub(crate) adjacent to use: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: visibility before use)
+- A cross-crate header spells the path on the line after use with lib: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: newline after use)
+- A cross-crate header keeps spaces around the separator after lib: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: spaced separator)
+- Trimmed import text still produces an indented cross-crate header with lib: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: indented trimmed text)
 - A conflicting target binding for y is reported at b.rs:1: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: conflicting alias)
 - A potentially needed Rust glob is refused at a.rs:1: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: rust glob)
 - A potentially needed Python glob is refused at a.rs:1: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: python glob)
@@ -1741,6 +1747,14 @@ Conditions: 2103. Test functions: 127. Test files: 58 zut, 61 zit, and 3 that ho
 - A super path inside a multiline block comment does not count: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::{a, /*\n, super::x\n */ b};)
 - A grouped super path directly after a comment is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::{a, /* c */super::x};)
 - A comment alone separates use from a relative super path: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use/* c */super::x;)
+- Spaces around the separator after super still give a relative path: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use super :: a::x;)
+- Spaces around the separator after crate do not make the path relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate :: a::x;)
+- A bare super is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use super;)
+- A relative import after a plain Python import counts: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: import os; from . import x)
+- Two absolute Python imports are not relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: import os; from m import x)
+- A relative second from statement counts: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from m import x; from . import y)
+- A semicolon in a Python comment introduces no import: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: import os  # ; from . import x)
+- A Python string containing a relative import does not count: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: import os; x = 'from . import')
 
 ## rename_test_name
 
@@ -1753,6 +1767,25 @@ Conditions: 2103. Test functions: 127. Test files: 58 zut, 61 zit, and 3 that ho
 - Only the final get changes in test_getter_fetch: `src/rename_test_name_tests.rs::rename_test_name_rows` (row: test_getter_get)
 - An empty old name yields no rename: `src/rename_test_name_tests.rs::rename_test_name_rows` (row: test_get)
 - An absent component yields no rename: `src/rename_test_name_tests.rs::rename_test_name_rows` (row: test_works)
+
+## respell_crate
+
+- A tab after use stays before lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: tab)
+- A path inside adjacent braces starts with lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group)
+- Restricted visibility adjacent to use stays intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: visibility)
+- Spaces around the path separator stay intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: spaces)
+- Only the spaced path root changes, not the visibility: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: visibility and spaces)
+- A path on the second line starts with lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: second line)
+- An indented path in a multiline group changes in place: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: multiline group)
+- A use in a leading comment is skipped: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: comment first)
+- A std path stays intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: standard library)
+- A crate path in a trailing note stays intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: trailing note)
+- An indented use keeps its indentation when crate changes to lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: indented)
+- Both crate roots in a group change to lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group both)
+- A crate root after a std path changes to lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group second)
+- A nested group keeps its members when its root changes to lib, and a crate path after the nested group changes too: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group nested)
+- A crate root on the third line changes to lib with indentation intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group lines)
+- A longer library name replaces both crate roots without shifting the second edit: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: long lib)
 
 ## rewrite_inline_file
 
@@ -1878,6 +1911,12 @@ Conditions: 2103. Test functions: 127. Test files: 58 zut, 61 zit, and 3 that ho
 - `Err` is not a Rust binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows` (row: Err)
 - `true` is not a Rust binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows` (row: true)
 - A nested x immediately followed by a colon is not a binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows`
+
+## rust_code
+
+- A line comment becomes spaces before the next line of code: `src/move_plan/rust_code_tests.rs::rust_code_rows` (row: line comment)
+- A block comment becomes one space per byte except for the newline: `src/move_plan/rust_code_tests.rs::rust_code_rows` (row: block bytes)
+- A literal becomes one space per byte except for the newline: `src/move_plan/rust_code_tests.rs::rust_code_rows` (row: literal bytes)
 
 ## rust_expression_end
 
@@ -2436,6 +2475,18 @@ Conditions: 2103. Test functions: 127. Test files: 58 zut, 61 zit, and 3 that ho
 - Verified calls alone do not prevent deletion: `src/inline/unverified_delete_refusal_tests.rs::unverified_delete_refusal_rows` (row: all verified)
 - Deletion of add is refused at the earliest unverified byte in second.rs on line 1: `src/inline/unverified_delete_refusal_tests.rs::unverified_delete_refusal_rows` (row: lowest byte in second file)
 - An unverified call on first.rs line 2 prevents deleting add even when second.rs has an earlier line: `src/inline/unverified_delete_refusal_tests.rs::unverified_delete_refusal_rows` (row: first file wins)
+
+## use_rests
+
+- A leading use yields the suffix including its space: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use a;)
+- A tab after use starts the suffix: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use\ta;)
+- A brace after use starts the suffix: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use{a};)
+- Use immediately after a closing parenthesis counts: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: pub(crate)use a;)
+- Indentation before use is not part of the suffix: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row:   use a;)
+- A word ending in use yields nothing: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: reuse a;)
+- A letter after use prevents a match: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: user a;)
+- An underscore after use prevents a match: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use_x;)
+- Two uses yield both full suffixes in order: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use crate::a; use super::b;)
 
 ## walrus_refusal
 

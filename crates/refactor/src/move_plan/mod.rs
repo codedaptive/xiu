@@ -15,8 +15,11 @@ mod path_use_edits;
 mod plan_move;
 mod plan_path_uses;
 mod relative_import;
+mod respell_crate;
+mod rust_code;
 mod target_changes;
 mod top_level;
+mod use_rests;
 
 pub(crate) use apply_line_edits::apply_line_edits;
 pub(crate) use check_move_places::check_move_places;
@@ -35,8 +38,11 @@ pub(crate) use path_use_edits::PathUseEdits;
 pub use plan_move::plan_move;
 pub(crate) use plan_path_uses::plan_path_uses;
 pub(crate) use relative_import::relative_import;
+pub(crate) use respell_crate::respell_crate;
+pub(crate) use rust_code::rust_code;
 pub(crate) use target_changes::target_changes;
 pub(crate) use top_level::top_level;
+pub(crate) use use_rests::use_rests;
 
 #[cfg(test)]
 mod apply_line_edits_tests;
@@ -59,6 +65,12 @@ mod plan_path_uses_tests;
 #[cfg(test)]
 mod relative_import_tests;
 #[cfg(test)]
+mod respell_crate_tests;
+#[cfg(test)]
+mod rust_code_tests;
+#[cfg(test)]
 mod target_changes_tests;
 #[cfg(test)]
 mod top_level_tests;
+#[cfg(test)]
+mod use_rests_tests;
