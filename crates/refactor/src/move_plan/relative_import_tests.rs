@@ -5,6 +5,8 @@ use ting::ImportLine;
 #[test]
 fn relative_import_rows() {
     for (text, expected) in [
+        ("fn f() {use crate::a::x;}", false),
+        ("fn f() {use super::x;}", true),
         ("use super::a::x;", true),
         ("    use self::a::x;", true),
         ("use ::a::x;", true),

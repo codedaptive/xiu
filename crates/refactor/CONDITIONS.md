@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -826,6 +826,7 @@ Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that ho
 
 ## header_lines
 
+- A needed use preceded by function code refuses instead of copying the function head: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: code before use)
 - A source import inside the moved lines is not copied even when the moved text uses its alias: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved import)
 - A moved `use crate::myself::x;` adds no header and is not refused: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved myself)
 - A moved `use super::a::x;` refuses with `a.rs:3: relative import`: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved super)
@@ -1411,6 +1412,15 @@ Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that ho
 - A plain import gives no remainder: `src/imports/python_from_rest_tests.rs::python_from_rest_rows` (row: import m)
 - Bare from gives no remainder: `src/imports/python_from_rest_tests.rs::python_from_rest_rows` (row: from)
 
+## python_import
+
+- A relative from statement is a Python import: `src/move_plan/python_import_tests.rs::python_import_rows` (row: from . import x)
+- A space after import starts a Python import: `src/move_plan/python_import_tests.rs::python_import_rows` (row: import os)
+- A tab after import starts a Python import: `src/move_plan/python_import_tests.rs::python_import_rows` (row: import\tos)
+- The name importlib is not a Python import: `src/move_plan/python_import_tests.rs::python_import_rows` (row: importlib)
+- A Rust use statement is not a Python import: `src/move_plan/python_import_tests.rs::python_import_rows` (row: use crate::a;)
+- An assignment to from_x is not a Python import: `src/move_plan/python_import_tests.rs::python_import_rows` (row: from_x = 1)
+
 ## python_import_edits
 
 - The new receipt import is inserted after the last import on line 2: `src/imports/python_import_edits_tests.rs::python_import_edits_rows` (row: add after the last import)
@@ -1719,6 +1729,8 @@ Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that ho
 
 ## relative_import
 
+- A super path immediately inside a block is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: fn f() {use super::x;})
+- A crate path immediately inside a block is not relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: fn f() {use crate::a::x;})
 - A super prefix is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use super::a::x;)
 - An indented self prefix is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use self::a::x;)
 - A leading double colon is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use ::a::x;)
@@ -1770,6 +1782,9 @@ Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that ho
 
 ## respell_crate
 
+- A crate alias changes its root to lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: crate alias)
+- A grouped crate alias and its sibling both change roots: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group alias)
+- A crate path immediately inside a block changes to lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: block)
 - A tab after use stays before lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: tab)
 - A path inside adjacent braces starts with lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group)
 - Restricted visibility adjacent to use stays intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: visibility)
@@ -1779,6 +1794,8 @@ Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that ho
 - An indented path in a multiline group changes in place: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: multiline group)
 - A use in a leading comment is skipped: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: comment first)
 - A std path stays intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: standard library)
+- A path rooted at crates keeps its root and alias: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: crate-named module)
+- A path rooted at crate_x stays intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: crate prefix)
 - A crate path in a trailing note stays intact: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: trailing note)
 - An indented use keeps its indentation when crate changes to lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: indented)
 - Both crate roots in a group change to lib: `src/move_plan/respell_crate_tests.rs::respell_crate_rows` (row: group both)
@@ -2205,6 +2222,8 @@ Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that ho
 
 ## rust_read_touching
 
+- A tab before an old-module glob causes an unreadable use refusal at line 7: `src/imports/rust_read_touching_tests.rs::rust_read_touching_rows` (row: tab before old glob)
+- A brace before an old-module glob causes an unreadable use refusal at line 7: `src/imports/rust_read_touching_tests.rs::rust_read_touching_rows` (row: brace before old glob)
 - A C2 name of receipt selects line 7 even though the code names r: `src/imports/rust_read_touching_tests.rs::rust_read_touching_rows` (row: named by its C2 names)
 - The selected use contains only unaliased r from crate::a on line 7 with no trailing text: `src/imports/rust_read_touching_tests.rs::rust_read_touching_rows` (row: named by its C2 names)
 - The name receipt in code selects line 7 despite an empty C2 name list: `src/imports/rust_read_touching_tests.rs::rust_read_touching_rows` (row: in its code)
@@ -2478,15 +2497,19 @@ Conditions: 2145. Test functions: 130. Test files: 61 zut, 61 zit, and 3 that ho
 
 ## use_rests
 
-- A leading use yields the suffix including its space: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use a;)
-- A tab after use starts the suffix: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use\ta;)
-- A brace after use starts the suffix: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use{a};)
-- Use immediately after a closing parenthesis counts: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: pub(crate)use a;)
-- Indentation before use is not part of the suffix: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row:   use a;)
-- A word ending in use yields nothing: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: reuse a;)
-- A letter after use prevents a match: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: user a;)
-- An underscore after use prevents a match: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use_x;)
-- Two uses yield both full suffixes in order: `src/move_plan/use_rests_tests.rs::use_rests_rows` (row: use crate::a; use super::b;)
+- A use immediately inside a block yields its suffix: `src/imports/use_rests_tests.rs::use_rests_rows` (row: fn f() {use super::x;})
+- Adjacent statements yield both suffixes in order: `src/imports/use_rests_tests.rs::use_rests_rows` (row: use crate::a;use super::b;)
+- A non-ASCII identifier byte before use prevents a match: `src/imports/use_rests_tests.rs::use_rests_rows` (row: éuse a;)
+
+- A leading use yields the suffix including its space: `src/imports/use_rests_tests.rs::use_rests_rows` (row: use a;)
+- A tab after use starts the suffix: `src/imports/use_rests_tests.rs::use_rests_rows` (row: use\ta;)
+- A brace after use starts the suffix: `src/imports/use_rests_tests.rs::use_rests_rows` (row: use{a};)
+- Use immediately after a closing parenthesis counts: `src/imports/use_rests_tests.rs::use_rests_rows` (row: pub(crate)use a;)
+- Indentation before use is not part of the suffix: `src/imports/use_rests_tests.rs::use_rests_rows` (row:   use a;)
+- A word ending in use yields nothing: `src/imports/use_rests_tests.rs::use_rests_rows` (row: reuse a;)
+- A letter after use prevents a match: `src/imports/use_rests_tests.rs::use_rests_rows` (row: user a;)
+- An underscore after use prevents a match: `src/imports/use_rests_tests.rs::use_rests_rows` (row: use_x;)
+- Two uses yield both full suffixes in order: `src/imports/use_rests_tests.rs::use_rests_rows` (row: use crate::a; use super::b;)
 
 ## walrus_refusal
 

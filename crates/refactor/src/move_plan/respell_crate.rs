@@ -1,4 +1,5 @@
-use super::{rust_code, use_rests};
+use super::rust_code;
+use crate::imports::use_rests;
 use std::ops::Range;
 
 pub(crate) fn respell_crate(lines: &[&str], lib: &str) -> Vec<String> {
@@ -11,8 +12,11 @@ pub(crate) fn respell_crate(lines: &[&str], lib: &str) -> Vec<String> {
     let offset = code.len() - path.len();
     for range in items(path).into_iter().rev() {
         let item = &path[range.clone()];
-        if let Some((first, _)) = item.split_once("::").filter(|(first, _)| first.trim() == "crate") {
-            let start = offset + range.start + first.len() - first.trim_start().len();
+        let trimmed = item.trim_start();
+        if trimmed.strip_prefix("crate").is_some_and(|tail| {
+            !tail.bytes().next().is_some_and(crate::identifier_byte::identifier_byte)
+        }) {
+            let start = offset + range.start + item.len() - trimmed.len();
             source.replace_range(start..start + "crate".len(), lib);
         }
     }

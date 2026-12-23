@@ -1,12 +1,10 @@
-use crate::imports::{python_from_rest, python_statements};
-use crate::move_plan::{rust_code, use_rests};
+use crate::imports::{python_from_rest, python_statements, use_rests};
+use crate::move_plan::rust_code;
 use ting::ImportLine;
 
 pub(crate) fn relative_import(import: &ImportLine) -> bool {
     let text = import.text.trim_start();
-    if python_from_rest(text).is_some()
-        || text.strip_prefix("import").is_some_and(|rest| rest.starts_with(char::is_whitespace))
-    {
+    if super::python_import(text) {
         return python_statements(text).into_iter().any(|statement| {
             python_from_rest(statement.trim_start()).is_some_and(|rest| rest.trim_start().starts_with('.'))
         });

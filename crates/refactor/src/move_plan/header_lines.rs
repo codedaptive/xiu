@@ -105,6 +105,18 @@ fn needed(
     Ok(import_bound_names(import).any(|(name, _)| words.contains(name)))
 }
 
+fn code_before_use(lines: &[&str]) -> bool {
+    let code = super::rust_code(&lines.join("\n"));
+    let Some(rest) = crate::imports::use_rests(&code).next() else { return false };
+    let prefix = code[..code.len() - rest.len() - "use".len()].trim();
+    if matches!(prefix, "" | "pub") {
+        return false;
+    }
+    let visibility = prefix.strip_prefix("pub").map(str::trim_start)
+        .and_then(|s| s.strip_prefix('(')).and_then(|s| s.strip_suffix(')'));
+    visibility.is_none_or(|inner| inner.contains(['(', ')']))
+}
+
 fn extract(
     import: &ImportLine,
     source: &[&str],
@@ -119,6 +131,9 @@ fn extract(
     let start = usize::try_from(import.line).ok().and_then(|l| l.checked_sub(1));
     let lines = start.and_then(|i| source.get(i..i + text.lines().count())).filter(|s| !s.is_empty())
         .ok_or_else(|| refuse("invalid import range"))?;
+    if !super::python_import(text.trim_start()) && code_before_use(lines) {
+        return Err(refuse(crate::imports::UNREADABLE));
+    }
     Ok(match cross {
         Some(lib) => super::respell_crate(lines, lib),
         None => lines.iter().map(|line| line.to_string()).collect(),

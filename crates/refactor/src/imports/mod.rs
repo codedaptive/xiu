@@ -41,12 +41,14 @@ mod target_facts;
 mod target_file;
 mod target_refusal;
 mod target_refusal_display;
+mod use_rests;
 
 pub use import_edit::ImportEdit;
 pub use import_edits::import_edits;
 pub use import_refusal::ImportRefusal;
 pub use module_crates::ModuleCrates;
 pub use module_path::ModulePath;
+pub(crate) use parse_rust_use::UNREADABLE;
 pub use plan_target_file::plan_target_file;
 pub(crate) use python_from_rest::python_from_rest;
 pub(crate) use python_import_edits::python_import_edits;
@@ -57,6 +59,7 @@ pub(crate) use spelled::spelled;
 pub use target_facts::TargetFacts;
 pub use target_file::TargetFile;
 pub use target_refusal::TargetRefusal;
+pub(crate) use use_rests::use_rests;
 
 #[cfg(test)]
 mod attribute_lines_above_tests;
@@ -122,3 +125,5 @@ mod sort_edits_tests;
 mod spelled_tests;
 #[cfg(test)]
 mod target_refusal_display_tests;
+#[cfg(test)]
+mod use_rests_tests;

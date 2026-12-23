@@ -18,7 +18,10 @@ fn picked(module: &str, names: &[&str]) -> Result<Vec<(usize, RustUse)>, ImportR
 #[test]
 fn rust_read_touching_rows() {
     let glob = Err(ImportRefusal::UnsafeForm { line: 7, form: "a glob import" });
+    let unreadable = Err(ImportRefusal::UnsafeForm { line: 7, form: "a use form the writer does not read" });
     let rows: Vec<Row> = vec![
+        ("tab before old glob", "use\tcrate::old::*;", vec![], unreadable.clone()),
+        ("brace before old glob", "use{crate::old::*};", vec![], unreadable),
         ("named by its C2 names", "use crate::a::r;", vec!["receipt"], picked("crate::a", &["r"])),
         ("in its code", "use crate::old::{ledger, receipt};", vec![], picked("crate::old", &["ledger", "receipt"])),
         ("named only in a trailing comment", "use crate::a::ledger; // receipt", vec![], Ok(vec![])),

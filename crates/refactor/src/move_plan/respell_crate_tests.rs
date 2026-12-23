@@ -6,6 +6,9 @@ fn respell_crate_rows() {
     for (name, text, expected) in [
         ("tab", "use\tcrate::a::x as y;", vec!["use\tlib::a::x as y;"]),
         ("group", "use{crate::a::x};", vec!["use{lib::a::x};"]),
+        ("crate alias", "use crate as c;", vec!["use lib as c;"]),
+        ("group alias", "use {crate as c, crate::b::y};", vec!["use {lib as c, lib::b::y};"]),
+        ("block", "fn f() {use crate::a::x;}", vec!["fn f() {use lib::a::x;}"]),
         ("visibility", "pub(crate)use crate::a::x as y;", vec!["pub(crate)use lib::a::x as y;"]),
         ("spaces", "use crate :: a::x as y;", vec!["use lib :: a::x as y;"]),
         ("visibility and spaces", "pub(crate) use crate :: a::x;", vec!["pub(crate) use lib :: a::x;"]),
@@ -13,6 +16,8 @@ fn respell_crate_rows() {
         ("multiline group", "use {\n    crate::a::x as y,\n};", vec!["use {", "    lib::a::x as y,", "};"]),
         ("comment first", "/* use */ use crate::a::x as y;", vec!["/* use */ use lib::a::x as y;"]),
         ("standard library", "use std::a::x;", vec!["use std::a::x;"]),
+        ("crate-named module", "use crates::a::x as y;", vec!["use crates::a::x as y;"]),
+        ("crate prefix", "use crate_x::a;", vec!["use crate_x::a;"]),
         ("trailing note", "use crate::a::x; // crate::b", vec!["use lib::a::x; // crate::b"]),
         ("indented", "    use crate::a::x as y;", vec!["    use lib::a::x as y;"]),
         ("group both", "use {crate::a::x, crate::b::y};", vec!["use {lib::a::x, lib::b::y};"]),

@@ -26,6 +26,9 @@ fn header_lines_preserve_spelling_and_check_bindings() {
         expected: Result<Vec<&'a str>, &'a str>,
     }
     let rows = [
+        Case { name: "code before use", target_crate: "lib", source_imports: std::slice::from_ref(&alias),
+            target_imports: &[], source: &["pub fn g() {use crate::a::x as y; y(); }"], target: &[], words: &["y"],
+            expected: Err("a.rs:1: a use form the writer does not read") },
         Case { name: "already spelled", target_crate: "lib", source_imports: std::slice::from_ref(&alias),
             target_imports: &[], source: &["use crate::a::x as y; // note"],
             target: &["use crate::a::x as y; // note"], words: &["y"], expected: Ok(vec![]) },

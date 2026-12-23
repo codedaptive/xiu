@@ -8,7 +8,7 @@ use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
 
-const UNREADABLE: &str = "a use form the writer does not read";
+pub(crate) const UNREADABLE: &str = "a use form the writer does not read";
 
 pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefusal> {
     let line = import_line_number(import);
