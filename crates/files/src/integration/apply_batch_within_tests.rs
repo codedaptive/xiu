@@ -28,6 +28,8 @@ fn apply_batch_within_cases() {
         ("write through link inside root", None),
         #[cfg(unix)]
         ("write through link outside root", None),
+        #[cfg(unix)]
+        ("read failure through link", None),
         ("move destination outside walls", None),
         ("write folder above walls", Some(("in/x/y/b", "outside the zone walls: in/x"))),
         ("move destination folder above walls", Some(("in/x/y/b", "outside the zone walls: in/x"))),
@@ -88,6 +90,17 @@ fn apply_batch_within_cases() {
                         path: "in/link".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec(),
                     }])
                 }
+                #[cfg(unix)]
+                "read failure through link" => {
+                    let target = root.join("in/target");
+                    fs::write(&target, b"old\n").unwrap();
+                    symlink(&target, root.join("in/link")).unwrap();
+                    fs::set_permissions(&target, fs::Permissions::from_mode(0o000)).unwrap();
+                    assert!(fs::read(&target).is_err(), "{name}: target is still readable");
+                    (None, vec![BatchItem::Write {
+                        path: "in/link".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec(),
+                    }])
+                }
                 "move destination outside walls" => {
                     fs::write(root.join("in/source"), b"old\n").unwrap();
                     (Some("in"), vec![BatchItem::Move {
@@ -136,6 +149,10 @@ fn apply_batch_within_cases() {
             };
             let planned = plan_first.map(|_| plan_batch_within(root, walls, b"batch", &items));
             let outcome = apply_batch_with_stop(root, walls, b"batch", &items, None);
+            #[cfg(unix)]
+            if name == "read failure through link" {
+                fs::set_permissions(root.join("in/target"), fs::Permissions::from_mode(0o644)).unwrap();
+            }
             if let Some((expected_path, expected_reason)) = plan_first {
                 let (plan_path, plan_reason) = match planned.unwrap() {
                     Err(FilesError::Refused { path, reason }) => (path, reason),
@@ -181,6 +198,13 @@ fn apply_batch_within_cases() {
                 "write through link outside root" => match outcome {
                     Err(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from("in/link"), "{name}"),
                     other => panic!("{name}: expected Refused, got {other:?}"),
+                },
+                #[cfg(unix)]
+                "read failure through link" => match outcome {
+                    Err(FilesError::Disk { path, action: "read", .. }) => {
+                        assert_eq!(path, PathBuf::from("in/link"), "{name}");
+                    }
+                    other => panic!("{name}: expected Disk read error, got {other:?}"),
                 },
                 #[cfg(unix)]
                 "write through link inside root" => assert!(outcome.is_ok(), "{name}: {outcome:?}"),
@@ -239,6 +263,13 @@ fn apply_batch_within_cases() {
                     assert_eq!(fs::read_link(link).unwrap(), target, "{name}");
                     let expected: &[u8] = if name == "write through link inside root" { b"new\n" } else { b"old\n" };
                     assert_eq!(fs::read(target).unwrap(), expected, "{name}");
+                }
+                #[cfg(unix)]
+                "read failure through link" => {
+                    assert_eq!(fs::read_link(root.join("in/link")).unwrap(), root.join("in/target"), "{name}");
+                    assert_eq!(fs::read(root.join("in/target")).unwrap(), b"old\n", "{name}");
+                    let batches = root.join(".xiu/batches");
+                    assert!(!batches.exists() || fs::read_dir(batches).unwrap().next().is_none(), "{name}");
                 }
                 _ => unreachable!(),
             }

@@ -65,7 +65,8 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Deleting an absent source with a hash gives Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: delete stale)
 - Replacing an absent file with a hash gives Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: write stale)
 - A hashless write requires absence: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: create occupied)
-- A disk read error through a link names the item, not its target: `src/integration/apply_batch_within_tests.rs::batch_read_failure_names_link`
+- A disk read error through a link names the item, not its target: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: read failure through link)
+- An Other entry behind a link is refused as not a regular file, naming the item, not its target: `src/integration/apply_batch_within_tests.rs::batch_refuses_socket_through_link`
 - Creation tracks newly made parents for rollback: `src/integration/apply_item_tests.rs::apply_item_cases` (row: create)
 - Replacing bytes creates no parents: `src/integration/apply_item_tests.rs::apply_item_cases` (row: replace)
 - Moving bytes tracks new destination folders: `src/integration/apply_item_tests.rs::apply_item_cases` (row: move)
@@ -1037,15 +1038,6 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## Totals
 
-Conditions: 867
+Conditions: 891
 
-Tests: 137 (before this order: 133)
-
-Tests added (4):
-
-- `src/disk/memory_disk_has_children_tests.rs::has_children_rows`
-- `src/disk/memory_disk_location_in_tests.rs::location_in_rows`
-- `src/disk/memory_disk_put_tests.rs::put_rows`
-- `src/write/refuse_target_tests.rs::refuse_target_rows`
-
-Table rows added (0)
+Tests: 140
