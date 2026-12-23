@@ -342,7 +342,7 @@ through a link, with the hash of the target's bytes. Batch apply and planning re
 location.
 For the batch id see line 91. `already_done` is true when nothing needed changing.
 
-`apply_batch_with_stop` first checks every item against the disk, before it writes anything:
+`apply_batch_with_stop_on` first checks every item against the disk, before it writes anything:
 - a path whose hash is not `old_hash` is `Stale`;
 - a Move or Delete of an absent path is `Stale`, or `Missing` when its `old_hash` is `None`;
 - a Move onto an existing path is `Exists`;
@@ -355,16 +355,16 @@ given, rather than the resolved location.
 
 It then writes the record `.xiu/batches/<batch_id>.json` as `pending` (`.xiu/.gitignore` holds `*`), writes each item
 atomically, and sets the record to `done`. The done record is kept as the undo receipt. When an item fails,
-`apply_batch_with_stop` puts back what the batch wrote, then removes the empty folders the batch made, deepest first, and
+`apply_batch_with_stop_on` puts back what the batch wrote, then removes the empty folders the batch made, deepest first, and
 drops the record. A folder that already existed, or that is no longer empty, stays. If the put-back fails, the record
 stays `pending` and the next recovery restores the files but removes no folders. A repeat of a done batch whose files
 are all still at their new hashes writes nothing and gives `already_done: true`. In batch apply and planning the repeat
 check reads each recorded file through its symlink, after holding it to the root and walls: a link out of the root or
 walls, or a dangling link, is `Refused` before that file is read, and nothing is written; a side recorded as a
 link is looked at, never followed, so a dangling one counts as present.
-`plan_batch_within` and `apply_batch_with_stop` answer a repeat with the caller's items' changes.
+`plan_batch_on` and `apply_batch_with_stop_on` answer a repeat with the caller's items' changes.
 
-`done_changes_within` returns the done record's changes in record order (a
+`done_changes_on` returns the done record's changes in record order (a
 Move as source then destination), or `None` when there is no done record or a file no longer holds what the batch left.
 The record is read from `.xiu/batches` held to the root. Every file it names is resolved against the root, then the
 walls, before any is read or hashed: a file side through its symlink, a link side at its own location. A path outside
@@ -374,11 +374,11 @@ already have answered `None`. Errors name paths relative to `root`.
 `finished_batch_within(disk, root, walls, canonical)` hashes the canonical items to find their batch record and
 returns the same done-record changes, or `None` if the record is absent, not done, or a side no longer has its new
 hash. It uses the supplied disk and applies the same root, wall, side-resolution and error rules as
-`done_changes_within`.
+`done_changes_on`.
 
 `undo_batch_within` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
 touched. A file already at its old hash is skipped, so undo is safe to repeat. An unknown id, or a `pending` batch, is
-`Refused`. In the `_within` forms each file is read through its symlink, after holding it to the root and walls: a link
+`Refused`. In the undo forms each file is read through its symlink, after holding it to the root and walls: a link
 out of the root or walls, or a dangling link, is `Refused` before anything is touched. Putting a file back still removes
 only the link itself. For link restoration see lines 107–111.
 The record's `link` field makes the side a link side: lstat finds what is at the path,
@@ -387,13 +387,13 @@ a regular file there is `Stale`. A side with no `link` field is hashed by its by
 back a link is `Refused` before any step.
 
 `recover_within` undoes every `pending` record left by a kill. It removes the `.<name>.xiu-tmp-*` files beside every
-path a record names, deletes the record, and returns `Recovered { batch_id, action: Undone, files }`. In the `_within`
+path a record names, deletes the record, and returns `Recovered { batch_id, action: Undone, files }`. In the recovery
 forms every sweep location is resolved against the root and walls before any of that record's temps is removed; a
 refusal there stops recovery and keeps the record. A file at neither side is `Refused`, and that batch's record is
 kept. A record that does not parse, or whose write or delete names a destination, is refused as unreadable (`Refused`,
 exit 1, record kept); only a move may name a destination. No batch function recovers first.
 
-Recovery stops at the first record it cannot recover. The report (`recover_within` and `plan_recovery_within`) lists
+Recovery stops at the first record it cannot recover. The report (`recover_on`, `plan_recovery_on` and their `_within` forms) lists
 the records undone (or planned) before the stop, and `stopped` holds the stop: `Refused` or `Missing` (exit 1), or
 `Disk` (exit 5). Its path is relative to the root, and a refusal names the record. A pending record that does not parse
 stops recovery before anything is undone, because every record is parsed first.
@@ -412,15 +412,15 @@ not kept.
 `kept` is empty without walls. Off Unix, a link record that is not kept is planned before any
 record is recovered, so its refusal stops recovery first, and `kept` is filled before that stop.
 
-Every `plan_*` function returns the same answer as its writing twin and writes nothing. `plan_batch_within` returns the
-answer `apply_batch_with_stop` would give, refusals included; a dry run refuses what the real run refuses.
+Every `plan_*` function returns the same answer as its writing twin and writes nothing. `plan_batch_on` returns the
+answer `apply_batch_with_stop_on` would give, refusals included; a dry run refuses what the real run refuses.
 
-The batch apply and plan forms, `apply_batch_with_stop` and `plan_batch_within`, resolve every item path (and the file a symlink
+The batch apply and plan forms, `apply_batch_with_stop_on` and `plan_batch_on`, resolve every item path (and the file a symlink
 at a written path reaches), and check every Move destination at its own location, never followed, against the root and
 walls before any record or file is read, so a batch refused there writes nothing and leaves no record. Anything already
-at a destination, a symlink included, is `Exists`. `apply_batch_with_stop` and `plan_batch_within` also refuse, before any
+at a destination, a symlink included, is `Exists`. `apply_batch_with_stop_on` and `plan_batch_on` also refuse, before any
 record is written, a folder a Write or Move would make above the walls, and a path under a file (`is under a file, not a
-folder`), with the same path and reason. For link moves and deletes see lines 109–110. The undo and recovery `_within` forms check
+folder`), with the same path and reason. For link moves and deletes see lines 109–110. The undo and recovery forms check
 every file a record names, and read each file side through its symlink held to the root and walls (a link out of either,
 or a dangling link, is `Refused`), before touching any, and check every side for any folder it would make above the
 walls and for a file among its parents. One refusal refuses the whole undo, or stops recovery at that record, with
@@ -431,13 +431,13 @@ entry that is a link. A recorded path that is a dangling link before the undo, a
 `Refused` by the undo, before any sweep.
 
 `.xiu` rule: Xiu's own bookkeeping under `.xiu/` (batch records and `.xiu/.gitignore`) is held to the repository root,
-not to the zone walls. A path the caller names is never exempt. In the `_within` forms, `.xiu` and `.xiu/batches` must
+not to the zone walls. A path the caller names is never exempt. In the batch, undo and recovery forms, `.xiu` and `.xiu/batches` must
 resolve inside the root for every write, read and delete of a record. A `.xiu` symlink out of the root, or a dangling
 one, refuses the batch, undo, plan or recovery (exit 1), and nothing is created, read or restored from outside. A
 record file that is itself a symlink is refused, never followed, and stops recovery before anything is undone.
 
 Error paths: every path in an error that a batch, undo or recovery function returns (the `_within` and `plan_*_within`
-forms too), that a report's `stopped` holds, or that `done_changes_within` returns is relative to
+forms too), that a report's `stopped` holds, or that `done_changes_on` returns is relative to
 `root`, written with `/` separators on every platform, including `Disk`, an item that fails while writing, and a record
 that is unknown or does not parse (`.xiu/batches/<id>.json`). A record refused for its content (bad hex, a stray
 destination) names the path of the file entry in it. A path outside `root` is given as it is.
@@ -452,11 +452,14 @@ is `link_hash` of `link`, and `new_hash` is null. It is left out when absent, an
 link. A link on a write, a link with `old_content`, or an empty link makes the record unreadable.
 
 `plan_batch_on(disk, root, walls, canonical, items)`, `apply_batch_with_stop_on(disk, root, walls, canonical,
-items, stop)` and `done_changes_on(disk, root, walls, batch_id)` use the supplied `&dyn Disk` for the same
-operations as `plan_batch_within`, `apply_batch_with_stop` and `done_changes_within`, respectively. Those three
-existing forms delegate to their `_on` counterparts with `RealDisk`.
+items, stop)` and `done_changes_on(disk, root, walls, batch_id)` use the supplied `&dyn Disk`.
 
-`apply_batch_with_stop(root, walls, canonical, items, stop)` accepts `stop: Option<&dyn StopHook>`. After each
+`plan_undo_on(disk, root, walls, batch_id)` and `undo_batch_on(disk, root, walls, batch_id)` use the supplied
+`&dyn Disk` and return `Result<BatchOutcome, FilesError>`. `plan_recovery_on(disk, root, walls)` and
+`recover_on(disk, root, walls)` use the supplied disk and return `RecoveryReport`. Their corresponding `_within`
+forms delegate to them with `RealDisk`, with the same answers and root-relative error paths.
+
+`apply_batch_with_stop_on(disk, root, walls, canonical, items, stop)` accepts `stop: Option<&dyn StopHook>`. After each
 successful item, before marking the record done, it calls a supplied hook's `after_item(done)` with a count starting at
 one. A completed repeat makes no hook calls. `None` supplies no hook. Files does not read `XIU_TEST_STOP_AFTER` or
 exit the process; a caller can supply its own hook to interrupt a batch, leaving the record pending for recovery.
