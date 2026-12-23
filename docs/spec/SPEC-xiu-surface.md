@@ -1248,7 +1248,8 @@ Ting is told of each path (A4).
 - **The moved text** is the symbol's lines (see "A symbol's lines" under "Rename and delete"), kept as written
   except for its own path uses (see "Path uses"). The
   source loses the same lines, as `remove_symbol_lines` removes lines.
-- **Header lines** are the source file's C2 imports whose names the moved text uses as a whole word. Each keeps its own
+- **Header lines** are the source file's C2 imports, outside the moved lines, whose names the moved text uses as a
+  whole word. Each keeps its own
   lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
   the Rust import writer spells it.
 - **Each importing file** with a C2 import that touches the item gets `import_edits`, from the source's module to
@@ -1265,13 +1266,16 @@ Ting is told of each path (A4).
     relative to the file's module and refused as a relative path.
   - The rest of the line is kept byte for byte; the name and any generic arguments after it are not touched.
   - Refused (exit 1, naming the place): a path that names another module (`a path to another module`), including
-    one whose first segment is a crate name C1 gave, such as `serde::f`; a relative
+    one whose first segment is a crate C1 gave for a file in the move that is not the source module's crate (a
+    crate C1 did not give, such as `serde`, cannot be told from a `mod` path and is `a path the writer does not
+    read`); a relative
     path (`self::`, `super::` or a leading `::`), a qualified path such as `<T as Trait>::name`, and a path with a
     space or comment inside it (`a path the writer does not read`).
   - Places in the source file and in importing files are both rewritten; a file with path uses and imports gets both
     changes.
   - Path uses inside the moved text that name the source's module, such as a recursive `crate::old::f`, are
-    rewritten the same way, as the target file spells modules.
+    rewritten the same way, as the target file spells modules. So is a `use` line inside the moved text that
+    imports the moved symbol from the source's module.
 - **A target that does not exist** is planned by `plan_target_file`, with the header lines as its `lines`. Its file is
   the header lines, one blank line and the moved text. For Python, cli reads whether the target folder and its sibling
   folders hold `__init__.py` from the disk, inside the root.
