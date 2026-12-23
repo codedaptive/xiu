@@ -19,7 +19,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "cli"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "edits",
  "files",
@@ -59,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "edits"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "files",
  "serde",
@@ -69,7 +69,7 @@ dependencies = [
 
 [[package]]
 name = "files"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -124,14 +124,14 @@ dependencies = [
 
 [[package]]
 name = "refactor"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "ting",
 ]
 
 [[package]]
 name = "rit"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "edits",
  "ting",
@@ -204,7 +204,7 @@ dependencies = [
 
 [[package]]
 name = "ting"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
