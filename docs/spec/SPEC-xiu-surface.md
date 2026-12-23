@@ -1203,6 +1203,20 @@ Ting is told of each path (A4).
   lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
   the Rust import writer spells it.
 - **Each importing file** gets `import_edits`, from the source's module to the target's.
+- **Path uses.** A verified Rust place outside a `use` line whose name is preceded by a path, such as
+  `crate::old::name` or `old::name`, is rewritten in its file. The path is read backwards from the place's start
+  column over `ident::` segments on the same line, with no space or comment inside it.
+  - When the path, read as the file spells modules (a `crate::` path is `<lib>::` in another crate), is the source's
+    module, the path is replaced by the target's module as that file spells it.
+  - When its first segment is a name the file binds by a top-level `use` to a module, the path is read with that
+    module in place of the first segment, then judged the same way; a match is replaced by the target's full module
+    path as the file spells it, so the use line itself is left as it is.
+  - The rest of the line is kept byte for byte; the name and any generic arguments after it are not touched.
+  - Refused (exit 1, naming the place): a path that names another module (`a path to another module`), a relative
+    path (`self::`, `super::` or a leading `::`), a qualified path such as `<T as Trait>::name`, and a path with a
+    space or comment inside it (`a path the writer does not read`).
+  - Places in the source file and in importing files are both rewritten; a file with path uses and imports gets both
+    changes.
 - **A target that does not exist** is planned by `plan_target_file`, with the header lines as its `lines`. Its file is
   the header lines, one blank line and the moved text. For Python, cli reads whether the target folder and its sibling
   folders hold `__init__.py` from the disk, inside the root.
@@ -1213,7 +1227,8 @@ Ting is told of each path (A4).
 - **Refused in this build** (exit 1), naming the place, before anything is written:
   - a target that is the symbol's own file;
   - a target that already binds the symbol's name, by a declaration (A2) or an import (C2);
-  - a verified use written with a path, such as `a::b::name` or `m.name`: this build rewrites imports, not paths;
+  - a verified Python use written with a path, such as `m.name`: Python paths are not rewritten (see "Path uses");
+  - a Rust path use that "Path uses" refuses;
   - a name the moved text uses that is a top-level item of the source file (A2), other than the symbol itself;
   - a target whose extension is another language than the source's (see "A file's language"), checked after A1
     and before Ting is asked anything more;
