@@ -14,6 +14,12 @@
 - Answers to refactor's questions (Orc-Xiu #6062): a file with only path uses gets no import edits; a first
   segment no top-level `use` binds (a `mod a` child) is relative and refused; path uses inside the moved text are
   rewritten as the target spells modules, so a moved recursive function names its new module.
+- Later answers (refactor #6195, #6233; Orc-Xiu #6219, #6259, #6304): module segments of a rewritten path are
+  not names the moved text uses; a crate C1 gave for a file in the move is `a path to another module`, a crate it
+  did not give is `a path the writer does not read`; a place inside the moved text does not count for the hide
+  refusal; a `use` line inside the moved text importing the symbol is rewritten, header lines skip imports inside
+  the moved lines, and a relative `use` (Rust) or `from .` import (Python) there is refused, as is a group `use`
+  of the symbol.
 
 ## Why
 - 1.1.0 moves code that names an item by its path, not only by an import.
