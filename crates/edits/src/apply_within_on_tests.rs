@@ -26,7 +26,7 @@ fn check_result(disk: &MemoryDisk, target: &Path, relative: &Path, other: &Path,
             assert_eq!(applied, Applied { note: note.map(str::to_owned), ting_told: told }, "{name}");
         }
         (Expect::Exists, Err(FilesError::Exists { .. })) => assert_eq!(disk.read(target).unwrap(), b"appeared", "{name}"),
-        (Expect::Refused(reason, link), Err(FilesError::Refused { path, reason: actual })) => {
+        (Expect::Refused(reason, link), Err(FilesError::Refused { path, reason: actual, .. })) => {
             assert_eq!(path, relative, "{name}");
             assert_eq!(actual, reason, "{name}");
             if link {
