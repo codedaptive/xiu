@@ -1251,8 +1251,7 @@ Ting is told of each path (A4).
 - **Header lines** are the source file's C2 imports, outside the moved lines, whose names the moved text uses as a
   whole word. Each keeps its own
   lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
-  the Rust import writer spells it. Imports inside the moved lines are not checked by the header-line relative-path
-  refusal: for example, a nested `use super::x` can travel unchanged and resolve differently in the target module.
+  the Rust import writer spells it.
 - **Each importing file** with a C2 import that touches the item gets `import_edits`, from the source's module to
   the target's. A file whose only uses are path uses gets their rewrite and no import edits.
 - **Path uses.** A verified Rust place outside a `use` line whose name is preceded by a path, such as
@@ -1278,8 +1277,9 @@ Ting is told of each path (A4).
     rewritten the same way, as the target file spells modules. So is a `use` line inside the moved text that
     imports the moved symbol from the source's module.
     A `use` line inside the moved text with a relative path (`super::`, `self::` or a leading `::`) is refused as a
-    header line with a relative path is, and a group `use` (`{...}`) there that imports the moved symbol is refused
-    as `a use group in the moved text`.
+    header line with a relative path is, whether or not the moved text uses its bound name. A Python `from .` import
+    inside the moved text is also refused as `relative import`. A group `use` (`{...}`) there that imports the moved
+    symbol is refused as `a use group in the moved text`.
 - **A target that does not exist** is planned by `plan_target_file`, with the header lines as its `lines`. Its file is
   the header lines, one blank line and the moved text. For Python, cli reads whether the target folder and its sibling
   folders hold `__init__.py` from the disk, inside the root.
