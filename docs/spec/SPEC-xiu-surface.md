@@ -1277,6 +1277,9 @@ Ting is told of each path (A4).
   - Path uses inside the moved text that name the source's module, such as a recursive `crate::old::f`, are
     rewritten the same way, as the target file spells modules. So is a `use` line inside the moved text that
     imports the moved symbol from the source's module.
+    A `use` line inside the moved text with a relative path (`super::`, `self::` or a leading `::`) is refused as a
+    header line with a relative path is, and a group `use` (`{...}`) there that imports the moved symbol is refused
+    as `a use group in the moved text`.
 - **A target that does not exist** is planned by `plan_target_file`, with the header lines as its `lines`. Its file is
   the header lines, one blank line and the moved text. For Python, cli reads whether the target folder and its sibling
   folders hold `__init__.py` from the disk, inside the root.
