@@ -2,7 +2,7 @@
 #![cfg(unix)]
 
 use super::scratch_dir::ScratchDir;
-use crate::{plan_recovery_within, recover_within, FilesError, Kept, KeptOp, KeptSide, Recovered, RecoveryAction};
+use crate::{plan_recovery_on, recover_on, FilesError, Kept, KeptOp, KeptSide, RealDisk, Recovered, RecoveryAction};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -44,7 +44,7 @@ fn recover_within_kept_cases() {
         let first = pending(root, "a", "outside/f.txt");
         let temp = root.join("outside/.f.txt.xiu-tmp-1");
         fs::write(&temp, b"temp").unwrap();
-        let report = recover_within(root, Some("inside"));
+        let report = recover_on(&RealDisk, root, Some("inside"));
         let expected_kept = if kept_second.is_some() {
             vec![Kept { batch_id: "a".into(), paths: vec!["outside/f.txt".into()], sides: vec![
                      KeptSide { path: "outside/f.txt".into(), link: false, op: KeptOp::Write },
@@ -75,7 +75,7 @@ fn recover_within_kept_cases() {
             assert_eq!(fs::read(root.join("inside/f.txt")).unwrap(), b"old\n");
         }
     }
-    check_kept_side_cases(recover_within);
+    check_kept_side_cases(|root, walls| recover_on(&RealDisk, root, walls));
 }
 
 #[test]
@@ -99,7 +99,7 @@ fn recover_within_root_refusals_before_walls() {
             fs::write(&record, serde_json::to_vec(&json).unwrap()).unwrap();
             record
         };
-        let report = recover_within(root, Some("inside"));
+        let report = recover_on(&RealDisk, root, Some("inside"));
         match report.stopped {
             Some(FilesError::Refused { path, reason }) => {
                 if name == "outside root link" {
@@ -126,7 +126,7 @@ fn plan_recovery_within_kept() {
     fs::write(root.join("outside/f.txt"), b"new\n").unwrap();
     let record = pending(root, "a", "outside/f.txt");
     let before = fs::read(&record).unwrap();
-    let report = plan_recovery_within(root, Some("inside"));
+    let report = plan_recovery_on(&RealDisk, root, Some("inside"));
     assert_eq!(report.kept, vec![Kept { batch_id: "a".into(), paths: vec!["outside/f.txt".into()], sides: vec![
         KeptSide { path: "outside/f.txt".into(), link: false, op: KeptOp::Write },
     ] }]);
@@ -134,7 +134,7 @@ fn plan_recovery_within_kept() {
     assert!(report.stopped.is_none());
     assert_eq!(fs::read(&record).unwrap(), before);
     assert_eq!(fs::read(root.join("outside/f.txt")).unwrap(), b"new\n");
-    check_kept_side_cases(plan_recovery_within);
+    check_kept_side_cases(|root, walls| plan_recovery_on(&RealDisk, root, walls));
 }
 
 fn check_kept_side_cases(recover: fn(&Path, Option<&str>) -> crate::RecoveryReport) {
@@ -195,7 +195,7 @@ fn recover_within_refuses_outside_root_without_walls() {
     fs::write(outside.path().join("f.txt"), b"new\n").unwrap();
     symlink(outside.path(), root.join("escape")).unwrap();
     let record = pending(root, "a", "escape/f.txt");
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     assert!(matches!(report.stopped, Some(FilesError::Refused { .. })));
     assert!(report.kept.is_empty());
     assert!(report.recovered.is_empty());

@@ -1,13 +1,11 @@
 // codechi:test zit
-//! plan_recovery_within with no walls: a pending batch is reported as it would be undone, and a refusal is reported
-//! after the earlier successes, with every file and record left as it is.
 
 use super::assert_partial_report::assert_partial_report;
 use super::first_record::FIRST_RECORD;
 use super::pending_records_fixture::pending_records_fixture;
 use super::scratch_dir::ScratchDir;
 use super::second_record::SECOND_RECORD;
-use crate::{plan_recovery_within, Recovered, RecoveryAction};
+use crate::{plan_recovery_on, RealDisk, Recovered, RecoveryAction};
 use std::fs;
 use std::path::PathBuf;
 
@@ -25,7 +23,7 @@ fn plan_recovery_within_cases() {
     fs::write(&record_file, &record).unwrap();
     fs::write(dir.path().join("a.txt"), "new\n").unwrap();
     let expected = Recovered { batch_id: "p".to_string(), action: RecoveryAction::Undone, files: vec![PathBuf::from("a.txt")] };
-    let report = plan_recovery_within(dir.path(), None);
+    let report = plan_recovery_on(&RealDisk, dir.path(), None);
     assert!(report.stopped.is_none(), "stopped: {:?}", report.stopped);
     assert_eq!(report.recovered, vec![expected]);
     assert_eq!(fs::read_to_string(dir.path().join("a.txt")).unwrap(), "new\n");
@@ -38,7 +36,7 @@ fn plan_recovery_within_partial_report_cases() {
     let root = dir.path();
     let paths = ["first.txt", "second.txt", FIRST_RECORD, SECOND_RECORD];
     let before: Vec<_> = paths.iter().map(|path| fs::read(root.join(path)).unwrap()).collect();
-    assert_partial_report(plan_recovery_within(root, None));
+    assert_partial_report(plan_recovery_on(&RealDisk, root, None));
     let after: Vec<_> = paths.iter().map(|path| fs::read(root.join(path)).unwrap()).collect();
     assert_eq!(after, before);
 }

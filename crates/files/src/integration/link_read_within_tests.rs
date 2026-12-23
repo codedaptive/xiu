@@ -3,7 +3,7 @@
 
 use super::scratch_dir::ScratchDir;
 use crate::hash::link_hash;
-use crate::{apply_batch_with_stop_on, hash_bytes, undo_batch_within, BatchItem, FilesError, RealDisk};
+use crate::{apply_batch_with_stop_on, hash_bytes, undo_batch_on, BatchItem, FilesError, RealDisk};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -123,7 +123,7 @@ fn undo_batch_within_link_replaced_by_file() {
     let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"delete link batch", &items, None).unwrap();
     fs::write(root.join("lnk"), b"target.txt").unwrap();
 
-    let result = undo_batch_within(root, None, &outcome.batch_id);
+    let result = undo_batch_on(&RealDisk, root, None, &outcome.batch_id);
     assert!(matches!(result, Err(FilesError::Stale { path, .. }) if path == Path::new("lnk")));
     assert!(fs::symlink_metadata(root.join("lnk")).unwrap().file_type().is_file());
     assert_eq!(fs::read(root.join("lnk")).unwrap(), b"target.txt");

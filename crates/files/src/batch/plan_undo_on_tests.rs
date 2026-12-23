@@ -1,5 +1,5 @@
 // codechi:test zit
-use crate::{plan_undo_on, BatchOutcome, Disk, FilesError, MemoryDisk};
+use crate::{plan_undo_on, BatchOutcome, Disk, FileChange, FilesError, MemoryDisk, RecordOp};
 use std::path::Path;
 
 pub(super) const ID: &str = "4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae";
@@ -21,7 +21,14 @@ fn plan_undo_on_cases() {
     write_record_fixture(&disk, root, ID, "done");
     let file = root.join("a.txt");
     disk.write_new(&file, b"new\n").unwrap();
-    assert!(!plan_undo_on(&disk, root, None, ID).unwrap().already_done);
+    assert_eq!(plan_undo_on(&disk, root, None, ID).unwrap(), BatchOutcome {
+        batch_id: ID.into(),
+        files: vec![FileChange {
+            op: RecordOp::Write, path: "a.txt".into(), destination: None,
+            old_hash: Some(NEW.into()), new_hash: Some(OLD.into()),
+        }],
+        already_done: false,
+    });
     assert_eq!(disk.read(&file).unwrap(), b"new\n");
     disk.remove_file(&file).unwrap();
     disk.write_new(&file, b"old\n").unwrap();

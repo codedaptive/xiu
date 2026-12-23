@@ -224,9 +224,6 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - With no bookkeeping on the given disk the plan is empty: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
 - A pending write on the given disk is reported as undone: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
 - Planning recovery leaves the given disk's bytes and record unchanged: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
-
-## plan_recovery_within
-
 - A pending write is reported as undone: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_cases`
 - Planning recovery of a pending write leaves bytes unchanged: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_cases`
 - Planning recovery of a pending write leaves the receipt unchanged: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_cases`
@@ -247,9 +244,6 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Already restored bytes give an empty already-done plan: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
 - A third hash gives Stale naming the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
 - A wall refusal names the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
-
-## plan_undo_within
-
 - Planning link restoration is refused off Unix: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: plan)
 - Planning link restoration off Unix leaves files unchanged: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: plan)
 - Planning link restoration off Unix leaves the receipt unchanged: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: plan)
@@ -270,9 +264,6 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A done record on the given disk stays with its bytes: `src/batch/recover_on_tests.rs::recover_on_cases` (row: done)
 - A record outside walls is kept with its sides: `src/batch/recover_on_tests.rs::recover_on_cases` (row: pending outside walls)
 - A kept record's bytes and record are unchanged: `src/batch/recover_on_tests.rs::recover_on_cases` (row: pending outside walls)
-
-## recover_within
-
 - Recovery restores only written files: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
 - Recovery reports restored files: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
 - Recovery removes the receipt: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
@@ -342,9 +333,6 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A wall refusal leaves the given disk's bytes and record unchanged: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 - Undo restores the old bytes on the given disk: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 - Undo reports the change with reversed hashes: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
-
-## undo_batch_within
-
 - Off Unix a required link restoration refuses the whole undo: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: undo)
 - Off Unix undo writes nothing when link restoration is required: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: undo)
 - Undo restores original write bytes: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
@@ -1062,9 +1050,17 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Inserting at a vacant location succeeds and stores the new node: `src/disk/memory_disk_put_tests.rs::put_rows` (row: vacant)
 - Inserting at an occupied location gives AlreadyExists: `src/disk/memory_disk_put_tests.rs::put_rows` (row: occupied)
 - The occupied location keeps its original node: `src/disk/memory_disk_put_tests.rs::put_rows` (row: occupied)
+- After fail_read, a read of that path gives the given error kind: `src/disk/memory_disk_fail_read_tests.rs::fail_read_rows` (row: PermissionDenied, Other)
+- After fail_read, metadata and symlink_metadata of that path still give the file and its length: `src/disk/memory_disk_fail_read_tests.rs::fail_read_rows` (row: metadata, symlink_metadata)
+- fail_read affects only the path it names; another file still reads its bytes: `src/disk/memory_disk_fail_read_tests.rs::fail_read_rows` (row: other path)
+- create_other makes an entry whose metadata and symlink_metadata give Other with length 0: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: metadata, symlink_metadata)
+- Reading an Other entry gives InvalidInput: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: read)
+- Appending to an Other entry gives InvalidInput: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: append)
+- create_other at an occupied path gives AlreadyExists: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: duplicate)
+- remove_file deletes an Other entry: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: removed)
 
 ## Totals
 
-Conditions: 906
+Conditions: 914
 
-Tests: 144
+Tests: 146

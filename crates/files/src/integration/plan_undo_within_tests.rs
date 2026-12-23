@@ -1,8 +1,7 @@
 // codechi:test zit
-//! plan_undo_within with no walls: a batch already undone plans nothing and says it is already done.
 
 use super::scratch_dir::ScratchDir;
-use crate::{plan_undo_within, BatchOutcome};
+use crate::{plan_undo_on, BatchOutcome, RealDisk};
 use std::fs;
 
 const ID: &str = "4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae";
@@ -22,11 +21,11 @@ fn plan_undo_within_cases() {
     .unwrap();
     fs::write(dir.path().join("a.txt"), "old\n").unwrap();
     let expected = BatchOutcome { batch_id: ID.to_string(), files: vec![], already_done: true };
-    assert_eq!(plan_undo_within(dir.path(), None, ID).unwrap(), expected);
+    assert_eq!(plan_undo_on(&RealDisk, dir.path(), None, ID).unwrap(), expected);
     fs::write(dir.path().join("a.txt"), b"other").unwrap();
-    assert!(matches!(plan_undo_within(dir.path(), None, ID),
+    assert!(matches!(plan_undo_on(&RealDisk, dir.path(), None, ID),
         Err(crate::FilesError::Stale { path, .. }) if path == std::path::Path::new("a.txt")));
-    assert!(matches!(plan_undo_within(dir.path(), Some("inside"), ID),
+    assert!(matches!(plan_undo_on(&RealDisk, dir.path(), Some("inside"), ID),
         Err(crate::FilesError::Refused { path, .. }) if path == std::path::Path::new("a.txt")));
     assert_eq!(fs::read(dir.path().join("a.txt")).unwrap(), b"other");
 }

@@ -1,13 +1,11 @@
 // codechi:test zit
-//! recover_within with no walls: finished records stay, pending records with escaping paths or links out of the root
-//! are refused unchanged, and a refusal keeps the records undone before it.
 
 use super::assert_partial_report::assert_partial_report;
 use super::first_record::FIRST_RECORD;
 use super::pending_records_fixture::pending_records_fixture;
 use super::scratch_dir::ScratchDir;
 use super::second_record::SECOND_RECORD;
-use crate::{recover_within, FilesError};
+use crate::{recover_on, FilesError, RealDisk};
 #[cfg(unix)]
 use crate::{Recovered, RecoveryAction};
 use std::fs;
@@ -27,7 +25,7 @@ fn recover_within_cases() {
             fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
             fs::write(&record_file, text).unwrap();
         }
-        let report = recover_within(dir.path(), None);
+        let report = recover_on(&RealDisk, dir.path(), None);
         assert!(report.stopped.is_none(), "{name}: stopped: {:?}", report.stopped);
         assert_eq!(report.recovered, vec![], "{name}");
         assert_eq!(fs::read_to_string(&record_file).ok().as_deref(), record, "{name}: record after");
@@ -58,7 +56,7 @@ fn recover_within_invalid_record_path_cases() {
             })).unwrap();
             let record_file = root.join(".xiu/batches/4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae.json");
             fs::write(&record_file, &record).unwrap();
-            let report = recover_within(&root, None);
+            let report = recover_on(&RealDisk, &root, None);
             assert_eq!(fs::read(&record_file).ok().as_deref(), Some(record.as_slice()), "{name}: record changed");
             assert!(!dir.path().join("x.txt").exists(), "{name}: parent target written");
             assert!(!absolute.exists(), "{name}: absolute target written");
@@ -78,7 +76,7 @@ fn recover_within_partial_report_cases() {
     let dir = pending_records_fixture();
     let root = dir.path();
     let second_record = fs::read(root.join(SECOND_RECORD)).unwrap();
-    assert_partial_report(recover_within(root, None));
+    assert_partial_report(recover_on(&RealDisk, root, None));
     assert_eq!(fs::read(root.join("first.txt")).unwrap(), b"old\n");
     assert!(!root.join(FIRST_RECORD).exists());
     assert_eq!(fs::read(root.join("second.txt")).unwrap(), b"other\n");
@@ -99,7 +97,7 @@ fn recover_within_refuses_write_record_naming_a_destination() {
     fs::write(&temp, b"outside").unwrap();
     symlink(outside.path(), root.join("escape")).unwrap();
 
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
     match report.stopped {
         Some(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from("f.txt")),
@@ -126,9 +124,7 @@ fn recover_within_refuses_pending_write_at_leaf_link_out_of_root() {
     fs::write(&temp, b"outside").unwrap();
     symlink(&victim, &link).unwrap();
 
-    // An escaping leaf link is refused by the observe step before undo_steps can skip it, so nothing is swept or
-    // undone.
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
     match report.stopped {
         Some(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from("lnk")),
@@ -156,7 +152,7 @@ fn recover_within_restores_link_and_sweeps_target_temp() {
     symlink(&target, &link).unwrap();
     fs::write(&temp, b"temp").unwrap();
 
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     assert!(report.stopped.is_none(), "stopped: {:?}", report.stopped);
     assert_eq!(report.recovered, vec![Recovered {
         batch_id: "p".into(), action: RecoveryAction::Undone, files: vec![PathBuf::from("link.txt")],
@@ -180,7 +176,7 @@ fn recover_within_refuses_xiu_link_outside_root() {
     fs::write(root.join("f.txt"), b"new\n").unwrap();
     symlink(outside.path(), root.join(".xiu")).unwrap();
 
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
     match report.stopped {
         Some(FilesError::Refused { path, reason }) => {
@@ -207,7 +203,7 @@ fn recover_within_refuses_pending_record_link_outside_root() {
     let link = root.join(".xiu/batches/p.json");
     symlink(&target, &link).unwrap();
 
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     match report.stopped {
         Some(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from(".xiu/batches/p.json")),
         other => panic!("expected Refused, got {other:?}"),
@@ -223,7 +219,7 @@ fn recover_within_parses_all_before_restore() {
     let dir = pending_records_fixture();
     let root = dir.path();
     fs::write(root.join(SECOND_RECORD), b"{").unwrap();
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     assert!(matches!(report.stopped, Some(FilesError::Refused { path, .. }) if path == std::path::Path::new(SECOND_RECORD)));
     assert!(report.recovered.is_empty());
     assert!(report.kept.is_empty());
@@ -244,7 +240,7 @@ fn recover_within_preflights_unsupported_links() {
         }]});
         fs::write(root.join(record), serde_json::to_vec(&json).unwrap()).unwrap();
     }
-    let report = recover_within(root, Some("first.txt:link"));
+    let report = recover_on(&RealDisk, root, Some("first.txt:link"));
     assert!(matches!(report.stopped, Some(FilesError::Refused { path, .. }) if path == std::path::Path::new("link")));
     assert!(report.recovered.is_empty());
     assert_eq!(report.kept.len(), 1);

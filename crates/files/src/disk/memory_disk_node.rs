@@ -8,6 +8,7 @@ pub(super) enum MemoryDiskNode {
     File(Rc<FileBody>),
     Dir { mode: u32 },
     Symlink { text: PathBuf },
+    Other,
 }
 
 impl MemoryDiskNode {
@@ -16,6 +17,7 @@ impl MemoryDiskNode {
             Self::File(body) => (EntryKind::File, body.mode.get(), body.bytes.borrow().len() as u64),
             Self::Dir { mode } => (EntryKind::Dir, *mode, 0),
             Self::Symlink { .. } => (EntryKind::Symlink, 0o777, 0),
+            Self::Other => (EntryKind::Other, 0o644, 0),
         };
         DiskEntry { kind, mode, len }
     }

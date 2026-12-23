@@ -5,7 +5,7 @@ mod support;
 
 mod integration {
     use super::support::{read, records, temp_files, write, ScratchDir};
-    use files::{apply_batch_with_stop_on, hash_bytes, recover_within, BatchItem, RealDisk, RecoveryAction, StopHook};
+    use files::{apply_batch_with_stop_on, hash_bytes, recover_on, BatchItem, RealDisk, RecoveryAction, StopHook};
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
@@ -57,7 +57,7 @@ mod integration {
         assert_eq!(json["state"], "pending");
         assert_eq!(read(root, ".xiu/.gitignore").as_deref(), Some(&b"*\n"[..]));
         write(root, ".one.txt.xiu-tmp-orphan", b"partial");
-        let report = recover_within(root, None);
+        let report = recover_on(&RealDisk, root, None);
         assert!(report.stopped.is_none(), "stopped: {:?}", report.stopped);
         let recovered = report.recovered;
         assert_eq!(recovered.len(), 1);
@@ -71,7 +71,7 @@ mod integration {
         }
         assert!(records(root).is_empty());
         assert!(temp_files(root).is_empty());
-        let repeat = recover_within(root, None);
+        let repeat = recover_on(&RealDisk, root, None);
         assert!(repeat.stopped.is_none(), "stopped: {:?}", repeat.stopped);
         assert!(repeat.recovered.is_empty());
     }

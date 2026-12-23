@@ -16,7 +16,7 @@ impl MemoryDisk {
                 body.bytes.borrow_mut().extend_from_slice(bytes);
                 Ok(())
             }
-            Node::Symlink { .. } => Err(ErrorKind::InvalidInput.into()),
+            Node::Symlink { .. } | Node::Other => Err(ErrorKind::InvalidInput.into()),
             Node::Dir { .. } => Err(ErrorKind::IsADirectory.into()),
         }
     }

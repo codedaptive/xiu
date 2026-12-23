@@ -11,9 +11,13 @@ use std::rc::Rc;
 
 impl Disk for MemoryDisk {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        if let Some(kind) = self.read_faults.borrow().get(path) {
+            return Err((*kind).into());
+        }
         match &*self.node_at(&self.resolve(path)?)? {
             Node::File(body) => Ok(body.bytes.borrow().clone()),
-            _ => Err(ErrorKind::IsADirectory.into()),
+            Node::Other => Err(ErrorKind::InvalidInput.into()),
+            Node::Dir { .. } | Node::Symlink { .. } => Err(ErrorKind::IsADirectory.into()),
         }
     }
 

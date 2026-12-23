@@ -18,6 +18,14 @@ mod memory_disk;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_append;
 #[cfg(any(test, feature = "test-support"))]
+mod memory_disk_create_other;
+#[cfg(test)]
+mod memory_disk_create_other_tests;
+#[cfg(any(test, feature = "test-support"))]
+mod memory_disk_fail_read;
+#[cfg(test)]
+mod memory_disk_fail_read_tests;
+#[cfg(any(test, feature = "test-support"))]
 mod memory_disk_file_body;
 #[cfg(any(test, feature = "test-support"))]
 mod memory_disk_has_children;

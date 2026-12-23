@@ -1,9 +1,7 @@
 // codechi:test zit
-//! undo_batch_within with no walls: stale files, invalid record paths and a done record behind a `.xiu` link leave
-//! the record untouched; an unknown id names a relative record.
 
 use super::scratch_dir::ScratchDir;
-use crate::{undo_batch_within, FilesError};
+use crate::{undo_batch_on, FilesError, RealDisk};
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::symlink;
@@ -27,7 +25,7 @@ fn undo_batch_within_cases() {
     fs::write(dir.path().join(format!(".xiu/batches/{ID}.json")), &record).unwrap();
     fs::write(dir.path().join("a.txt"), "new\n").unwrap();
     fs::write(dir.path().join("b.txt"), "other\n").unwrap();
-    match undo_batch_within(dir.path(), None, ID) {
+    match undo_batch_on(&RealDisk, dir.path(), None, ID) {
         Err(FilesError::Stale { path, expected, found }) => {
             assert_eq!((path, expected, found), (PathBuf::from("b.txt"), Some(NEW.to_string()), Some(OTHER.to_string())));
         }
@@ -60,7 +58,7 @@ fn undo_batch_within_invalid_record_path_cases() {
             })).unwrap();
             let record_file = root.join(format!(".xiu/batches/{ID}.json"));
             fs::write(&record_file, &record).unwrap();
-            let outcome = undo_batch_within(&root, None, ID);
+            let outcome = undo_batch_on(&RealDisk, &root, None, ID);
             assert_eq!(fs::read(&record_file).ok().as_deref(), Some(record.as_slice()), "{name}: record changed");
             assert!(!dir.path().join("x.txt").exists(), "{name}: parent target written");
             assert!(!absolute.exists(), "{name}: absolute target written");
@@ -78,7 +76,7 @@ fn undo_batch_within_invalid_record_path_cases() {
 #[test]
 fn undo_batch_within_unknown_id_path() {
     let dir = ScratchDir::new();
-    match undo_batch_within(dir.path(), None, ID) {
+    match undo_batch_on(&RealDisk, dir.path(), None, ID) {
         Err(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from(format!(".xiu/batches/{ID}.json"))),
         other => panic!("expected refused, got {other:?}"),
     }
@@ -99,7 +97,7 @@ fn undo_batch_within_refuses_done_record_behind_xiu_link() {
     fs::write(&record_file, &record).unwrap();
     symlink(outside.path(), root.join(".xiu")).unwrap();
 
-    let outcome = undo_batch_within(root, None, id);
+    let outcome = undo_batch_on(&RealDisk, root, None, id);
     assert!(matches!(outcome, Err(FilesError::Refused { .. })), "{outcome:?}");
     assert_eq!(fs::read(root.join("in/x")).unwrap(), b"new\n");
     assert_eq!(fs::read_link(root.join(".xiu")).unwrap(), outside.path());
@@ -125,7 +123,22 @@ fn undo_refuses_link_restoration() {
     ]});
     let saved = serde_json::to_vec(&json).unwrap();
     fs::write(&record, &saved).unwrap();
-    let calls = [crate::plan_undo_within, undo_batch_within];
+    fn plan(
+        root: &std::path::Path,
+        walls: Option<&str>,
+        id: &str,
+    ) -> Result<crate::BatchOutcome, FilesError> {
+        crate::plan_undo_on(&crate::RealDisk, root, walls, id)
+    }
+    fn undo(
+        root: &std::path::Path,
+        walls: Option<&str>,
+        id: &str,
+    ) -> Result<crate::BatchOutcome, FilesError> {
+        crate::undo_batch_on(&crate::RealDisk, root, walls, id)
+    }
+    let calls: [fn(&std::path::Path, Option<&str>, &str) -> Result<crate::BatchOutcome, FilesError>; 2] =
+        [plan, undo];
     for (name, call) in ["plan", "undo"].into_iter().zip(calls) {
         let result = call(root, None, ID);
         assert!(matches!(result, Err(FilesError::Refused { path, .. }) if path == std::path::Path::new("link")), "{name}");
