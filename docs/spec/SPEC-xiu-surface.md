@@ -221,6 +221,9 @@ or a folder renamed onto a nonempty folder, returns `IsADirectory`. A folder can
 symlink metadata are unaffected. The injected read failure is checked before resolving the path. `create_other(path)`
 inserts an `Other` entry: metadata and symlink metadata report `Other` with length 0; without an injected read failure,
 reading it returns `InvalidInput`, as does appending to it. `remove_file` removes it; `set_mode` returns `NotFound`.
+`other_at_read(path)` makes a successful `metadata` lookup at the path as given report `Other` while leaving
+`symlink_metadata` unchanged. This can model a target check that sees a file followed by a read check that refuses a
+non-regular entry. The fault remains set across `remove_file`, `rename` and `write_new`.
 
 ### Hash
 
@@ -249,7 +252,7 @@ its `link_hash` for a link, the bytes' hash for a file, or `None` when absent; a
 `Other` entry as "is not a regular file" before opening it. Both accept an
 inner `..` that stays inside the root and enforce the root and walls as the `_within` writes do.
 
-`Disk` is the public disk interface for these reads, the finished-batch lookup, the `_within_on` writes and `resolve_path_on`. It covers file and link reads,
+`Disk` is the public disk interface for these reads, the done-record lookup, the `_within_on` writes and `resolve_path_on`. It covers file and link reads,
 metadata, canonicalization, directory operations, file creation and removal, renaming, links, permissions and append.
 `append(path, bytes)` creates a missing file or appends to an existing file, returns `io::Result<()>`, and refuses a
 final symlink or folder. `RealDisk` opens without following a final link and checks the opened handle for a Windows
