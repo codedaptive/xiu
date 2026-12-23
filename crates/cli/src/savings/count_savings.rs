@@ -1,5 +1,4 @@
 use std::collections::BTreeSet;
-use std::fs;
 use std::path::Path;
 
 use super::append_savings_log::append_savings_log;
@@ -12,6 +11,7 @@ use crate::answer::{Answer, Outcome};
 use crate::args::Verb;
 
 pub fn count_savings(
+    disk: &dyn files::Disk,
     answer: &Answer,
     output_chars: u64,
     repo: &Path,
@@ -28,14 +28,14 @@ pub fn count_savings(
         Vec::new()
     };
     let paths = savings_paths(env);
-    let config = paths.as_ref().map_or_else(SavingsConfig::default, |(config, _)| read_savings_config(config, warn));
+    let config = paths.as_ref().map_or_else(SavingsConfig::default, |(config, _)| read_savings_config(disk, config, warn));
     let seen: BTreeSet<String> = paths
         .as_ref()
         .filter(|_| !session.is_empty())
         .map(|(_, log)| [log.with_extension("jsonl.1"), log.clone()])
         .into_iter()
         .flatten()
-        .filter_map(|log| fs::read_to_string(log).ok())
+        .filter_map(|log| String::from_utf8(disk.read(&log).ok()?).ok())
         .flat_map(|text| seen_files(&text, session))
         .collect();
     let credited = credit_files(&candidates, &seen);
@@ -55,7 +55,7 @@ pub fn count_savings(
             session,
             &credited,
         );
-        append_savings_log(log, &line);
+        append_savings_log(disk, log, &line);
     }
     let variable = env("CCXIU_TOKENS_SAVED");
     (savings, line_switched_on(variable.as_deref(), config.savings_line, plain))

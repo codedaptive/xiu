@@ -1,4 +1,4 @@
-// codechi:test zut
+// codechi:test zit
 use crate::{SymbolLineRange, SymbolLinesRefusal::*, symbol_lines};
 
 #[test]
@@ -8,6 +8,7 @@ fn accepted_ranges() {
         ("no run", "rust", "fn g() {}\nfn f() {}", 2, 2, 2),
         ("docs", "rust", "/// d\n/// e\nfn f() {}", 3, 3, 1),
         ("attribute", "rust", "#[a] // note\nfn f() {}", 2, 2, 1),
+        ("two attributes on one line", "rust", "#[a] #[b]\nfn f() {}", 2, 2, 1),
         ("raw doc attribute", "rust", "#[doc = r\"a\\\"] // note\nfn f() {}", 2, 2, 1),
         ("mixed", "rust", "fn g() {}\n/// d\n#[a]\nfn f() {\n}", 4, 5, 2),
         ("method", "rust", "impl A {\n    #[a]\n    fn f() {}\n}", 3, 3, 2),

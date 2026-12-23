@@ -7,7 +7,7 @@ humans and AI agents to the maintained sources.
 
 ## Status
 
-The current workspace version is 1.0.0. The binary includes file-editing and symbol commands; build it from source as described in README.md.
+The current workspace version is 1.1.0. The binary includes file-editing and symbol commands; build it from source as described in README.md.
 
 ## Start here
 

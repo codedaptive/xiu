@@ -1,6 +1,7 @@
 // codechi:test zut
 use super::rekey_error::rekey_error;
 use crate::FilesError::*;
+use crate::RefusedWhy;
 use std::io::Error;
 use std::path::Path;
 
@@ -10,7 +11,7 @@ fn rekey_error_changes_only_non_stale_paths() {
         ("disk", Disk { path: "a/old".into(), action: "read", source: Error::other("broken") }),
         ("exists", Exists { path: "a/old".into(), folder: true }),
         ("missing", Missing { path: "a/old".into() }),
-        ("refused", Refused { path: "a/old".into(), reason: "blocked".into() }),
+        ("refused", Refused { path: "a/old".into(), reason: "blocked".into(), why: RefusedWhy::Link }),
         ("stale", Stale { path: "a/old".into(), expected: Some("one".into()), found: Some("two".into()) }),
     ];
     for (case, error) in cases {
@@ -25,9 +26,10 @@ fn rekey_error_changes_only_non_stale_paths() {
                 assert!(folder);
             }
             ("missing", Missing { path }) => assert_eq!(path, Path::new("b/new")),
-            ("refused", Refused { path, reason }) => {
+            ("refused", Refused { path, reason, why }) => {
                 assert_eq!(path, Path::new("b/new"));
                 assert_eq!(reason, "blocked");
+                assert_eq!(why, RefusedWhy::Link);
             }
             ("stale", Stale { path, expected, found }) => {
                 assert_eq!(path, Path::new("a/old"));

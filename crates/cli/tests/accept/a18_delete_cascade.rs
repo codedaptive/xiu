@@ -1,4 +1,4 @@
-use crate::support::{ccxiu, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, Item, Scratch, TingIndex};
 
 #[test]
 #[ignore]
@@ -16,11 +16,7 @@ fn a18_delete_cascade_refactor_b() {
     s.write("chain.py", original);
     let s = TingIndex::init(s);
 
-    let chain = Json::Arr(vec![
-        Json::Str("chain.py::root".into()),
-        Json::Str("chain.py::middle".into()),
-        Json::Str("chain.py::leaf".into()),
-    ]);
+    let chain = serde_json::json!(["chain.py::root", "chain.py::middle", "chain.py::leaf"]);
     let preview = ccxiu(&s, "delete").positional("root").arg("cascade", "preview").run();
     assert_eq!(preview.code, 0, "{}", preview.describe());
     assert_eq!(preview.answer().get("chain"), Some(&chain), "{}", preview.describe());

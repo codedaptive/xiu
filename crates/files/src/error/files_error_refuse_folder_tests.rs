@@ -11,7 +11,7 @@ fn files_error_refuse_folder() {
     ] {
         let result = FilesError::refuse_folder(Path::new("src"), found);
         if let Err(error) = &result {
-            assert!(matches!(error, FilesError::Refused { path, reason }
+            assert!(matches!(error, FilesError::Refused { path, reason, why: crate::RefusedWhy::Other }
                 if path == Path::new("src") && reason == "is a folder"), "{name}");
         }
         assert_eq!(result.map_err(|error| error.to_string()), expected.map_err(String::from), "{name}");

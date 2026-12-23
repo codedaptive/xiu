@@ -1,12 +1,10 @@
 // codechi:test zit
-// Tests for rust_old_use_edits.
 
 use super::ImportEdit;
-use super::ImportLine;
+use ting::ImportLine;
 use super::parse_rust_use::parse_rust_use;
 use super::rust_old_use_edits::rust_old_use_edits;
 
-// One row: its name, the old use's text, the names already bound before and after, the expected edits.
 type Row = (&'static str, &'static str, Vec<String>, Vec<String>, Vec<ImportEdit>);
 
 #[test]

@@ -1,16 +1,12 @@
-use super::classify::classify;
+use super::read_regular::read_regular;
 use super::CurrentSide;
-use crate::write::is_link::is_link;
-use crate::{hash_bytes, link_hash, Disk, FilesError};
+use crate::{hash_bytes, link_hash, link_text_on, Disk, FilesError};
 use std::path::Path;
 
 pub(crate) fn read_current_side(disk: &dyn Disk, location: &Path, named: &Path) -> Result<CurrentSide, FilesError> {
-    if is_link(disk, location) {
-        let text = disk.read_link(location).map_err(|source| FilesError::Disk {
-            path: named.to_path_buf(), action: "read", source,
-        })?;
+    if let Some(text) = link_text_on(disk, location, named)? {
         return Ok(CurrentSide { bytes: None, hash: Some(link_hash(&text)), link: Some(text) });
     }
-    let bytes = classify(named, disk.read(location))?;
+    let bytes = read_regular(disk, location, named)?;
     Ok(CurrentSide { hash: bytes.as_deref().map(hash_bytes), bytes, link: None })
 }

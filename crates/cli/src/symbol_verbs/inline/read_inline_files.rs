@@ -10,6 +10,7 @@ use ting::{CallSite, InlineCheckAnswer, SymbolPlace};
 type InlineInputs = (Vec<InlineFile>, Vec<String>, Vec<u8>);
 
 pub(super) fn read_inline_files(
+    disk: &dyn files::Disk,
     repo: &Path,
     walls: Option<&str>,
     kept: &[files::Kept],
@@ -26,30 +27,30 @@ pub(super) fn read_inline_files(
         targets.entry(&place.file).or_default();
     }
     for path in targets.keys() {
-        check_edit_target(Verb::Inline, repo, walls, kept, path)?;
+        check_edit_target(disk, Verb::Inline, repo, walls, kept, path)?;
     }
     let mut expected: HashMap<_, _> = answer.files.iter().map(|f| (f.file.as_str(), f.hash.as_ref())).collect();
     expected.entry(&place.file).or_insert(Some(&place.hash));
     let read_checked = |path: &str| {
         let stale = || inline_error(Outcome::Stale, format!("{path}: stale hash"));
         let hash = expected.get(path).copied().flatten().ok_or_else(stale)?;
-        let content = files::read_current_at(repo, Path::new(path))
+        let current = files::read_within(disk, repo, walls, Path::new(path))
             .map_err(|e| Box::new(files_error_answer(Verb::Inline, e)))?.ok_or_else(stale)?;
-        if files::hash_bytes(&content) != *hash {
+        if current.hash != *hash {
             return Err(stale());
         }
-        Ok((content, hash))
+        Ok(current)
     };
     let mut inputs = Vec::new();
     let mut hashes = Vec::new();
     for path in targets.keys().copied() {
-        let (content, hash) = read_checked(path)?;
-        hashes.push(hash.clone());
+        let files::CurrentFile { bytes: content, hash } = read_checked(path)?;
+        hashes.push(hash);
         inputs.push(InlineFile { path: path.into(), content, calls: vec![] });
     }
     let definition = match inputs.iter().find(|file| file.path == place.file) {
         Some(file) => file.content.clone(),
-        None => read_checked(&place.file)?.0,
+        None => read_checked(&place.file)?.bytes,
     };
     for file in &mut inputs {
         for site in &targets[file.path.as_str()] {

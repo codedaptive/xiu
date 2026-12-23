@@ -1,0 +1,21 @@
+id: edits-layer
+valid:
+  - |
+    use files::Thing;
+  - |
+    fn f() -> usize { crate::helper::count() }
+  - |
+    use std::collections::BTreeSet;
+invalid:
+  - |
+    use refactor::Thing;
+  - |
+    fn f() { refactor::run(); }
+  - |
+    use refactor::{a, b};
+  - |
+    use cli::Thing;
+  - |
+    fn f() { cli::run(); }
+  - |
+    use cli::{a, b};

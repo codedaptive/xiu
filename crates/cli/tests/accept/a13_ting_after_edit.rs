@@ -1,4 +1,5 @@
-use crate::support::{ccxiu, parse, scratch_env, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, parse, scratch_env, Item, Scratch, TingIndex};
+use serde_json::Value;
 use std::process::Command;
 
 #[test]
@@ -31,5 +32,5 @@ fn a13_symbol_edit_ting_answers_at_once() {
         .expect("run ccting symbol");
     assert!(out.status.success(), "ccting symbol: {}", String::from_utf8_lossy(&out.stderr));
     let symbol = parse(String::from_utf8_lossy(&out.stdout).trim()).expect("symbol JSON");
-    assert_eq!(symbol.get("source").and_then(Json::as_str), Some("pub fn target() -> u32 {\n    20\n}"));
+    assert_eq!(symbol.get("source").and_then(Value::as_str), Some("pub fn target() -> u32 {\n    20\n}"));
 }

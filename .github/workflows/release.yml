@@ -368,7 +368,7 @@ jobs:
 
   release:
     name: Create Release
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+    if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' && needs.sign-macos.result == 'success' && needs.build-linux.result == 'success' && needs.sign-windows.result == 'success' }}
     needs: [sign-macos, build-linux, sign-windows]
     runs-on: ubuntu-24.04
     environment: release
@@ -408,6 +408,12 @@ jobs:
           mkdir -p flat
           find . -not -path './*-unsigned/*' \( -name '*.tar.gz' -o -name '*.zip' \) \
             -exec cp {} flat/ \;
+          count="$(find flat -type f | wc -l | tr -d ' ')"
+          if [ "$count" != 6 ]; then
+            echo "::error::expected 6 packages (macOS, Linux and Windows, two each), found $count: not publishing" >&2
+            ls -1 flat >&2
+            exit 1
+          fi
           (cd flat && sha256sum -- * > ../checksums.txt)
           echo "hashes=$(base64 -w0 < checksums.txt)" >> "$GITHUB_OUTPUT"
 

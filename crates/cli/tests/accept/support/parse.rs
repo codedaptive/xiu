@@ -1,9 +1,5 @@
-//! Reads one `--json` answer; the reader itself is in json_parser.rs.
+use serde_json::Value;
 
-use super::json::Json;
-use super::json_parser::Parser;
-
-/// Parses `text` as exactly one JSON value, with whitespace allowed around it.
-pub fn parse(text: &str) -> Result<Json, String> {
-    Parser::new(text).document()
+pub fn parse(text: &str) -> Result<Value, String> {
+    serde_json::from_str::<Value>(text).map_err(|e| e.to_string())
 }

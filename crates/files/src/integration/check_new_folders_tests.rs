@@ -21,7 +21,7 @@ fn check_new_folders_outcomes() {
         let result = check_new_folders(root.path(), Some(walls), Path::new(path));
         match (result, refusal) {
             (Ok(()), None) => {}
-            (Err(FilesError::Refused { path: actual_path, reason }), Some(expected)) => {
+            (Err(FilesError::Refused { path: actual_path, reason, .. }), Some(expected)) => {
                 assert_eq!(actual_path, Path::new(path), "{name}: refusal path");
                 assert_eq!(reason, expected, "{name}: refusal reason");
             }

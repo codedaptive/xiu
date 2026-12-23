@@ -1,5 +1,6 @@
-use crate::attribute_close::attribute_close;
+use crate::attribute_line::AttributeLine;
 use crate::language::Language;
+use crate::outer_attribute_line::outer_attribute_line;
 use crate::rust_line_code::rust_line_code;
 use super::{LineKind, closes_unopened, line_code};
 
@@ -37,7 +38,7 @@ fn rust_kind(line: &str) -> LineKind {
     if closes_unopened(&code, Some(Language::Rust)).is_none() {
         return LineKind::Unreadable;
     }
-    if code.strip_prefix("#[").is_some_and(|body| attribute_close(body, 1) == Ok(body.len())) {
+    if outer_attribute_line(&code) == AttributeLine::Whole {
         return LineKind::Run;
     }
     LineKind::Code(code)

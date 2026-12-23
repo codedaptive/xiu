@@ -3,7 +3,7 @@
 
 use super::scratch_dir::ScratchDir;
 use crate::hash::link_hash;
-use crate::{apply_batch_with_stop, recover_within, undo_batch_within, BatchItem, Recovered, RecoveryAction};
+use crate::{apply_batch_with_stop_on, recover_on, undo_batch_on, BatchItem, RealDisk, Recovered, RecoveryAction};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -26,22 +26,22 @@ fn link_batch_within_cases() {
             BatchItem::Delete { path: "link".into(), old_hash: hash }
         };
         let items = [item];
-        let outcome = apply_batch_with_stop(root, None, b"link batch", &items, None).unwrap();
+        let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"link batch", &items, None).unwrap();
         assert!(!outcome.already_done, "{name}");
         assert!(fs::symlink_metadata(&source).is_err(), "{name}");
         if name.starts_with("move") {
             assert_link(&dest, &target);
         }
         if name == "move repeat" {
-            let changes = crate::done_changes_within(root, None, &outcome.batch_id).unwrap().unwrap();
+            let changes = crate::done_changes_on(&RealDisk, root, None, &outcome.batch_id).unwrap().unwrap();
             assert_eq!(changes.len(), 2);
             assert_eq!(changes[1].path, Path::new("dest"));
-            assert!(apply_batch_with_stop(root, None, b"link batch", &items, None).unwrap().already_done);
+            assert!(apply_batch_with_stop_on(&RealDisk, root, None, b"link batch", &items, None).unwrap().already_done);
             assert!(fs::symlink_metadata(&source).is_err());
             assert_link(&dest, &target);
         }
         if name.ends_with("undo") {
-            undo_batch_within(root, None, &outcome.batch_id).unwrap();
+            undo_batch_on(&RealDisk, root, None, &outcome.batch_id).unwrap();
             assert_link(&source, &target);
             assert!(fs::symlink_metadata(&dest).is_err());
         }
@@ -50,7 +50,7 @@ fn link_batch_within_cases() {
 }
 
 #[test]
-fn recover_within_deleted_link() {
+fn recover_on_deleted_link() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();
@@ -63,7 +63,7 @@ fn recover_within_deleted_link() {
         "old_hash":link_hash(&target), "new_hash":null, "link":target
     }]});
     fs::write(&record, serde_json::to_vec(&json).unwrap()).unwrap();
-    let report = recover_within(root, None);
+    let report = recover_on(&RealDisk, root, None);
     assert!(report.stopped.is_none(), "{:?}", report.stopped);
     assert_eq!(report.recovered, vec![Recovered { batch_id: "p".into(), action: RecoveryAction::Undone, files: vec![PathBuf::from("link")] }]);
     assert_link(&root.join("link"), &target);

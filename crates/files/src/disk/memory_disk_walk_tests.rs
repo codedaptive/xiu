@@ -11,7 +11,7 @@ fn walk_rows() {
     let nodes = Tree::from([
         ("/".into(), Node::Dir { mode: 0o755 }),
         ("/a".into(), Node::Dir { mode: 0o755 }),
-        ("/a/f".into(), Node::File(MemoryDiskFileBody { bytes: vec![], mode: 0o644.into() }.into())),
+        ("/a/f".into(), Node::File(MemoryDiskFileBody { bytes: vec![].into(), mode: 0o644.into() }.into())),
         ("/a/rel".into(), Node::Symlink { text: "f".into() }),
         ("/a/abs".into(), Node::Symlink { text: "/locked".into() }),
         ("/locked".into(), Node::Dir { mode: 0o600 }),

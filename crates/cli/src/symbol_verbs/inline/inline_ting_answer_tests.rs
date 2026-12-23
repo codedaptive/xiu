@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::inline_ting_answer;
 use crate::answer::{Outcome, Unverified};
 use ting::{CallSite, Completeness, CompletenessReason, FileHash, InlineCheckAnswer, InlineCheckLookup,

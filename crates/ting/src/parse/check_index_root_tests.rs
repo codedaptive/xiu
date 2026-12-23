@@ -26,6 +26,12 @@ fn check_index_root_rows() {
             Ok(()),
         ),
         ("no indexState", mac, r#"{"parses":true}"#, Ok(())),
+        (
+            "layers without folder strings",
+            mac,
+            r#"{"indexState":[{},{"folder":null}]}"#,
+            Err(TingError::OutsideRepo { index: String::new() }),
+        ),
         ("not JSON", mac, "no index here", Ok(())),
         ("empty indexState", mac, r#"{"indexState":[]}"#, Err(TingError::OutsideRepo { index: String::new() })),
         ("plain answer, verbatim root", r"\\?\C:\repo", r#"{"indexState":[{"folder":"C:\\repo"}]}"#, Ok(())),

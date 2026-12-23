@@ -10,7 +10,7 @@ pub(super) fn assert_partial_report(report: RecoveryReport) {
         files: vec![PathBuf::from("first.txt")],
     }]);
     match report.stopped {
-        Some(FilesError::Refused { path, reason }) => {
+        Some(FilesError::Refused { path, reason, .. }) => {
             assert_eq!(path, PathBuf::from("second.txt"));
             assert_eq!(reason, format!(
                 "matches neither side of batch record {SECOND_RECORD}; nothing in that batch was touched"

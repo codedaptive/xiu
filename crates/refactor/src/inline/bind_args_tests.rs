@@ -1,7 +1,7 @@
 // codechi:test zit
 use crate::language::Language::{Python, Rust};
 use super::bind_args::bind_args;
-use super::InlineParam;
+use ting::InlineParam;
 
 #[test]
 fn bind_args_rows() {

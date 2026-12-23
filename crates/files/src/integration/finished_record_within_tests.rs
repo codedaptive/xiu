@@ -2,13 +2,13 @@
 #![cfg(unix)]
 
 use super::scratch_dir::ScratchDir;
-use crate::{apply_batch_with_stop, BatchItem, FilesError};
+use crate::{apply_batch_with_stop_on, BatchItem, FilesError, RealDisk};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::PathBuf;
 
 #[test]
-fn apply_batch_within_finished_record_leaf_link_cases() {
+fn apply_batch_with_stop_on_finished_record_leaf_link_cases() {
     let cases = ["link out of the root", "dangling link", "link inside the root", "link outside walls"];
     let mut failed = Vec::new();
     for name in cases {
@@ -35,12 +35,12 @@ fn apply_batch_within_finished_record_leaf_link_cases() {
 
             let walls = (name == "link outside walls").then_some("f.txt:lnk");
             if name == "link inside the root" {
-                let plan = crate::plan_batch_within(root, walls, b"batch", &items).unwrap();
+                let plan = crate::plan_batch_on(&RealDisk, root, walls, b"batch", &items).unwrap();
                 assert!(plan.already_done);
                 assert_eq!(plan.files[0].path, PathBuf::from("f.txt"));
                 assert!(!root.join("f.txt").exists());
             }
-            let outcome = apply_batch_with_stop(root, walls, b"batch", &items, None);
+            let outcome = apply_batch_with_stop_on(&RealDisk, root, walls, b"batch", &items, None);
             if name == "link inside the root" {
                 let repeat = outcome.unwrap();
                 assert!(repeat.already_done, "{name}");

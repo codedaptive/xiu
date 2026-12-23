@@ -1,7 +1,7 @@
 use crate::plan_draft::PlanDraft;
 use crate::plan_skeleton::plan_skeleton;
 use crate::{plan_symbol_edit, BaseHash, EditSymbolRefusal, EditSymbolRequest};
-use crate::{Outcome, PlannedWrite, RefusalCause, SymbolRefusal, TingClient};
+use crate::{Outcome, PlannedWrite, RefusalCause, SymbolRefusal};
 use std::path::Path;
 use ting::FoundSymbol;
 
@@ -10,7 +10,7 @@ pub(crate) fn plan_found_symbol(
     request: &EditSymbolRequest,
     found: &FoundSymbol,
     current: Option<&[u8]>,
-    ting: &dyn TingClient,
+    ting: &dyn ting::Ting,
 ) -> Result<PlannedWrite, EditSymbolRefusal> {
     let place = &found.place;
     let path = place.file.as_str();

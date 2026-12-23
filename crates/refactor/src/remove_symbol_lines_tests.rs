@@ -1,27 +1,27 @@
-// codechi:test zut
+// codechi:test zit
 use crate::{remove_symbol_lines, RemoveRefusal, RemovedSymbol};
 
-// A case name, the content, start_line, end_line, the name, then what the call must give.
 type Row<'a, T> = (&'a str, &'a [u8], usize, usize, &'a str, T);
 
 #[test]
 fn remove_symbol_lines_removes_rows() {
-    let rows: [Row<&[u8]>; 8] = [
-        ("middle", b"fn a() {}\nfn b() {\n}\nfn c() {}\n", 2, 3, "b", b"fn a() {}\nfn c() {}\n"),
-        ("first", b"fn a() {}\nfn b() {}\n", 1, 1, "a", b"fn b() {}\n"),
-        ("last", b"fn a() {}\nfn b() {}\n", 2, 2, "b", b"fn a() {}\n"),
-        ("no final newline, last", b"fn a() {}\nfn b() {}", 2, 2, "b", b"fn a() {}\n"),
-        ("no final newline, middle", b"fn a() {}\nfn b() {}\nfn c() {}", 2, 2, "b", b"fn a() {}\nfn c() {}"),
-        ("crlf kept", b"fn a() {}\r\nfn b() {\r\n}\r\nfn c() {}\r\n", 2, 3, "b", b"fn a() {}\r\nfn c() {}\r\n"),
-        ("blank lines kept", b"fn a() {}\n\nfn b() {}\n\nfn c() {}\n", 3, 3, "b", b"fn a() {}\n\n\nfn c() {}\n"),
-        ("whole file", b"fn b() {}\n", 1, 1, "b", b""),
+    let rows: [Row<(&[u8], usize)>; 8] = [
+        ("middle", b"fn a() {}\nfn b() {\n}\nfn c() {}\n", 2, 3, "b", (b"fn a() {}\nfn c() {}\n", 10)),
+        ("first", b"fn a() {}\nfn b() {}\n", 1, 1, "a", (b"fn b() {}\n", 0)),
+        ("last", b"fn a() {}\nfn b() {}\n", 2, 2, "b", (b"fn a() {}\n", 10)),
+        ("no final newline, last", b"fn a() {}\nfn b() {}", 2, 2, "b", (b"fn a() {}\n", 10)),
+        ("no final newline, middle", b"fn a() {}\nfn b() {}\nfn c() {}", 2, 2, "b", (b"fn a() {}\nfn c() {}", 10)),
+        ("crlf kept", b"fn a() {}\r\nfn b() {\r\n}\r\nfn c() {}\r\n", 2, 3, "b", (b"fn a() {}\r\nfn c() {}\r\n", 11)),
+        ("blank lines kept", b"fn a() {}\n\nfn b() {}\n\nfn c() {}\n", 3, 3, "b", (b"fn a() {}\n\n\nfn c() {}\n", 11)),
+        ("whole file", b"fn b() {}\n", 1, 1, "b", (b"", 0)),
     ];
-    for (case, content, start_line, end_line, name, expected) in rows {
+    for (case, content, start_line, end_line, name, (expected, offset)) in rows {
         let removed = remove_symbol_lines(content, start_line, end_line, name);
         let want = RemovedSymbol {
             content: expected.to_vec(),
             start_line,
             end_line,
+            offset,
         };
         assert_eq!(removed, Ok(want), "{case}");
     }

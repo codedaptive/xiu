@@ -1,25 +1,17 @@
 use crate::answer::{ting_catch_up, Answer, Kept, Outcome, Recovered};
 use crate::file_verbs::slashed_path;
-use edits::{tell_ting, TingClient};
+use edits::tell_ting;
 use std::path::Path;
 
 /// The step that ends the next step of every answer while a pending record is kept whole under the walls.
 const RECOVER_KEPT: &str = "recover it from a session without walls";
 
-/// Reports the recovery that ran before the command on `answer`: lists each batch in `report.recovered` (planned
-/// under `dry_run`) and each record in `report.kept` (its paths relative, with forward slashes), under `dry_run`
-/// too. After a real recovery that put files back, Ting is told once of every restored path (relative, with forward
-/// slashes, in record order, each once). When it is not, the reason carries why, and the step for catching Ting up
-/// names the restored paths: on a written answer it is the next step and also names the paths the command wrote; on
-/// any other answer it follows the command's own next step. Under `dry_run` Ting is not told. When a record was
-/// kept, the next step ends with `recover it from a session without walls`, after whatever step comes before it
-/// (an empty one is left out).
 pub fn report_recovery(
     answer: &mut Answer,
     report: &files::RecoveryReport,
     dry_run: bool,
     repo: &Path,
-    ting: &dyn TingClient,
+    ting: &dyn ting::Ting,
 ) {
     answer.recovered = report
         .recovered
@@ -42,7 +34,7 @@ pub fn report_recovery(
     }
 }
 
-fn tell_restored(answer: &mut Answer, records: &[files::Recovered], repo: &Path, ting: &dyn TingClient) {
+fn tell_restored(answer: &mut Answer, records: &[files::Recovered], repo: &Path, ting: &dyn ting::Ting) {
     let mut paths = Vec::new();
     for path in records.iter().flat_map(|record| &record.files) {
         push_once(&mut paths, slashed_path(path));
@@ -51,10 +43,7 @@ fn tell_restored(answer: &mut Answer, records: &[files::Recovered], repo: &Path,
     let Some(note) = tell_ting(ting, repo, &changed) else {
         return;
     };
-    answer.reason = Some(match answer.reason.take() {
-        Some(reason) => format!("{reason}; {note}"),
-        None => note,
-    });
+    answer.reason = edits::join_notes(answer.reason.take().into_iter().chain([note]));
     answer.ting_told = false;
     if answer.outcome != Outcome::Written {
         answer.next = then(&answer.next, ting_catch_up(&paths));

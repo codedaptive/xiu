@@ -1,9 +1,8 @@
 // codechi:test zit
-// tests for import_edits.rs
 
-use crate::{ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, import_edits};
+use crate::{ImportEdit, ImportRefusal, ModuleCrates, ModulePath, import_edits};
+use ting::ImportLine;
 
-// One row: language, item, old module, new module, the one import at line 3 (text, from), expected answer.
 type Row = (
     &'static str,
     &'static str,

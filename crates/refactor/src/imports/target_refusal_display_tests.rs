@@ -6,27 +6,18 @@ fn target_refusal_display_rows() {
     let rows = [
         (
             TargetRefusal::UnsupportedLanguage { language: "go".into() },
-            Some("not supported for go yet"),
-            &[][..],
+            "not supported for go yet",
         ),
         (
             TargetRefusal::ModClash { line: 14, name: "receipt".into() },
-            None,
-            &["14", "receipt"][..],
+            "line 14: the parent module already declares mod receipt; nothing was changed",
         ),
         (
             TargetRefusal::CrateRoot,
-            None,
-            &["crate root", "nothing was changed"][..],
+            "the target is a crate root, which has no parent module to declare it in; nothing was changed",
         ),
     ];
-    for (refusal, exact, tokens) in rows {
-        let text = refusal.to_string();
-        if let Some(exact) = exact {
-            assert_eq!(text, exact, "{refusal:?}");
-        }
-        for token in tokens {
-            assert!(text.contains(token), "{refusal:?}: {text:?} lacks {token:?}");
-        }
+    for (refusal, exact) in rows {
+        assert_eq!(refusal.to_string(), exact, "{refusal:?}");
     }
 }

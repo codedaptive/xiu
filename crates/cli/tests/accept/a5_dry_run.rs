@@ -4,6 +4,7 @@
 //! describes.
 
 use crate::support::{ccxiu, diff, parse, sha256_hex, snapshot, Call, Item, Scratch};
+use serde_json::Value;
 use std::collections::BTreeSet;
 
 #[test]
@@ -58,19 +59,18 @@ fn a5_dry_run() {
         if run.code != 0 {
             wrong.push(format!("exit code {}, expected 0", run.code));
         }
-        // Read without panicking, so one row's bad answer is reported and the other rows still run.
         let answer = parse(run.stdout.trim()).ok();
-        let outcome = answer.as_ref().and_then(|a| a.get("outcome")).and_then(|o| o.as_str()).map(str::to_string);
+        let outcome = answer.as_ref().and_then(|a| a.get("outcome")).and_then(Value::as_str).map(str::to_string);
         if outcome.as_deref() != Some("planned") {
             wrong.push(format!("outcome {outcome:?}, expected planned"));
         }
         let planned: BTreeSet<&str> = answer
             .as_ref()
             .and_then(|a| a.get("files"))
-            .and_then(|f| f.as_array())
+            .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .filter_map(|file| file.get("path").and_then(|p| p.as_str()))
+            .filter_map(|file| file.get("path").and_then(Value::as_str))
             .collect();
         let missing: Vec<&str> = paths.iter().copied().filter(|path| !planned.contains(path)).collect();
         if !missing.is_empty() {

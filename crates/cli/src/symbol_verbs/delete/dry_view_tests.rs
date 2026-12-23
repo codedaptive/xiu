@@ -1,6 +1,6 @@
-// codechi:test rit
+// codechi:test zut
 use super::{DryView, TingReachAnswers};
-use crate::symbol_verbs::FakeTing;
+use ting::FakeTing;
 use refactor::ReachAnswers;
 use serde_json::json;
 use std::path::Path;

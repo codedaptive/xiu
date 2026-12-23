@@ -1,7 +1,8 @@
 // codechi:test zit
+use ting::{InlineParam, InlineVerdict, RefusalReason};
 use super::{
-    plan_inline, CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
-    InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict,
+    plan_inline, CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRefusalKind,
+    InlineRequest, InlineRewrite,
 };
 type Answer = Result<Vec<InlineRewrite>, InlineRefusal>;
 fn call(start_byte: usize) -> CallPlace {
@@ -56,7 +57,7 @@ fn plan_inline_rows() {
     python.definition_path = "b.py".into();
     let mut effects = add("\nadd(x(), 2);");
     effects.files[0].calls[0].side_effects = true;
-    let verdict = InlineVerdict::Refused { reason: InlineRefusalReason::SideEffectArg };
+    let verdict = InlineVerdict::Refused { reason: RefusalReason::SideEffectArg };
     let mut ordered = InlineRequest { verdict: verdict.clone(), ..effects.clone() };
     ordered.files.insert(0, InlineFile {
         path: "b.rs".into(), content: b"add(1,2);\nadd(x(),2);\nadd(y(),3);".to_vec(),
@@ -89,6 +90,8 @@ fn plan_inline_rows() {
         ..request("ctx", "return locals()", &[], "x = ctx()\n") };
     scope.files[0].path = "b.py".into();
     let rows = [
+        ("unreadable pattern", request("f", "match c { Red => 1, _ => 0 }", &[], "f();"),
+            refused(None, "the body of `f` cannot be read safely: a pattern name refactor cannot read")),
         ("prelude parameter", request("app", "drop(a)", &["a"], "fn g(drop: fn(i32)) { app(1); }"),
             refused(Some(1), "the body of `app` reads `drop`, which the calling code may bind at a.rs line 1")),
         ("prelude let", request("app", "drop(a)", &["a"], "fn g() { let drop = h; app(1); }"),
@@ -137,7 +140,7 @@ fn plan_inline_rows() {
         ("return in comment", InlineRequest { definition_source: "fn add() { // return\n a + b; }".into(), ..base.clone() },
             refused(Some(1), "the body of `add` is a statement and the call at a.rs line 1 uses its value")),
         ("verdict before source", InlineRequest {
-            verdict: InlineVerdict::Refused { reason: InlineRefusalReason::Captures },
+            verdict: InlineVerdict::Refused { reason: RefusalReason::Captures },
             definition_source: "fn add();".into(), ..base.clone()
         }, refused(None, "Ting refuses to inline `add`: captures")),
         ("language", InlineRequest { language: "go".into(), ..base.clone() }, Err(InlineRefusal {
@@ -149,7 +152,7 @@ fn plan_inline_rows() {
         ("format capture", request("log", "println!(\"{x}\");", &[], "log();"),
             refused(None, "the body of `log` cannot be read safely: a format string")),
         ("verdict", InlineRequest {
-            verdict: InlineVerdict::Refused { reason: InlineRefusalReason::Captures }, ..base.clone()
+            verdict: InlineVerdict::Refused { reason: RefusalReason::Captures }, ..base.clone()
         }, refused(None, "Ting refuses to inline `add`: captures")),
         ("flagged verdict", InlineRequest { verdict: verdict.clone(), ..effects.clone() },
             refused(Some(2), "the call at a.rs line 2 has side effects in its arguments")),

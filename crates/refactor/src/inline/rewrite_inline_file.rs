@@ -1,18 +1,20 @@
 use crate::language::Language;
 use super::bind_args::bind_args;
+use super::body_forms::body_forms;
 use super::bound_names::bound_names;
 use super::call_text::CallText;
-use super::captured_name::captured_name;
+use super::check_bindings::check_bindings;
 use super::check_names::check_names;
-use super::free_identifier_strings::free_identifier_strings;
+use super::form::Form;
 use super::inline_body::InlineBody;
 use super::is_atomic::is_atomic;
 use super::match_line_endings::match_line_endings;
 use super::read_call::read_call;
-use super::shadowed_name::shadowed_name;
 use super::side_effects_reason::side_effects_reason;
 use super::substitute::substitute;
-use super::{CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRewrite};
+use super::walrus_refusal::walrus_refusal;
+use super::{CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRewrite};
+use ting::InlineParam;
 use crate::line_of::line_of;
 use crate::remove_symbol_lines::remove_symbol_lines;
 use std::ops::Range;
@@ -26,6 +28,11 @@ pub(super) fn rewrite_inline_file(
     is_definition_file: bool,
     delete: Option<DefinitionLines>,
 ) -> Result<InlineRewrite, InlineRefusal> {
+    let (InlineBody::Value(source) | InlineBody::Statement(source)) = body;
+    let forms = body_forms(source, language).map_err(|reason| InlineRefusal {
+        kind: super::InlineRefusalKind::Refused, path: Some(file.path.clone()), line: None,
+        reason: format!("the body of `{name}` cannot be read safely: {reason}"),
+    })?;
     let mut calls = file.calls.clone();
     calls.sort_by_key(|call| call.start_byte);
     let mut result = InlineRewrite {
@@ -37,9 +44,10 @@ pub(super) fn rewrite_inline_file(
     let refuse = |line, reason| InlineRefusal {
         kind: super::InlineRefusalKind::Refused, path: Some(file.path.clone()), line: Some(line), reason,
     };
+    let content = std::str::from_utf8(&file.content);
     let binds = std::cell::LazyCell::new(|| {
-        std::str::from_utf8(&file.content).map_err(|_| String::from("invalid UTF-8"))
-            .and_then(|text| bound_names(text, language, !is_definition_file))
+        let text = content.map_err(|_| String::from("invalid UTF-8"))?;
+        bound_names(text, language, !is_definition_file).map(|names| (text, names))
     });
     for call in calls {
         let line = line_of(&file.content, call.start_byte);
@@ -54,13 +62,19 @@ pub(super) fn rewrite_inline_file(
             .map_err(|_| refuse(line, format!("the call at {site} cannot be read safely: invalid UTF-8")))?;
         let bound = bind_args(&args, params, language)
             .map_err(|f| refuse(line, format!("the call at {site} cannot be inlined: {f}")))?;
-        let names = binds.as_ref().map_err(|f| {
+        let (content, names) = binds.as_ref().map_err(|f| {
             refuse(line, format!("the calling code in {} cannot be read safely: {f}", file.path))
         })?;
-        check_bindings(body, params, names, &bound, language, &site)
-            .map_err(|f| refuse(line, format!("the body of `{name}` {f}")))?;
-        let replacement = replacement(body, params, &bound, language, is_definition_file, text.statement, &site)
-            .map_err(|f| refuse(line, format!("the body of `{name}` {f}")))?;
+        let body_error = |f: String| refuse(line, format!("the body of `{name}` {f}"));
+        check_bindings(source, params, &forms, names, &bound, language, &site).map_err(body_error)?;
+        if let Some(reason) = walrus_refusal(&forms, params, content, text.start..text.end, &site) {
+            return Err(body_error(reason));
+        }
+        if !is_definition_file {
+            check_names(source, params, &forms, language, &site).map_err(body_error)?;
+        }
+        let replacement = replacement(body, params, &bound, &forms, language, text.statement, &site)
+            .map_err(body_error)?;
         let last = line_of(&file.content, text.end - 1);
         if delete.is_some_and(|d| line <= d.end_line && last >= d.start_line) {
             return Err(refuse(line, format!("the call at {site} is inside the definition of `{name}`")));
@@ -112,37 +126,18 @@ fn replacement(
     body: &InlineBody,
     params: &[InlineParam],
     bound: &[String],
+    forms: &[Form],
     language: Language,
-    definition: bool,
     statement: bool,
     site: &str,
 ) -> Result<String, String> {
     let (InlineBody::Value(text) | InlineBody::Statement(text)) = body;
-    if !definition {
-        check_names(text, params, language, site)?;
-    }
     if !statement && matches!(body, InlineBody::Statement(_)) {
         return Err(format!("is a statement and the call at {site} uses its value"));
     }
-    let value = substitute(text, params, bound, language).map_err(|f| format!("cannot be read safely: {f}"))?;
+    let value = substitute(text, params, bound, forms, language).map_err(|f| format!("cannot be read safely: {f}"))?;
     if !statement && !is_atomic(&value, language) {
         return Ok(format!("({value})"));
     }
     Ok(value)
-}
-
-fn check_bindings(
-    body: &InlineBody, params: &[InlineParam], names: &[String], args: &[String], language: Language, site: &str,
-) -> Result<(), String> {
-    let (InlineBody::Value(text) | InlineBody::Statement(text)) = body;
-    let unreadable = |f: String| format!("cannot be read safely: {f}");
-    if let Some(id) = shadowed_name(text, params, names, language).map_err(unreadable)? {
-        return Err(format!("reads `{id}`, which the calling code may bind at {site}"));
-    }
-    let local = bound_names(text, language, false).map_err(unreadable)?;
-    let identifiers = args.iter().map(|arg| free_identifier_strings(arg, language));
-    if let Some(id) = captured_name(&local, identifiers).map_err(unreadable)? {
-        return Err(format!("binds `{id}`, which an argument of the call at {site} names"));
-    }
-    Ok(())
 }

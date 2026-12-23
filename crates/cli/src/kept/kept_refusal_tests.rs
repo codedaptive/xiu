@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::kept_refusal;
 use crate::answer::{Outcome, RefusalKind};
 use crate::args::Verb;

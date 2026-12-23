@@ -34,5 +34,6 @@ pub fn remove_symbol_lines(
         content: kept,
         start_line,
         end_line,
+        offset: before,
     })
 }

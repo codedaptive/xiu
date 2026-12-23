@@ -1,6 +1,6 @@
 use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
-use super::InlineParam;
+use ting::InlineParam;
 
 pub(super) fn bind_args(
     args: &[&str],

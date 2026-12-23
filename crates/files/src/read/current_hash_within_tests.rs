@@ -1,6 +1,7 @@
 // codechi:test zit
 use crate::disk::MemoryDisk;
 use crate::{hash_bytes, current_hash_within, link_hash, Disk, FilesError};
+use crate::RefusedWhy;
 use std::path::Path;
 
 #[test]
@@ -18,17 +19,17 @@ fn current_hash_within_cases() {
         ("nothing there", "gone", None, Ok(None)),
         ("link", "link", None, Ok(Some(link_hash(Path::new("file"))))),
         ("dangling link", "dangling", None, Ok(Some(link_hash(Path::new("gone"))))),
-        ("outside root", "../x", None, Err("outside the repository root: ../x")),
-        ("outside walls", "outside/a", Some("inside"), Err("outside the zone walls: outside/a")),
-        ("folder", "folder", None, Err("is a folder")),
+        ("outside root", "../x", None, Err(("outside the repository root: ../x", RefusedWhy::OutsideRoot))),
+        ("outside walls", "outside/a", Some("inside"), Err(("outside the zone walls: outside/a", RefusedWhy::OutsideWalls))),
+        ("folder", "folder", None, Err(("is a folder", RefusedWhy::Other))),
     ] {
         let actual = current_hash_within(&disk, root, walls, Path::new(path)).map_err(|error| match error {
-            FilesError::Refused { path: named, reason } => {
+            FilesError::Refused { path: named, reason, why } => {
                 assert_eq!(named, Path::new(path), "{name}");
-                reason
+                (reason, why)
             }
             other => panic!("{name}: {other:?}"),
         });
-        assert_eq!(actual, expected.map_err(String::from), "{name}");
+        assert_eq!(actual, expected.map_err(|(reason, why)| (reason.to_string(), why)), "{name}");
     }
 }

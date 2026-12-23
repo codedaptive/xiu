@@ -2,14 +2,13 @@
 #![cfg(unix)]
 
 use super::scratch_dir::ScratchDir;
-use crate::disk::RealDisk;
 use crate::write::remove_made_folders::remove_made_folders;
-use crate::{apply_batch_with_stop, BatchItem, FilesError};
+use crate::{apply_batch_with_stop_on, BatchItem, FilesError, RealDisk};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
 #[test]
-fn apply_batch_within_removes_folders_after_failed_item() {
+fn apply_batch_with_stop_on_removes_folders_after_failed_item() {
     let dir = ScratchDir::new();
     let root = dir.path();
     let ro = root.join("ro");
@@ -25,7 +24,7 @@ fn apply_batch_within_removes_folders_after_failed_item() {
         BatchItem::Write { path: "new/deep/a.txt".into(), old_hash: None, bytes: b"a".to_vec() },
         BatchItem::Write { path: "ro/b.txt".into(), old_hash: None, bytes: b"b".to_vec() },
     ];
-    let outcome = apply_batch_with_stop(root, None, b"rollback folders", &items, None);
+    let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"rollback folders", &items, None);
     fs::set_permissions(&ro, fs::Permissions::from_mode(0o755)).unwrap();
     assert!(matches!(outcome, Err(FilesError::Disk { .. })), "{outcome:?}");
     assert!(!root.join("new").exists());

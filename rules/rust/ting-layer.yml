@@ -1,0 +1,20 @@
+id: ting-layer
+language: rust
+message: "ting depends only on no other crate (product.md's crate list)"
+severity: error
+rule:
+  any:
+    - kind: scoped_identifier
+      has:
+        field: path
+        kind: identifier
+        regex: '^(files|edits|refactor|cli)$'
+    - kind: scoped_use_list
+      has:
+        field: path
+        kind: identifier
+        regex: '^(files|edits|refactor|cli)$'
+    - kind: use_declaration
+      regex: '^(pub(\([^)]*\))?\s+)?use\s+(::\s*)?(files|edits|refactor|cli)\b'
+    - kind: extern_crate_declaration
+      regex: '\b(files|edits|refactor|cli)\b'

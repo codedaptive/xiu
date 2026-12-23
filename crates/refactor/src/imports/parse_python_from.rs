@@ -1,16 +1,14 @@
+use super::import_line_number::import_line_number;
 use super::import_name::ImportName;
 use super::python_code_end::python_code_end;
 use super::python_from::PythonFrom;
 use super::python_from_rest::python_from_rest;
-use super::{ImportLine, ImportRefusal};
+use super::ImportRefusal;
+use ting::ImportLine;
 
-/// Reads `import`, a Python `from m import ...` as Ting's C2 answer gives it, into a [`PythonFrom`]; a leading indent
-/// is read past (the writer judges it). Reads `from m import a, b as c` on one line, with or without parentheses, and
-/// a parenthesized import over several lines with comment lines inside. An import over several lines without
-/// parentheses is refused as "a backslash continuation", and anything else as "an import form the writer does not
-/// read", each as `UnsafeForm` at the import's line.
 pub(crate) fn parse_python_from(import: &ImportLine) -> Result<PythonFrom, ImportRefusal> {
-    let refuse_as = |form| ImportRefusal::UnsafeForm { line: import.line, form };
+    let line = import_line_number(import);
+    let refuse_as = |form| ImportRefusal::UnsafeForm { line, form };
     let refuse = || refuse_as("an import form the writer does not read");
     let lines: Vec<&str> = import
         .text
@@ -20,16 +18,15 @@ pub(crate) fn parse_python_from(import: &ImportLine) -> Result<PythonFrom, Impor
     let (code, comment) = split_comment(lines[0]);
     let (module, rest) = head(code.trim()).ok_or_else(refuse)?;
     let parenthesized = rest.starts_with('(');
-    // An import over several lines without parentheses goes on with a backslash.
     if lines.len() > 1 && !parenthesized {
         return Err(refuse_as("a backslash continuation"));
     }
-    let mut segments = vec![(import.line, rest)];
+    let mut segments = vec![(line, rest)];
     segments.extend(
         lines[1..]
             .iter()
             .enumerate()
-            .map(|(i, l)| (import.line + 1 + i, split_comment(l).0.trim())),
+            .map(|(i, l)| (line + 1 + i, split_comment(l).0.trim())),
     );
     Ok(PythonFrom {
         module: module.to_string(),
@@ -58,7 +55,6 @@ fn head(code: &str) -> Option<(&str, &str)> {
     Some((module, rest.trim()))
 }
 
-/// The names in the import's segments (each a file line and its code), parentheses taken off the first and last.
 fn names(segments: &[(usize, &str)], parenthesized: bool) -> Option<Vec<ImportName>> {
     let last = segments.len() - 1;
     let mut names = Vec::new();
@@ -72,7 +68,6 @@ fn names(segments: &[(usize, &str)], parenthesized: bool) -> Option<Vec<ImportNa
     (!names.is_empty()).then_some(names)
 }
 
-/// One `name` or `name as alias`; `*` is read as a name so the writer can see a glob.
 fn name(part: &str, line: usize) -> Option<ImportName> {
     let words: Vec<&str> = part.split_whitespace().collect();
     let (name, alias) = match words[..] {

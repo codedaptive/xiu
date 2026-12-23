@@ -20,17 +20,16 @@ fn run_stats_answers_json_and_refuses_an_extra_word() {
     let nothing = |_: &str| None;
     let empty_week = json!({"since": "2025-12-03T00:00:00Z", "repos": [], "total": {"calls": 0, "tokens_saved": 0}});
     let empty_day = json!({"since": "2025-12-09T00:00:00Z", "repos": [], "total": {"calls": 0, "tokens_saved": 0}});
-    // (words, the shared --json flag, the JSON figures expected)
     let json_rows: Vec<(Vec<String>, bool, Value)> = vec![
         (words(&["--json"]), false, empty_week.clone()),
         (words(&[]), true, empty_week),
         (words(&["--since", "24h", "--json"]), false, empty_day),
     ];
     for (line, json, expected) in json_rows {
-        let text = run_stats(&line, json, &nothing, NOW).expect("answered");
+        let text = run_stats(&files::MemoryDisk::new(), &line, json, &nothing, NOW).expect("answered");
         assert!(text.ends_with('\n'), "{line:?}: {text}");
         assert_eq!(figures(&text), expected, "{line:?}");
     }
 
-    assert!(run_stats(&words(&["extra"]), false, &nothing, NOW).is_err());
+    assert!(run_stats(&files::MemoryDisk::new(), &words(&["extra"]), false, &nothing, NOW).is_err());
 }

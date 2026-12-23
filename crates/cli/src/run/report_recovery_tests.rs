@@ -1,37 +1,10 @@
-// codechi:test rit
+// codechi:test zut
 use super::report_recovery;
 use crate::answer::{file_answer, FileChange, Outcome};
 use crate::args::Verb;
-use edits::{LinesChanged, TingClient};
-use std::cell::RefCell;
+use edits::LinesChanged;
 use std::path::{Path, PathBuf};
-use ting::{ChangedAnswer, ParseCheckAnswer, Part, SymbolAnswer, TingError};
-
-/// A Ting that answers every part, or none, and keeps the paths of each `changed` call.
-struct FakeTing {
-    answers: bool,
-    told: RefCell<Vec<Vec<String>>>,
-}
-
-impl TingClient for FakeTing {
-    fn answers(&self, _part: Part) -> bool {
-        self.answers
-    }
-
-    fn parse_check(&self, _repo: &Path, _path: &str, _content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
-
-    fn changed(&self, _repo: &Path, paths: &[&str]) -> Result<ChangedAnswer, TingError> {
-        let paths: Vec<String> = paths.iter().map(|path| path.to_string()).collect();
-        self.told.borrow_mut().push(paths.clone());
-        Ok(ChangedAnswer { accepted: paths, refused: Vec::new() })
-    }
-
-    fn symbol(&self, _repo: &Path, _id_or_name: &str) -> Result<SymbolAnswer, TingError> {
-        Err(TingError::NotAvailable)
-    }
-}
+use ting::FakeTing;
 
 fn record(id: char, files: &[&str]) -> files::Recovered {
     files::Recovered {
@@ -185,7 +158,7 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
     ];
     for row in rows {
         let name = row.name;
-        let ting = FakeTing { answers: row.answers, told: RefCell::new(Vec::new()) };
+        let ting = FakeTing { unavailable: !row.answers, ..Default::default() };
         let files = vec![file("target.txt"), file("one.txt")];
         let mut answer = file_answer(Verb::EditFile, row.outcome, files, row.reason.map(str::to_string));
         answer.next = row.next.to_string();
@@ -203,6 +176,6 @@ fn report_recovery_lists_the_batches_and_tells_ting_of_restored_files() {
         assert_eq!(answer.reason.as_deref(), row.want_reason, "{name}: reason");
         assert_eq!(answer.ting_told, row.ting_told, "{name}: ting_told");
         assert_eq!(answer.next, row.want_next, "{name}: next");
-        assert_eq!(ting.told.into_inner(), row.want_told, "{name}: told");
+        assert_eq!(ting.changed.into_inner(), row.want_told, "{name}: told");
     }
 }

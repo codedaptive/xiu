@@ -3,8 +3,7 @@ use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
 use crate::kept::check_edit_target;
-use crate::symbol_verbs::{resolve_symbol_place, PartBTing};
-use edits::TingClient;
+use crate::symbol_verbs::resolve_symbol_place;
 use refactor::{delete_cascade, CascadeMode};
 use ting::{FileHash, Orphan};
 
@@ -13,10 +12,9 @@ pub fn run_delete(
     call: &VerbCall,
     scope: WriteScope<'_>,
     kept: &[files::Kept],
-    ting: &dyn TingClient,
-    part_b: &dyn PartBTing,
+    ting: &dyn ting::Ting,
 ) -> Answer {
-    let WriteScope { repo, walls, .. } = scope;
+    let WriteScope { disk, repo, walls, .. } = scope;
     let verb = Verb::Delete;
     let place = match resolve_symbol_place(verb, ting, repo, &request.symbol) {
         Err(answer) => return *answer,
@@ -28,7 +26,7 @@ pub fn run_delete(
     };
     let file = FileHash { file: place.file, hash: Some(place.hash), stale: false };
     let answers = TingReachAnswers {
-        repo, ting: part_b, members: vec![root].into(), files: vec![file].into(), problem: Default::default(),
+        repo, ting, members: vec![root].into(), files: vec![file].into(), problem: Default::default(),
         unverified: Default::default(),
     };
     let mode = request.cascade;
@@ -42,7 +40,7 @@ pub fn run_delete(
         }
         if answer.removed.is_empty() {
             for member in answers.members.borrow().iter() {
-                check_edit_target(verb, repo, walls, kept, &member.file)?;
+                check_edit_target(disk, verb, repo, walls, kept, &member.file)?;
             }
         }
         let step = remove_member(&answers, id, call, planned.as_mut(), scope, ting)?;

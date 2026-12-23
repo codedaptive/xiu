@@ -5,7 +5,7 @@ use crate::record::{restore_record, BatchRecord};
 use crate::walls::Fence;
 use crate::write::resolve_target::resolve_target;
 use crate::write::delete_file_within_on;
-use crate::FilesError;
+use crate::{FilesError, RefusedWhy};
 use std::io::ErrorKind;
 use std::iter;
 use std::path::{Path, PathBuf};
@@ -19,13 +19,14 @@ pub(crate) fn recover_record(
     dry_run: bool,
 ) -> Result<Recovered, FilesError> {
     let restored = restore_record(disk, root, fence, record, dry_run).map_err(|error| match error {
-        FilesError::Stale { path, .. } => FilesError::Refused {
-            path,
-            reason: format!(
+        FilesError::Stale { path, .. } => FilesError::refused_as(
+            &path,
+            format!(
                 "matches neither side of batch record {}; nothing in that batch was touched",
                 slash_path(record_file.strip_prefix(root).unwrap_or(record_file))
             ),
-        },
+            RefusedWhy::Other,
+        ),
         other => other,
     })?;
     if !dry_run {

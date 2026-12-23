@@ -2,34 +2,42 @@ use super::{CheckedItem, CheckedKind, PlannedBatch};
 use crate::answer::{edit_refusal_answer, file_change_from_entry, files_error_answer, Answer, FileChange};
 use crate::args::Verb;
 use crate::kept::check_edit_target;
-use edits::{plan_edit_file, LinesChanged, TingClient};
+use edits::{plan_edit_file, LinesChanged};
 use files::{BatchItem, FilesError, TargetOp};
 use std::path::{Path, PathBuf};
 
 pub fn plan_batch_items(
+    disk: &dyn files::Disk,
     repo: &Path,
     walls: Option<&str>,
     kept: &[files::Kept],
     checked: Vec<CheckedItem>,
-    ting: &dyn TingClient,
+    ting: &dyn ting::Ting,
 ) -> Result<PlannedBatch, Box<Answer>> {
+    let ctx = PlanContext { disk, repo, walls, kept, ting };
     let mut planned = PlannedBatch::default();
     for (index, item) in checked.into_iter().enumerate() {
-        plan_item(repo, walls, kept, index, item, ting, &mut planned)?;
+        plan_item(&ctx, index, item, &mut planned)?;
     }
     Ok(planned)
 }
 
+struct PlanContext<'a> {
+    disk: &'a dyn files::Disk,
+    repo: &'a Path,
+    walls: Option<&'a str>,
+    kept: &'a [files::Kept],
+    ting: &'a dyn ting::Ting,
+}
+
 fn plan_item(
-    repo: &Path,
-    walls: Option<&str>,
-    kept: &[files::Kept],
+    ctx: &PlanContext,
     index: usize,
     item: CheckedItem,
-    ting: &dyn TingClient,
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
-    let disk = |error| Box::new(files_error_answer(Verb::Batch, error));
+    let PlanContext { disk, repo, walls, kept, ting } = *ctx;
+    let disk_error = |error| Box::new(files_error_answer(Verb::Batch, error));
     let named = |mut answer: Box<Answer>| {
         answer.reason = answer.reason.take().map(|reason| format!("item {index}: {reason}"));
         answer
@@ -39,39 +47,37 @@ fn plan_item(
     let plan = match item.kind {
         CheckedKind::Edit(request) => {
             let resolved = edits::resolve_edit_symbol(repo, request, ting).map_err(refused)?;
-            check_edit_target(Verb::Batch, repo, walls, kept, resolved.path()).map_err(named)?;
-            edits::plan_resolved_edit_symbol_on(&files::RealDisk, repo, walls, request, &resolved, ting)
+            check_edit_target(disk, Verb::Batch, repo, walls, kept, resolved.path()).map_err(named)?;
+            edits::plan_resolved_edit_symbol_on(disk, repo, walls, request, &resolved, ting)
                 .map_err(refused)?
         }
         CheckedKind::EditFile(request) => {
-            files::check_target(repo, walls, Path::new(&path), TargetOp::Write).map_err(disk)?;
-            let current = files::read_current_at(repo, Path::new(&path)).map_err(disk)?;
+            files::check_target_on(disk, repo, walls, Path::new(&path), TargetOp::Write).map_err(disk_error)?;
+            let current = files::read_current_at_on(disk, repo, Path::new(&path)).map_err(disk_error)?;
             plan_edit_file(repo, &path, request, current.as_deref(), ting)
                 .map_err(|refusal| refused(refusal.into()))?
         }
         CheckedKind::Move { expected_hash, .. } | CheckedKind::Delete { expected_hash } => {
-            files::check_target(repo, walls, Path::new(&path), TargetOp::Delete)
-                .map_err(|error| disk(missing_as_stale(error, &item.kind)))?;
+            files::check_target_on(disk, repo, walls, Path::new(&path), TargetOp::Delete)
+                .map_err(|error| disk_error(missing_as_stale(error, &item.kind)))?;
             let destination = match item.kind {
                 CheckedKind::Move { destination, .. } => Some(destination),
                 _ => None,
             };
-            return plan_move_or_delete(repo, path, &item.target, destination, expected_hash, planned);
+            return plan_move_or_delete(disk, repo, path, &item.target, destination, expected_hash, planned);
         }
     };
     let path = plan.entry.path.clone();
     let old_hash = plan.entry.old_hash.clone();
     planned.items.push(BatchItem::Write { path: PathBuf::from(&path), old_hash, bytes: plan.bytes });
     planned.files.push(file_change_from_entry(plan.entry, plan.old_chars));
-    planned.note = match (planned.note.take(), plan.note) {
-        (Some(before), Some(note)) => Some(format!("{before}; {note}")),
-        (before, note) => before.or(note),
-    };
+    planned.note = edits::join_notes(planned.note.take().into_iter().chain(plan.note));
     planned.changed.push(path);
     Ok(())
 }
 
 fn plan_move_or_delete(
+    disk: &dyn files::Disk,
     repo: &Path,
     path: String,
     target: &Path,
@@ -79,18 +85,16 @@ fn plan_move_or_delete(
     expected_hash: Option<&String>,
     planned: &mut PlannedBatch,
 ) -> Result<(), Box<Answer>> {
-    let disk = |error| Box::new(files_error_answer(Verb::Batch, error));
-    let link = link_text(target, &path).map_err(disk)?;
+    let disk_error = |error| Box::new(files_error_answer(Verb::Batch, error));
+    let link = files::link_text_on(disk, target, Path::new(&path)).map_err(disk_error)?;
     let current = match link {
         Some(_) => None,
-        None => files::read_current_at(repo, Path::new(&path)).map_err(disk)?,
+        None => files::read_current_at_on(disk, repo, Path::new(&path)).map_err(disk_error)?,
     };
     let old_hash = expected_hash.cloned()
         .or_else(|| link.as_deref().map(files::link_hash))
         .or_else(|| current.as_deref().map(files::hash_bytes));
-    let old_chars = current.as_deref().map_or(0, |bytes| {
-        u64::try_from(String::from_utf8_lossy(bytes).chars().count()).unwrap_or(u64::MAX)
-    });
+    let old_chars = edits::char_count(current.as_deref());
     match destination {
         Some(destination) => {
             planned.items.push(BatchItem::Move {
@@ -118,15 +122,6 @@ fn missing_as_stale(error: FilesError, kind: &CheckedKind) -> FilesError {
             CheckedKind::Move { expected_hash: Some(hash), .. } | CheckedKind::Delete { expected_hash: Some(hash) },
         ) => FilesError::Stale { path, expected: Some((*hash).clone()), found: None },
         (error, _) => error,
-    }
-}
-
-fn link_text(target: &Path, path: &str) -> Result<Option<PathBuf>, FilesError> {
-    match std::fs::symlink_metadata(target) {
-        Ok(meta) if meta.file_type().is_symlink() => std::fs::read_link(target)
-            .map(Some)
-            .map_err(|source| FilesError::Disk { path: PathBuf::from(path), action: "read", source }),
-        _ => Ok(None),
     }
 }
 

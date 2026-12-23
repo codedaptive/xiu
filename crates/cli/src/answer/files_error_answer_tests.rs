@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::{files_error_answer, Outcome, RefusalKind};
 use crate::args::Verb;
 use files::FilesError;

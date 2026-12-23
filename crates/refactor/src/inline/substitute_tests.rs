@@ -1,12 +1,19 @@
 // codechi:test zit
 use crate::language::Language::{Python, Rust};
 use super::substitute::substitute;
-use super::InlineParam;
+use super::{python_forms::python_forms, rust_forms::rust_forms};
+use ting::InlineParam;
 
 #[test]
 fn substitute_rows() {
     let params = [InlineParam { name: Some("v".into()), text: "v".into() }];
     for (label, language, body, arg, expected) in [
+        ("rust closure", Rust, "f(|v| v) + v", "x", "f(|v| v) + x"),
+        ("rust match", Rust, "match o { Some(v) => v, None => v }", "x", "match o { Some(v) => v, None => x }"),
+        ("rust if let", Rust, "if let Some(v) = v { v } else { v }", "x", "if let Some(v) = x { v } else { x }"),
+        ("python comprehension", Python, "[v for v in xs] + [v]", "x", "[v for v in xs] + [x]"),
+        ("python lambda", Python, "(lambda v: v)(v)", "x", "(lambda v: v)(x)"),
+        ("first iterable", Python, "[v for v in v]", "x", "[v for v in x]"),
         ("literal and field", Python, "('v', v.v, v2)", "x", "('v', x.v, v2)"),
         ("macro not inequality", Rust, "v !(v) && v != 0", "x", "v !(x) && x != 0"),
         ("keyword", Python, "f(v=v)", "x", "f(v=x)"),
@@ -16,6 +23,7 @@ fn substitute_rows() {
         ("integer method", Python, "v.bit_length()", "5", "(5).bit_length()"),
         ("integer receiver", Rust, "v .pow(2)", "5", "(5) .pow(2)"),
     ] {
-        assert_eq!(substitute(body, &params, &[arg.into()], language), Ok(expected.into()), "{label}");
+        let forms = if language == Rust { rust_forms(body) } else { python_forms(body) }.unwrap();
+        assert_eq!(substitute(body, &params, &[arg.into()], &forms, language), Ok(expected.into()), "{label}");
     }
 }

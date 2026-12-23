@@ -1,9 +1,9 @@
 use super::batches_folder;
+use crate::disk::is_link::is_link;
 use crate::disk::Disk;
 use crate::record::{read_record, BatchRecord};
-use crate::write::is_link::is_link;
 use crate::write::rekey_error::rekey_error;
-use crate::FilesError;
+use crate::{FilesError, RefusedWhy};
 use std::path::Path;
 
 pub(crate) fn read_held_record(
@@ -11,7 +11,7 @@ pub(crate) fn read_held_record(
     root: &Path,
     written: &Path,
 ) -> Result<Option<BatchRecord>, FilesError> {
-    let refused = |reason: &str| FilesError::refused(written, reason);
+    let refused = |reason: &str| FilesError::refused_as(written, reason, RefusedWhy::Record);
     let Some(name) = written.file_name() else {
         return Err(refused("names no batch record"));
     };

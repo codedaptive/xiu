@@ -6,7 +6,7 @@ pub(crate) fn rekey_error(path: &Path, error: FilesError) -> FilesError {
         FilesError::Disk { action, source, .. } => FilesError::Disk { path: path.to_path_buf(), action, source },
         FilesError::Exists { folder, .. } => FilesError::Exists { path: path.to_path_buf(), folder },
         FilesError::Missing { .. } => FilesError::Missing { path: path.to_path_buf() },
-        FilesError::Refused { reason, .. } => FilesError::refused(path, reason),
+        FilesError::Refused { reason, why, .. } => FilesError::refused_as(path, reason, why),
         FilesError::Stale { .. } => error,
     }
 }

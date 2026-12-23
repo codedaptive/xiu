@@ -1,4 +1,5 @@
-use crate::support::{ccxiu, Item, Json, Scratch, TingIndex};
+use crate::support::{ccxiu, Item, Scratch, TingIndex};
+use serde_json::Value;
 
 #[test]
 #[ignore]
@@ -15,7 +16,7 @@ fn a17_delete_reached_refactor_b() {
     let delete = ccxiu(&s, "delete").positional("target").run();
     assert_eq!(delete.code, 1, "{}", delete.describe());
     let answer = delete.answer();
-    let reason = answer.get("reason").and_then(Json::as_str).expect("refusal reason");
+    let reason = answer.get("reason").and_then(Value::as_str).expect("refusal reason");
     assert!(reason.contains("sample.py::caller"), "{}", delete.describe());
     assert_eq!(s.read("sample.py"), original);
 }

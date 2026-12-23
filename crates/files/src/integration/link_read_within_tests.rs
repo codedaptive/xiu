@@ -3,13 +3,13 @@
 
 use super::scratch_dir::ScratchDir;
 use crate::hash::link_hash;
-use crate::{apply_batch_with_stop, hash_bytes, undo_batch_within, BatchItem, FilesError};
+use crate::{apply_batch_with_stop_on, hash_bytes, undo_batch_on, BatchItem, FilesError, RealDisk};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
 #[test]
-fn apply_batch_within_outside_link_cases() {
+fn apply_batch_with_stop_on_outside_link_cases() {
     let mut failed = Vec::new();
     for (name, is_move, use_link_hash) in [
         ("move with link hash", true, true),
@@ -33,7 +33,7 @@ fn apply_batch_within_outside_link_cases() {
             } else {
                 BatchItem::Delete { path: "lnk".into(), old_hash }
             };
-            let result = apply_batch_with_stop(root, None, b"outside link batch", &[item], None);
+            let result = apply_batch_with_stop_on(&RealDisk, root, None, b"outside link batch", &[item], None);
             if use_link_hash {
                 let outcome = result.unwrap();
                 assert!(!outcome.already_done, "{name}");
@@ -72,7 +72,7 @@ fn apply_batch_within_outside_link_cases() {
 }
 
 #[test]
-fn apply_batch_within_move_onto_live_link() {
+fn apply_batch_with_stop_on_move_onto_live_link() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("source"), b"old\n").unwrap();
@@ -82,7 +82,7 @@ fn apply_batch_within_move_onto_live_link() {
         path: "source".into(), destination: "dest".into(),
         old_hash: Some("01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee".into()),
     }];
-    let result = apply_batch_with_stop(root, None, b"move onto link", &items, None);
+    let result = apply_batch_with_stop_on(&RealDisk, root, None, b"move onto link", &items, None);
     assert!(matches!(result, Err(FilesError::Exists { path, .. }) if path == Path::new("dest")));
     assert_eq!(fs::read(root.join("source")).unwrap(), b"old\n");
     assert_eq!(fs::read_link(root.join("dest")).unwrap(), Path::new("target"));
@@ -91,13 +91,13 @@ fn apply_batch_within_move_onto_live_link() {
 }
 
 #[test]
-fn apply_batch_within_file_given_link_hash() {
+fn apply_batch_with_stop_on_file_given_link_hash() {
     let dir = ScratchDir::new();
     let root = dir.path();
     let bytes = b"plain\n";
     fs::write(root.join("f"), bytes).unwrap();
     let expected = link_hash(Path::new("plain\n"));
-    let result = apply_batch_with_stop(root, None, b"delete file", &[BatchItem::Delete {
+    let result = apply_batch_with_stop_on(&RealDisk, root, None, b"delete file", &[BatchItem::Delete {
         path: "f".into(), old_hash: Some(expected.clone()),
     }], None);
     match result {
@@ -114,23 +114,23 @@ fn apply_batch_within_file_given_link_hash() {
 }
 
 #[test]
-fn undo_batch_within_link_replaced_by_file() {
+fn undo_batch_on_link_replaced_by_file() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("target.txt"), b"target bytes").unwrap();
     symlink("target.txt", root.join("lnk")).unwrap();
     let items = [BatchItem::Delete { path: "lnk".into(), old_hash: Some(link_hash(Path::new("target.txt"))) }];
-    let outcome = apply_batch_with_stop(root, None, b"delete link batch", &items, None).unwrap();
+    let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"delete link batch", &items, None).unwrap();
     fs::write(root.join("lnk"), b"target.txt").unwrap();
 
-    let result = undo_batch_within(root, None, &outcome.batch_id);
+    let result = undo_batch_on(&RealDisk, root, None, &outcome.batch_id);
     assert!(matches!(result, Err(FilesError::Stale { path, .. }) if path == Path::new("lnk")));
     assert!(fs::symlink_metadata(root.join("lnk")).unwrap().file_type().is_file());
     assert_eq!(fs::read(root.join("lnk")).unwrap(), b"target.txt");
 }
 
 #[test]
-fn apply_batch_within_moved_link_replaced_by_file() {
+fn apply_batch_with_stop_on_moved_link_replaced_by_file() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("target.txt"), b"target bytes").unwrap();
@@ -138,12 +138,12 @@ fn apply_batch_within_moved_link_replaced_by_file() {
     let items = [BatchItem::Move {
         path: "lnk".into(), destination: "dest".into(), old_hash: Some(link_hash(Path::new("target.txt"))),
     }];
-    let outcome = apply_batch_with_stop(root, None, b"move link batch", &items, None).unwrap();
+    let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"move link batch", &items, None).unwrap();
     assert!(!outcome.already_done);
     fs::remove_file(root.join("dest")).unwrap();
     fs::write(root.join("dest"), b"target.txt").unwrap();
 
-    let result = apply_batch_with_stop(root, None, b"move link batch", &items, None);
+    let result = apply_batch_with_stop_on(&RealDisk, root, None, b"move link batch", &items, None);
     assert!(matches!(result, Err(FilesError::Stale { path, found: None, .. }) if path == Path::new("lnk")));
     assert!(fs::symlink_metadata(root.join("lnk")).is_err());
     assert!(fs::symlink_metadata(root.join("dest")).unwrap().file_type().is_file());

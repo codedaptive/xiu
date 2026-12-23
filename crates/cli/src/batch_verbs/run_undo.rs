@@ -1,16 +1,22 @@
 use super::file_change_from_record;
 use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
 use crate::args::{Verb, VerbCall};
-use edits::{tell_ting, TingClient};
+use edits::tell_ting;
 use serde_json::Value;
 use std::path::Path;
 
-pub fn run_undo(call: &VerbCall, repo: &Path, walls: Option<&str>, ting: &dyn TingClient) -> Answer {
+pub fn run_undo(
+    disk: &dyn files::Disk,
+    call: &VerbCall,
+    repo: &Path,
+    walls: Option<&str>,
+    ting: &dyn ting::Ting,
+) -> Answer {
     let batch_id = call.args.get("batch_id").and_then(Value::as_str).unwrap_or_default();
     let undone = if call.dry_run {
-        files::plan_undo_within(repo, walls, batch_id)
+        files::plan_undo_on(disk, repo, walls, batch_id)
     } else {
-        files::undo_batch_within(repo, walls, batch_id)
+        files::undo_batch_on(disk, repo, walls, batch_id)
     };
     let outcome = match undone {
         Ok(outcome) => outcome,

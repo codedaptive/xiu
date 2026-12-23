@@ -1,7 +1,7 @@
-// codechi:test rit
+// codechi:test zut
 use super::{move_ting_answers, MoveAnswers};
 use crate::answer::Outcome;
-use crate::symbol_verbs::FakeTing;
+use ting::FakeTing;
 use std::path::Path;
 use ting::{Completeness, FileImports, FileModulePath, FileSymbols, ImportsAnswer, ModulePathAnswer,
     ReferencesAnswer, SymbolPlace, SymbolsInAnswer};

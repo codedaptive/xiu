@@ -1,8 +1,12 @@
-use crate::{Candidate, EditSymbolRefusal, Outcome, RefusalCause, TingClient};
+use crate::{Candidate, EditSymbolRefusal, Outcome, RefusalCause};
 use std::path::Path;
 use ting::{FoundSymbol, SymbolAnswer, TingError};
 
-pub fn resolve_symbol(ting: &dyn TingClient, repo: &Path, symbol: &str) -> Result<FoundSymbol, EditSymbolRefusal> {
+pub fn resolve_symbol(
+    ting: &dyn ting::Ting,
+    repo: &Path,
+    symbol: &str,
+) -> Result<FoundSymbol, EditSymbolRefusal> {
     let (cause, outcome, reason, candidates) = match ting.symbol(repo, symbol) {
         Ok(SymbolAnswer::Found(found)) => return Ok(found),
         Ok(SymbolAnswer::Ambiguous(places)) => {

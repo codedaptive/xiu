@@ -24,6 +24,8 @@ check "a module ending in integration refuses" crates/cli/src/foo_integration un
 check "a module under one ending in integration refuses" crates/cli/src/x_integration/y unit 2 "$module_refusal"
 check "a module starting with integration runs" crates/folders/src/integration_folder unit 0 "test --manifest-path crates/folders/Cargo.toml --lib integration_folder:: -- --skip integration::"
 check "a plain module runs" crates/cli/src/install unit 0 "test --manifest-path crates/cli/Cargo.toml --lib install:: -- --skip integration::"
+check "a module named with a keyword runs by its raw name" crates/cli/src/symbol_verbs/move unit 0 "test --manifest-path crates/cli/Cargo.toml --lib symbol_verbs::r#move:: -- --skip integration::"
+check "a keyword segment between plain ones is raw" crates/cli/src/a/type/b unit 0 "test --manifest-path crates/cli/Cargo.toml --lib a::r#type::b:: -- --skip integration::"
 check "a path inside a test target refuses" crates/cli/tests/across_kits/main.rs integration 2 "$target_refusal"
 check "a double slash inside a target names the target" crates/cli/tests//across_kits/main.rs integration 2 "$target_refusal"
 check "a double and trailing slash runs the target" crates/cli/tests//across_kits/ integration 0 "test --manifest-path crates/cli/Cargo.toml --test across_kits"

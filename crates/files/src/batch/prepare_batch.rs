@@ -8,7 +8,7 @@ use crate::write::found_at::found_at;
 use crate::write::link_unsupported::link_unsupported;
 use crate::write::resolve_checked::resolve_checked;
 use crate::write::resolve_target::resolve_target;
-use crate::{hash_bytes, FilesError, TargetOp};
+use crate::{hash_bytes, FilesError, RefusedWhy, TargetOp};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
@@ -58,7 +58,7 @@ fn refuse_named_twice(changes: &[FileChange]) -> Result<(), FilesError> {
     let paths = changes.iter().flat_map(|change| std::iter::once(&change.path).chain(&change.destination));
     for path in paths {
         if !seen.insert(path) {
-            return Err(FilesError::refused(path, "named twice in the batch"));
+            return Err(FilesError::refused_as(path, "named twice in the batch", RefusedWhy::Other));
         }
     }
     Ok(())

@@ -6,7 +6,7 @@ use crate::disk::RealDisk;
 use crate::record::{restore_record, BatchRecord, BatchState, RecordFile, RecordOp};
 use crate::walls::Fence;
 use crate::write::under_a_file::UNDER_A_FILE;
-use crate::{undo_batch_within, FilesError};
+use crate::{undo_batch_on, FilesError};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::PathBuf;
@@ -43,7 +43,7 @@ fn restore_record_preflights_every_side() {
         }
         assert_eq!(fs::read_dir(root.join("in")).unwrap().count(), if parent_file { 2 } else { 1 }, "{name}");
         match outcome {
-            Err(FilesError::Refused { path, reason }) => {
+            Err(FilesError::Refused { path, reason, .. }) => {
                 assert_eq!(path, PathBuf::from(second), "{name}");
                 assert_eq!(reason, expected_reason, "{name}");
             }
@@ -55,7 +55,7 @@ fn restore_record_preflights_every_side() {
 }
 
 #[test]
-fn undo_batch_within_restore_record_leaf_link_cases() {
+fn undo_batch_on_restore_record_leaf_link_cases() {
     let cases = ["link out of the root", "dangling link", "link inside the root"];
     let mut failed = Vec::new();
     for name in cases {
@@ -79,7 +79,7 @@ fn undo_batch_within_restore_record_leaf_link_cases() {
             let record = format!(r#"{{"batch_id":"{id}","state":"done","files":[{{"op":"write","path":"lnk","destination":null,"old_content":null,"old_hash":null,"new_hash":"7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"}}]}}"#);
             fs::write(root.join(format!(".xiu/batches/{id}.json")), record).unwrap();
 
-            let outcome = undo_batch_within(root, None, id);
+            let outcome = undo_batch_on(&RealDisk, root, None, id);
             if name == "link inside the root" {
                 assert!(outcome.is_ok(), "{name}: {outcome:?}");
                 assert_eq!(fs::symlink_metadata(&link).unwrap_err().kind(), std::io::ErrorKind::NotFound, "{name}");

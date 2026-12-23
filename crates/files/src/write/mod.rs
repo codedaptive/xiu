@@ -1,8 +1,14 @@
 pub(crate) mod canonical_root;
 pub(crate) mod check_missing_walls;
 mod check_new_folders;
+mod check_new_folders_on;
+#[cfg(test)]
+mod check_new_folders_on_tests;
 pub(crate) mod check_parents;
 mod check_target;
+mod check_target_on;
+#[cfg(test)]
+mod check_target_on_tests;
 pub(crate) mod climb_up;
 #[cfg(test)]
 mod climb_up_tests;
@@ -18,9 +24,10 @@ mod delete_file;
 mod delete_file_within;
 mod delete_file_within_on;
 pub(crate) mod found_at;
-pub(crate) mod is_link;
 pub(crate) mod link_text_location;
 pub(crate) mod link_unsupported;
+#[cfg(test)]
+mod link_unsupported_tests;
 pub(crate) mod locate;
 pub(crate) mod missing_folders;
 pub(crate) mod outside_root;
@@ -49,7 +56,9 @@ pub(crate) mod write_temp;
 mod write_with_parents;
 
 pub use check_new_folders::check_new_folders;
+pub use check_new_folders_on::check_new_folders_on;
 pub use check_target::check_target;
+pub use check_target_on::check_target_on;
 pub use create_atomic_within::create_atomic_within;
 pub use delete_file_within::delete_file_within;
 pub use resolve_path::resolve_path;

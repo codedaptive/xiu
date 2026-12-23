@@ -29,7 +29,10 @@ fn found(file: &str, hash: Option<&str>, imports: Vec<ImportLine>, not_indexed: 
 
 #[test]
 fn parse_imports_rows() {
-    let rows: [(&str, String, Option<ImportsAnswer>); 10] = [
+    let rows: [(&str, String, Option<ImportsAnswer>); 13] = [
+        ("not found without file", r#"{"not_found":"missing"}"#.to_string(), None),
+        ("stale without file", format!(r#"{{"stale":true,"hash":"{H}"}}"#), None),
+        ("found without imports", format!(r#"{{"file":"a.rs","hash":"{H}"}}"#), None),
         (
             "rust, a path and an empty from",
             format!(r#"{{"file":"src/lib.rs","hash":"{H}","stale":false,"imports":[{{"line":1,"text":"use std::collections::{{HashMap, hash_map::Entry as E}};","names":["HashMap","hash_map::Entry as E"],"from":"std::collections"}},{{"line":2,"text":"use regex;","names":["regex"],"from":""}}],"indexState":[]}}"#),

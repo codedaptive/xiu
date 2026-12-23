@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::support::Scratch;
 use serde_json::{json, Value};
 use std::fs;
@@ -263,20 +263,24 @@ fn move_rust_row(row: &str) {
     command.env("TING_CALLS", s.repo.join("calls.log"));
     fs::create_dir_all(s.repo.join("src")).unwrap();
     let source = match row {
+        "comment" => "use std::cmp::max;\n\n#[a] /* c */ pub fn f() -> i32 { max(1, 2) }\n",
         "private" => "use std::cmp::max;\n\nfn get() -> i32 { max(1, 2) }\n",
         "relative" => "use super::helper;\n\npub fn get() -> i32 { helper() }\n",
         _ => "use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n",
     };
     let parent = if row == "clash" { "pub mod source;\npub mod consumer;\nmod target;\n" } else { "pub mod source;\npub mod consumer;\n" };
-    let importer = if row == "glob" { "use crate::source::*;\n\npub fn value() -> i32 { get() }\n" } else { "use crate::source::get;\n\npub fn value() -> i32 { get() }\n" };
+    let name = if row == "comment" { "f" } else { "get" };
+    let importer = if row == "comment" { "use crate::source::f;\n\npub fn value() -> i32 { f() }\n" }
+        else if row == "glob" { "use crate::source::*;\n\npub fn value() -> i32 { get() }\n" } else { "use crate::source::get;\n\npub fn value() -> i32 { get() }\n" };
     for (file, text) in [("src/source.rs", source), ("src/lib.rs", parent), ("src/consumer.rs", importer)] { fs::write(s.repo.join(file), text).unwrap(); }
-    let id = "src/source.rs::get";
-    let start = source.find(if row == "private" { "fn get" } else { "pub fn get" }).unwrap();
+    let id = if row == "comment" { "src/source.rs::f" } else { "src/source.rs::get" };
+    let col = source.lines().nth(2).unwrap().find(&format!("{name}()")).unwrap();
+    let start = source.find(if row == "private" { "fn get" } else { "pub fn " }).unwrap();
     let source_hash = files::hash_bytes(source.as_bytes());
     let importer_hash = files::hash_bytes(importer.as_bytes());
-    command.env("TING_SYMBOL", json!({"id":id,"name":"get","kind":"function","file":"src/source.rs","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.len(),"hash":source_hash,"source":&source[start..]}).to_string());
-    command.env("TING_REFERENCES", json!({"id":id,"places":[{"file":"src/source.rs","line":3,"col":if row == "private" { 3 } else { 7 },"end_col":if row == "private" { 6 } else { 10 },"kind":"definition","verified":true},
-        {"file":"src/consumer.rs","line":3,"col":24,"end_col":27,"kind":"use","verified":true}],"files":[{"file":"src/source.rs","hash":source_hash,"stale":false},{"file":"src/consumer.rs","hash":importer_hash,"stale":false}],"completeness":{"complete":true,"reasons":[]}}).to_string());
+    command.env("TING_SYMBOL", json!({"id":id,"name":name,"kind":"function","file":"src/source.rs","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.len(),"hash":source_hash,"source":&source[start..]}).to_string());
+    command.env("TING_REFERENCES", json!({"id":id,"places":[{"file":"src/source.rs","line":3,"col":col,"end_col":col + name.len(),"kind":"definition","verified":true},
+        {"file":"src/consumer.rs","line":3,"col":24,"end_col":24 + name.len(),"kind":"use","verified":true}],"files":[{"file":"src/source.rs","hash":source_hash,"stale":false},{"file":"src/consumer.rs","hash":importer_hash,"stale":false}],"completeness":{"complete":true,"reasons":[]}}).to_string());
     for (file, hash, module, parent_path) in [
         ("src/source.rs", Some(source_hash.as_str()), "crate::source", Some("src/lib.rs")),
         ("src/consumer.rs", Some(importer_hash.as_str()), "crate::consumer", Some("src/lib.rs")),
@@ -284,11 +288,11 @@ fn move_rust_row(row: &str) {
     ] {
         answer(&s, &mut command, "module-path", &format!("{}_rust", file.replace('/', "_")), json!({"file":file,"hash":hash,"language":"rust","module_path":module,"crate":"sample","parent":parent_path}));
     }
-    answer(&s, &mut command, "symbols-in", "src_source.rs", json!({"file":"src/source.rs","hash":source_hash,"symbols":[{"id":id,"name":"get","kind":"function","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.len()}]}));
+    answer(&s, &mut command, "symbols-in", "src_source.rs", json!({"file":"src/source.rs","hash":source_hash,"symbols":[{"id":id,"name":name,"kind":"function","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.len()}]}));
     let source_import = if row == "relative" { json!({"line":1,"text":"use super::helper;","names":["helper"],"from":"super"}) } else { json!({"line":1,"text":"use std::cmp::max;","names":["max"],"from":"std::cmp"}) };
     answer(&s, &mut command, "imports", "src_source.rs", json!({"file":"src/source.rs","hash":source_hash,"imports":[source_import]}));
     let import_line = importer.lines().next().unwrap();
-    answer(&s, &mut command, "imports", "src_consumer.rs", json!({"file":"src/consumer.rs","hash":importer_hash,"imports":[{"line":1,"text":import_line,"names":if row == "glob" { vec!["*"] } else { vec!["get"] },"from":"crate::source"}]}));
+    answer(&s, &mut command, "imports", "src_consumer.rs", json!({"file":"src/consumer.rs","hash":importer_hash,"imports":[{"line":1,"text":import_line,"names":if row == "glob" { vec!["*"] } else { vec![name] },"from":"crate::source"}]}));
     if row == "group" {
         let target = "use std::cmp::{max, min};\n";
         let hash = files::hash_bytes(target.as_bytes());
@@ -300,7 +304,7 @@ fn move_rust_row(row: &str) {
         answer(&s, &mut command, "symbols-in", "src_target.rs", json!({"file":"src/target.rs","hash":hash,"symbols":[]}));
     }
     let out = command.args(["--json", "move", id, "src/target.rs"]).output().unwrap();
-    let written = matches!(row, "new" | "group");
+    let written = matches!(row, "new" | "group" | "comment");
     assert_eq!(out.status.code(), Some(if written { 0 } else { 1 }), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let result: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(result["outcome"], if written { "written" } else { "refused" }, "{result}");
@@ -316,11 +320,13 @@ fn move_rust_row(row: &str) {
         if row == "group" {
             assert_eq!(target, "use std::cmp::{max, min};\n\npub fn get() -> i32 { max(1, 2) }\n");
             assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), parent);
+        } else if row == "comment" {
+            assert_eq!(target, "use std::cmp::max;\n\n#[a] /* c */ pub fn f() -> i32 { max(1, 2) }\n");
         } else {
             assert_eq!(target, "use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n");
             assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), "pub mod source;\npub mod consumer;\npub(crate) mod target;\n");
         }
-        assert_eq!(fs::read_to_string(s.repo.join("src/consumer.rs")).unwrap(), "use crate::target::get;\n\npub fn value() -> i32 { get() }\n");
+        assert_eq!(fs::read_to_string(s.repo.join("src/consumer.rs")).unwrap(), format!("use crate::target::{name};\n\npub fn value() -> i32 {{ {name}() }}\n"));
         assert_eq!(fs::read_to_string(s.repo.join("src/source.rs")).unwrap(), "use std::cmp::max;\n\n");
         assert!(result["batch_id"].as_str().is_some());
     } else {
@@ -332,12 +338,12 @@ fn move_rust_row(row: &str) {
     assert_eq!(changed.len(), usize::from(written), "{calls}");
     if written {
         for path in ["src/source.rs", "src/consumer.rs", "src/target.rs"] { assert!(changed[0].contains(path), "{calls}"); }
-        assert_eq!(changed[0].contains("src/lib.rs"), row == "new", "{calls}");
+        assert_eq!(changed[0].contains("src/lib.rs"), matches!(row, "new" | "comment"), "{calls}");
     }
 }
 
 macro_rules! move_rust_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { move_rust_row($row); })* }; }
-move_rust_rows! { move_existing_group_import => "group", move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
+move_rust_rows! { move_rust_commented_visibility => "comment", move_existing_group_import => "group", move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
 
 #[test]
 fn move_go_unsupported() {

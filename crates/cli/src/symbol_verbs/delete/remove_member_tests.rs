@@ -1,0 +1,100 @@
+// codechi:test zut
+use super::{remove_member, TingReachAnswers};
+use crate::answer::Outcome;
+use crate::args::{Verb, VerbCall};
+use crate::batch_verbs::WriteScope;
+use files::{Disk, MemoryDisk};
+use std::path::Path;
+use ting::{FakeTing, FileHash, Orphan};
+
+#[test]
+fn remove_member_planned_lines_and_read_refusals() {
+    let repo = Path::new("/repo");
+    let ting = FakeTing::default();
+    let call = VerbCall { verb: Verb::Delete, dry_run: true, args: Default::default() };
+    for (case, walls, expected) in [
+        ("middle", None, Ok((2, 2))),
+        ("invalid utf8", None, Ok((2, 2))),
+        ("last", None, Ok((1, 1))),
+        ("wall", Some("allowed"), Err("outside the zone walls")),
+        ("folder", None, Err("is a folder")),
+        ("link", None, Err("outside the repository")),
+    ] {
+        let disk = MemoryDisk::new();
+        disk.create_dir_all(repo).unwrap();
+        let path = repo.join("item.py");
+        let content: &[u8] = match case {
+            "middle" => "x = 'é'\ndef member():\n    pass\ny = 2\n".as_bytes(),
+            "invalid utf8" => b"x = '\xff'\ndef member():\n    pass\ny = 2\n",
+            _ => "x = 'é'\ndef member():\n    pass\n".as_bytes(),
+        };
+        match case {
+            "folder" => disk.create_dir(&path).unwrap(),
+            "link" => {
+                let outside = Path::new("/other.py");
+                disk.write_new(outside, content).unwrap();
+                disk.symlink(outside, &path).unwrap();
+            }
+            _ => disk.write_new(&path, content).unwrap(),
+        }
+        let answers = TingReachAnswers {
+            repo, ting: &ting,
+            members: vec![Orphan {
+                id: "member".into(), name: "member".into(), kind: "function".into(),
+                file: "item.py".into(), start_line: 2, end_line: 3,
+            }].into(),
+            files: vec![FileHash {
+                file: "item.py".into(), hash: Some(files::hash_bytes(content)), stale: expected.is_err(),
+            }].into(),
+            unverified: Default::default(), problem: Default::default(),
+        };
+        let scope = WriteScope { disk: &disk, repo, walls, stop: None };
+        let result = remove_member(&answers, "member", &call, Some(&mut Default::default()), scope, &ting);
+        match expected {
+            Ok(lines) => {
+                let answer = result.unwrap();
+                assert_eq!(answer.outcome, Outcome::Planned, "{case}");
+                assert_eq!(answer.files[0].lines_changed, edits::LinesChanged(Some(lines)), "{case}");
+            }
+            Err(token) => {
+                let answer = result.unwrap_err();
+                assert_eq!(answer.outcome, Outcome::Refused, "{case}");
+                assert!(answer.reason.as_deref().unwrap().contains(token), "{case}: {:?}", answer.reason);
+            }
+        }
+    }
+}
+
+#[test]
+fn remove_member_refuses_unknown_or_stale_members() {
+    for (id, exists, hash, member_name, end_line, outcome, reason) in [
+        ("unknown", true, "wrong", "member", 2, Outcome::Refused, "unknown cascade member: unknown"),
+        ("member", false, "wrong", "member", 2, Outcome::Stale, "item.py: stale hash"),
+        ("member", true, "wrong", "member", 2, Outcome::Stale, "item.py: stale hash"),
+        ("member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9, Outcome::Refused, "item.py: lines 1 to 9 are outside the file of 2 lines"),
+        ("member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2, Outcome::Refused, "item.py: `other` is not on lines 1 to 2"),
+    ] {
+        let disk = MemoryDisk::new();
+        let repo = Path::new("/repo");
+        disk.create_dir_all(repo).unwrap();
+        if exists {
+            disk.write_new(&repo.join("item.py"), b"def member():\n    pass\n").unwrap();
+        }
+        let ting = FakeTing::default();
+        let answers = TingReachAnswers {
+            repo, ting: &ting,
+            members: vec![Orphan {
+                id: "member".into(), name: member_name.into(), kind: "function".into(),
+                file: "item.py".into(), start_line: 1, end_line,
+            }].into(),
+            files: vec![FileHash { file: "item.py".into(), hash: Some(hash.into()), stale: false }].into(),
+            unverified: Default::default(), problem: Default::default(),
+        };
+        let call = VerbCall { verb: Verb::Delete, dry_run: false, args: Default::default() };
+        let scope = WriteScope { disk: &disk, repo, walls: None, stop: None };
+        let answer = remove_member(&answers, id, &call, None, scope, &ting).unwrap_err();
+        assert_eq!(answer.outcome, outcome, "{id} exists={exists} name={member_name} end={end_line}");
+        assert_eq!(answer.reason.as_deref(), Some(reason), "{id} exists={exists} name={member_name} end={end_line}");
+        assert!(answer.files.is_empty(), "{id} exists={exists} name={member_name} end={end_line}");
+    }
+}

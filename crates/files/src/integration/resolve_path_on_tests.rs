@@ -23,7 +23,7 @@ fn resolve_path_on_cases() {
         let actual = resolve_path_on(&disk, root, None, Path::new(path), follow);
         match (actual, expected) {
             (Ok(actual), Ok(expected)) => assert_eq!(actual, Path::new(expected), "{label}"),
-            (Err(FilesError::Refused { path: actual, reason }), Err(expected)) => {
+            (Err(FilesError::Refused { path: actual, reason, .. }), Err(expected)) => {
                 assert_eq!(actual, Path::new(path), "{label}");
                 assert_eq!(reason, expected, "{label}");
             }

@@ -1,0 +1,33 @@
+id: ting-layer
+valid:
+  - |
+    use std::Thing;
+  - |
+    fn f() -> usize { crate::helper::count() }
+  - |
+    use std::collections::BTreeSet;
+invalid:
+  - |
+    use files::Thing;
+  - |
+    fn f() { files::run(); }
+  - |
+    use files::{a, b};
+  - |
+    use edits::Thing;
+  - |
+    fn f() { edits::run(); }
+  - |
+    use edits::{a, b};
+  - |
+    use refactor::Thing;
+  - |
+    fn f() { refactor::run(); }
+  - |
+    use refactor::{a, b};
+  - |
+    use cli::Thing;
+  - |
+    fn f() { cli::run(); }
+  - |
+    use cli::{a, b};

@@ -1,6 +1,10 @@
 mod after_outer_attributes;
 mod attribute_close;
+mod attribute_line;
 mod block_comment_close;
+mod cut_symbol;
+mod cut_symbol_refusal;
+mod cut_symbol_refusal_placed;
 mod delete;
 mod file_places;
 mod file_rewrite;
@@ -14,9 +18,11 @@ mod lexeme_at;
 mod line_comment_start;
 mod line_of;
 mod matches_whole_name;
+mod move_plan;
 mod order_places;
+mod outer_attribute_line;
 mod place;
-mod place_kind;
+mod place_span;
 mod plan_refusal;
 mod refusal;
 mod remove_refusal;
@@ -28,32 +34,39 @@ mod rewrite_file;
 mod rewrite_plan;
 mod rust_line_code;
 mod skip_literal;
+mod symbol_cut;
 mod symbol_line_range;
 mod symbol_lines;
 mod symbol_lines_refusal;
 mod symbol_lines_refusal_display;
 mod symbol_lines_refusal_line;
+mod symbol_lines_refusal_placed;
 mod symbol_lines_refusal_reason;
 mod symbol_run;
+mod symbol_text;
 mod unclosed;
 
 pub use after_outer_attributes::after_outer_attributes;
+pub use cut_symbol::cut_symbol;
+pub use cut_symbol_refusal::CutSymbolRefusal;
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
-    delete_cascade,
+    delete_cascade, shift_members,
 };
 pub use file_places::FilePlaces;
 pub use file_rewrite::FileRewrite;
+pub(crate) use imports::spelled;
 pub use imports::{
-    ImportEdit, ImportLine, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
+    ImportEdit, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
     TargetRefusal, import_edits, plan_target_file,
 };
 pub use inline::{
-    CallPlace, DefinitionLines, InlineFile, InlineParam, InlineRefusal, InlineRefusalKind,
-    InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict, plan_inline,
+    CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRefusalKind,
+    InlineRequest, InlineRewrite, plan_inline,
 };
+pub use move_plan::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move};
 pub use place::Place;
-pub use place_kind::PlaceKind;
+pub use place_span::place_span;
 pub use plan_refusal::PlanRefusal;
 pub use refusal::Refusal;
 pub use remove_refusal::RemoveRefusal;
@@ -61,9 +74,11 @@ pub use remove_symbol_lines::remove_symbol_lines;
 pub use removed_symbol::RemovedSymbol;
 pub use rewrite_file::rewrite_file;
 pub use rewrite_plan::rewrite_plan;
+pub use symbol_cut::SymbolCut;
 pub use symbol_line_range::SymbolLineRange;
 pub use symbol_lines::symbol_lines;
 pub use symbol_lines_refusal::SymbolLinesRefusal;
+pub use symbol_text::symbol_text;
 
 #[cfg(test)]
 mod after_outer_attributes_tests;
@@ -71,6 +86,10 @@ mod after_outer_attributes_tests;
 mod attribute_close_tests;
 #[cfg(test)]
 mod block_comment_close_tests;
+#[cfg(test)]
+mod cut_symbol_refusal_placed_tests;
+#[cfg(test)]
+mod cut_symbol_tests;
 #[cfg(test)]
 mod has_whole_name_tests;
 #[cfg(test)]
@@ -85,6 +104,10 @@ mod line_of_tests;
 mod matches_whole_name_tests;
 #[cfg(test)]
 mod order_places_tests;
+#[cfg(test)]
+mod outer_attribute_line_tests;
+#[cfg(test)]
+mod place_span_tests;
 #[cfg(test)]
 mod remove_refusal_display_tests;
 #[cfg(test)]
@@ -104,6 +127,10 @@ mod symbol_lines_refusal_display_tests;
 #[cfg(test)]
 mod symbol_lines_refusal_line_tests;
 #[cfg(test)]
+mod symbol_lines_refusal_placed_tests;
+#[cfg(test)]
 mod symbol_lines_refusal_reason_tests;
 #[cfg(test)]
 mod symbol_lines_tests;
+#[cfg(test)]
+mod symbol_text_tests;

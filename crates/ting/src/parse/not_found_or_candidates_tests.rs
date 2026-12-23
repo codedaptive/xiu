@@ -34,6 +34,7 @@ fn not_found_or_candidates_rows() {
                 hash: "abc".into(),
             }]))),
         ),
+        ("candidate missing place", r#"{"candidates":[{"id":"x"}]}"#, Err(())),
         ("neither", r#"{"id":"x"}"#, Ok(None)),
         ("non-string not_found", r#"{"not_found":1}"#, Err(())),
     ];

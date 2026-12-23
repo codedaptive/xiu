@@ -1,21 +1,23 @@
 use crate::language::Language;
-use super::bound_names::bound_names;
-use super::free_identifier_strings::free_identifier_strings;
-use super::InlineParam;
+use super::bound_at::bound_at;
+use super::form::Form;
+use super::free_identifiers::free_identifiers;
+use ting::InlineParam;
 
 pub(super) fn shadowed_name(
     body: &str,
     params: &[InlineParam],
+    forms: &[Form],
     file_binds: &[String],
     language: Language,
 ) -> Result<Option<String>, String> {
-    let local = bound_names(body, language, false)?;
-    for id in free_identifier_strings(body, language)? {
-        if params.iter().any(|p| p.name.as_deref() == Some(id.as_str())) || local.contains(&id) {
+    for span in free_identifiers(body, language)? {
+        let id = &body[span.clone()];
+        if params.iter().any(|p| p.name.as_deref() == Some(id)) || bound_at(forms, id, span.start) {
             continue;
         }
-        if file_binds.iter().any(|name| name == &id || name == "*") {
-            return Ok(Some(id));
+        if file_binds.iter().any(|name| name == id || name == "*") {
+            return Ok(Some(id.to_owned()));
         }
     }
     Ok(None)

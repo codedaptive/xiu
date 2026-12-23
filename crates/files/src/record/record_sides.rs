@@ -1,10 +1,5 @@
-//! record_sides: the paths a batch record changed, in record order; a move gives its source then its destination.
-//! A path or destination check_batch_path refuses is returned as that refusal, so no caller touches it.
-//! A write, create or delete naming a destination is refused as an unreadable record, and so is a link on a write,
-//! a link with old content, or a link with empty text.
-
 use super::{check_batch_path, from_hex, BatchRecord, RecordFile, RecordOp, Side};
-use crate::FilesError;
+use crate::{FilesError, RefusedWhy};
 
 pub(crate) fn record_sides(record: &BatchRecord) -> Result<Vec<Side>, FilesError> {
     let mut sides = Vec::with_capacity(record.files.len());
@@ -52,5 +47,5 @@ fn old_bytes(file: &RecordFile) -> Result<Option<Vec<u8>>, FilesError> {
 }
 
 fn unreadable(file: &RecordFile) -> FilesError {
-    FilesError::refused(&file.path, "unreadable batch record")
+    FilesError::refused_as(&file.path, "unreadable batch record", RefusedWhy::Record)
 }

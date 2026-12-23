@@ -11,7 +11,7 @@ fn search_rows() {
     let nodes = Tree::from([
         ("/open".into(), Node::Dir { mode: 0o100 }),
         ("/locked".into(), Node::Dir { mode: 0o677 }),
-        ("/file".into(), Node::File(MemoryDiskFileBody { bytes: vec![], mode: 0o644.into() }.into())),
+        ("/file".into(), Node::File(MemoryDiskFileBody { bytes: vec![].into(), mode: 0o644.into() }.into())),
         ("/link".into(), Node::Symlink { text: "/open".into() }),
     ]);
     for (row, path, expected) in [

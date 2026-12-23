@@ -1,17 +1,20 @@
+use ting::{InlineVerdict, RefusalReason};
 use crate::language::Language;
+use super::body_forms::body_forms;
 use super::body_refusal::body_refusal;
 use super::free_identifiers::free_identifiers;
 use super::inline_body::InlineBody;
 use super::place_dependent_name::place_dependent_name;
 use super::read_inline_body::read_inline_body;
+use super::refusal_reason_text::refusal_reason_text;
 use super::rewrite_inline_file::rewrite_inline_file;
 use super::side_effects_reason::side_effects_reason;
 use super::unverified_delete_refusal::unverified_delete_refusal;
-use super::{InlineRefusal, InlineRefusalKind, InlineRefusalReason, InlineRequest, InlineRewrite, InlineVerdict};
+use super::{InlineRefusal, InlineRefusalKind, InlineRequest, InlineRewrite};
 use crate::line_of::line_of;
 
-fn side_effect_refusal(request: &InlineRequest, reason: &InlineRefusalReason) -> Option<InlineRefusal> {
-    if *reason != InlineRefusalReason::SideEffectArg {
+fn side_effect_refusal(request: &InlineRequest, reason: &RefusalReason) -> Option<InlineRefusal> {
+    if *reason != RefusalReason::SideEffectArg {
         return None;
     }
     request.files.iter().find_map(|file| {
@@ -41,13 +44,15 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
     let name = &request.name;
     let (body, params) = match &request.verdict {
         InlineVerdict::Refused { reason } => return Err(side_effect_refusal(request, reason)
-            .unwrap_or_else(|| refuse(format!("Ting refuses to inline `{name}`: {reason}")))),
+            .unwrap_or_else(|| refuse(format!("Ting refuses to inline `{name}`: {}", refusal_reason_text(reason))))),
         InlineVerdict::Inlinable { body, params } => (body, params),
     };
     let body = read_inline_body(&request.definition_source, body, language)
         .map_err(|e| refuse(body_refusal(name, e)))?;
     let (InlineBody::Value(text) | InlineBody::Statement(text)) = &body;
-    if let Some(found) = place_dependent_name(text, params, language) {
+    let forms = body_forms(text, language)
+        .map_err(|f| refuse(format!("the body of `{name}` cannot be read safely: {f}")))?;
+    if let Some(found) = place_dependent_name(text, params, &forms, language) {
         return Err(refuse(format!("the body of `{name}` uses `{found}`, whose value depends on where it is written")));
     }
     free_identifiers(text, language)

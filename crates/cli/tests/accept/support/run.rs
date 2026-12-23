@@ -1,6 +1,5 @@
-//! What one ccxiu run gave back, and its `--json` answer's fields.
+use serde_json::Value;
 
-use super::json::Json;
 use super::parse::parse;
 
 /// `code` is -1 when the process was ended by a signal.
@@ -15,7 +14,7 @@ impl Run {
         format!("exit {}\nstdout: {}\nstderr: {}", self.code, self.stdout, self.stderr)
     }
 
-    pub fn answer(&self) -> Json {
+    pub fn answer(&self) -> Value {
         parse(self.stdout.trim()).unwrap_or_else(|e| panic!("stdout is not one JSON object ({e})\n{}", self.describe()))
     }
 
@@ -23,8 +22,8 @@ impl Run {
         self.field_str(&self.answer(), "outcome")
     }
 
-    pub fn files(&self) -> Vec<Json> {
-        self.answer().get("files").and_then(Json::as_array).map(<[Json]>::to_vec).unwrap_or_default()
+    pub fn files(&self) -> Vec<Value> {
+        self.answer().get("files").and_then(Value::as_array).cloned().unwrap_or_default()
     }
 
     pub fn new_hash(&self, index: usize) -> String {
@@ -37,9 +36,9 @@ impl Run {
         self.field_str(&self.answer(), "batch_id")
     }
 
-    fn field_str(&self, obj: &Json, key: &str) -> String {
+    fn field_str(&self, obj: &Value, key: &str) -> String {
         obj.get(key)
-            .and_then(Json::as_str)
+            .and_then(Value::as_str)
             .map(str::to_string)
             .unwrap_or_else(|| panic!("no string {key}\n{}", self.describe()))
     }

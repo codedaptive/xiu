@@ -1,5 +1,9 @@
 mod append_savings_log;
+#[cfg(test)]
+mod append_savings_log_tests;
 mod count_savings;
+#[cfg(test)]
+mod count_savings_tests;
 mod counted;
 #[cfg(test)]
 mod counted_tests;
@@ -20,7 +24,11 @@ mod plain_session;
 #[cfg(test)]
 mod plain_session_tests;
 mod read_savings_config;
+#[cfg(test)]
+mod read_savings_config_tests;
 mod read_savings_stats;
+#[cfg(test)]
+mod read_savings_stats_tests;
 mod repo_stats;
 #[allow(clippy::module_inception)]
 mod savings;

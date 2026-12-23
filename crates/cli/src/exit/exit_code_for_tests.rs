@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use super::{exit_code_for, ExitCode};
 use crate::answer::Outcome;
 

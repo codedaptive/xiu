@@ -1,6 +1,6 @@
 // codechi:test zit
 use super::sha256;
-use super::support::{entries, field, Scratch};
+use super::support::Scratch;
 use serde_json::{json, Value};
 use std::fs;
 use std::process::Output;
@@ -9,11 +9,20 @@ fn invoke(s: &Scratch, args: &[&str]) -> Output {
     s.command().arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap()
 }
 
-fn answer(output: &Output, code: i32, outcome: &str, row: &str) -> String {
-    let text = String::from_utf8_lossy(&output.stdout).into_owned();
+fn answer(output: &Output, code: i32, outcome: &str, row: &str) -> Value {
+    let text = std::str::from_utf8(&output.stdout).expect("UTF-8 stdout");
     assert_eq!(output.status.code(), Some(code), "{row}: stdout: {text}; stderr: {}", String::from_utf8_lossy(&output.stderr));
-    assert_eq!(field(&text, "outcome"), format!("\"{outcome}\""), "{row}: {text}");
-    text
+    let result = serde_json::from_str::<Value>(text).expect("JSON answer");
+    assert_eq!(result.get("outcome").expect("outcome in answer"), &json!(outcome), "{row}: {text}");
+    result
+}
+
+fn answer_reason(answer: &Value) -> &str {
+    answer.get("reason").expect("reason in answer").as_str().expect("string reason")
+}
+
+fn file_paths(files: &[Value]) -> Vec<&str> {
+    files.iter().map(|file| file.get("path").expect("path in file").as_str().expect("string path")).collect()
 }
 
 #[cfg(unix)]
@@ -34,8 +43,7 @@ fn batch_edit_file_refusal_files_cause_kind() {
         .env_remove("XIU_TEST_STOP_AFTER").arg("--json").arg("--repo").arg(&s.repo)
         .args(["batch", "--items", &items]).output().unwrap();
     let text = answer(&output, 1, "refused", "batch edit-file refusal");
-    let result: Value = serde_json::from_str(&text).unwrap();
-    assert!(result["reason"].as_str().unwrap().starts_with("item 0: "));
+    assert!(answer_reason(&text).starts_with("item 0: "));
     assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "old\n");
     let calls = fs::read_to_string(record).unwrap();
     let args: Vec<_> = calls.lines().collect();
@@ -59,8 +67,7 @@ fn batch_edit_symbol_with_edit_file() {
     s.fake_ting(&mut command, r#"{"parses":true}"#);
     let output = command.env("TING_SYMBOL", found()).arg("--json").args(["batch", "--items", &items]).output().unwrap();
     let text = answer(&output, 0, "written", "batch edit symbol");
-    let result: Value = serde_json::from_str(&text).unwrap();
-    let paths: Vec<_> = result["files"].as_array().unwrap().iter().map(|file| file["path"].as_str().unwrap()).collect();
+    let paths = file_paths(text.get("files").expect("files in answer").as_array().expect("files array"));
     assert_eq!(paths, ["a.txt", "lib.rs"]);
     assert_eq!(fs::read_to_string(s.repo.join("a.txt")).unwrap(), "new\n");
     assert_eq!(fs::read_to_string(s.repo.join("lib.rs")).unwrap(), AFTER);
@@ -92,8 +99,7 @@ fn batch_edit_outside_walls_unreadable(dry_run: bool) {
     let output = command.output().unwrap();
     fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
     let text = answer(&output, 1, "refused", "batch edit outside walls");
-    let result: Value = serde_json::from_str(&text).unwrap();
-    assert_eq!(result["reason"], "item 1: lib.rs: outside the zone walls: lib.rs");
+    assert_eq!(answer_reason(&text), "item 1: lib.rs: outside the zone walls: lib.rs");
     assert_eq!(fs::read(&file).unwrap(), BEFORE.as_bytes());
     assert_eq!(fs::read(s.repo.join("inside/a.txt")).unwrap(), b"old\n");
     let records = s.repo.join(".xiu/batches");
@@ -141,7 +147,6 @@ fn disk_relative_batch(op: &str) {
         .args(["batch", "--items", &items]).output();
     fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
     let text = answer(&output.unwrap(), 5, "failed", op);
-    let result: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(fs::read(&file).unwrap(), b"old\n");
     assert_eq!(fs::read(s.repo.join("inside/first.txt")).unwrap(), b"old\n");
     let records = s.repo.join(".xiu/batches");
@@ -150,7 +155,7 @@ fn disk_relative_batch(op: &str) {
             entry.unwrap().path().extension().is_none_or(|ext| ext != "json")
         }));
     }
-    let reason = result["reason"].as_str().unwrap();
+    let reason = answer_reason(&text);
     assert!(reason.contains("could not read inside/locked.txt:"), "{reason}");
     assert!(!reason.contains(s.repo.to_str().unwrap()), "{reason}");
 }
@@ -182,8 +187,8 @@ fn initial_files(s: &Scratch) {
     }
 }
 
-fn batch_id(text: &str) -> String {
-    let id = field(text, "batch_id").trim_matches('"');
+fn batch_id(text: &Value) -> String {
+    let id = text.get("batch_id").expect("batch_id in answer").as_str().expect("string batch_id");
     assert!(id.len() == 64 && id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)), "batch_id: {id}");
     id.to_string()
 }
@@ -211,7 +216,7 @@ fn refused_path(row: &str) {
     let items = json!([{ "op":"edit_file", "path":"a.txt", "old_string":"old", "new_string":"new" }, bad]).to_string();
     let output = invoke(&s, &["batch", "--items", &items]);
     let text = answer(&output, 1, "refused", row);
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert!(reason.starts_with("item 1: "), "{row}: {reason}");
     let cause = if row.ends_with("absolute") { "absolute path" } else { "leads out of the repository" };
     assert!(reason.contains(cause), "{row}: {reason}");
@@ -240,10 +245,6 @@ refused_rows! {
     #[cfg(unix)] batch_destination_symlink => "destination_symlink",
 }
 
-/// A source or destination under a regular file, and a destination outside the zone walls, are refused (exit 1) on a
-/// real run and a dry run alike, with nothing written and no batch record (SPEC-xiu-surface, Paths, links and
-/// folders). The depth-two rows pin only the exit code, outcome and files: their reason text is owned by the files
-/// crate's parent check.
 fn refused_target(row: &str, dry_run: bool) {
     let s = Scratch::new();
     fs::write(s.repo.join("plain"), "plain\n").unwrap();
@@ -284,10 +285,9 @@ fn refused_target(row: &str, dry_run: bool) {
     let output = command.arg("--json").arg("--repo").arg(&s.repo).args(&args).output().unwrap();
     let row = format!("{row} (dry run: {dry_run})");
     let text = answer(&output, 1, "refused", &row);
-    let parsed: Value = serde_json::from_str(&text).unwrap();
-    assert!(parsed.get("files").and_then(Value::as_array).is_none_or(Vec::is_empty), "{row}: {text}");
+    assert!(text.get("files").expect("files in answer").as_array().expect("files array").is_empty(), "{row}: {text}");
     if let Some(cause) = cause {
-        let reason = parsed["reason"].as_str().unwrap_or_default();
+        let reason = answer_reason(&text);
         assert!(reason.contains(cause), "{row}: {reason}");
     }
     for (path, expected) in [("plain", "plain\n"), ("b.txt", "bee\n"), ("inside/in.txt", "in\n")] {
@@ -383,13 +383,12 @@ fn batch_pass_one(row: &str, dry_run: bool) {
         fs::set_permissions(s.repo.join("inside/locked.txt"), fs::Permissions::from_mode(0o644)).unwrap();
     }
     let text = answer(&output, 1, "refused", row);
-    let value: Value = serde_json::from_str(&text).unwrap();
-    let reason = value["reason"].as_str().unwrap();
+    let reason = answer_reason(&text);
     let item = if matches!(row, "walls_then_kept" | "kept_then_bad") { 0 } else { 1 };
     assert!(reason.starts_with(&format!("item {item}: ")), "{row}: {reason}");
     if row == "kept_then_bad" {
         assert!(reason.contains(&format!("overlaps batch {id}")), "{row}: {reason}");
-        assert_eq!(value["next"], "recover it from a session without walls", "{row}");
+        assert_eq!(text.get("next").expect("next in answer"), "recover it from a session without walls", "{row}");
     } else {
         assert!(reason.contains("outside the zone walls: a.txt"), "{row}: {reason}");
     }
@@ -449,7 +448,7 @@ fn batch_destination_folders(row: &str, dry_run: bool) {
     if dry_run { args.push("--dry-run"); }
     let output = command.arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
     let text = answer(&output, 1, "refused", row);
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert_eq!(reason, "item 1: deep/inner/x.txt: outside the zone walls: deep", "{row}");
     #[cfg(unix)]
     if row == "ting" { assert!(!s.repo.parent().unwrap().join("ting-calls").exists(), "{row}"); }
@@ -537,7 +536,7 @@ fn batch_destination_links(row: &str, dry_run: bool) {
     if records.exists() {
         assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")), "{row}");
     }
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert_eq!(reason, expected, "{row}");
 }
 
@@ -568,8 +567,8 @@ fn batch_delete_outward_link() {
     std::os::unix::fs::symlink(&outside, s.repo.join("link-file")).unwrap();
     let items = json!([{"op":"delete_file", "path":"link-file"}]).to_string();
     let text = answer(&invoke(&s, &["batch", "--items", &items]), 0, "written", "delete outward link");
-    let files = entries(field(&text, "files"), '[', ']');
-    assert_eq!(files.iter().map(|f| field(f, "path")).collect::<Vec<_>>(), ["\"link-file\""]);
+    let files = text.get("files").expect("files in answer").as_array().expect("files array");
+    assert_eq!(file_paths(files), ["link-file"]);
     assert!(fs::symlink_metadata(s.repo.join("link-file")).is_err());
     assert_eq!(fs::read(outside).unwrap(), b"outside\n");
 }
@@ -644,21 +643,20 @@ fn batch_good_and_repeat() {
     let items = good_items();
     let first = answer(&invoke(&s, &["batch", "--items", &items]), 0, "written", "first");
     let id = batch_id(&first);
-    let files = entries(field(&first, "files"), '[', ']');
-    assert_eq!(files.iter().map(|f| field(f, "path")).collect::<Vec<_>>(), ["\"a.txt\"", "\"b.txt\"", "\"moved/b.txt\"", "\"c.txt\""]);
-    let parsed: Vec<Value> = files.iter().map(|f| serde_json::from_str(f).unwrap()).collect();
-    assert!(parsed[1].get("new_hash").is_none_or(Value::is_null));
-    assert_eq!(parsed[2]["new_hash"], sha256::sha256_hex(b"bee\n"));
-    assert!(parsed[3].get("new_hash").is_none_or(Value::is_null));
+    let files = first.get("files").expect("files in answer").as_array().expect("files array");
+    assert_eq!(file_paths(files), ["a.txt", "b.txt", "moved/b.txt", "c.txt"]);
+    assert!(files[1].get("new_hash").is_none_or(Value::is_null));
+    assert_eq!(files[2].get("new_hash").expect("new_hash in moved file"), &json!(sha256::sha256_hex(b"bee\n")));
+    assert!(files[3].get("new_hash").is_none_or(Value::is_null));
     assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"new\n");
     assert!(!s.repo.join("b.txt").exists());
     assert_eq!(fs::read(s.repo.join("moved/b.txt")).unwrap(), b"bee\n");
     assert!(!s.repo.join("c.txt").exists());
     let repeat = answer(&invoke(&s, &["batch", "--items", &items]), 0, "written", "repeat");
     assert_eq!(batch_id(&repeat), id);
-    assert_eq!(field(&repeat, "reason"), "\"already written; nothing changed\"");
-    let files = entries(field(&repeat, "files"), '[', ']');
-    assert_eq!(files.iter().map(|f| field(f, "path")).collect::<Vec<_>>(), ["\"a.txt\"", "\"b.txt\"", "\"moved/b.txt\"", "\"c.txt\""]);
+    assert_eq!(answer_reason(&repeat), "already written; nothing changed");
+    let files = repeat.get("files").expect("files in answer").as_array().expect("files array");
+    assert_eq!(file_paths(files), ["a.txt", "b.txt", "moved/b.txt", "c.txt"]);
     assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"new\n");
     assert!(!s.repo.join("b.txt").exists());
     assert_eq!(fs::read(s.repo.join("moved/b.txt")).unwrap(), b"bee\n");
@@ -675,24 +673,24 @@ fn batch_repeat_credits_nothing() {
     let repeat = s.command().env("CODETEAM_SESSION", "session-one").arg("--json").arg("--repo").arg(&s.repo)
         .args(["batch", "--items", &items]).output().unwrap();
     let text = answer(&repeat, 0, "written", "repeat");
-    let files = entries(field(&text, "files"), '[', ']');
-    assert_eq!(files.iter().map(|f| field(f, "path")).collect::<Vec<_>>(), ["\"a.txt\"", "\"b.txt\"", "\"moved/b.txt\"", "\"c.txt\""]);
+    let files = text.get("files").expect("files in answer").as_array().expect("files array");
+    assert_eq!(file_paths(files), ["a.txt", "b.txt", "moved/b.txt", "c.txt"]);
 
     let log = s.repo.parent().unwrap().join("home/.local/state/ccxiu/savings.jsonl");
     let text = fs::read_to_string(&log).unwrap();
-    let repeat = text.lines().last().unwrap();
-    assert_eq!(field(repeat, "session"), "\"session-one\"");
-    assert_eq!(field(repeat, "baseline_tokens"), "0");
-    assert_eq!(entries(field(repeat, "files"), '[', ']'), Vec::<&str>::new());
+    let repeat = serde_json::from_str::<Value>(text.lines().last().unwrap()).expect("JSON log entry");
+    assert_eq!(repeat.get("session").expect("session in log"), &json!("session-one"));
+    assert_eq!(repeat.get("baseline_tokens").expect("baseline_tokens in log"), &json!(0));
+    assert!(repeat.get("files").expect("files in log").as_array().expect("files array").is_empty());
 
     let edit = s.command().env("CODETEAM_SESSION", "session-one").arg("--json").arg("--repo").arg(&s.repo)
         .args(["edit-file", "a.txt", "--old-string", "new", "--new-string", "later"]).output().unwrap();
     answer(&edit, 0, "written", "later edit");
     let text = fs::read_to_string(&log).unwrap();
-    let edit = text.lines().last().unwrap();
-    assert_eq!(field(edit, "session"), "\"session-one\"");
-    assert_eq!(field(edit, "baseline_tokens"), "51");
-    assert_eq!(entries(field(edit, "files"), '[', ']'), vec![serde_json::to_string(&s.repo.join("a.txt")).unwrap()]);
+    let edit = serde_json::from_str::<Value>(text.lines().last().unwrap()).expect("JSON log entry");
+    assert_eq!(edit.get("session").expect("session in log"), &json!("session-one"));
+    assert_eq!(edit.get("baseline_tokens").expect("baseline_tokens in log"), &json!(51));
+    assert_eq!(edit.get("files").expect("files in log").as_array().expect("files array"), &[json!(s.repo.join("a.txt"))]);
 }
 
 fn repeat_outside_walls(row: &str, dry_run: bool) {
@@ -714,7 +712,7 @@ fn repeat_outside_walls(row: &str, dry_run: bool) {
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let text = answer(&run(&args), 1, "refused", row);
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert_eq!(reason, "out.txt: outside the zone walls: out.txt", "{row}");
     assert_eq!(fs::read(s.repo.join("inside/a.txt")).unwrap(), b"new\n", "{row}");
     assert_eq!(fs::read(s.repo.join("out.txt")).unwrap(), b"out\n", "{row}");
@@ -751,7 +749,7 @@ fn unreadable_parent(row: &str, dry_run: bool) {
         .output().unwrap();
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
     let text = answer(&output, 5, "failed", row);
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert_eq!(reason, "item 0: could not resolve inside/locked/sub/x.txt: Permission denied (os error 13)", "{row}");
     assert_eq!(fs::read(s.repo.join("inside/b.txt")).unwrap(), b"bee\n", "{row}");
     assert!(!locked.join("sub").exists(), "{row}");
@@ -785,7 +783,7 @@ fn batch_outside_the_walls() {
     let output = s.command().env("CODETEAM_ZONE_WALLS", "inside").arg("--json").arg("--repo").arg(&s.repo)
         .args(["batch", "--items", &items]).output().unwrap();
     let text = answer(&output, 1, "refused", "outside walls");
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert!(reason.contains("outside the zone walls") && reason.contains("a.txt"), "{text}");
     assert_eq!(fs::read(s.repo.join("inside/in.txt")).unwrap(), b"old\n");
     assert_eq!(fs::read(s.repo.join("a.txt")).unwrap(), b"old\n");
@@ -827,8 +825,8 @@ fn batch_undo_and_repeat() {
     }
     assert!(!s.repo.join("moved/b.txt").exists());
     let repeat = answer(&invoke(&s, &["undo", &id]), 0, "written", "undo repeat");
-    assert_eq!(entries(field(&repeat, "files"), '[', ']'), Vec::<&str>::new());
-    assert_eq!(field(&repeat, "reason"), "\"nothing to undo: already undone\"");
+    assert!(repeat.get("files").expect("files in answer").as_array().expect("files array").is_empty());
+    assert_eq!(answer_reason(&repeat), "nothing to undo: already undone");
     assert_eq!(batch_id(&repeat), id);
 }
 
@@ -837,7 +835,7 @@ fn batch_undo_unknown() {
     let s = Scratch::new();
     let id = "a".repeat(64);
     let text = answer(&invoke(&s, &["undo", &id]), 1, "refused", "unknown undo");
-    assert!(!field(&text, "reason").contains(s.repo.to_str().unwrap()), "{text}");
+    assert!(!answer_reason(&text).contains(s.repo.to_str().unwrap()), "{text}");
 }
 
 fn pending(s: &Scratch, id: &str, path: &str, content: &str) {
@@ -865,14 +863,14 @@ fn recovery(row: &str) {
     let output = invoke(&s, &args);
     let text = answer(&output, if row == "conflict" { 1 } else { 0 },
         match row { "dry_run" => "planned", "conflict" => "refused", _ => "written" }, row);
+    let recovered = text.get("recovered").expect("recovered in answer").as_array().expect("recovered array");
     if row == "conflict" {
-        let reason = field(&text, "reason");
+        let reason = answer_reason(&text);
         assert!(reason.contains(&format!(".xiu/batches/{second}.json")), "{row}: {text}");
         assert!(!reason.contains(s.repo.to_str().unwrap()), "{row}: {text}");
-        let recovered = entries(field(&text, "recovered"), '[', ']');
         assert_eq!(recovered.len(), 1, "{row}: {text}");
-        assert_eq!(field(recovered[0], "batch_id"), format!("\"{first}\""));
-        assert_eq!(field(recovered[0], "action"), "\"undone\"");
+        assert_eq!(recovered[0].get("batch_id").expect("batch_id in recovery"), &json!(first));
+        assert_eq!(recovered[0].get("action").expect("action in recovery"), &json!("undone"));
         assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"old\n", "{row}");
         assert_eq!(fs::read(s.repo.join("two.txt")).unwrap(), b"other\n", "{row}");
         assert_eq!(fs::read(s.repo.join("target.txt")).unwrap(), b"old\n", "{row}");
@@ -880,11 +878,13 @@ fn recovery(row: &str) {
         assert_eq!(fs::read(s.repo.join(format!(".xiu/batches/{second}.json"))).unwrap(), second_record, "{row}: second record");
         return;
     }
-    let recovered = entries(field(&text, "recovered"), '[', ']');
     assert_eq!(recovered.len(), 2, "{row}: {text}");
     for (id, path) in [(&first, "one.txt"), (&second, "two.txt")] {
-        let entry = recovered.iter().find(|entry| field(entry, "batch_id") == format!("\"{id}\"")).unwrap_or_else(|| panic!("{row}: missing {id}: {text}"));
-        assert_eq!(field(entry, "action"), if row == "dry_run" { "\"would be undone\"" } else { "\"undone\"" }, "{row}");
+        let entry = recovered.iter()
+            .find(|entry| entry.get("batch_id").expect("batch_id in recovery") == &json!(id))
+            .unwrap_or_else(|| panic!("{row}: missing {id}: {text}"));
+        assert_eq!(entry.get("action").expect("action in recovery"),
+            &json!(if row == "dry_run" { "would be undone" } else { "undone" }), "{row}");
         assert_eq!(fs::read(s.repo.join(path)).unwrap(), if row == "dry_run" { b"new\n" } else { b"old\n" }, "{row}: {path}");
         assert_eq!(s.repo.join(format!(".xiu/batches/{id}.json")).exists(), row == "dry_run", "{row}: {id}");
     }
@@ -922,10 +922,10 @@ fn recovery_usage(row: &str) {
     assert_eq!(fs::read(&record).ok().as_deref(), Some(before.as_slice()), "{row}: record changed");
     assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"new\n", "{row}");
     let text = answer(&invoke(&s, &["edit-file", "target.txt", "--old-string", "old", "--new-string", "new"]), 0, "written", row);
-    let recovered = entries(field(&text, "recovered"), '[', ']');
+    let recovered = text.get("recovered").expect("recovered in answer").as_array().expect("recovered array");
     assert_eq!(recovered.len(), 1, "{row}: {text}");
-    assert_eq!(field(recovered[0], "batch_id"), format!("\"{id}\""));
-    assert_eq!(field(recovered[0], "action"), "\"undone\"");
+    assert_eq!(recovered[0].get("batch_id").expect("batch_id in recovery"), &json!(id));
+    assert_eq!(recovered[0].get("action").expect("action in recovery"), &json!("undone"));
     assert_eq!(fs::read(s.repo.join("one.txt")).unwrap(), b"old\n");
 }
 
@@ -951,7 +951,7 @@ fn refuses_paths_before_the_record() {
     let bytes = json!({"batch_id":id, "state":"done", "files":[]}).to_string();
     fs::write(&record, &bytes).unwrap();
     let text = answer(&invoke(&s, &["batch", "--items", &items]), 1, "refused", "existing record");
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert!(reason.starts_with("item 1: ") && reason.contains("leads out of the repository"), "{text}");
     assert_eq!(fs::read(&record).unwrap(), bytes.as_bytes());
 }
@@ -979,7 +979,7 @@ fn leads_out(row: &str, dangling: bool, moving: bool, hashed: bool, dry_run: boo
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let text = answer(&invoke(&s, &args), 1, "refused", row);
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert_eq!(reason, if dangling { "item 0: gone/x.txt: is under a dangling symlink: gone" }
         else { "item 0: `a/b/x.txt` leads out of the repository." }, "{row}");
     assert_eq!(fs::read(s.repo.join("keep.txt")).unwrap(), b"keep\n", "{row}");
@@ -1030,7 +1030,7 @@ fn resolver_swap_batch(dangling: bool, dry_run: bool) {
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let text = answer(&invoke(&s, &args), 1, "refused", path);
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert_eq!(reason, if dangling { "item 0: gone/x.txt: is under a dangling symlink: gone" }
         else { "item 0: `link/a.txt` leads out of the repository." });
     assert_eq!(fs::read(outside.join("a.txt")).unwrap(), b"old\n");
@@ -1070,7 +1070,7 @@ fn root_first_batch(op: &str, dry_run: bool) {
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let text = answer(&invoke(&s, &args), 1, "refused", op);
-    let reason: String = serde_json::from_str(field(&text, "reason")).unwrap();
+    let reason = answer_reason(&text);
     assert_eq!(reason, "item 0: `out/gone/x.txt` leads out of the repository.", "{op}");
     let names: Vec<_> = fs::read_dir(&outside).unwrap().map(|entry| entry.unwrap().file_name()).collect();
     assert_eq!(names, ["gone"], "{op}");
@@ -1114,8 +1114,8 @@ fn recovery_tells_ting(with_ting: bool) {
         }).collect();
         assert_eq!(lines.len(), 1, "changed calls: {log:?}");
     } else {
-        assert!(field(&text, "reason").contains("Code Chi Ting was not told of the change"), "{text}");
-        let next = field(&text, "next");
+        assert!(answer_reason(&text).contains("Code Chi Ting was not told of the change"), "{text}");
+        let next = text.get("next").expect("next in answer").as_str().expect("string next");
         for token in ["ccting changed", "one.txt", "two.txt", "target.txt"] {
             assert!(next.contains(token), "missing {token}: {text}");
         }
@@ -1151,8 +1151,9 @@ fn batch_dotdot(op: &str, dry_run: bool, json_output: bool) {
     assert_eq!(output.status.code(), Some(1), "stdout: {stdout}\nstderr: {}", String::from_utf8_lossy(&output.stderr));
     let reason = "item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.";
     if json_output {
-        assert_eq!(field(stdout, "outcome"), "\"refused\"");
-        assert_eq!(serde_json::from_str::<String>(field(stdout, "reason")).unwrap(), reason);
+        let result = serde_json::from_str::<Value>(stdout).expect("JSON answer");
+        assert_eq!(result.get("outcome").expect("outcome in answer"), &json!("refused"));
+        assert_eq!(answer_reason(&result), reason);
     } else {
         assert!(stdout.lines().any(|line| line == format!("reason: {reason}")), "{stdout}");
     }

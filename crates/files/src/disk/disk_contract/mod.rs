@@ -1,3 +1,4 @@
+mod append_rows;
 mod canonicalize_rows;
 mod create_dir_all_rows;
 mod create_dir_rows;

@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::settle_savings;
 use crate::answer::{Answer, FileChange, Outcome};
 use crate::args::Verb;
@@ -51,7 +51,15 @@ fn settle_savings_sets_tokens_saved_and_gives_the_line() {
         let mut answer = answer(outcome);
         let mut warnings = Vec::new();
         let env = |key: &str| vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.to_string());
-        let got = settle_savings(&mut answer, json, Path::new("/no/such/repo"), &env, 0, &mut |w| warnings.push(w));
+        let got = settle_savings(
+            &files::MemoryDisk::new(),
+            &mut answer,
+            json,
+            Path::new("/no/such/repo"),
+            &env,
+            0,
+            &mut |w| warnings.push(w),
+        );
         assert_eq!(got.as_deref(), line, "{case}");
         assert_eq!(answer.tokens_saved, tokens_saved, "{case}");
         assert!(warnings.is_empty(), "{case}: {warnings:?}");

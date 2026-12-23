@@ -1,6 +1,6 @@
 // codechi:test zit
 use super::scratch_dir::ScratchDir;
-use crate::{read_current_at, FilesError};
+use crate::{read_current_at, FilesError, RefusedWhy};
 use std::fs;
 use std::path::Path;
 
@@ -38,7 +38,7 @@ fn read_current_at_outcomes() {
                 assert_eq!(path, file, "{name}");
                 action
             }
-            FilesError::Refused { path, .. } => {
+            FilesError::Refused { path, why: RefusedWhy::Other, .. } => {
                 assert_eq!(path, file, "{name}");
                 "refused"
             }

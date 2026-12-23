@@ -1,0 +1,3986 @@
+# cli: conditions
+
+Each line names a condition a function of the cli crate must meet and the test that checks it. Paths are
+relative to `crates/cli`. The public functions and types come first, in the order of the `pub use` lists the
+modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
+made by a row macro in `tests/surface` is named by the row it generates.
+
+Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
+
+## Answer::ok
+
+- Outcome::Written returns true: `src/answer/answer_ok_tests.rs::ok_is_true_for_written_and_planned_only` (row: Outcome::Written)
+- Outcome::Planned returns true: `src/answer/answer_ok_tests.rs::ok_is_true_for_written_and_planned_only` (row: Outcome::Planned)
+- Outcome::Refused returns false: `src/answer/answer_ok_tests.rs::ok_is_true_for_written_and_planned_only` (row: Outcome::Refused)
+- Outcome::Stale returns false: `src/answer/answer_ok_tests.rs::ok_is_true_for_written_and_planned_only` (row: Outcome::Stale)
+- Outcome::Unavailable returns false: `src/answer/answer_ok_tests.rs::ok_is_true_for_written_and_planned_only` (row: Outcome::Unavailable)
+- Outcome::Failed returns false: `src/answer/answer_ok_tests.rs::ok_is_true_for_written_and_planned_only` (row: Outcome::Failed)
+
+## answer_json
+
+- The JSON verb is rename: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The outcome is written: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The ok flag is true: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The next step is n: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The token count is zero: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The files array is empty: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The unverified location is a.rs at line 1 and column 0: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The chain lists a then b: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- Only a appears in removed: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Written))
+- The JSON verb is rename: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Unavailable))
+- The outcome is unavailable: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Unavailable))
+- The ok flag is false: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Unavailable))
+- The next step is n: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Unavailable))
+- The token count is zero: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Unavailable))
+- The files array is empty: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Unavailable))
+- The bare answer omits all optional keys: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Rename, Outcome::Unavailable))
+- The JSON verb is delete: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Delete, Outcome::Planned))
+- The outcome is planned: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Delete, Outcome::Planned))
+- The ok flag is true: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Delete, Outcome::Planned))
+- The next step is n: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Delete, Outcome::Planned))
+- The token count is zero: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Delete, Outcome::Planned))
+- The files array is empty: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Delete, Outcome::Planned))
+- The bare answer omits all optional keys: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: bare(Verb::Delete, Outcome::Planned))
+- The JSON verb is edit-file: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The outcome is written: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The ok flag is true: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The next step is n: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The token count is 42: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The first file is a/x.rs: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The first file changes from h0 to h1: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- Its changed range is 12–19: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- Its ending is lf: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The second file is b.rs: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The changed range for b.rs is empty: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The entry for b.rs omits both hashes: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The entry for b.rs omits the ending: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The last file is c.txt: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The new hash of c.txt is h2: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The entry for c.txt omits the old hash: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The range for c.txt is 1–1: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The ending for c.txt is crlf: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The batch ID is b1: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The reason is why: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- The a.rs::f candidates retain lines 19 then 3 in a.rs: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- Recovery marks old as undone: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- Recovery marks older as would be undone: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+- Kept batch far lists other/y.rs then z.md: `src/answer/answer_json_tests.rs::answer_json_gives_the_spec_object_with_optional_keys_only_when_set` (row: full)
+
+## answer_text
+
+- Line 1 reads “rename: written”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Rename, Outcome::Written))
+- Line 2 reads “unverified: a.rs:1:0”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Rename, Outcome::Written))
+- Line 3 reads “chain: a”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Rename, Outcome::Written))
+- Line 4 reads “chain: b”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Rename, Outcome::Written))
+- Line 5 reads “removed: a”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Rename, Outcome::Written))
+- Line 6 reads “next: do this”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Rename, Outcome::Written))
+- Line 1 reads “edit: unavailable”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Edit, Outcome::Unavailable))
+- Line 2 reads “next: do this”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::Edit, Outcome::Unavailable))
+- Line 1 reads “edit-file: planned”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::EditFile, Outcome::Planned))
+- Line 2 reads “[ccxiu] saved”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::EditFile, Outcome::Planned))
+- Line 3 reads “next: do this”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: bare(Verb::EditFile, Outcome::Planned))
+- Line 1 reads “move: written”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 2 reads “file a/x.rs h1”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 3 reads “file b.rs”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 4 reads “batch_id: b1”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 5 reads “reason: why”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 6 reads “candidate: a.rs::f (a.rs:19)”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 7 reads “candidate: a.rs::f (a.rs:3)”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 8 reads “recovered: batch old undone”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 9 reads “recovered: batch older would be undone”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 10 reads “kept: batch far outside the walls: other/y.rs z.md”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 11 reads “[ccxiu] saved”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+- Line 12 reads “next: do this”: `src/answer/answer_text_tests.rs::answer_text_prints_each_part_on_its_line_with_next_last` (row: full)
+
+## edit_refusal_answer
+
+- The refusal kind is OldTextNotFound: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The answer outcome is Refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The answer gives the reason “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The candidate list is empty: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The exit code is Refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The text includes the line “edit: refused”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The text includes the line “reason: arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The JSON outcome is refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The JSON reason is “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: OldTextNotFound, EditOutcome::Refused)
+- The refusal kind is StaleHash: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The answer outcome is Stale: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The answer gives the reason “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The candidate list is empty: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The exit code is Stale: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The text includes the line “edit: stale”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The text includes the line “reason: arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The JSON outcome is stale: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The JSON reason is “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: StaleHash, EditOutcome::Stale)
+- The refusal kind is TingUnavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The answer outcome is Unavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The answer gives the reason “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The candidate list is empty: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The exit code is Unavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The text includes the line “edit: unavailable”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The text includes the line “reason: arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The JSON outcome is unavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The JSON reason is “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The refusal kind is SymbolAmbiguous: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The answer outcome is Refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The answer gives the reason “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The candidates are b.rs::f at line 8 then a.rs::f at line 2: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The exit code is Refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The text includes the line “edit: refused”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The text includes the line “reason: arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The JSON outcome is refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The JSON reason is “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
+- The refusal kind is PathMissing: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The answer outcome is Refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The answer gives the reason “src/a.rs does not exist”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The candidate list is empty: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The exit code is Refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The text includes the line “edit: refused”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The text includes the line “reason: src/a.rs does not exist”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The JSON outcome is refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The JSON reason is “src/a.rs does not exist”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: None, EditOutcome::Refused)
+- The refusal kind is None: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The answer outcome is Written: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The answer gives the reason “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The candidate list is empty: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The exit code is Done: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The text includes the line “edit: written”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The text includes the line “reason: arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The JSON outcome is written: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+- The JSON reason is “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Written)
+
+## file_answer
+
+- The verb remains EditFile: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The outcome is Written: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- There is no reason: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The sole file is a.txt: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The old hash is h0: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The new hash is h1: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The old character count is 10: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- Only line 2 changes: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The line ending is LF: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The next step matches Written: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- There is no batch ID: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- There is no refusal kind: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The candidate list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The unverified location list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The chain list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The removal list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The recovery list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The kept batch list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- Tokens saved is zero: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The answer is not repeated: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- ting_told is true: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- parse_checked is true: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Written)
+- The verb remains Write: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The outcome is Planned: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The reason is “the parse check was not run: no”: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The sole file is a.txt: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The old hash is h0: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The new hash is h1: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The old character count is 10: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- Only line 2 changes: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The line ending is LF: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The next step matches Planned: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- There is no batch ID: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- There is no refusal kind: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The candidate list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The unverified location list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The chain list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The removal list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The recovery list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The kept batch list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- Tokens saved is zero: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The answer is not repeated: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- ting_told is true: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- parse_checked is true: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::Write, Outcome::Planned)
+- The verb remains EditFile: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The outcome is Stale: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The reason is “stale”: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- There are no files: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The next step matches Stale: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- There is no batch ID: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- There is no refusal kind: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The candidate list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The unverified location list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The chain list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The removal list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The recovery list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The kept batch list is empty: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- Tokens saved is zero: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- The answer is not repeated: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- ting_told is true: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+- parse_checked is true: `src/answer/file_answer_tests.rs::file_answer_fills_the_answer_with_the_outcomes_next_step` (row: Verb::EditFile, Outcome::Stale)
+
+## file_change_from_entry
+
+- The path remains src/a.rs: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: src/a.rs)
+- The old hash is h0: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: src/a.rs)
+- The new hash is h1: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: src/a.rs)
+- The old character count is 120: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: src/a.rs)
+- The changed range is 3–7: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: src/a.rs)
+- The recorded ending is CRLF: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: src/a.rs)
+- The path remains new.txt: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: new.txt)
+- The old hash is absent: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: new.txt)
+- The new hash is h2: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: new.txt)
+- The old character count is zero: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: new.txt)
+- There is no changed range: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: new.txt)
+- The recorded ending is LF: `src/answer/file_change_from_entry_tests.rs::file_change_from_entry_carries_every_field_with_the_eol_known` (row: new.txt)
+
+## files_error_answer
+
+- The outcome is Stale: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: a.txt)
+- The refusal kind is None: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: a.txt)
+- The reason is “a.txt has changed: expected h0, found absent”: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: a.txt)
+- The outcome is Failed: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: disk full)
+- The refusal kind is None: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: disk full)
+- The reason is “could not write .xiu/batches/b1.json: disk full”: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: disk full)
+- The outcome is Refused: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: new.txt)
+- The refusal kind is Some(RefusalKind::PathExists): `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: new.txt)
+- The reason is “new.txt already exists”: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: new.txt)
+- The outcome is Refused: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: FilesError::Missing)
+- The refusal kind is Some(RefusalKind::PathMissing): `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: FilesError::Missing)
+- The reason is “.xiu/batches/b1.json does not exist”: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: FilesError::Missing)
+- The outcome is Refused: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: k1.txt)
+- The refusal kind is Some(RefusalKind::PathRefused): `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: k1.txt)
+- The reason is “k1.txt: matches neither side of batch record .xiu/batches/b1.json; nothing in that batch was touched”: `src/answer/files_error_answer_tests.rs::files_error_answer_maps_each_error_to_its_outcome` (row: k1.txt)
+
+## next_step
+
+- Outcome::Written gives "pass new_hash as base_hash on your next change to this file": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Written)
+- Outcome::Planned gives "run it again without --dry-run to write it": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Planned)
+- Outcome::Refused gives "fix what the reason names and run it again; nothing was written": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Refused)
+- Outcome::Stale gives "read the file again and pass its new hash as base_hash; nothing was written": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Stale)
+- Outcome::Failed gives "check the disk and the file's permissions, then run it again; nothing was written": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Failed)
+- Outcome::Unavailable gives "install or update ccting so it answers what this command needs, then run it again; nothing was written": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Unavailable)
+
+## Outcome::from
+
+- edits::Outcome::Written gives Outcome::Written: `src/answer/outcome_from_edits_tests.rs::outcome_from_edits_maps_each_outcome_to_its_namesake` (row: edits::Outcome::Written)
+- edits::Outcome::Planned gives Outcome::Planned: `src/answer/outcome_from_edits_tests.rs::outcome_from_edits_maps_each_outcome_to_its_namesake` (row: edits::Outcome::Planned)
+- edits::Outcome::Refused gives Outcome::Refused: `src/answer/outcome_from_edits_tests.rs::outcome_from_edits_maps_each_outcome_to_its_namesake` (row: edits::Outcome::Refused)
+- edits::Outcome::Stale gives Outcome::Stale: `src/answer/outcome_from_edits_tests.rs::outcome_from_edits_maps_each_outcome_to_its_namesake` (row: edits::Outcome::Stale)
+- edits::Outcome::Unavailable gives Outcome::Unavailable: `src/answer/outcome_from_edits_tests.rs::outcome_from_edits_maps_each_outcome_to_its_namesake` (row: edits::Outcome::Unavailable)
+
+## Outcome::name
+
+- Outcome::Written gives "written": `src/answer/outcome_name_tests.rs::name_gives_each_outcomes_word` (row: Outcome::Written)
+- Outcome::Planned gives "planned": `src/answer/outcome_name_tests.rs::name_gives_each_outcomes_word` (row: Outcome::Planned)
+- Outcome::Refused gives "refused": `src/answer/outcome_name_tests.rs::name_gives_each_outcomes_word` (row: Outcome::Refused)
+- Outcome::Stale gives "stale": `src/answer/outcome_name_tests.rs::name_gives_each_outcomes_word` (row: Outcome::Stale)
+- Outcome::Unavailable gives "unavailable": `src/answer/outcome_name_tests.rs::name_gives_each_outcomes_word` (row: Outcome::Unavailable)
+- Outcome::Failed gives "failed": `src/answer/outcome_name_tests.rs::name_gives_each_outcomes_word` (row: Outcome::Failed)
+
+## RefusalKind::name
+
+- RefusalKind::OldTextNotFound gives "old_text_not_found": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::OldTextNotFound)
+- RefusalKind::OldTextEmpty gives "old_text_empty": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::OldTextEmpty)
+- RefusalKind::OldTextAmbiguous gives "old_text_ambiguous": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::OldTextAmbiguous)
+- RefusalKind::OldSourceNotFound gives "old_source_not_found": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::OldSourceNotFound)
+- RefusalKind::SymbolNotFound gives "symbol_not_found": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::SymbolNotFound)
+- RefusalKind::SymbolAmbiguous gives "symbol_ambiguous": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::SymbolAmbiguous)
+- RefusalKind::IndexBehind gives "index_behind": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::IndexBehind)
+- RefusalKind::SpanStale gives "span_stale": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::SpanStale)
+- RefusalKind::StaleHash gives "stale_hash": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::StaleHash)
+- RefusalKind::NotUtf8 gives "not_utf8": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::NotUtf8)
+- RefusalKind::ParseError gives "parse_error": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::ParseError)
+- RefusalKind::OtherFolderIndex gives "other_folder_index": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::OtherFolderIndex)
+- RefusalKind::TingUnavailable gives "ting_unavailable": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::TingUnavailable)
+- RefusalKind::PathExists gives "path_exists": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::PathExists)
+- RefusalKind::PathMissing gives "path_missing": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::PathMissing)
+- RefusalKind::PathRefused gives "path_refused": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::PathRefused)
+- RefusalKind::KeptRecord gives "kept_record": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::KeptRecord)
+- RefusalKind::InlineRefused gives "inline_refused": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::InlineRefused)
+- RefusalKind::CascadeRefused gives "cascade_refused": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::CascadeRefused)
+- RefusalKind::ImportRefused gives "import_refused": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::ImportRefused)
+- RefusalKind::TargetRefused gives "target_refused": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::TargetRefused)
+- RefusalKind::RewriteRefused gives "rewrite_refused": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::RewriteRefused)
+- RefusalKind::Other gives "other": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::Other)
+
+## refusal_kind_from_cause
+
+- RefusalCause::OldTextNotFound gives RefusalKind::OldTextNotFound: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::OldTextNotFound)
+- RefusalCause::OldTextEmpty gives RefusalKind::OldTextEmpty: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::OldTextEmpty)
+- RefusalCause::OldTextAmbiguous gives RefusalKind::OldTextAmbiguous: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::OldTextAmbiguous)
+- RefusalCause::OldSourceNotFound gives RefusalKind::OldSourceNotFound: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::OldSourceNotFound)
+- RefusalCause::SymbolNotFound gives RefusalKind::SymbolNotFound: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::SymbolNotFound)
+- RefusalCause::SymbolAmbiguous gives RefusalKind::SymbolAmbiguous: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::SymbolAmbiguous)
+- RefusalCause::IndexBehind gives RefusalKind::IndexBehind: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::IndexBehind)
+- RefusalCause::SpanStale gives RefusalKind::SpanStale: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::SpanStale)
+- RefusalCause::StaleHash gives RefusalKind::StaleHash: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::StaleHash)
+- RefusalCause::FileExists gives RefusalKind::PathExists: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::FileExists)
+- RefusalCause::FileMissing gives RefusalKind::PathMissing: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::FileMissing)
+- RefusalCause::NotUtf8 gives RefusalKind::NotUtf8: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::NotUtf8)
+- RefusalCause::ParseError gives RefusalKind::ParseError: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::ParseError)
+- RefusalCause::OtherFolderIndex gives RefusalKind::OtherFolderIndex: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::OtherFolderIndex)
+- RefusalCause::TingUnavailable gives RefusalKind::TingUnavailable: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::TingUnavailable)
+- RefusalCause::PathRefused gives RefusalKind::PathRefused: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::PathRefused)
+
+## ting_catch_up
+
+- The next step reads “run ccting changed a.txt once Code Chi Ting answers, or let its watcher catch up”: `src/answer/ting_catch_up_tests.rs::ting_catch_up_names_every_path_in_order` (row: "a.txt")
+- The next step reads “run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its watcher catch up”: `src/answer/ting_catch_up_tests.rs::ting_catch_up_names_every_path_in_order` (row: "one.txt", "sub/two.txt")
+
+## ting_unavailable
+
+- The verb remains Edit: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The outcome is Unavailable: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The reason names `edit`, explains that Ting cannot find the symbol and says nothing was written: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- There are no files: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The next step matches Unavailable: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- There is no batch ID: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- There is no refusal kind: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The candidate list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The unverified location list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The chain list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The removal list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The recovery list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The kept batch list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- Tokens saved is zero: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The answer is not repeated: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- ting_told is true: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- parse_checked is true: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Edit)
+- The verb remains Delete: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The outcome is Unavailable: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The reason names `delete`, explains that Ting cannot find the symbol and says nothing was written: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- There are no files: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The next step matches Unavailable: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- There is no batch ID: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- There is no refusal kind: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The candidate list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The unverified location list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The chain list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The removal list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The recovery list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The kept batch list is empty: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- Tokens saved is zero: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- The answer is not repeated: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- ting_told is true: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+- parse_checked is true: `src/answer/ting_unavailable_tests.rs::ting_unavailable_answers_unavailable_naming_the_command` (row: Verb::Delete)
+
+## check_batch_items
+
+- The batch items are accepted: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [ {"op": "edit", "symbol": "a.rs::f", "old_source": "fn f() {}", "new_source": "fn f() { g() }", "base_hash": "h1"}, {"op": "edit_file", "path": "a.rs", "old_string": "x", "new_string": "y", "base_hash": "h2"}, {"op": "move_file", "path": "a.rs", "destination": "b.rs", "expected_hash": "h3"}, {"op": "delete_file", "path": "c.rs", "expected_hash": "h4"}, ])
+- The batch items are accepted: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "edit_file", "path": "a.rs", "old_string": "x", "new_string": "y", "replace_all": true}])
+- Validation reports “`items` must be an array of items”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: {"op": "delete_file", "path": "a.rs"})
+- Validation reports “`items` must be an array of items”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: "[]")
+- Validation reports “`items` must hold at least one item”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [])
+- Validation reports “item 1: must be an object”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "delete_file", "path": "a.rs"}, 3])
+- Validation reports “item 0: `op` must be one of edit, edit_file, move_file, delete_file”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"path": "a.rs"}])
+- Validation reports “item 0: `op` must be one of edit, edit_file, move_file, delete_file”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "rename", "symbol": "f"}])
+- Validation reports “item 0: `edit` needs `new_source`”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "edit", "symbol": "f", "old_source": "a"}])
+- Validation reports “item 0: `edit_file` needs `old_string`”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "edit_file", "path": "a.rs", "new_string": "y"}])
+- The batch items are accepted: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "move_file", "path": "a.rs"}])
+- The batch items are accepted: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "delete_file", "path": "a.rs", "destination": "b.rs"}])
+- Validation reports “item 0: `move_file` needs `path`”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "move_file", "destination": "b.rs"}])
+- Validation reports “item 0: `destination` must be a string”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "move_file", "path": "a.rs", "destination": 2}])
+- Validation reports “item 0: `delete_file` needs `path`”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "delete_file"}])
+- Validation reports “item 0: `path` must be a string”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "delete_file", "path": 7}])
+- Validation reports “item 0: `expected_hash` must be a string”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "move_file", "path": "a", "destination": "b", "expected_hash": 1}])
+- Validation reports “item 0: `base_hash` must be a string”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "edit_file", "path": "a", "old_string": "x", "new_string": "y", "base_hash": null}])
+- Validation reports “item 0: `replace_all` must be true or false”: `src/args/check_batch_items_tests.rs::check_batch_items_takes_well_formed_items_and_names_the_first_problem` (row: [{"op": "edit_file", "path": "a", "old_string": "x", "new_string": "y", "replace_all": "yes"}])
+
+## check_verb_args
+
+- The call uses Verb::Stats: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Stats, json!({}))
+- The dry_run flag is false: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Stats, json!({}))
+- The resulting arguments are {}: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Stats, json!({}))
+- The call uses Verb::Rename: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "a.rs::f", "new_name": "g"}))
+- The dry_run flag is false: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "a.rs::f", "new_name": "g"}))
+- The resulting arguments are {"symbol": "a.rs::f", "new_name": "g"}: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "a.rs::f", "new_name": "g"}))
+- The call uses Verb::Rename: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "a.rs::f", "new_name": "g", "dry_run": true}))
+- The dry_run flag is true: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "a.rs::f", "new_name": "g", "dry_run": true}))
+- The resulting arguments are {"symbol": "a.rs::f", "new_name": "g"}: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "a.rs::f", "new_name": "g", "dry_run": true}))
+- The call uses Verb::Inline: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Inline, json!({"symbol": "f", "delete": false, "dry_run": false}))
+- The dry_run flag is false: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Inline, json!({"symbol": "f", "delete": false, "dry_run": false}))
+- The resulting arguments are {"symbol": "f", "delete": false}: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Inline, json!({"symbol": "f", "delete": false, "dry_run": false}))
+- The call uses Verb::Delete: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Delete, json!({"symbol": "f", "cascade": "preview", "allow_test_callers": true}))
+- The dry_run flag is false: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Delete, json!({"symbol": "f", "cascade": "preview", "allow_test_callers": true}))
+- The resulting arguments are {"symbol": "f", "cascade": "preview", "allow_test_callers": true}: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Delete, json!({"symbol": "f", "cascade": "preview", "allow_test_callers": true}))
+- The call uses Verb::Batch: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Batch, json!({"items": [{"op": "delete_file", "path": "a.rs"}]}))
+- The dry_run flag is false: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Batch, json!({"items": [{"op": "delete_file", "path": "a.rs"}]}))
+- The resulting arguments are {"items": [{"op": "delete_file", "path": "a.rs"}]}: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Batch, json!({"items": [{"op": "delete_file", "path": "a.rs"}]}))
+- The error reads “`dry_run` must be true or false”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "f", "new_name": "g", "dry_run": "yes"}))
+- The error reads “`rename` takes no argument `cascade`”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "f", "new_name": "g", "cascade": "off"}))
+- The error reads “`edit-file` takes no argument `newString`”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::EditFile, json!({"path": "a.rs", "old_string": "x", "newString": "y"}))
+- The error reads “`rename` needs the argument `new_name`”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Rename, json!({"symbol": "f"}))
+- The error reads “`undo` needs the argument `batch_id`”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Undo, json!({}))
+- The error reads “`symbol` must be a string”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Move, json!({"symbol": 3, "target_path": "b.rs"}))
+- The error reads “`delete` must be true or false”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Inline, json!({"symbol": "f", "delete": "true"}))
+- The error reads “`cascade` must be one of off, preview, apply”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Delete, json!({"symbol": "f", "cascade": "all"}))
+- The error reads “`items` must be an array of items”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Batch, json!({"items": "[]"}))
+- The error reads “item 0: `move_file` needs `path`”: `src/args/check_verb_args_tests.rs::check_verb_args_takes_out_dry_run_and_checks_each_argument` (row: Verb::Batch, json!({"items": [{"op": "move_file"}]}))
+
+## read_command_line
+
+- The command line has all default values: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &[])
+- JSON is enabled: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--json", "-q", "rename", "a.rs::f", "g", "--json"])
+- Quiet mode is enabled: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--json", "-q", "rename", "a.rs::f", "g", "--json"])
+- The verb is rename: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--json", "-q", "rename", "a.rs::f", "g", "--json"])
+- The remaining words are a.rs::f, g and --json: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--json", "-q", "rename", "a.rs::f", "g", "--json"])
+- Help is enabled: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["-h", "--describe", "--version", "--quiet"])
+- Describe is enabled: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["-h", "--describe", "--version", "--quiet"])
+- Version is enabled: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["-h", "--describe", "--version", "--quiet"])
+- Quiet mode is enabled: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["-h", "--describe", "--version", "--quiet"])
+- There is no verb or trailing argument: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["-h", "--describe", "--version", "--quiet"])
+- Only help is enabled: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--help"])
+- The repository is /tmp/r: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo", "/tmp/r", "serve", "--mcp"])
+- The verb is serve: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo", "/tmp/r", "serve", "--mcp"])
+- Only --mcp remains: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo", "/tmp/r", "serve", "--mcp"])
+- The repository is sub/dir: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo=sub/dir", "undo"])
+- The verb is undo: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo=sub/dir", "undo"])
+- No arguments remain: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo=sub/dir", "undo"])
+- The unknown flag is --dry-run: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--dry-run", "rename"])
+- The unknown flag is -x: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["-x"])
+- The error says `--repo` needs a value: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo"])
+- The error says `--repo` needs a value: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--repo="])
+- The error says `--repo` needs a value: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--json", "--repo"])
+- The unknown flag is --jsonx: `src/args/read_command_line_tests.rs::read_command_line_splits_flags_verb_and_rest` (row: &["--jsonx", "edit"])
+- no-such-verb exits 2: `tests/surface/verbs.rs::unknown_verb`
+- Standard output is empty: `tests/surface/verbs.rs::unknown_verb`
+- Standard error is nonempty: `tests/surface/verbs.rs::unknown_verb`
+
+## read_verb_args
+
+- The call uses Verb::Stats: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Stats, &["--since", "7d"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Stats, &["--since", "7d"])
+- The resulting arguments are {"since": "7d"}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Stats, &["--since", "7d"])
+- The call uses Verb::Rename: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["a.rs::f", "g", "--dry-run"])
+- The dry_run flag is true: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["a.rs::f", "g", "--dry-run"])
+- The resulting arguments are {"symbol": "a.rs::f", "new_name": "g"}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["a.rs::f", "g", "--dry-run"])
+- The call uses Verb::Rename: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["--dry-run", "a.rs::f", "g"])
+- The dry_run flag is true: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["--dry-run", "a.rs::f", "g"])
+- The resulting arguments are {"symbol": "a.rs::f", "new_name": "g"}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["--dry-run", "a.rs::f", "g"])
+- The call uses Verb::Move: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Move, &["f", "b.rs"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Move, &["f", "b.rs"])
+- The resulting arguments are {"symbol": "f", "target_path": "b.rs"}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Move, &["f", "b.rs"])
+- The call uses Verb::Undo: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Undo, &["b-17"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Undo, &["b-17"])
+- The resulting arguments are {"batch_id": "b-17"}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Undo, &["b-17"])
+- The call uses Verb::Edit: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Edit, &["f", "--old-source", "fn f() {}", "--new-source=fn f() { 1 }"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Edit, &["f", "--old-source", "fn f() {}", "--new-source=fn f() { 1 }"])
+- The resulting arguments are {"symbol": "f", "old_source": "fn f() {}", "new_source": "fn f() { 1 }"}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Edit, &["f", "--old-source", "fn f() {}", "--new-source=fn f() { 1 }"])
+- The call uses Verb::EditFile: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::EditFile, &["a.rs", "--old-string", "--x", "--new-string", "y", "--replace-all"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::EditFile, &["a.rs", "--old-string", "--x", "--new-string", "y", "--replace-all"])
+- The resulting arguments are {"path": "a.rs", "old_string": "--x", "new_string": "y", "replace_all": true}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::EditFile, &["a.rs", "--old-string", "--x", "--new-string", "y", "--replace-all"])
+- The call uses Verb::Inline: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Inline, &["f", "--delete", "false"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Inline, &["f", "--delete", "false"])
+- The resulting arguments are {"symbol": "f", "delete": false}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Inline, &["f", "--delete", "false"])
+- The call uses Verb::Inline: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Inline, &["f", "--delete=true"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Inline, &["f", "--delete=true"])
+- The resulting arguments are {"symbol": "f", "delete": true}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Inline, &["f", "--delete=true"])
+- The call uses Verb::Delete: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Delete, &["f", "--cascade", "apply"])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Delete, &["f", "--cascade", "apply"])
+- The resulting arguments are {"symbol": "f", "cascade": "apply"}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Delete, &["f", "--cascade", "apply"])
+- The call uses Verb::Batch: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Batch, &["--items", r#"[{"op":"delete_file","path":"a.rs"}]"#])
+- The dry_run flag is false: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Batch, &["--items", r#"[{"op":"delete_file","path":"a.rs"}]"#])
+- The resulting arguments are {"items": [{"op": "delete_file", "path": "a.rs"}]}: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Batch, &["--items", r#"[{"op":"delete_file","path":"a.rs"}]"#])
+- The error reads “`rename` takes no argument `--symbol`”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["--symbol", "a", "b"])
+- The error reads “`rename` takes no argument `--new-name`”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["f", "--new-name=g"])
+- The error reads “`rename` takes no argument `--to`”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["f", "g", "--to", "h"])
+- The error reads “unexpected word `h`”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["f", "g", "h"])
+- The error reads “`rename` needs the argument `new_name`”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Rename, &["f"])
+- The error reads “`--cascade` is given twice”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Delete, &["f", "--cascade", "off", "--cascade", "apply"])
+- The error reads “`--old-source` needs a value”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Edit, &["f", "--old-source"])
+- The error reads “`--delete` must be true or false”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Inline, &["f", "--delete=maybe"])
+- The error reads “`cascade` must be one of off, preview, apply”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Delete, &["f", "--cascade", "all"])
+- The error reads “`items` must hold at least one item”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Batch, &["--items", "[]"])
+- The error reads “`undo` takes no argument `--batch-id`”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments` (row: Verb::Undo, &["--batch-id", "b-17"])
+- Passing [{ to batch --items gives an error starting with “`--items` is not JSON: ”: `src/args/read_verb_args_tests.rs::read_verb_args_fills_positionals_and_named_arguments`
+- edit-file --bogus 1 exits 2: `tests/surface/verbs.rs::file_verb_bad_argument`
+- Standard output is empty: `tests/surface/verbs.rs::file_verb_bad_argument`
+- Standard error is nonempty: `tests/surface/verbs.rs::file_verb_bad_argument`
+- rename --symbol a b exits 2: `tests/surface/verbs.rs::rename_main_argument_as_flag`
+- Standard output is empty: `tests/surface/verbs.rs::rename_main_argument_as_flag`
+- Standard error is nonempty: `tests/surface/verbs.rs::rename_main_argument_as_flag`
+- rename a exits 2: `tests/surface/verbs.rs::rename_missing_new_name`
+- Standard output is empty: `tests/surface/verbs.rs::rename_missing_new_name`
+- Standard error is nonempty: `tests/surface/verbs.rs::rename_missing_new_name`
+
+## resolve_settings
+
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[])
+- JSON output is true: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, true, None, &[])
+- Quiet mode is true: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, true, None, &[])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, true, None, &[])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, true, None, &[])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, true, None, &[])
+- JSON output is true: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "json")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "json")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "json")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "json")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "json")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "text")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "text")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "text")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "text")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "text")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "")])
+- JSON output is true: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, false, None, &[("CODECHI_FORMAT", "text")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, false, None, &[("CODECHI_FORMAT", "text")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, false, None, &[("CODECHI_FORMAT", "text")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, false, None, &[("CODECHI_FORMAT", "text")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: true, false, None, &[("CODECHI_FORMAT", "text")])
+- The error says CODECHI_FORMAT must be text or json: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_FORMAT", "yaml")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "1")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "1")])
+- The no_color flag is true: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "1")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "1")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "1")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "true")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "true")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "true")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "true")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_NO_COLOR", "true")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "/env/repo")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "/env/repo")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "/env/repo")])
+- The repository is "/env/repo": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "/env/repo")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "/env/repo")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "rel")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "rel")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "rel")])
+- The repository is "/work/rel": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "rel")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "rel")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODECHI_REPO", "")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("/flag/repo"), &[("CODECHI_REPO", "/env/repo")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("/flag/repo"), &[("CODECHI_REPO", "/env/repo")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("/flag/repo"), &[("CODECHI_REPO", "/env/repo")])
+- The repository is "/flag/repo": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("/flag/repo"), &[("CODECHI_REPO", "/env/repo")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("/flag/repo"), &[("CODECHI_REPO", "/env/repo")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("sub"), &[])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("sub"), &[])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("sub"), &[])
+- The repository is "/work/sub": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("sub"), &[])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, Some("sub"), &[])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "")])
+- The walls setting is None: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a:crates/b")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a:crates/b")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a:crates/b")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a:crates/b")])
+- The walls setting is Some("crates/a:crates/b": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a:crates/b")])
+- JSON output is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a")])
+- Quiet mode is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a")])
+- The no_color flag is false: `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a")])
+- The repository is "/work": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a")])
+- The walls setting is Some("crates/a": `src/args/resolve_settings_tests.rs::resolve_settings_applies_the_environment_under_the_flags` (row: false, false, None, &[("CODETEAM_ZONE_WALLS", "crates/a")])
+
+## stop_after
+
+- The stop count is None: `src/args/stop_after_tests.rs::stop_after_cases` (row: unset)
+- The stop count is Some(1): `src/args/stop_after_tests.rs::stop_after_cases` (row: one)
+- The stop count is Some(2): `src/args/stop_after_tests.rs::stop_after_cases` (row: two)
+- The stop count is None: `src/args/stop_after_tests.rs::stop_after_cases` (row: zero)
+- The stop count is None: `src/args/stop_after_tests.rs::stop_after_cases` (row: negative)
+- The stop count is None: `src/args/stop_after_tests.rs::stop_after_cases` (row: a word)
+- The stop count is None: `src/args/stop_after_tests.rs::stop_after_cases` (row: empty)
+- The stop count is None: `src/args/stop_after_tests.rs::stop_after_cases` (row: spaced)
+
+## Verb::ALL
+
+- The verbs are Edit, EditFile, Write, Rename, Move, Inline, Delete, Batch, Undo, Stats in that order: `src/args/verb_all_tests.rs::all_lists_every_verb_in_order`
+
+## Verb::cli_name
+
+- Verb::Edit gives "edit": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Edit)
+- Verb::EditFile gives "edit-file": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::EditFile)
+- Verb::Write gives "write": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Write)
+- Verb::Rename gives "rename": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Rename)
+- Verb::Move gives "move": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Move)
+- Verb::Inline gives "inline": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Inline)
+- Verb::Delete gives "delete": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Delete)
+- Verb::Batch gives "batch": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Batch)
+- Verb::Undo gives "undo": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Undo)
+- Verb::Stats gives "stats": `src/args/verb_cli_name_tests.rs::cli_name_gives_each_verbs_word` (row: Verb::Stats)
+
+## Verb::from_cli_name
+
+- The name resolves to Some(Verb::Edit): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: edit)
+- The name resolves to Some(Verb::EditFile): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: edit-file)
+- The name resolves to Some(Verb::Write): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: write)
+- The name resolves to Some(Verb::Rename): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: rename)
+- The name resolves to Some(Verb::Move): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: move)
+- The name resolves to Some(Verb::Inline): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: inline)
+- The name resolves to Some(Verb::Delete): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: delete)
+- The name resolves to Some(Verb::Batch): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: batch)
+- The name resolves to Some(Verb::Undo): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: undo)
+- The name resolves to Some(Verb::Stats): `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: stats)
+- The name matches no verb: `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: serve)
+- The name matches no verb: `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: edit_file)
+- The name matches no verb: `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: xiu_edit)
+- The name matches no verb: `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: Edit)
+- The name matches no verb: `src/args/verb_from_cli_name_tests.rs::from_cli_name_finds_each_verb_and_nothing_else` (row: "")
+
+## Verb::from_mcp_name
+
+- The name resolves to Some(Verb::Edit): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_edit)
+- The name resolves to Some(Verb::EditFile): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_edit_file)
+- The name resolves to Some(Verb::Write): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_write)
+- The name resolves to Some(Verb::Rename): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_rename)
+- The name resolves to Some(Verb::Move): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_move)
+- The name resolves to Some(Verb::Inline): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_inline)
+- The name resolves to Some(Verb::Delete): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_delete)
+- The name resolves to Some(Verb::Batch): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_batch)
+- The name resolves to Some(Verb::Undo): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_undo)
+- The name resolves to Some(Verb::Stats): `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_stats)
+- The name matches no verb: `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: edit)
+- The name matches no verb: `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_edit-file)
+- The name matches no verb: `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: xiu_serve)
+- The name matches no verb: `src/args/verb_from_mcp_name_tests.rs::from_mcp_name_finds_each_verb_and_nothing_else` (row: "")
+
+## Verb::mcp_name
+
+- Verb::Edit gives "xiu_edit": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Edit)
+- Verb::EditFile gives "xiu_edit_file": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::EditFile)
+- Verb::Write gives "xiu_write": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Write)
+- Verb::Rename gives "xiu_rename": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Rename)
+- Verb::Move gives "xiu_move": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Move)
+- Verb::Inline gives "xiu_inline": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Inline)
+- Verb::Delete gives "xiu_delete": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Delete)
+- Verb::Batch gives "xiu_batch": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Batch)
+- Verb::Undo gives "xiu_undo": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Undo)
+- Verb::Stats gives "xiu_stats": `src/args/verb_mcp_name_tests.rs::mcp_name_gives_each_verbs_tool_name` (row: Verb::Stats)
+
+## Verb::params
+
+- Parameter 1 is symbol, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Edit)
+- Parameter 2 is old_source, required named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Edit)
+- Parameter 3 is new_source, required named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Edit)
+- Parameter 4 is base_hash, optional named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Edit)
+- Parameter 1 is path, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::EditFile)
+- Parameter 2 is old_string, required named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::EditFile)
+- Parameter 3 is new_string, required named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::EditFile)
+- Parameter 4 is replace_all, an optional flag: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::EditFile)
+- Parameter 5 is base_hash, optional named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::EditFile)
+- Parameter 1 is path, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Write)
+- Parameter 2 is content, required named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Write)
+- Parameter 3 is base_hash, optional named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Write)
+- Parameter 1 is symbol, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Rename)
+- Parameter 2 is new_name, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Rename)
+- Parameter 1 is symbol, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Move)
+- Parameter 2 is target_path, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Move)
+- Parameter 1 is symbol, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Inline)
+- Parameter 2 is delete, an optional flag: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Inline)
+- Parameter 1 is symbol, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Delete)
+- Parameter 2 is cascade, an optional choice of off, preview or apply: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Delete)
+- Parameter 3 is allow_test_callers, an optional flag: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Delete)
+- Parameter 1 is items, a required named items list: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Batch)
+- Parameter 1 is batch_id, required positional text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Undo)
+- Parameter 1 is since, optional named text: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order` (row: Verb::Stats)
+- The write base_hash description mentions `absent`: `src/args/verb_params_tests.rs::params_lists_each_verbs_arguments_in_order`
+
+## Verb::ting_parts
+
+- The required Ting parts are A: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Edit)
+- No Ting parts are required: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::EditFile)
+- No Ting parts are required: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Write)
+- The required Ting parts are B: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Rename)
+- The required Ting parts are B then C: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Move)
+- The required Ting parts are C: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Inline)
+- The required Ting parts are B: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Delete)
+- No Ting parts are required: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Batch)
+- No Ting parts are required: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Undo)
+- No Ting parts are required: `src/args/verb_ting_part_tests.rs::ting_parts_follows_the_needs_ting_column` (row: Verb::Stats)
+
+## batch_item_from_json
+
+- The edit replaces x with y in lib.rs::f: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit", "symbol": "lib.rs::f", "old_source": "x", "new_source": "y"})
+- There is no base hash: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit", "symbol": "lib.rs::f", "old_source": "x", "new_source": "y"})
+- Dry run is false: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit", "symbol": "lib.rs::f", "old_source": "x", "new_source": "y"})
+- The edit replaces a with b in f: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op":"edit", "symbol":"f", "old_source":"a", "new_source":"b", "base_hash":hash})
+- The base hash retains all 64 a characters: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op":"edit", "symbol":"f", "old_source":"a", "new_source":"b", "base_hash":hash})
+- Dry run is true: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op":"edit", "symbol":"f", "old_source":"a", "new_source":"b", "base_hash":hash})
+- The error reserves absent for write and asks for the file hash: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op":"edit", "symbol":"f", "old_source":"a", "new_source":"b", "base_hash":"absent"})
+- The error names missing field `new_source`: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op":"edit", "symbol":"f", "old_source":"a"})
+- The file edit replaces old with new in a.txt: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new"})
+- Replace all is false: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new"})
+- There is no base hash: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new"})
+- Dry run is false: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new"})
+- The file edit replaces old with new in a.txt: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new", "replace_all": true, "base_hash": hash})
+- Replace all is true: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new", "replace_all": true, "base_hash": hash})
+- The base hash retains all 64 a characters: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new", "replace_all": true, "base_hash": hash})
+- Dry run is true: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "edit_file", "path": "a.txt", "old_string": "old", "new_string": "new", "replace_all": true, "base_hash": hash})
+- The move sends b.txt to moved/b.txt: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "move_file", "path": "b.txt", "destination": "moved/b.txt"})
+- There is no expected hash: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "move_file", "path": "b.txt", "destination": "moved/b.txt"})
+- The move sends b.txt to c.txt: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "move_file", "path": "b.txt", "destination": "c.txt", "expected_hash": "h1"})
+- The expected hash is h1: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "move_file", "path": "b.txt", "destination": "c.txt", "expected_hash": "h1"})
+- The error says `move_file` needs `destination`: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "move_file", "path": "b.txt"})
+- The deletion targets c.txt: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "delete_file", "path": "c.txt"})
+- There is no expected hash: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "delete_file", "path": "c.txt"})
+- The deletion targets c.txt: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "delete_file", "path": "c.txt", "expected_hash": "h2"})
+- The expected hash is h2: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request` (row: {"op": "delete_file", "path": "c.txt", "expected_hash": "h2"})
+- An edit_file item with base_hash absent is rejected: `src/batch_verbs/batch_item_from_json_tests.rs::batch_item_from_json_reads_each_op_into_its_request`
+
+## file_change_from_record
+
+- The reported path is src/a.rs: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: src/a.rs)
+- The old hash is h1: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: src/a.rs)
+- The new hash is h0: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: src/a.rs)
+- The old character count is zero: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: src/a.rs)
+- There is no changed range: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: src/a.rs)
+- There is no line ending: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: src/a.rs)
+- The reported path is b.txt: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: b.txt)
+- The old hash is absent: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: b.txt)
+- The new hash is h2: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: b.txt)
+- The old character count is zero: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: b.txt)
+- There is no changed range: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: b.txt)
+- There is no line ending: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: b.txt)
+- The reported path is moved/b.txt: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: moved/b.txt)
+- The old hash is h2: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: moved/b.txt)
+- The new hash is absent: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: moved/b.txt)
+- The old character count is zero: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: moved/b.txt)
+- There is no changed range: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: moved/b.txt)
+- There is no line ending: `src/batch_verbs/file_change_from_record_tests.rs::file_change_from_record_gives_the_path_with_forward_slashes_and_both_hashes` (row: moved/b.txt)
+
+## plan_batch_items
+
+- The only planned item moves source to dest: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The item carries old hash ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The answer lists two files: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The first path is source: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The first old hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The source has no new hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The source has three old characters: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The changed paths are source then dest: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The second path is dest: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The destination has no old hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The destination takes the old source hash as its new hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-file)
+- The only planned item moves source to dest: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The item carries old hash 73f6e4d39727b77e089fe9a31350672d5378265f828779eaa885a7dadcbc2b70: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The answer lists two files: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The first path is source: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The first old hash is 73f6e4d39727b77e089fe9a31350672d5378265f828779eaa885a7dadcbc2b70: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The source has no new hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The source has zero old characters: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The changed paths are source then dest: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The second path is dest: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The destination has no old hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- The destination takes the old source hash as its new hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-link)
+- A missing source without an expected hash gives Refused: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-missing)
+- A missing source with expected hash old gives Stale: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: move-stale)
+- The only planned item deletes source: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- The item carries old hash ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- The answer lists one file: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- The first path is source: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- The first old hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- The source has no new hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- The source has three old characters: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- Only source is marked changed: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-file)
+- The only planned item deletes source: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- The item carries old hash 73f6e4d39727b77e089fe9a31350672d5378265f828779eaa885a7dadcbc2b70: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- The answer lists one file: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- The first path is source: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- The first old hash is 73f6e4d39727b77e089fe9a31350672d5378265f828779eaa885a7dadcbc2b70: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- The source has no new hash: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- The source has zero old characters: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- Only source is marked changed: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-link)
+- A missing source without an expected hash gives Refused: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-missing)
+- A missing source with expected hash old gives Stale: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: delete-stale)
+- The file edit is refused: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: missing)
+- The reason reads “item 0: missing does not exist; edit-file changes an existing file, use write to create one.”: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: missing)
+- The file edit is refused: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: not-found)
+- The reason reads “item 0: old_string was not found in the file.”: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: not-found)
+- The file edit is refused: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: outside)
+- The reason reads “../outside: outside the repository root: ../outside”: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: outside)
+- Editing the missing symbol gone is refused: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows`
+- The reason reads “item 0: not found”: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows`
+
+## run_batch
+
+- The first outcome is Planned: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: dry-run)
+- The file a.txt contains old: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: dry-run)
+- The answer lists one file: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: dry-run)
+- The listed path is a.txt: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: dry-run)
+- The answer includes a batch ID: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: dry-run)
+- The parse_checked flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: dry-run)
+- The ting_told flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: dry-run)
+- The first outcome is Written: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: write)
+- The file a.txt contains new: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: write)
+- The answer lists one file: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: write)
+- The listed path is a.txt: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: write)
+- The answer includes a batch ID: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: write)
+- The parse_checked flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: write)
+- The ting_told flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: write)
+- The first outcome is Written: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The file a.txt contains new: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The answer lists one file: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The listed path is a.txt: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The answer includes a batch ID: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The parse_checked flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The ting_told flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The first outcome is Written: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The file a.txt contains new: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The answer lists one file: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The listed path is a.txt: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The answer includes a batch ID: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The parse_checked flag is false: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The ting_told flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The first outcome is Written: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The file a.txt contains new: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The answer lists one file: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The listed path is a.txt: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The answer includes a batch ID: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The parse_checked flag is true: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The ting_told flag is false: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The reason reads “the parse check was not run: no parser”: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: parse-note)
+- The reason says Code Chi Ting was not told of the change: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The next step suggests running ccting changed a.txt once Ting answers or letting its watcher catch up: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: notification)
+- The second outcome is Written: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The second answer marks the batch repeated: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The reason is “already written; nothing changed”: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The batch ID stays the same: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The file still contains new: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- Ting records just one change notification: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: repeat)
+- The batch is refused: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: path-refusal)
+- The reason says item 0 leads out of the repository through `../outside`: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: path-refusal)
+- The file a.txt still contains old: `src/batch_verbs/run_batch_tests.rs::run_batch_sibling_batch_rows` (row: path-refusal)
+- A move to link/x.txt through a symlink to an outside directory exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_symlink`
+- The reason starts with “item 1: ” and includes “leads out of the repository”: `tests/surface/batch.rs::batch_destination_symlink`
+- The original files remain unchanged and the outside directory stays empty: `tests/surface/batch.rs::batch_destination_symlink`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_destination_symlink`
+- A file edit on an unreadable file followed by an out-of-zone edit exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_nothing_read`
+- The reason starts with “item 1: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_nothing_read`
+- inside/locked.txt retains “old” followed by a newline: `tests/surface/batch.rs::batch_pass_one_nothing_read`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_pass_one_nothing_read`
+- A symbol edit followed by an out-of-zone edit exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_ting`
+- The reason starts with “item 1: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_ting`
+- Ting receives no calls: `tests/surface/batch.rs::batch_pass_one_ting`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_pass_one_ting`
+- A file edit followed by a move requiring the out-of-zone folder deep exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_folders_ting`
+- The reason is “item 1: deep/inner/x.txt: outside the zone walls: deep”: `tests/surface/batch.rs::batch_destination_folders_ting`
+- Ting receives no calls: `tests/surface/batch.rs::batch_destination_folders_ting`
+- Both source files remain unchanged and deep stays absent: `tests/surface/batch.rs::batch_destination_folders_ting`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_folders_ting`
+- A move to the dangling link dest-link exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_dangling`
+- The reason is “dest-link already exists”: `tests/surface/batch.rs::batch_destination_links_dangling`
+- dest-link still points to the absent target missing: `tests/surface/batch.rs::batch_destination_links_dangling`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_dangling`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_dangling`
+- A move to the outward link dest-link exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_out`
+- The reason is “dest-link already exists”: `tests/surface/batch.rs::batch_destination_links_out`
+- dest-link still points to the unchanged outside.txt: `tests/surface/batch.rs::batch_destination_links_out`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_out`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_out`
+- A move under a dangling link to an internal folder exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_folder_text_inside`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_destination_links_folder_text_inside`
+- The destination gone/x.txt remains absent: `tests/surface/batch.rs::batch_destination_links_folder_text_inside`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_folder_text_inside`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_folder_text_inside`
+- A move under a dangling link to an outside folder exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_folder_text_out`
+- The reason is “item 0: `gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_destination_links_folder_text_out`
+- Neither gone/x.txt nor the outside missing-dir is created: `tests/surface/batch.rs::batch_destination_links_folder_text_out`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_folder_text_out`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_folder_text_out`
+- A dry run of a file edit on an unreadable file followed by an out-of-zone edit exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_nothing_read_dry_run`
+- The reason starts with “item 1: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_nothing_read_dry_run`
+- inside/locked.txt retains “old” followed by a newline: `tests/surface/batch.rs::batch_pass_one_nothing_read_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_pass_one_nothing_read_dry_run`
+- A dry run of a symbol edit followed by an out-of-zone edit exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_ting_dry_run`
+- The reason starts with “item 1: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_ting_dry_run`
+- Ting receives no calls: `tests/surface/batch.rs::batch_pass_one_ting_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_pass_one_ting_dry_run`
+- A dry run of a file edit followed by a move requiring the out-of-zone folder deep exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_folders_ting_dry_run`
+- The reason is “item 1: deep/inner/x.txt: outside the zone walls: deep”: `tests/surface/batch.rs::batch_destination_folders_ting_dry_run`
+- Ting receives no calls: `tests/surface/batch.rs::batch_destination_folders_ting_dry_run`
+- Both source files remain unchanged and deep stays absent: `tests/surface/batch.rs::batch_destination_folders_ting_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_folders_ting_dry_run`
+- A dry run of a move to the dangling link dest-link exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_dangling_dry_run`
+- The reason is “dest-link already exists”: `tests/surface/batch.rs::batch_destination_links_dangling_dry_run`
+- dest-link still points to the absent target missing: `tests/surface/batch.rs::batch_destination_links_dangling_dry_run`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_dangling_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_dangling_dry_run`
+- A dry run of a move to the outward link dest-link exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_out_dry_run`
+- The reason is “dest-link already exists”: `tests/surface/batch.rs::batch_destination_links_out_dry_run`
+- dest-link still points to the unchanged outside.txt: `tests/surface/batch.rs::batch_destination_links_out_dry_run`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_out_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_out_dry_run`
+- A dry run of a move under a dangling link to an internal folder exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_folder_text_inside_dry_run`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_destination_links_folder_text_inside_dry_run`
+- The destination gone/x.txt remains absent: `tests/surface/batch.rs::batch_destination_links_folder_text_inside_dry_run`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_folder_text_inside_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_folder_text_inside_dry_run`
+- A dry run of a move under a dangling link to an outside folder exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_links_folder_text_out_dry_run`
+- The reason is “item 0: `gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_destination_links_folder_text_out_dry_run`
+- Neither gone/x.txt nor the outside missing-dir is created: `tests/surface/batch.rs::batch_destination_links_folder_text_out_dry_run`
+- b.txt retains “bee” followed by a newline: `tests/surface/batch.rs::batch_destination_links_folder_text_out_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_folder_text_out_dry_run`
+- A batch delete on missing.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_delete`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_delete`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete`
+- A dry run of a batch delete on missing.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_delete_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_delete_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_dry_run`
+- A batch delete on nofolder/x.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder`
+- A dry run of a batch delete on nofolder/x.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_missing_folder_dry_run`
+- A batch delete on missing.txt without a hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash`
+- A dry run of a batch delete on missing.txt without a hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash_dry_run`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_no_hash_dry_run`
+- A batch delete on plain/sub/x.rs with expected_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file`
+- The reason is “plain/sub/x.rs: is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file`
+- A dry run of a batch delete on plain/sub/x.rs with expected_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file_dry_run`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file_dry_run`
+- The reason is “plain/sub/x.rs: is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_delete_under_file_dry_run`
+- A batch edit-file on missing.txt with base_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_edit`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_edit`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit`
+- A dry run of a batch edit-file on missing.txt with base_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_edit_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_edit_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit_dry_run`
+- A batch edit-file on missing.txt without a hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash`
+- A dry run of a batch edit-file on missing.txt without a hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash_dry_run`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_edit_no_hash_dry_run`
+- A batch delete on missing.txt with expected_hash before an unhashed delete of other.txt exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_first_item`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_first_item`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_first_item`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_first_item`
+- A dry run of a batch delete on missing.txt with expected_hash before an unhashed delete of other.txt exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_first_item_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_first_item_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_first_item_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_first_item_dry_run`
+- A batch move on missing.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_move`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_move`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move`
+- A dry run of a batch move on missing.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_move_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_move_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_dry_run`
+- A batch move on nofolder/x.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder`
+- A dry run of a batch move on nofolder/x.txt with expected_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_missing_folder_dry_run`
+- A batch move on missing.txt without a hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash`
+- A dry run of a batch move on missing.txt without a hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash_dry_run`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_no_hash_dry_run`
+- A batch move on plain/sub/x.rs with expected_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file`
+- The reason is “plain/sub/x.rs: is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file`
+- A dry run of a batch move on plain/sub/x.rs with expected_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file_dry_run`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file_dry_run`
+- The reason is “plain/sub/x.rs: is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_move_under_file_dry_run`
+- A batch delete on missing.txt with expected_hash before an unhashed delete of nofolder/x.txt exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder`
+- A dry run of a batch delete on missing.txt with expected_hash before an unhashed delete of nofolder/x.txt exits 4: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_batch_stale_before_missing_folder_dry_run`
+- The batch edit of ambiguous f exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_ambiguous`
+- The reason is “item 0: f names 2 symbols, so nothing was changed.”: `tests/surface/kept_records.rs::kept_batch_edit_ambiguous`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_ambiguous`
+- The batch edit of missing f exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_not_found`
+- The reason is “item 0: f was not found.”: `tests/surface/kept_records.rs::kept_batch_edit_not_found`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_not_found`
+- The batch edit with mismatched old_source exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_old_source`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_old_source`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_old_source`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_old_source`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_old_source`
+- A dry run of the batch edit with mismatched old_source exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_old_source_dry`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_old_source_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_old_source_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_old_source_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_old_source_dry`
+- The batch edit with a parse failure exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_parse`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_parse`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_parse`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_parse`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_parse`
+- A dry run of the batch edit with a parse failure exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_parse_dry`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_parse_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_parse_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_parse_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_parse_dry`
+- The batch edit with stale file contents exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_stale`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_stale`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_stale`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_stale`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_stale`
+- A dry run of the batch edit with stale file contents exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_stale_dry`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_stale_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_stale_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_stale_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_stale_dry`
+- The batch edit of an unreadable file exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_unreadable`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_unreadable`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_unreadable`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_unreadable`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_unreadable`
+- A dry run of the batch edit of an unreadable file exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_batch_edit_unreadable_dry`
+- The reason starts with “item 0: ” and identifies the overlapping batch: `tests/surface/kept_records.rs::kept_batch_edit_unreadable_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_batch_edit_unreadable_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_batch_edit_unreadable_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_batch_edit_unreadable_dry`
+- An edit_file item with absent old text exits 1 with outcome refused: `tests/surface/batch.rs::batch_edit_file_refusal_files_cause_kind`
+- The reason starts with “item 0: ”: `tests/surface/batch.rs::batch_edit_file_refusal_files_cause_kind`
+- a.txt retains “old” followed by a newline: `tests/surface/batch.rs::batch_edit_file_refusal_files_cause_kind`
+- The mootx01 query file_memory --json --content call reports kind old_text_not_found: `tests/surface/batch.rs::batch_edit_file_refusal_files_cause_kind`
+- A file edit followed by a symbol edit exits 0 with outcome written: `tests/surface/batch.rs::batch_edit_symbol_with_edit_file`
+- The file list contains a.txt then lib.rs: `tests/surface/batch.rs::batch_edit_symbol_with_edit_file`
+- a.txt contains “new” followed by a newline: `tests/surface/batch.rs::batch_edit_symbol_with_edit_file`
+- lib.rs matches the expected source after editing f: `tests/surface/batch.rs::batch_edit_symbol_with_edit_file`
+- A dry run of a batch with an unreadable symbol file outside the walls exits 1 with outcome refused: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_dry_run`
+- The reason is “item 1: lib.rs: outside the zone walls: lib.rs”: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_dry_run`
+- Neither lib.rs nor inside/a.txt changes: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_dry_run`
+- A batch with an unreadable symbol file outside the walls exits 1 with outcome refused: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_write`
+- The reason is “item 1: lib.rs: outside the zone walls: lib.rs”: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_write`
+- Neither lib.rs nor inside/a.txt changes: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_write`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_edit_outside_walls_unreadable_write`
+- An unreadable second delete_file target causes exit 5 with outcome failed: `tests/surface/batch.rs::disk_relative_batch_delete`
+- The reason includes “could not read inside/locked.txt:” but not the absolute repository path: `tests/surface/batch.rs::disk_relative_batch_delete`
+- Both first.txt and locked.txt retain “old” followed by a newline: `tests/surface/batch.rs::disk_relative_batch_delete`
+- No batch JSON record is created: `tests/surface/batch.rs::disk_relative_batch_delete`
+- An unreadable second edit_file target causes exit 5 with outcome failed: `tests/surface/batch.rs::disk_relative_batch_edit_file`
+- The reason includes “could not read inside/locked.txt:” but not the absolute repository path: `tests/surface/batch.rs::disk_relative_batch_edit_file`
+- Both first.txt and locked.txt retain “old” followed by a newline: `tests/surface/batch.rs::disk_relative_batch_edit_file`
+- No batch JSON record is created: `tests/surface/batch.rs::disk_relative_batch_edit_file`
+- A move to an absolute outside destination exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_absolute`
+- The reason starts with “item 1: ” and includes “absolute path”: `tests/surface/batch.rs::batch_destination_absolute`
+- The three repository files and outside.txt stay unchanged: `tests/surface/batch.rs::batch_destination_absolute`
+- The outside destination is not created: `tests/surface/batch.rs::batch_destination_absolute`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_destination_absolute`
+- A move to ../moved.txt exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_parent`
+- The reason starts with “item 1: ” and includes “leads out of the repository”: `tests/surface/batch.rs::batch_destination_parent`
+- The three repository files and outside.txt stay unchanged: `tests/surface/batch.rs::batch_destination_parent`
+- The outside destination is not created: `tests/surface/batch.rs::batch_destination_parent`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_destination_parent`
+- A delete of an absolute outside path exits 1 with outcome refused: `tests/surface/batch.rs::batch_source_absolute`
+- The reason starts with “item 1: ” and includes “absolute path”: `tests/surface/batch.rs::batch_source_absolute`
+- The three repository files and outside.txt stay unchanged: `tests/surface/batch.rs::batch_source_absolute`
+- The outside destination is not created: `tests/surface/batch.rs::batch_source_absolute`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_source_absolute`
+- A delete of ../outside.txt exits 1 with outcome refused: `tests/surface/batch.rs::batch_source_parent`
+- The reason starts with “item 1: ” and includes “leads out of the repository”: `tests/surface/batch.rs::batch_source_parent`
+- The three repository files and outside.txt stay unchanged: `tests/surface/batch.rs::batch_source_parent`
+- The outside destination is not created: `tests/surface/batch.rs::batch_source_parent`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_source_parent`
+- A delete of plain/sub/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_delete_two_under_file`
+- The files array is empty: `tests/surface/batch.rs::batch_delete_two_under_file`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_delete_two_under_file`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_delete_two_under_file`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_delete_two_under_file`
+- A dry run of a delete of plain/sub/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_delete_two_under_file_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_delete_two_under_file_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_delete_two_under_file_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_delete_two_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_delete_two_under_file_dry_run`
+- A delete of plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_delete_under_file`
+- The files array is empty: `tests/surface/batch.rs::batch_delete_under_file`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_delete_under_file`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_delete_under_file`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_delete_under_file`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_delete_under_file`
+- A dry run of a delete of plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_delete_under_file_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_delete_under_file_dry_run`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_delete_under_file_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_delete_under_file_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_delete_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_delete_under_file_dry_run`
+- A move from inside/in.txt to newdir/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_outside_walls`
+- The files array is empty: `tests/surface/batch.rs::batch_destination_outside_walls`
+- The reason includes “outside the zone walls”: `tests/surface/batch.rs::batch_destination_outside_walls`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_destination_outside_walls`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_destination_outside_walls`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_outside_walls`
+- A dry run of a move from inside/in.txt to newdir/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_outside_walls_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_destination_outside_walls_dry_run`
+- The reason includes “outside the zone walls”: `tests/surface/batch.rs::batch_destination_outside_walls_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_destination_outside_walls_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_destination_outside_walls_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_outside_walls_dry_run`
+- A move from b.txt to plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_under_file`
+- The files array is empty: `tests/surface/batch.rs::batch_destination_under_file`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_destination_under_file`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_destination_under_file`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_destination_under_file`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_under_file`
+- A dry run of a move from b.txt to plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_under_file_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_destination_under_file_dry_run`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_destination_under_file_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_destination_under_file_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_destination_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_under_file_dry_run`
+- A file edit of plain/sub/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_edit_two_under_file`
+- The files array is empty: `tests/surface/batch.rs::batch_edit_two_under_file`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_edit_two_under_file`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_edit_two_under_file`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_edit_two_under_file`
+- A dry run of a file edit of plain/sub/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_edit_two_under_file_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_edit_two_under_file_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_edit_two_under_file_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_edit_two_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_edit_two_under_file_dry_run`
+- A file edit of plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_edit_under_file`
+- The files array is empty: `tests/surface/batch.rs::batch_edit_under_file`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_edit_under_file`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_edit_under_file`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_edit_under_file`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_edit_under_file`
+- A dry run of a file edit of plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_edit_under_file_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_edit_under_file_dry_run`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_edit_under_file_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_edit_under_file_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_edit_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_edit_under_file_dry_run`
+- A move from plain/sub/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_move_two_under_file`
+- The files array is empty: `tests/surface/batch.rs::batch_move_two_under_file`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_move_two_under_file`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_move_two_under_file`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_move_two_under_file`
+- A dry run of a move from plain/sub/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_move_two_under_file_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_move_two_under_file_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_move_two_under_file_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_move_two_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_move_two_under_file_dry_run`
+- A move from plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_move_under_file`
+- The files array is empty: `tests/surface/batch.rs::batch_move_under_file`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_move_under_file`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_move_under_file`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_move_under_file`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_move_under_file`
+- A dry run of a move from plain/x.rs exits 1 with outcome refused: `tests/surface/batch.rs::batch_move_under_file_dry_run`
+- The files array is empty: `tests/surface/batch.rs::batch_move_under_file_dry_run`
+- The reason includes “is under a file, not a folder”: `tests/surface/batch.rs::batch_move_under_file_dry_run`
+- plain, b.txt and inside/in.txt keep their original contents: `tests/surface/batch.rs::batch_move_under_file_dry_run`
+- Neither moved.rs nor newdir is created: `tests/surface/batch.rs::batch_move_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_move_under_file_dry_run`
+- A batch with a kept overlap before an escaping path exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_kept_then_bad`
+- The reason starts with “item 0: ” and names the overlapping batch ID: `tests/surface/batch.rs::batch_pass_one_kept_then_bad`
+- The next step is “recover it from a session without walls”: `tests/surface/batch.rs::batch_pass_one_kept_then_bad`
+- The original files remain unchanged: `tests/surface/batch.rs::batch_pass_one_kept_then_bad`
+- The unchanged pending record remains the only batch JSON record: `tests/surface/batch.rs::batch_pass_one_kept_then_bad`
+- A dry run of a batch with a kept overlap before an escaping path exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_kept_then_bad_dry_run`
+- The reason starts with “item 0: ” and names the overlapping batch ID: `tests/surface/batch.rs::batch_pass_one_kept_then_bad_dry_run`
+- The next step is “recover it from a session without walls”: `tests/surface/batch.rs::batch_pass_one_kept_then_bad_dry_run`
+- The original files remain unchanged: `tests/surface/batch.rs::batch_pass_one_kept_then_bad_dry_run`
+- The unchanged pending record remains the only batch JSON record: `tests/surface/batch.rs::batch_pass_one_kept_then_bad_dry_run`
+- A batch with a stale delete before an out-of-zone edit exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_stale_then_walls`
+- The reason starts with “item 1: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_stale_then_walls`
+- The original files remain unchanged: `tests/surface/batch.rs::batch_pass_one_stale_then_walls`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_pass_one_stale_then_walls`
+- A dry run of a batch with a stale delete before an out-of-zone edit exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_stale_then_walls_dry_run`
+- The reason starts with “item 1: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_stale_then_walls_dry_run`
+- The original files remain unchanged: `tests/surface/batch.rs::batch_pass_one_stale_then_walls_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_pass_one_stale_then_walls_dry_run`
+- A batch with an out-of-zone edit before a kept overlap exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_walls_then_kept`
+- The reason starts with “item 0: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_walls_then_kept`
+- The original files remain unchanged: `tests/surface/batch.rs::batch_pass_one_walls_then_kept`
+- The unchanged pending record remains the only batch JSON record: `tests/surface/batch.rs::batch_pass_one_walls_then_kept`
+- A dry run of a batch with an out-of-zone edit before a kept overlap exits 1 with outcome refused: `tests/surface/batch.rs::batch_pass_one_walls_then_kept_dry_run`
+- The reason starts with “item 0: ” and includes “outside the zone walls: a.txt”: `tests/surface/batch.rs::batch_pass_one_walls_then_kept_dry_run`
+- The original files remain unchanged: `tests/surface/batch.rs::batch_pass_one_walls_then_kept_dry_run`
+- The unchanged pending record remains the only batch JSON record: `tests/surface/batch.rs::batch_pass_one_walls_then_kept_dry_run`
+- A stale delete followed by a move requiring the out-of-zone folder deep exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_folders_stale`
+- The reason is “item 1: deep/inner/x.txt: outside the zone walls: deep”: `tests/surface/batch.rs::batch_destination_folders_stale`
+- Both original files stay intact and deep remains absent: `tests/surface/batch.rs::batch_destination_folders_stale`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_folders_stale`
+- A dry run of a stale delete followed by a move requiring the out-of-zone folder deep exits 1 with outcome refused: `tests/surface/batch.rs::batch_destination_folders_stale_dry_run`
+- The reason is “item 1: deep/inner/x.txt: outside the zone walls: deep”: `tests/surface/batch.rs::batch_destination_folders_stale_dry_run`
+- Both original files stay intact and deep remains absent: `tests/surface/batch.rs::batch_destination_folders_stale_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_folders_stale_dry_run`
+- A hashed delete of missing.txt before a move to plain/x.rs exits 4 with outcome stale: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale`
+- The reason reports the expected hash of 64 a characters and “found absent” for missing.txt: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale`
+- b.txt retains “bee” followed by a newline and the destination is absent: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale`
+- A dry run of a hashed delete of missing.txt before a move to plain/x.rs exits 4 with outcome stale: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale_dry_run`
+- The reason reports the expected hash of 64 a characters and “found absent” for missing.txt: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale_dry_run`
+- b.txt retains “bee” followed by a newline and the destination is absent: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_links_under_file_after_stale_dry_run`
+- Deleting an outward symlink exits 0 with outcome written: `tests/surface/batch.rs::batch_delete_outward_link`
+- Only link-file appears in the file list: `tests/surface/batch.rs::batch_delete_outward_link`
+- The symlink disappears: `tests/surface/batch.rs::batch_delete_outward_link`
+- The outside target retains “outside” followed by a newline: `tests/surface/batch.rs::batch_delete_outward_link`
+- Deleting the internal link exits 0 with outcome written: `tests/surface/batch.rs::batch_link_and_undo` (row: delete)
+- The original link disappears: `tests/surface/batch.rs::batch_link_and_undo` (row: delete)
+- Moving the internal link exits 0 with outcome written: `tests/surface/batch.rs::batch_link_and_undo` (row: move)
+- The original link disappears: `tests/surface/batch.rs::batch_link_and_undo` (row: move)
+- moved/link-file is a symlink with the original link text: `tests/surface/batch.rs::batch_link_and_undo` (row: move)
+- Moving a dangling link exits 0 with outcome written: `tests/surface/batch.rs::batch_move_dangling_link_and_undo`
+- The original link disappears: `tests/surface/batch.rs::batch_move_dangling_link_and_undo`
+- moved/link-file is a symlink with the original link text: `tests/surface/batch.rs::batch_move_dangling_link_and_undo`
+- Moving an outward link exits 0 with outcome written: `tests/surface/batch.rs::batch_move_outward_link_and_undo`
+- The original link disappears: `tests/surface/batch.rs::batch_move_outward_link_and_undo`
+- moved/link-file is a symlink with the original link text: `tests/surface/batch.rs::batch_move_outward_link_and_undo`
+- The edit, move and delete batch and its repeat both exit 0 with outcome written: `tests/surface/batch.rs::batch_good_and_repeat`
+- The same 64-character lowercase hexadecimal batch ID appears both times: `tests/surface/batch.rs::batch_good_and_repeat`
+- Both file lists contain a.txt, b.txt, moved/b.txt and c.txt in that order: `tests/surface/batch.rs::batch_good_and_repeat`
+- The original move source and deleted file have absent or null new_hash values: `tests/surface/batch.rs::batch_good_and_repeat`
+- The destination new_hash equals the SHA-256 of “bee” followed by a newline: `tests/surface/batch.rs::batch_good_and_repeat`
+- Both calls leave “new” in a.txt and “bee” in moved/b.txt with trailing newlines: `tests/surface/batch.rs::batch_good_and_repeat`
+- b.txt and c.txt remain absent: `tests/surface/batch.rs::batch_good_and_repeat`
+- The repeat reason is “already written; nothing changed”: `tests/surface/batch.rs::batch_good_and_repeat`
+- A repeat whose completed record includes out.txt exits 1 with outcome refused: `tests/surface/batch.rs::batch_repeat_outside_walls`
+- The reason is “out.txt: outside the zone walls: out.txt”: `tests/surface/batch.rs::batch_repeat_outside_walls`
+- inside/a.txt retains “new” and out.txt retains “out” with trailing newlines: `tests/surface/batch.rs::batch_repeat_outside_walls`
+- The completed batch record stays byte-for-byte unchanged: `tests/surface/batch.rs::batch_repeat_outside_walls`
+- A dry run of a repeat whose completed record includes out.txt exits 1 with outcome refused: `tests/surface/batch.rs::batch_repeat_outside_walls_dry_run`
+- The reason is “out.txt: outside the zone walls: out.txt”: `tests/surface/batch.rs::batch_repeat_outside_walls_dry_run`
+- inside/a.txt retains “new” and out.txt retains “out” with trailing newlines: `tests/surface/batch.rs::batch_repeat_outside_walls_dry_run`
+- The completed batch record stays byte-for-byte unchanged: `tests/surface/batch.rs::batch_repeat_outside_walls_dry_run`
+- A move below an unreadable destination folder exits 5 with outcome failed: `tests/surface/batch.rs::batch_destination_unreadable_parent`
+- The reason is “item 0: could not resolve inside/locked/sub/x.txt: Permission denied (os error 13)”: `tests/surface/batch.rs::batch_destination_unreadable_parent`
+- inside/b.txt stays intact and no subfolder appears: `tests/surface/batch.rs::batch_destination_unreadable_parent`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_unreadable_parent`
+- A dry run of a move below an unreadable destination folder exits 5 with outcome failed: `tests/surface/batch.rs::batch_destination_unreadable_parent_dry_run`
+- The reason is “item 0: could not resolve inside/locked/sub/x.txt: Permission denied (os error 13)”: `tests/surface/batch.rs::batch_destination_unreadable_parent_dry_run`
+- inside/b.txt stays intact and no subfolder appears: `tests/surface/batch.rs::batch_destination_unreadable_parent_dry_run`
+- No batch JSON record is created: `tests/surface/batch.rs::batch_destination_unreadable_parent_dry_run`
+- A batch editing both inside/in.txt and out-of-zone a.txt exits 1 with outcome refused: `tests/surface/batch.rs::batch_outside_the_walls`
+- The reason mentions a.txt and “outside the zone walls”: `tests/surface/batch.rs::batch_outside_the_walls`
+- Neither file changes and no batch JSON record appears: `tests/surface/batch.rs::batch_outside_the_walls`
+- The inside-only batch exits 0 with outcome written: `tests/surface/batch.rs::batch_outside_the_walls`
+- inside/in.txt then contains “new” followed by a newline: `tests/surface/batch.rs::batch_outside_the_walls`
+- Without Ting a batch mixing edit_file and edit exits 3 with outcome unavailable: `tests/surface/batch.rs::batch_edit_without_ting`
+- a.txt and lib.rs retain their original bytes: `tests/surface/batch.rs::batch_edit_without_ting`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_edit_without_ting`
+- A delete of ../outside.txt despite a matching done record exits 1 with outcome refused: `tests/surface/batch.rs::refuses_paths_before_the_record`
+- The reason starts with “item 1: ” and includes “leads out of the repository”: `tests/surface/batch.rs::refuses_paths_before_the_record`
+- The completed batch record stays byte-for-byte unchanged: `tests/surface/batch.rs::refuses_paths_before_the_record`
+- A delete of gone/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_delete`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_delete`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_delete`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_delete`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_delete`
+- A dry run of a delete of gone/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_delete_dry`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_delete_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_delete_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_delete_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_delete_dry`
+- A delete of gone/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash`
+- A dry run of a delete of gone/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash_dry`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_delete_hash_dry`
+- A move of gone/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_move`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_move`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_move`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_move`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_move`
+- A dry run of a move of gone/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_move_dry`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_move_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_move_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_move_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_move_dry`
+- A move of gone/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash`
+- A dry run of a move of gone/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash_dry`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_dangling_move_hash_dry`
+- A delete of a/b/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_delete`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_delete`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_delete`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_delete`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_delete`
+- A dry run of a delete of a/b/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_delete_dry`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_delete_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_delete_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_delete_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_delete_dry`
+- A delete of a/b/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_delete_hash`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_delete_hash`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_delete_hash`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_delete_hash`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_delete_hash`
+- A dry run of a delete of a/b/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_delete_hash_dry`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_delete_hash_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_delete_hash_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_delete_hash_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_delete_hash_dry`
+- A delete of a/b/x.txt despite a matching done record exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_existing_done_record`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_existing_done_record`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_existing_done_record`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_existing_done_record`
+- The completed batch record stays byte-for-byte unchanged: `tests/surface/batch.rs::batch_leads_out_existing_done_record`
+- A move of a/b/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_move`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_move`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_move`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_move`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_move`
+- A dry run of a move of a/b/x.txt without expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_move_dry`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_move_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_move_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_move_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_move_dry`
+- A move of a/b/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_move_hash`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_move_hash`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_move_hash`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_move_hash`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_move_hash`
+- A dry run of a move of a/b/x.txt with expected_hash exits 1 with outcome refused: `tests/surface/batch.rs::batch_leads_out_move_hash_dry`
+- The reason is “item 0: `a/b/x.txt` leads out of the repository.”: `tests/surface/batch.rs::batch_leads_out_move_hash_dry`
+- keep.txt stays intact and moved.txt is absent: `tests/surface/batch.rs::batch_leads_out_move_hash_dry`
+- The outside directory stays empty: `tests/surface/batch.rs::batch_leads_out_move_hash_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::batch_leads_out_move_hash_dry`
+- A file edit of gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit`
+- The outside a.txt retains “old” followed by a newline: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit`
+- The missing link target is not created: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit`
+- A dry run of a file edit of gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit_dry`
+- The reason is “item 0: gone/x.txt: is under a dangling symlink: gone”: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit_dry`
+- The outside a.txt retains “old” followed by a newline: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit_dry`
+- The missing link target is not created: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::resolver_swap_dangling_batch_edit_dry`
+- A file edit of link/a.txt exits 1 with outcome refused: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit`
+- The reason is “item 0: `link/a.txt` leads out of the repository.”: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit`
+- The outside a.txt retains “old” followed by a newline: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit`
+- The missing link target is not created: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit`
+- A dry run of a file edit of link/a.txt exits 1 with outcome refused: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit_dry`
+- The reason is “item 0: `link/a.txt` leads out of the repository.”: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit_dry`
+- The outside a.txt retains “old” followed by a newline: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit_dry`
+- The missing link target is not created: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::resolver_swap_leads_out_batch_edit_dry`
+- A delete of out/gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::root_first_batch_delete`
+- The reason is “item 0: `out/gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::root_first_batch_delete`
+- The outside directory still contains only gone: `tests/surface/batch.rs::root_first_batch_delete`
+- Neither the missing target nor moved.txt is created: `tests/surface/batch.rs::root_first_batch_delete`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::root_first_batch_delete`
+- A dry run of a delete of out/gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::root_first_batch_delete_dry`
+- The reason is “item 0: `out/gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::root_first_batch_delete_dry`
+- The outside directory still contains only gone: `tests/surface/batch.rs::root_first_batch_delete_dry`
+- Neither the missing target nor moved.txt is created: `tests/surface/batch.rs::root_first_batch_delete_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::root_first_batch_delete_dry`
+- A file edit of out/gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::root_first_batch_edit`
+- The reason is “item 0: `out/gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::root_first_batch_edit`
+- The outside directory still contains only gone: `tests/surface/batch.rs::root_first_batch_edit`
+- Neither the missing target nor moved.txt is created: `tests/surface/batch.rs::root_first_batch_edit`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::root_first_batch_edit`
+- A dry run of a file edit of out/gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::root_first_batch_edit_dry`
+- The reason is “item 0: `out/gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::root_first_batch_edit_dry`
+- The outside directory still contains only gone: `tests/surface/batch.rs::root_first_batch_edit_dry`
+- Neither the missing target nor moved.txt is created: `tests/surface/batch.rs::root_first_batch_edit_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::root_first_batch_edit_dry`
+- A move of out/gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::root_first_batch_move`
+- The reason is “item 0: `out/gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::root_first_batch_move`
+- The outside directory still contains only gone: `tests/surface/batch.rs::root_first_batch_move`
+- Neither the missing target nor moved.txt is created: `tests/surface/batch.rs::root_first_batch_move`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::root_first_batch_move`
+- A dry run of a move of out/gone/x.txt exits 1 with outcome refused: `tests/surface/batch.rs::root_first_batch_move_dry`
+- The reason is “item 0: `out/gone/x.txt` leads out of the repository.”: `tests/surface/batch.rs::root_first_batch_move_dry`
+- The outside directory still contains only gone: `tests/surface/batch.rs::root_first_batch_move_dry`
+- Neither the missing target nor moved.txt is created: `tests/surface/batch.rs::root_first_batch_move_dry`
+- No .xiu/batches directory is created: `tests/surface/batch.rs::root_first_batch_move_dry`
+- A dry run of a delete of a/../b.rs exits 1 with JSON outcome refused: `tests/surface/batch.rs::batch_dotdot_delete_dry_json`
+- The JSON reason is “item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_delete_dry_json`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_delete_dry_json`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_delete_dry_json`
+- A dry run of a delete of a/../b.rs exits 1 in text mode: `tests/surface/batch.rs::batch_dotdot_delete_dry_text`
+- The output includes the line “reason: item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_delete_dry_text`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_delete_dry_text`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_delete_dry_text`
+- A delete of a/../b.rs exits 1 with JSON outcome refused: `tests/surface/batch.rs::batch_dotdot_delete_json`
+- The JSON reason is “item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_delete_json`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_delete_json`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_delete_json`
+- A delete of a/../b.rs exits 1 in text mode: `tests/surface/batch.rs::batch_dotdot_delete_text`
+- The output includes the line “reason: item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_delete_text`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_delete_text`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_delete_text`
+- A dry run of a file edit of a/../b.rs exits 1 with JSON outcome refused: `tests/surface/batch.rs::batch_dotdot_edit_dry_json`
+- The JSON reason is “item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_edit_dry_json`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_edit_dry_json`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_edit_dry_json`
+- A dry run of a file edit of a/../b.rs exits 1 in text mode: `tests/surface/batch.rs::batch_dotdot_edit_dry_text`
+- The output includes the line “reason: item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_edit_dry_text`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_edit_dry_text`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_edit_dry_text`
+- A file edit of a/../b.rs exits 1 with JSON outcome refused: `tests/surface/batch.rs::batch_dotdot_edit_json`
+- The JSON reason is “item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_edit_json`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_edit_json`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_edit_json`
+- A file edit of a/../b.rs exits 1 in text mode: `tests/surface/batch.rs::batch_dotdot_edit_text`
+- The output includes the line “reason: item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_edit_text`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_edit_text`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_edit_text`
+- A dry run of a move from b.rs to a/../b.rs exits 1 with JSON outcome refused: `tests/surface/batch.rs::batch_dotdot_move_dry_json`
+- The JSON reason is “item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_move_dry_json`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_move_dry_json`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_move_dry_json`
+- A dry run of a move from b.rs to a/../b.rs exits 1 in text mode: `tests/surface/batch.rs::batch_dotdot_move_dry_text`
+- The output includes the line “reason: item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_move_dry_text`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_move_dry_text`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_move_dry_text`
+- A move from b.rs to a/../b.rs exits 1 with JSON outcome refused: `tests/surface/batch.rs::batch_dotdot_move_json`
+- The JSON reason is “item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_move_json`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_move_json`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_move_json`
+- A move from b.rs to a/../b.rs exits 1 in text mode: `tests/surface/batch.rs::batch_dotdot_move_text`
+- The output includes the line “reason: item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_move_text`
+- b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_move_text`
+- Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_move_text`
+
+## run_recovery
+
+- A conflict in the second pending batch refuses the requested edit with exit 1: `tests/surface/batch.rs::batch_recovery_conflict`
+- The reason names the second record relative to .xiu/batches without the absolute repository path: `tests/surface/batch.rs::batch_recovery_conflict`
+- Only the first batch appears in recovered with action undone: `tests/surface/batch.rs::batch_recovery_conflict`
+- one.txt returns to “old” while two.txt retains “other” and target.txt retains “old”: `tests/surface/batch.rs::batch_recovery_conflict`
+- The first record disappears and the second remains byte-for-byte unchanged: `tests/surface/batch.rs::batch_recovery_conflict`
+- A dry-run edit with two pending batches exits 0 with outcome planned: `tests/surface/batch.rs::batch_recovery_dry_run`
+- Both recovered IDs have action “would be undone”: `tests/surface/batch.rs::batch_recovery_dry_run`
+- one.txt and two.txt retain “new” while target.txt retains “old”: `tests/surface/batch.rs::batch_recovery_dry_run`
+- Both pending records retain their original bytes: `tests/surface/batch.rs::batch_recovery_dry_run`
+- An edit after recovery exits 0 with outcome written: `tests/surface/batch.rs::batch_recovery_writes`
+- Both recovered IDs have action undone: `tests/surface/batch.rs::batch_recovery_writes`
+- one.txt and two.txt return to “old” while target.txt changes to “new”: `tests/surface/batch.rs::batch_recovery_writes`
+- Both pending records disappear: `tests/surface/batch.rs::batch_recovery_writes`
+- A batch move without a destination exits 2 with empty standard output: `tests/surface/batch.rs::recovery_usage_batch`
+- The pending record and one.txt remain unchanged: `tests/surface/batch.rs::recovery_usage_batch`
+- The next valid edit exits 0 with outcome written and reports the pending batch as undone: `tests/surface/batch.rs::recovery_usage_batch`
+- one.txt returns to “old” followed by a newline: `tests/surface/batch.rs::recovery_usage_batch`
+- An edit-file request with --base-hash absent exits 2 with empty standard output: `tests/surface/batch.rs::recovery_usage_edit_file`
+- The pending record and one.txt remain unchanged: `tests/surface/batch.rs::recovery_usage_edit_file`
+- The next valid edit exits 0 with outcome written and reports the pending batch as undone: `tests/surface/batch.rs::recovery_usage_edit_file`
+- one.txt returns to “old” followed by a newline: `tests/surface/batch.rs::recovery_usage_edit_file`
+- The edit after recovery exits 0 with outcome written when Ting is available: `tests/surface/batch.rs::recovery_tells_ting_available`
+- Exactly one changed call includes both one.txt and two.txt: `tests/surface/batch.rs::recovery_tells_ting_available`
+- The edit after recovery exits 0 with outcome written even without Ting: `tests/surface/batch.rs::recovery_tells_ting_unavailable`
+- The reason includes “Code Chi Ting was not told of the change”: `tests/surface/batch.rs::recovery_tells_ting_unavailable`
+- The next step names ccting changed, one.txt, two.txt and target.txt: `tests/surface/batch.rs::recovery_tells_ting_unavailable`
+
+## run_undo
+
+- Undoing a batch that overlaps a kept path through an alias is refused with exit 1: `tests/surface/kept_records.rs::kept_undo_overlap_refused`
+- The kept entry lists only outside/in/a.txt: `tests/surface/kept_records.rs::kept_undo_overlap_refused`
+- The reason names the kept batch ID: `tests/surface/kept_records.rs::kept_undo_overlap_refused`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_undo_overlap_refused`
+- inside/a.txt retains “new” and the completed batch record still exists: `tests/surface/kept_records.rs::kept_undo_overlap_refused`
+- The pending record stays byte-for-byte unchanged: `tests/surface/kept_records.rs::kept_undo_overlap_refused`
+- Undo outside the walls exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_undo_outside_path_refused`
+- The answer omits kept: `tests/surface/kept_records.rs::kept_undo_outside_path_refused`
+- outside/b.txt retains “new” followed by a newline: `tests/surface/kept_records.rs::kept_undo_outside_path_refused`
+- Undo exits 0 with outcome written: `tests/surface/batch.rs::batch_link_and_undo` (row: delete)
+- Undo restores the original symlink and its link text: `tests/surface/batch.rs::batch_link_and_undo` (row: delete)
+- The target bytes remain unchanged after both operations: `tests/surface/batch.rs::batch_link_and_undo` (row: delete)
+- Undo removes moved/link-file: `tests/surface/batch.rs::batch_link_and_undo` (row: move)
+- Undo exits 0 with outcome written: `tests/surface/batch.rs::batch_link_and_undo` (row: move)
+- Undo restores the original symlink and its link text: `tests/surface/batch.rs::batch_link_and_undo` (row: move)
+- The target bytes remain unchanged after both operations: `tests/surface/batch.rs::batch_link_and_undo` (row: move)
+- Undo removes moved/link-file: `tests/surface/batch.rs::batch_move_dangling_link_and_undo`
+- Undo exits 0 with outcome written: `tests/surface/batch.rs::batch_move_dangling_link_and_undo`
+- Undo restores the original symlink and its link text: `tests/surface/batch.rs::batch_move_dangling_link_and_undo`
+- The missing target stays absent after both operations: `tests/surface/batch.rs::batch_move_dangling_link_and_undo`
+- Undo removes moved/link-file: `tests/surface/batch.rs::batch_move_outward_link_and_undo`
+- Undo exits 0 with outcome written: `tests/surface/batch.rs::batch_move_outward_link_and_undo`
+- Undo restores the original symlink and its link text: `tests/surface/batch.rs::batch_move_outward_link_and_undo`
+- The target bytes remain unchanged after both operations: `tests/surface/batch.rs::batch_move_outward_link_and_undo`
+- Undo and its repeat both exit 0 with outcome written: `tests/surface/batch.rs::batch_undo_and_repeat`
+- Undo restores a.txt, b.txt and c.txt to their original contents: `tests/surface/batch.rs::batch_undo_and_repeat`
+- Undo removes moved/b.txt: `tests/surface/batch.rs::batch_undo_and_repeat`
+- The repeat returns the original batch ID and an empty files array: `tests/surface/batch.rs::batch_undo_and_repeat`
+- The repeat reason is “nothing to undo: already undone”: `tests/surface/batch.rs::batch_undo_and_repeat`
+- Undo of an unknown 64-character batch ID exits 1 with outcome refused: `tests/surface/batch.rs::batch_undo_unknown`
+- The reason omits the absolute repository path: `tests/surface/batch.rs::batch_undo_unknown`
+
+## ExitCode::number
+
+- ExitCode::Done gives 0: `src/exit/exit_code_number_tests.rs::number_gives_each_codes_exit_status` (row: ExitCode::Done)
+- ExitCode::Refused gives 1: `src/exit/exit_code_number_tests.rs::number_gives_each_codes_exit_status` (row: ExitCode::Refused)
+- ExitCode::Usage gives 2: `src/exit/exit_code_number_tests.rs::number_gives_each_codes_exit_status` (row: ExitCode::Usage)
+- ExitCode::Unavailable gives 3: `src/exit/exit_code_number_tests.rs::number_gives_each_codes_exit_status` (row: ExitCode::Unavailable)
+- ExitCode::Stale gives 4: `src/exit/exit_code_number_tests.rs::number_gives_each_codes_exit_status` (row: ExitCode::Stale)
+- ExitCode::DiskFailed gives 5: `src/exit/exit_code_number_tests.rs::number_gives_each_codes_exit_status` (row: ExitCode::DiskFailed)
+
+## exit_code_for
+
+- Outcome::Written gives ExitCode::Done: `src/exit/exit_code_for_tests.rs::exit_code_for_maps_each_outcome` (row: Outcome::Written)
+- Outcome::Planned gives ExitCode::Done: `src/exit/exit_code_for_tests.rs::exit_code_for_maps_each_outcome` (row: Outcome::Planned)
+- Outcome::Refused gives ExitCode::Refused: `src/exit/exit_code_for_tests.rs::exit_code_for_maps_each_outcome` (row: Outcome::Refused)
+- Outcome::Unavailable gives ExitCode::Unavailable: `src/exit/exit_code_for_tests.rs::exit_code_for_maps_each_outcome` (row: Outcome::Unavailable)
+- Outcome::Stale gives ExitCode::Stale: `src/exit/exit_code_for_tests.rs::exit_code_for_maps_each_outcome` (row: Outcome::Stale)
+- Outcome::Failed gives ExitCode::DiskFailed: `src/exit/exit_code_for_tests.rs::exit_code_for_maps_each_outcome` (row: Outcome::Failed)
+
+## commit_planned
+
+- The outcome is Planned: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: dry run)
+- The file list contains only a.txt: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: dry run)
+- The reason is “the parse check was not run”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: dry run)
+- The next step is “run it again without --dry-run to write it”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: dry run)
+- The target cannot be read back: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: dry run)
+- The outcome is Written: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting told)
+- The file list contains only a.txt: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting told)
+- The reason is “the parse check was not run”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting told)
+- The next step is “pass new_hash as base_hash on your next change to this file”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting told)
+- The target contains “new” followed by a newline: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting told)
+- The outcome is Written: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting not told)
+- The file list contains only a.txt: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting not told)
+- The reason is “the parse check was not run; Code Chi Ting was not told of the change: Code Chi Ting is not available”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting not told)
+- The next step is “run ccting changed a.txt once Code Chi Ting answers, or let its watcher catch up”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting not told)
+- The target contains “new” followed by a newline: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: written, Ting not told)
+- The outcome is Refused: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: create over a file already there)
+- The file list is empty: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: create over a file already there)
+- The reason is “a.txt already exists”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: create over a file already there)
+- The next step is “fix what the reason names and run it again; nothing was written”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: create over a file already there)
+- The target contains “old” followed by a newline: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: create over a file already there)
+- The outcome is Refused: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the walls)
+- The file list is empty: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the walls)
+- The reason is “a.txt: outside the zone walls: a.txt”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the walls)
+- The next step is “fix what the reason names and run it again; nothing was written”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the walls)
+- The target contains “old” followed by a newline: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the walls)
+- The outcome is Refused: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the repository)
+- The file list is empty: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the repository)
+- The reason is “../outside.txt: outside the repository root: ../outside.txt”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the repository)
+- The next step is “fix what the reason names and run it again; nothing was written”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the repository)
+- The target cannot be read back: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target outside the repository)
+- The outcome is Written: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target in a missing folder)
+- The file list contains only missing/a.txt: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target in a missing folder)
+- The reason is “the parse check was not run”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target in a missing folder)
+- The next step is “pass new_hash as base_hash on your next change to this file”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target in a missing folder)
+- The target contains “new” followed by a newline: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target in a missing folder)
+- The outcome is Refused: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target under a file)
+- The file list is empty: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target under a file)
+- The reason is “a.txt/b.txt: is under a file, not a folder”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target under a file)
+- The next step is “fix what the reason names and run it again; nothing was written”: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target under a file)
+- The target cannot be read back: `tests/surface/commit_planned.rs::commit_planned_answers_dry_runs_writes_and_failed_writes` (row: target under a file)
+
+## request_json
+
+- The request keeps path a.rs and strings x and y: `src/file_verbs/request_json_tests.rs::request_json_is_the_args_with_dry_run_put_back` (row: Verb::EditFile)
+- The request restores dry_run as true: `src/file_verbs/request_json_tests.rs::request_json_is_the_args_with_dry_run_put_back` (row: Verb::EditFile)
+- The request keeps path a.rs, empty content and base_hash absent: `src/file_verbs/request_json_tests.rs::request_json_is_the_args_with_dry_run_put_back` (row: Verb::Write)
+- The request restores dry_run as false: `src/file_verbs/request_json_tests.rs::request_json_is_the_args_with_dry_run_put_back` (row: Verb::Write)
+
+## run_edit_file
+
+- An edit-file on missing.txt with base_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_edit_file`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_edit_file`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_edit_file`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_edit_file`
+- A dry run of edit-file on missing.txt with base_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_edit_file_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_edit_file_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_edit_file_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_edit_file_dry_run`
+- An edit-file on plain/x.rs with base_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file`
+- The reason includes “is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file`
+- A dry run of edit-file on plain/x.rs with base_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file_dry_run`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file_dry_run`
+- The reason includes “is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_edit_file_under_file_dry_run`
+- A FIFO target exits 1 with outcome refused: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: edit-file)
+- The reason is “fifo: is not a regular file”: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: edit-file)
+- The target remains a FIFO: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: edit-file)
+- The file_memory query records kind path_refused: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: edit-file)
+- An unreadable target exits 5 with outcome failed: `tests/surface/file_verbs.rs::disk_relative_edit_file`
+- The reason gives “could not read a/locked.txt:” followed by the system error without the repository prefix: `tests/surface/file_verbs.rs::disk_relative_edit_file`
+- The locked file retains its original bytes: `tests/surface/file_verbs.rs::disk_relative_edit_file`
+- The command inside the walls exits 0 with outcome written: `tests/surface/file_verbs.rs::walls_edit_inside`
+- inside/in.txt contains new followed by a newline: `tests/surface/file_verbs.rs::walls_edit_inside`
+- The outside file a.txt stays unchanged: `tests/surface/file_verbs.rs::walls_edit_inside`
+- A dry run inside the walls exits 0 with outcome planned: `tests/surface/file_verbs.rs::walls_edit_inside_dry_run`
+- inside/in.txt retains old: `tests/surface/file_verbs.rs::walls_edit_inside_dry_run`
+- The outside file a.txt stays unchanged: `tests/surface/file_verbs.rs::walls_edit_inside_dry_run`
+- The command outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::walls_edit_outside`
+- The reason is “a.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::walls_edit_outside`
+- The JSON files list is empty: `tests/surface/file_verbs.rs::walls_edit_outside`
+- Both files stay unchanged: `tests/surface/file_verbs.rs::walls_edit_outside`
+- A dry run outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::walls_edit_outside_dry_run`
+- The reason is “a.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::walls_edit_outside_dry_run`
+- The JSON files list is empty: `tests/surface/file_verbs.rs::walls_edit_outside_dry_run`
+- Both files stay unchanged: `tests/surface/file_verbs.rs::walls_edit_outside_dry_run`
+- An in-zone symlink exits 0 with outcome written: `tests/surface/file_verbs.rs::link_inside_walls_written_edit`
+- inside/target.txt contains new followed by a newline: `tests/surface/file_verbs.rs::link_inside_walls_written_edit`
+- inside/link.txt remains a symlink to target.txt: `tests/surface/file_verbs.rs::link_inside_walls_written_edit`
+- A link to a target outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file)
+- The reason is “inside/link.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file)
+- The files list is empty: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file)
+- The link remains a symlink and a.txt retains its original content: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file)
+- The command on gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_edit`
+- The reason identifies gone as a dangling symlink above gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_edit`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_edit`
+- The command on a/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_edit`
+- The reason identifies a/gone as a dangling symlink above a/gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_edit`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_edit`
+- The command on link/a.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_leads_out_edit`
+- The reason says `link/a.txt` leads out of the repository: `tests/surface/file_verbs.rs::resolver_swap_leads_out_edit`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::resolver_swap_leads_out_edit`
+- The command on out/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::root_first_leads_out_edit`
+- The reason says `out/gone/x.txt` leads out of the repository: `tests/surface/file_verbs.rs::root_first_leads_out_edit`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::root_first_leads_out_edit`
+- The command on a/../b.rs exits 1 with outcome refused: `tests/surface/file_verbs.rs::dotdot_edit_json`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_edit_json`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_edit_json`
+- The command on a/../b.rs exits 1 with a final “next:” line: `tests/surface/file_verbs.rs::dotdot_edit_text`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_edit_text`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_edit_text`
+- A link to a target outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file --dry-run)
+- The reason is “inside/link.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file --dry-run)
+- The files list is empty: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file --dry-run)
+- The link remains a symlink and a.txt retains its original content: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: edit-file --dry-run)
+- A dry run on gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_edit_dry`
+- The reason identifies gone as a dangling symlink above gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_edit_dry`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_edit_dry`
+- A dry run on a/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_edit_dry`
+- The reason identifies a/gone as a dangling symlink above a/gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_edit_dry`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_edit_dry`
+- A dry run on link/a.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_leads_out_edit_dry`
+- The reason says `link/a.txt` leads out of the repository: `tests/surface/file_verbs.rs::resolver_swap_leads_out_edit_dry`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::resolver_swap_leads_out_edit_dry`
+- A dry run on out/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::root_first_leads_out_edit_dry`
+- The reason says `out/gone/x.txt` leads out of the repository: `tests/surface/file_verbs.rs::root_first_leads_out_edit_dry`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::root_first_leads_out_edit_dry`
+- A dry run on a/../b.rs exits 1 with outcome refused: `tests/surface/file_verbs.rs::dotdot_edit_dry_json`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_edit_dry_json`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_edit_dry_json`
+- A dry run on a/../b.rs exits 1 with a final “next:” line: `tests/surface/file_verbs.rs::dotdot_edit_dry_text`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_edit_dry_text`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_edit_dry_text`
+- A syntax error exits 1 with outcome refused: `tests/surface/file_verbs.rs::edit_parse_errors`
+- The output mentions line 7, column and bad syntax: `tests/surface/file_verbs.rs::edit_parse_errors`
+- Ting receives new followed by a newline for parsing: `tests/surface/file_verbs.rs::edit_parse_errors`
+- The contents of a.rs stay unchanged: `tests/surface/file_verbs.rs::edit_parse_errors`
+- An unsupported parse check exits 0 with outcome written: `tests/surface/file_verbs.rs::edit_parse_unsupported`
+- The output includes “not run” and “unknown language”: `tests/surface/file_verbs.rs::edit_parse_unsupported`
+- Ting receives new followed by a newline for parsing: `tests/surface/file_verbs.rs::edit_parse_unsupported`
+- The file a.rs contains new followed by a newline: `tests/surface/file_verbs.rs::edit_parse_unsupported`
+- CRLF input on an LF file exits 0 with outcome written: `tests/surface/file_verbs.rs::crlf_on_lf`
+- The lines three and four both end in LF: `tests/surface/file_verbs.rs::crlf_on_lf`
+- The first file reports eol as lf: `tests/surface/file_verbs.rs::crlf_on_lf`
+- The new_hash field matches the SHA-256 of the resulting bytes: `tests/surface/file_verbs.rs::crlf_on_lf`
+- LF input on a CRLF file exits 0 with outcome written: `tests/surface/file_verbs.rs::lf_on_crlf`
+- The lines three and four both end in CRLF: `tests/surface/file_verbs.rs::lf_on_crlf`
+- The first file reports eol as crlf: `tests/surface/file_verbs.rs::lf_on_crlf`
+- The new_hash field matches the SHA-256 of the resulting bytes: `tests/surface/file_verbs.rs::lf_on_crlf`
+- A dry replacement exits 0 with outcome planned: `tests/surface/file_verbs.rs::dry_run`
+- The new_hash field equals the SHA-256 of new\n: `tests/surface/file_verbs.rs::dry_run`
+- The file still contains old\n: `tests/surface/file_verbs.rs::dry_run`
+- Editing a missing file exits 1 with outcome refused: `tests/surface/file_verbs.rs::missing_file`
+- The output names a.txt: `tests/surface/file_verbs.rs::missing_file`
+- Editing without Ting exits 0 with outcome written: `tests/surface/file_verbs.rs::no_ting`
+- The reason includes “not run”: `tests/surface/file_verbs.rs::no_ting`
+- The file contains new\n: `tests/surface/file_verbs.rs::no_ting`
+- The new_hash field equals the SHA-256 of new\n: `tests/surface/file_verbs.rs::no_ting`
+- An absolute outside path causes edit-file to exit 1 with outcome refused: `tests/surface/file_verbs.rs::absolute_path`
+- Both a.txt and the external file stay unchanged: `tests/surface/file_verbs.rs::absolute_path`
+- Two matches without --replace-all causes edit-file to exit 1 with outcome refused: `tests/surface/file_verbs.rs::old_ambiguous`
+- Both a.txt and the external file stay unchanged: `tests/surface/file_verbs.rs::old_ambiguous`
+- An empty old string causes edit-file to exit 1 with outcome refused: `tests/surface/file_verbs.rs::old_empty`
+- Both a.txt and the external file stay unchanged: `tests/surface/file_verbs.rs::old_empty`
+- An unmatched old string causes edit-file to exit 1 with outcome refused: `tests/surface/file_verbs.rs::old_not_found`
+- Both a.txt and the external file stay unchanged: `tests/surface/file_verbs.rs::old_not_found`
+- The path ../outside.txt causes edit-file to exit 1 with outcome refused: `tests/surface/file_verbs.rs::parent_path`
+- Both a.txt and the external file stay unchanged: `tests/surface/file_verbs.rs::parent_path`
+- Replacing both matches with --replace-all exits 0 with outcome written: `tests/surface/file_verbs.rs::replace_all`
+- The file contains new new\n: `tests/surface/file_verbs.rs::replace_all`
+- A mismatched base hash exits 4 with outcome stale: `tests/surface/file_verbs.rs::stale_hash`
+- The file stays unchanged: `tests/surface/file_verbs.rs::stale_hash`
+- Editing under a missing parent exits 1 with outcome refused: `tests/surface/file_verbs.rs::folders_edit_missing`
+- The reason includes “missing/a.txt does not exist”: `tests/surface/file_verbs.rs::folders_edit_missing`
+- The missing directory is not created: `tests/surface/file_verbs.rs::folders_edit_missing`
+- The initial replacement exits 0 with outcome written: `tests/surface/file_verbs.rs::hash_chain`
+- The edit returns the SHA-256 of middle\n as new_hash: `tests/surface/file_verbs.rs::hash_chain`
+- Editing a symlink to an external file exits 1 with outcome refused: `tests/surface/file_verbs.rs::symlink_file_outside`
+- The reason says `a.txt` leads out of the repository: `tests/surface/file_verbs.rs::symlink_file_outside`
+- The symlink still points to the unchanged external file: `tests/surface/file_verbs.rs::symlink_file_outside`
+- Editing a dangling symlink exits 1 with outcome refused: `tests/surface/file_verbs.rs::symlink_dangling`
+- The output includes “cannot be resolved”: `tests/surface/file_verbs.rs::symlink_dangling`
+- The symlink remains and missing.txt is not created: `tests/surface/file_verbs.rs::symlink_dangling`
+- Editing in a directory that disallows writes exits 5 with outcome failed: `tests/surface/file_verbs.rs::read_only_directory`
+- The contents of readonly/a.txt stay unchanged: `tests/surface/file_verbs.rs::read_only_directory`
+- The large-file edit exits 0 with outcome written: `tests/surface/file_verbs.rs::written_savings` (row: JSON)
+- The JSON tokens_saved count is positive: `tests/surface/file_verbs.rs::written_savings` (row: JSON)
+- The text output includes a line starting with “[ccxiu] saved ≈”: `tests/surface/file_verbs.rs::written_savings` (row: text)
+- The last line starts with “next:”: `tests/surface/file_verbs.rs::written_savings` (row: text)
+- The edited file starts with new: `tests/surface/file_verbs.rs::written_savings` (row: text)
+- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path: `src/file_verbs/run_edit_file_tests.rs::run_edit_file_refused_read`
+
+## run_write
+
+- A write on missing.txt with base_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_write`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_write`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_write`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_write`
+- A dry run of write on missing.txt with base_hash exits 4: `tests/surface/missing_hash.rs::missing_hash_write_dry_run`
+- The JSON outcome is stale: `tests/surface/missing_hash.rs::missing_hash_write_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_write_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_write_dry_run`
+- A write on plain/x.rs with base_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_write_under_file`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_write_under_file`
+- The reason includes “is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_write_under_file`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_write_under_file`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_write_under_file`
+- A dry run of write on plain/x.rs with base_hash exits 1: `tests/surface/missing_hash.rs::missing_hash_write_under_file_dry_run`
+- The JSON outcome is refused: `tests/surface/missing_hash.rs::missing_hash_write_under_file_dry_run`
+- The reason includes “is under a file, not a folder”: `tests/surface/missing_hash.rs::missing_hash_write_under_file_dry_run`
+- No batch JSON record is created: `tests/surface/missing_hash.rs::missing_hash_write_under_file_dry_run`
+- The original files stay intact and no missing path is created: `tests/surface/missing_hash.rs::missing_hash_write_under_file_dry_run`
+- Writing through the inside alias of a kept path is refused with exit 1: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- The kept entry lists only outside/in/a.txt: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- The reason names the kept batch ID: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- inside/a.txt still contains “new” followed by a newline: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- The pending record stays byte-for-byte unchanged: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- Writing below a kept dangling link is refused with exit 1: `tests/surface/kept_records.rs::kept_overlap_refused_dangling`
+- The kept entry lists only outside/dang: `tests/surface/kept_records.rs::kept_overlap_refused_dangling`
+- The reason names the kept batch ID: `tests/surface/kept_records.rs::kept_overlap_refused_dangling`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_overlap_refused_dangling`
+- Neither the link path nor its target gains a.txt: `tests/surface/kept_records.rs::kept_overlap_refused_dangling`
+- The pending record stays byte-for-byte unchanged: `tests/surface/kept_records.rs::kept_overlap_refused_dangling`
+- Writing the inside member of a kept two-path batch is refused with exit 1: `tests/surface/kept_records.rs::kept_overlap_refused_inside_side`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_overlap_refused_inside_side`
+- The reason names the kept batch ID: `tests/surface/kept_records.rs::kept_overlap_refused_inside_side`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_overlap_refused_inside_side`
+- inside/a.txt still contains “old” followed by a newline: `tests/surface/kept_records.rs::kept_overlap_refused_inside_side`
+- The pending record stays byte-for-byte unchanged: `tests/surface/kept_records.rs::kept_overlap_refused_inside_side`
+- Writing unrelated inside/b.txt exits 0 with outcome written: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- inside/b.txt contains “bee” followed by a newline: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- The successful answer still lists outside/in/a.txt and ends its next step with recovery advice: `tests/surface/kept_records.rs::kept_overlap_refused_equal`
+- A pending link deletion at outside/in allows the write with exit 0 and outcome written: `tests/surface/kept_records.rs::kept_link_delete_own_location_written`
+- The kept entry lists outside/in: `tests/surface/kept_records.rs::kept_link_delete_own_location_written`
+- inside/c.txt contains “see” followed by a newline: `tests/surface/kept_records.rs::kept_link_delete_own_location_written`
+- The next step ends with “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_link_delete_own_location_written`
+- The pending record stays byte-for-byte unchanged: `tests/surface/kept_records.rs::kept_link_delete_own_location_written`
+- A pending link move at outside/gone then outside/in allows the write with exit 0 and outcome written: `tests/surface/kept_records.rs::kept_link_move_destination_own_location_written`
+- The kept entry lists outside/gone then outside/in: `tests/surface/kept_records.rs::kept_link_move_destination_own_location_written`
+- inside/c.txt contains “see” followed by a newline: `tests/surface/kept_records.rs::kept_link_move_destination_own_location_written`
+- The next step ends with “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_link_move_destination_own_location_written`
+- The pending record stays byte-for-byte unchanged: `tests/surface/kept_records.rs::kept_link_move_destination_own_location_written`
+- A pending link move at outside/in then outside/moved allows the write with exit 0 and outcome written: `tests/surface/kept_records.rs::kept_link_move_source_own_location_written`
+- The kept entry lists outside/in then outside/moved: `tests/surface/kept_records.rs::kept_link_move_source_own_location_written`
+- inside/c.txt contains “see” followed by a newline: `tests/surface/kept_records.rs::kept_link_move_source_own_location_written`
+- The next step ends with “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_link_move_source_own_location_written`
+- The pending record stays byte-for-byte unchanged: `tests/surface/kept_records.rs::kept_link_move_source_own_location_written`
+- A FIFO target exits 1 with outcome refused: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: write)
+- The reason is “fifo: is not a regular file”: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: write)
+- The target remains a FIFO: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: write)
+- The file_memory query records kind path_refused: `tests/surface/file_verbs.rs::fifo_target_is_path_refused` (row: write)
+- An unreadable target exits 5 with outcome failed: `tests/surface/file_verbs.rs::disk_relative_write`
+- The reason gives “could not read a/locked.txt:” followed by the system error without the repository prefix: `tests/surface/file_verbs.rs::disk_relative_write`
+- The locked file retains its original bytes: `tests/surface/file_verbs.rs::disk_relative_write`
+- The command inside the walls exits 0 with outcome written: `tests/surface/file_verbs.rs::walls_write_inside`
+- inside/in.txt contains new followed by a newline: `tests/surface/file_verbs.rs::walls_write_inside`
+- The outside file a.txt stays unchanged: `tests/surface/file_verbs.rs::walls_write_inside`
+- A dry run inside the walls exits 0 with outcome planned: `tests/surface/file_verbs.rs::walls_write_inside_dry_run`
+- inside/in.txt retains old: `tests/surface/file_verbs.rs::walls_write_inside_dry_run`
+- The outside file a.txt stays unchanged: `tests/surface/file_verbs.rs::walls_write_inside_dry_run`
+- The command outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::walls_write_outside`
+- The reason is “a.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::walls_write_outside`
+- The JSON files list is empty: `tests/surface/file_verbs.rs::walls_write_outside`
+- Both files stay unchanged: `tests/surface/file_verbs.rs::walls_write_outside`
+- A dry run outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::walls_write_outside_dry_run`
+- The reason is “a.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::walls_write_outside_dry_run`
+- The JSON files list is empty: `tests/surface/file_verbs.rs::walls_write_outside_dry_run`
+- Both files stay unchanged: `tests/surface/file_verbs.rs::walls_write_outside_dry_run`
+- An in-zone symlink exits 0 with outcome written: `tests/surface/file_verbs.rs::link_inside_walls_written_write`
+- inside/target.txt contains new followed by a newline: `tests/surface/file_verbs.rs::link_inside_walls_written_write`
+- inside/link.txt remains a symlink to target.txt: `tests/surface/file_verbs.rs::link_inside_walls_written_write`
+- A link to a target outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write)
+- The reason is “inside/link.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write)
+- The files list is empty: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write)
+- The link remains a symlink and a.txt retains its original content: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write)
+- The command on gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_write`
+- The reason identifies gone as a dangling symlink above gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_write`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_write`
+- The command on a/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_write`
+- The reason identifies a/gone as a dangling symlink above a/gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_write`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_write`
+- The command on link/a.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_leads_out_write`
+- The reason says `link/a.txt` leads out of the repository: `tests/surface/file_verbs.rs::resolver_swap_leads_out_write`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::resolver_swap_leads_out_write`
+- The command on out/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::root_first_leads_out_write`
+- The reason says `out/gone/x.txt` leads out of the repository: `tests/surface/file_verbs.rs::root_first_leads_out_write`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::root_first_leads_out_write`
+- The command on a/../b.rs exits 1 with outcome refused: `tests/surface/file_verbs.rs::dotdot_write_json`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_write_json`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_write_json`
+- The command on a/../b.rs exits 1 with a final “next:” line: `tests/surface/file_verbs.rs::dotdot_write_text`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_write_text`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_write_text`
+- A link to a target outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write --dry-run)
+- The reason is “inside/link.txt: outside the zone walls: a.txt”: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write --dry-run)
+- The files list is empty: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write --dry-run)
+- The link remains a symlink and a.txt retains its original content: `tests/surface/file_verbs.rs::link_out_of_walls_dry_run_answers_as_real` (row: write --dry-run)
+- A dry run on gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_write_dry`
+- The reason identifies gone as a dangling symlink above gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_write_dry`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_nested_write_dry`
+- A dry run on a/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_dangling_write_dry`
+- The reason identifies a/gone as a dangling symlink above a/gone/x.txt: `tests/surface/file_verbs.rs::resolver_swap_dangling_write_dry`
+- Neither missing directory is created: `tests/surface/file_verbs.rs::resolver_swap_dangling_write_dry`
+- A dry run on link/a.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::resolver_swap_leads_out_write_dry`
+- The reason says `link/a.txt` leads out of the repository: `tests/surface/file_verbs.rs::resolver_swap_leads_out_write_dry`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::resolver_swap_leads_out_write_dry`
+- A dry run on out/gone/x.txt exits 1 with outcome refused: `tests/surface/file_verbs.rs::root_first_leads_out_write_dry`
+- The reason says `out/gone/x.txt` leads out of the repository: `tests/surface/file_verbs.rs::root_first_leads_out_write_dry`
+- The external a.txt retains its original bytes: `tests/surface/file_verbs.rs::root_first_leads_out_write_dry`
+- A dry run on a/../b.rs exits 1 with outcome refused: `tests/surface/file_verbs.rs::dotdot_write_dry_json`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_write_dry_json`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_write_dry_json`
+- A dry run on a/../b.rs exits 1 with a final “next:” line: `tests/surface/file_verbs.rs::dotdot_write_dry_text`
+- The reason identifies the .. component and asks for a path from the repository root without it: `tests/surface/file_verbs.rs::dotdot_write_dry_text`
+- The contents of b.rs stay unchanged: `tests/surface/file_verbs.rs::dotdot_write_dry_text`
+- A syntax error exits 1 with outcome refused: `tests/surface/file_verbs.rs::write_parse_errors`
+- The output mentions line 7, column and bad syntax: `tests/surface/file_verbs.rs::write_parse_errors`
+- Ting receives new followed by a newline for parsing: `tests/surface/file_verbs.rs::write_parse_errors`
+- The contents of a.rs stay unchanged: `tests/surface/file_verbs.rs::write_parse_errors`
+- An unsupported parse check exits 0 with outcome written: `tests/surface/file_verbs.rs::write_parse_unsupported`
+- The output includes “not run” and “unknown language”: `tests/surface/file_verbs.rs::write_parse_unsupported`
+- Ting receives new followed by a newline for parsing: `tests/surface/file_verbs.rs::write_parse_unsupported`
+- The file a.rs contains new followed by a newline: `tests/surface/file_verbs.rs::write_parse_unsupported`
+- Writing an existing file with base hash absent exits 1 with outcome refused: `tests/surface/file_verbs.rs::absent_existing`
+- The reason is “a.txt already exists”: `tests/surface/file_verbs.rs::absent_existing`
+- The existing file stays unchanged: `tests/surface/file_verbs.rs::absent_existing`
+- Writing a missing file with base hash absent exits 0 with outcome written: `tests/surface/file_verbs.rs::absent_new`
+- The new file contains new\n: `tests/surface/file_verbs.rs::absent_new`
+- The new_hash field equals the SHA-256 of new\n: `tests/surface/file_verbs.rs::absent_new`
+- Writing f.txt/a.txt under a regular file exits 1 with outcome refused: `tests/surface/file_verbs.rs::folders_file_parent`
+- The reason includes “is under a file, not a folder”: `tests/surface/file_verbs.rs::folders_file_parent`
+- The contents of f.txt stay unchanged: `tests/surface/file_verbs.rs::folders_file_parent`
+- Writing missing/a.txt outside the walls exits 1 with outcome refused: `tests/surface/file_verbs.rs::folders_outside_walls`
+- The reason is “missing/a.txt: outside the zone walls: missing/a.txt”: `tests/surface/file_verbs.rs::folders_outside_walls`
+- The missing directory is not created: `tests/surface/file_verbs.rs::folders_outside_walls`
+- Writing under a missing parent exits 0 with outcome written: `tests/surface/file_verbs.rs::folders_write`
+- The new file missing/a.txt contains new\n: `tests/surface/file_verbs.rs::folders_write`
+- A dry write under a missing parent exits 0 with outcome planned: `tests/surface/file_verbs.rs::folders_write_dry_run`
+- The missing directory is not created: `tests/surface/file_verbs.rs::folders_write_dry_run`
+- Using the preceding edit’s new_hash as the write base exits 0 with outcome written: `tests/surface/file_verbs.rs::hash_chain`
+- The file contains final\n: `tests/surface/file_verbs.rs::hash_chain`
+- The write returns the SHA-256 of final\n as new_hash: `tests/surface/file_verbs.rs::hash_chain`
+- Creating a.txt exits 0 with outcome written: `tests/surface/file_verbs.rs::savings_create`
+- The resulting file contains 80 copies of x: `tests/surface/file_verbs.rs::savings_create`
+- The single savings record gives baseline_tokens as 0: `tests/surface/file_verbs.rs::savings_create`
+- The record lists only the absolute path of a.txt: `tests/surface/file_verbs.rs::savings_create`
+- Growing a.txt from ten characters exits 0 with outcome written: `tests/surface/file_verbs.rs::savings_grow`
+- The resulting file contains 80 copies of x: `tests/surface/file_verbs.rs::savings_grow`
+- The single savings record gives baseline_tokens as 3: `tests/surface/file_verbs.rs::savings_grow`
+- The record lists only the absolute path of a.txt: `tests/surface/file_verbs.rs::savings_grow`
+- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path: `src/file_verbs/run_write_tests.rs::run_write_refused_read`
+
+## slashed_path
+
+- The path renders as a: `src/file_verbs/slashed_path_tests.rs::slashed_path_joins_the_components_with_forward_slashes` (row: a)
+- The path renders as a/b/c.txt: `src/file_verbs/slashed_path_tests.rs::slashed_path_joins_the_components_with_forward_slashes` (row: a/b/c.txt)
+- The path renders as src/file_verbs/mod.rs: `src/file_verbs/slashed_path_tests.rs::slashed_path_joins_the_components_with_forward_slashes` (row: ["src", "file_verbs", "mod.rs"])
+- The path renders as "": `src/file_verbs/slashed_path_tests.rs::slashed_path_joins_the_components_with_forward_slashes` (row: "")
+
+## describe_line
+
+- The description reads “ccxiu: change source code by name: edit, rename, move, inline or delete code across files, written whole or not at all; stats sums the tokens saved”: `src/help/describe_line_tests.rs::describe_line_is_the_tool_and_its_purpose`
+
+## help_text
+
+- Help includes the line “usage: ccxiu [--json] [--quiet] [--repo <path>] <command> <main arguments> [--dry-run] [--<argument> <value>]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: usage: ccxiu [--json] [--quiet] [--repo <path>] <command> <main arguments> [--dry-run] [--<argument> <value>])
+- Help includes the line “ccxiu serve --mcp”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:        ccxiu serve --mcp)
+- Help includes the line “ccxiu stats [--since <span>] [--json]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:        ccxiu stats [--since <span>] [--json])
+- Help includes the line “edit <symbol> --old-source <value> --new-source <value> [--base-hash <value>]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   edit <symbol> --old-source <value> --new-source <value> [--base-hash <value>])
+- Help includes the line “edit-file <path> --old-string <value> --new-string <value> [--replace-all] [--base-hash <value>]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   edit-file <path> --old-string <value> --new-string <value> [--replace-all] [--base-hash <value>])
+- Help includes the line “write <path> --content <value> [--base-hash <value>]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   write <path> --content <value> [--base-hash <value>])
+- Help includes the line “rename <symbol> <new_name>”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   rename <symbol> <new_name>)
+- Help includes the line “move <symbol> <target_path>”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   move <symbol> <target_path>)
+- Help includes the line “inline <symbol> [--delete]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   inline <symbol> [--delete])
+- Help includes the line “delete <symbol> [--cascade <value>] [--allow-test-callers]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   delete <symbol> [--cascade <value>] [--allow-test-callers])
+- Help includes the line “batch --items <value>”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   batch --items <value>)
+- Help includes the line “undo <batch_id>”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   undo <batch_id>)
+- Help includes the line “stats [--since <value>]”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   stats [--since <value>])
+- Help includes the line “-h, --help        this text”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   -h, --help        this text)
+- Help includes the line “--repo <path>     the repository to change (default: the current folder)”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   --repo <path>     the repository to change (default: the current folder))
+- Help includes the line “CODECHI_REPO      the repository, when --repo is not given”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   CODECHI_REPO      the repository, when --repo is not given)
+- Help includes the line “CODECHI_FORMAT    text or json”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   CODECHI_FORMAT    text or json)
+- Help includes the line “CODECHI_NO_COLOR  1 turns colour off”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   CODECHI_NO_COLOR  1 turns colour off)
+- Help includes the line “0 done, or planned under --dry-run”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   0 done, or planned under --dry-run)
+- Help includes the line “1 refused: unsafe, ambiguous, would not parse, outside the walls, or the old text was not found”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   1 refused: unsafe, ambiguous, would not parse, outside the walls, or the old text was not found)
+- Help includes the line “2 the command or its arguments could not be read”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   2 the command or its arguments could not be read)
+- Help includes the line “3 Code Chi Ting is not available, or does not answer the question this command needs”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   3 Code Chi Ting is not available, or does not answer the question this command needs)
+- Help includes the line “4 stale: a file's hash differs from the one given”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   4 stale: a file's hash differs from the one given)
+- Help includes the line “5 the disk or the file system failed; nothing is left half-written, and next says what to do”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row:   5 the disk or the file system failed; nothing is left half-written, and next says what to do)
+- Help includes the token “CODETEAM_SESSION”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: CODETEAM_SESSION)
+- Help includes the token “CCXIU_TOKENS_SAVED”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: CCXIU_TOKENS_SAVED)
+- Help includes the token “savings_line = true”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: savings_line = true)
+- Help includes the token “ccxiu stats”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: ccxiu stats)
+- Help includes the token “[ccxiu] saved ≈”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: [ccxiu] saved ≈)
+- Help includes the token “~/.config/ccxiu/config.toml”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: ~/.config/ccxiu/config.toml)
+- Help includes the token “~/.local/state/ccxiu/savings.jsonl”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: ~/.local/state/ccxiu/savings.jsonl)
+- Help includes the token “tokens_saved”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: tokens_saved)
+- Help includes the token “characters / 4”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next` (row: characters / 4)
+- Help ends with “next: ccxiu --json <command> ... to get one JSON answer”: `src/help/help_text_tests.rs::help_text_lists_commands_flags_exit_codes_and_savings_ending_with_next`
+
+## version_line
+
+- The version line is ccxiu followed by a space and the Cargo package version: `src/help/version_line_tests.rs::version_line_is_the_binary_and_the_crate_version`
+
+## kept_overlap
+
+- The overlap with kept a/b.rs is reported under a/b.rs: `src/kept/kept_overlap_tests.rs::kept_overlap_rows` (row: a/b.rs)
+- The overlap with kept a/b.rs is reported under a: `src/kept/kept_overlap_tests.rs::kept_overlap_rows` (row: a)
+- There is no overlap with a/b.rs: `src/kept/kept_overlap_tests.rs::kept_overlap_rows` (row: other.rs)
+- The overlap with kept a/b.rs is reported under link/b.rs: `src/kept/kept_overlap_tests.rs::kept_overlap_rows` (row: link/b.rs)
+
+## kept_overlap_resolved
+
+- A Ting path a/../b.rs, with folder a present, overlaps kept b.rs and is reported as given: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../b.rs, has_a=true)
+- A Ting path a/../a/b.rs overlaps kept a/b.rs and is reported as given: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../a/b.rs, has_a=true)
+- A plain path a/b.rs overlaps kept a/b.rs: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/b.rs, has_a=true)
+- other.rs overlaps no kept record: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: other.rs, has_a=true)
+- An empty path gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: , has_a=true)
+- The path . (the root) gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: ., has_a=true)
+- An absolute path /b.rs gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: /b.rs, has_a=true)
+- A path climbing out, ../x, gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: ../x, has_a=true)
+- A path climbing out through a folder, a/../../x, gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../../x, has_a=true)
+- a/.. (no file name) gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/.., has_a=true)
+- a/../b.rs with folder a absent gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../b.rs, has_a=false)
+
+## overlap_at
+
+- A link side the record deletes counts at its own location, so a/b.rs does not overlap held link: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link delete)
+- A link side the record moves from counts at its own location: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link move source)
+- A link side the record moves to counts at its own location: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link move destination)
+- A link side the record writes is followed, so a/b.rs overlaps held link: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link write)
+- A non-link side the record deletes is followed, so a/b.rs overlaps: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: non-link delete)
+- A held folder a holds the call a/b.rs: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: held parent)
+- When two calls overlap, the first in call order is reported: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: first call)
+- A record whose second side overlaps is found: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: second side)
+- A repository that does not exist gives no overlap: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: missing repo)
+
+## kept_refusal
+
+- The reason identifies `in/y.txt` as overlapping the batch of 64 ones kept pending for paths outside the walls and lists out.txt: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: one held path)
+- The outcome is Refused: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: one held path)
+- The refusal kind is KeptRecord: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: one held path)
+- The next step is empty: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: one held path)
+- The file list is empty: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: one held path)
+- The reason identifies `./in` as overlapping the batch of 64 ones kept pending for paths outside the walls and lists out/sub/x.txt, b.txt: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: nested held paths, joined with a slash)
+- The outcome is Refused: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: nested held paths, joined with a slash)
+- The refusal kind is KeptRecord: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: nested held paths, joined with a slash)
+- The next step is empty: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: nested held paths, joined with a slash)
+- The file list is empty: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: nested held paths, joined with a slash)
+
+## handle_mcp_message
+
+- The JSON-RPC 2.0 error has ID null: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: not json)
+- The error code is -32700: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: not json)
+- The error message is “the message is not JSON”: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: not json)
+- The JSON-RPC 2.0 error has ID 3: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: nope)
+- The error code is -32601: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: nope)
+- The error message is “unknown method `nope`”: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: nope)
+- The JSON-RPC 2.0 error has ID 4: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: xiu_nope)
+- The error code is -32602: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: xiu_nope)
+- The error message is “unknown tool `xiu_nope`”: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: xiu_nope)
+- The JSON-RPC 2.0 error has ID 7: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: {"symbol":"a.rs::f"})
+- The error code is -32602: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: {"symbol":"a.rs::f"})
+- The error message is “`rename` needs the argument `new_name`”: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: {"symbol":"a.rs::f"})
+- The JSON-RPC 2.0 error has ID 7: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: [])
+- The error code is -32602: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: [])
+- The error message is “`arguments` must be an object”: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: [])
+- The JSON-RPC 2.0 error has ID 7: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: UsageError)
+- The error code is -32602: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: UsageError)
+- The error message is “no”: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: UsageError)
+- The notification receives no response: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: notifications/initialized)
+- The JSON-RPC 2.0 response has ID 2: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: ping)
+- The result is an empty object: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: ping)
+- The JSON-RPC 2.0 response has ID 1: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: 2024-11-05)
+- The protocol version is 2024-11-05: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: 2024-11-05)
+- Capabilities contain only an empty tools object: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: 2024-11-05)
+- The server name is ccxiu: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: 2024-11-05)
+- The server version is the Cargo package version: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: 2024-11-05)
+- The JSON-RPC 2.0 response has ID a: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: initialize, "id":"a")
+- The protocol version is 2025-06-18: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: initialize, "id":"a")
+- Capabilities contain only an empty tools object: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: initialize, "id":"a")
+- The server name is ccxiu: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: initialize, "id":"a")
+- The server version is the Cargo package version: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: initialize, "id":"a")
+- The JSON-RPC 2.0 response has ID 7: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("written", true))
+- The single text item encodes the supplied answer as JSON: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("written", true))
+- The structuredContent field holds the same answer: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("written", true))
+- The isError flag is false: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("written", true))
+- The JSON-RPC 2.0 response has ID 7: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("unavailable", false))
+- The single text item encodes the supplied answer as JSON: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("unavailable", false))
+- The structuredContent field holds the same answer: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("unavailable", false))
+- The isError flag is true: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: answered("unavailable", false))
+- The JSON-RPC 2.0 response has ID 7: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: {"total": {"calls": 0}})
+- The single text item encodes the supplied answer as JSON: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: {"total": {"calls": 0}})
+- The structuredContent field holds the same answer: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: {"total": {"calls": 0}})
+- The isError flag is false: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_answers_each_method` (row: {"total": {"calls": 0}})
+- The xiu_rename request runs exactly one Rename call: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_runs_the_checked_call`
+- The call has dry_run enabled: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_runs_the_checked_call`
+- Only symbol a.rs::f and new_name g remain in the arguments: `src/mcp/handle_mcp_message_tests.rs::handle_mcp_message_runs_the_checked_call`
+
+## mcp_tools
+
+- The tool array has ten entries: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema`
+- Tool 1 is named xiu_edit: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The required array is ["symbol", "old_source", "new_source"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The schema lists exactly 5 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The symbol property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The old_source property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The new_source property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- The base_hash property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit)
+- Tool 2 is named xiu_edit_file: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The required array is ["path", "old_string", "new_string"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The schema lists exactly 6 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The path property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The old_string property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The new_string property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The replace_all property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- The base_hash property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_edit_file)
+- Tool 3 is named xiu_write: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The required array is ["path", "content"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The schema lists exactly 4 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The path property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The content property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- The base_hash property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_write)
+- Tool 4 is named xiu_rename: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- The required array is ["symbol", "new_name"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- The schema lists exactly 3 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- The symbol property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- The new_name property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_rename)
+- Tool 5 is named xiu_move: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- The required array is ["symbol", "target_path"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- The schema lists exactly 3 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- The symbol property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- The target_path property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_move)
+- Tool 6 is named xiu_inline: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- The required array is ["symbol"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- The schema lists exactly 3 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- The symbol property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- The delete property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_inline)
+- Tool 7 is named xiu_delete: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The required array is ["symbol"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The schema lists exactly 4 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The symbol property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The cascade property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- The allow_test_callers property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_delete)
+- Tool 8 is named xiu_batch: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_batch)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_batch)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_batch)
+- The required array is ["items"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_batch)
+- The schema lists exactly 2 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_batch)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_batch)
+- The items property has array type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_batch)
+- Tool 9 is named xiu_undo: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_undo)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_undo)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_undo)
+- The required array is ["batch_id"]: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_undo)
+- The schema lists exactly 2 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_undo)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_undo)
+- The batch_id property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_undo)
+- Tool 10 is named xiu_stats: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_stats)
+- The description is a nonempty string: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_stats)
+- The input schema has object type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_stats)
+- The required array is []: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_stats)
+- The schema lists exactly 2 properties: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_stats)
+- The dry_run property has boolean type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_stats)
+- The since property has string type: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema` (row: xiu_stats)
+- The seventh tool lists cascade choices off, preview and apply in order: `src/mcp/mcp_tools_tests.rs::mcp_tools_lists_every_command_with_its_schema`
+
+## serve_mcp
+
+- The response callback runs twice: `src/mcp/serve_mcp_tests.rs::serve_mcp_writes_one_response_line_per_request`
+- The output ends in a newline: `src/mcp/serve_mcp_tests.rs::serve_mcp_writes_one_response_line_per_request`
+- Blank lines and the initialized notification produce no response lines: `src/mcp/serve_mcp_tests.rs::serve_mcp_writes_one_response_line_per_request`
+- The first JSON-RPC 2.0 line returns an empty result for ping ID 1: `src/mcp/serve_mcp_tests.rs::serve_mcp_writes_one_response_line_per_request`
+- The second JSON-RPC 2.0 line returns error -32601 for ID 2: `src/mcp/serve_mcp_tests.rs::serve_mcp_writes_one_response_line_per_request`
+- The error message is “unknown method `nope`”: `src/mcp/serve_mcp_tests.rs::serve_mcp_writes_one_response_line_per_request`
+- The server exits 0 after xiu_edit: `tests/surface/mcp.rs::tools_call_edit`
+- Reply 2 reports structured outcome written: `tests/surface/mcp.rs::tools_call_edit`
+- The first file is lib.rs: `tests/surface/mcp.rs::tools_call_edit`
+- The server exits 0 after xiu_rename: `tests/surface/mcp.rs::tools_call_rename`
+- Reply 2 reports structured outcome written: `tests/surface/mcp.rs::tools_call_rename`
+- inside/def.py contains only the Fetch definition with a pass body: `tests/surface/mcp.rs::tools_call_rename`
+- The server exits 0 after xiu_delete: `tests/surface/mcp.rs::tools_call_delete`
+- Reply 2 reports structured outcome written: `tests/surface/mcp.rs::tools_call_delete`
+- inside/root.py is empty: `tests/surface/mcp.rs::tools_call_delete`
+- The edit replaces f with “pub fn f() { 1; }” while preserving the leading comment, blank line and g: `tests/surface/mcp.rs::tools_call_edit`
+- The server exits 0 with five replies in ID order from 1 to 5: `tests/surface/mcp.rs::tools_list_and_call`
+- The tools appear in order as xiu_edit, xiu_edit_file, xiu_write, xiu_rename, xiu_move, xiu_inline, xiu_delete, xiu_batch, xiu_undo and xiu_stats: `tests/surface/mcp.rs::tools_list_and_call`
+- The object schema contains only string properties symbol, old_source, new_source and base_hash and boolean dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_edit)
+- The object schema contains only string properties path, old_string, new_string and base_hash and boolean replace_all and dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_edit_file)
+- The object schema contains only string properties path, content and base_hash and boolean dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_write)
+- The object schema contains only string properties symbol and new_name and boolean dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_rename)
+- The object schema contains only string properties symbol and target_path and boolean dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_move)
+- The object schema contains only string properties symbol and boolean delete and dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_inline)
+- The object schema contains only string properties symbol and cascade and boolean allow_test_callers and dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_delete)
+- The object schema contains only string properties since and boolean dry_run: `tests/surface/mcp.rs::tools_list_and_call` (row: xiu_stats)
+- The rename reply sets isError to true and reports unavailable: `tests/surface/mcp.rs::tools_list_and_call`
+- The file edit reports written with new_hash 7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c: `tests/surface/mcp.rs::tools_list_and_call`
+- a.txt contains “new” followed by a newline: `tests/surface/mcp.rs::tools_list_and_call`
+- The stats timestamp ends in Z: `tests/surface/mcp.rs::tools_list_and_call`
+- The sole repository and the total each report two calls and zero tokens saved: `tests/surface/mcp.rs::tools_list_and_call`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/mcp.rs::tools_list_and_call`
+
+## event_memory
+
+- The memory uses format 1: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The tool is ccxiu: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The version matches the Cargo package version: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The time is now: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The repository is abc: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The refusal records the verb edit-file: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The outcome is refused: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The exit status is 1: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The kind is old_text_not_found: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The languages are py then rs without duplicates: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The file count is four: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The recovery count is zero: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The ting_told flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The parse_checked flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The session is null: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- The memory omits file paths and the private reason: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- A written edit with one recovery records a recovered count of one: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events`
+- An ordinary successful write produces no event: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, true, true)
+- An event is recorded: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Stale, 4, true, true)
+- The recorded outcome is stale: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Stale, 4, true, true)
+- The kind field is present and null: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Stale, 4, true, true)
+- The ting_told flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Stale, 4, true, true)
+- The parse_checked flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Stale, 4, true, true)
+- An event is recorded: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Undo, Outcome::Written, 0, true, true)
+- The recorded outcome is written: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Undo, Outcome::Written, 0, true, true)
+- The kind field is present and null: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Undo, Outcome::Written, 0, true, true)
+- The ting_told flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Undo, Outcome::Written, 0, true, true)
+- The parse_checked flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Undo, Outcome::Written, 0, true, true)
+- An event is recorded: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, false, true)
+- The recorded outcome is written: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, false, true)
+- The kind field is present and null: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, false, true)
+- The ting_told flag is false: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, false, true)
+- The parse_checked flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, false, true)
+- An event is recorded: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, true, false)
+- The recorded outcome is written: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, true, false)
+- The kind field is present and null: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, true, false)
+- The ting_told flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, true, false)
+- The parse_checked flag is false: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Write, Outcome::Written, 0, true, false)
+- An event is recorded: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Unavailable, 3, true, true)
+- The recorded outcome is unavailable: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Unavailable, 3, true, true)
+- The kind field is present and null: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Unavailable, 3, true, true)
+- The ting_told flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Unavailable, 3, true, true)
+- The parse_checked flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Unavailable, 3, true, true)
+- An event is recorded: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Failed, 5, true, true)
+- The recorded outcome is failed: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Failed, 5, true, true)
+- The kind field is present and null: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Failed, 5, true, true)
+- The ting_told flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Failed, 5, true, true)
+- The parse_checked flag is true: `src/moot/event_memory_tests.rs::one_private_memory_only_for_events` (row: Verb::Edit, Outcome::Failed, 5, true, true)
+
+## file_moot_memories
+
+- Both attempts run despite the first failure: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: start)
+- The first content argument is summary: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: start)
+- Each attempt runs tool: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: start)
+- Each attempt uses the shared deadline: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: start)
+- Each subject argument is ccxiu abc: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: start)
+- The second content argument is event: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: start)
+- Only one attempt runs at the deadline: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: deadline)
+- The first content argument is summary: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: deadline)
+- Each attempt runs tool: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: deadline)
+- Each attempt uses the shared deadline: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: deadline)
+- Each subject argument is ccxiu abc: `src/moot/file_moot_memories_tests.rs::failures_continue_until_shared_deadline` (row: deadline)
+
+## moot_after_call
+
+- The first call writes 1970-01-01 816fc349d3faebf8 to moot-days: `src/moot/moot_after_call_tests.rs::records_each_day_once` (row: 86_400)
+- A second call on the same day leaves moot-days at one line: `src/moot/moot_after_call_tests.rs::records_each_day_once` (row: 86_401)
+- The next day adds 1970-01-02 816fc349d3faebf8 as the second line of moot-days: `src/moot/moot_after_call_tests.rs::records_each_day_once` (row: 172_800)
+
+## moot_args
+
+- The arguments begin with query file_memory --json: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
+- The --content value is {"x":"a b"} in one argument: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
+- The --subject value is ccxiu abc in one argument: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
+- The location is tools/ccxiu/abc: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
+- The kind is structured_json: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
+- The sensitivity is normal: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
+- The exportability is private: `src/moot/moot_args_tests.rs::content_and_subject_are_single_private_arguments`
+
+## moot_days_path
+
+- Without a home directory there is no marker path: `src/moot/moot_days_path_tests.rs::marker_beside_savings_log`
+- HOME set to home gives home/.local/state/ccxiu/moot-days: `src/moot/moot_days_path_tests.rs::marker_beside_savings_log`
+
+## moot_switch
+
+- Memory filing is on: `src/moot/moot_switch_tests.rs::variable_precedes_config_then_off` (row: Some("1"), Some(false))
+- Memory filing is off: `src/moot/moot_switch_tests.rs::variable_precedes_config_then_off` (row: Some("0"), Some(true))
+- Memory filing is on: `src/moot/moot_switch_tests.rs::variable_precedes_config_then_off` (row: Some("yes"), Some(true))
+- Memory filing is off: `src/moot/moot_switch_tests.rs::variable_precedes_config_then_off` (row: None, Some(false))
+- Memory filing is off: `src/moot/moot_switch_tests.rs::variable_precedes_config_then_off` (row: None, None)
+
+## moot_variable_decides
+
+- The variable selects false: `src/moot/moot_variable_decides_tests.rs::only_zero_and_one_decide` (row: Some("0"))
+- The variable selects true: `src/moot/moot_variable_decides_tests.rs::only_zero_and_one_decide` (row: Some("1"))
+- The variable makes no decision: `src/moot/moot_variable_decides_tests.rs::only_zero_and_one_decide` (row: Some("true"))
+- The variable makes no decision: `src/moot/moot_variable_decides_tests.rs::only_zero_and_one_decide` (row: None)
+
+## root_id
+
+- The root ID for /repo is 816fc349d3faebf8: `src/moot/root_id_tests.rs::first_sixteen_sha256_digits`
+
+## summary_due
+
+- The 2026-12-01 summary for abc is due: `src/moot/summary_due_tests.rs::marker_matches_whole_line_for_day_and_repository` (row: "")
+- The 2026-12-01 summary for abc is due: `src/moot/summary_due_tests.rs::marker_matches_whole_line_for_day_and_repository` (row: 2026-12-01 abcd)
+- The 2026-12-01 summary for abc is due: `src/moot/summary_due_tests.rs::marker_matches_whole_line_for_day_and_repository` (row: 2026-12-02 abc)
+- The 2026-12-01 summary for abc is not due: `src/moot/summary_due_tests.rs::marker_matches_whole_line_for_day_and_repository` (row: 2026-12-01 def\n2026-12-01 abc\n)
+
+## summary_memory
+
+- The memory uses format 1: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The tool is ccxiu: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The version matches the Cargo package version: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The time is now: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The repository is abc: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The kind is summary: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The day is 2026-12-01: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The calls object lists one edit then three writes: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- Tokens saved is nine: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+- The session is omitted: `src/moot/summary_memory_tests.rs::summary_has_only_day_counts_and_common_fields`
+
+## call_paths
+
+- Only w/x.txt is returned: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: write)
+- The path ./a/../f.txt is preserved: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: edit-file)
+- The paths are src/a.txt, old/b.txt and new/sub/b.txt in order: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: undo)
+- The path list is empty: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: undo without a plan)
+- The path list is empty: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: rename)
+- The path list is empty: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: move)
+- The path list is empty: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: inline)
+- The path list is empty: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: delete)
+- The path list is empty: `src/run/call_paths_tests.rs::call_paths_names_each_path_the_command_works_on` (row: unavailable)
+
+## check_call
+
+- The file edit targets a.txt: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit-file read, dry_run carried)
+- The edit replaces old with new: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit-file read, dry_run carried)
+- Replace all defaults to false: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit-file read, dry_run carried)
+- There is no base hash: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit-file read, dry_run carried)
+- Dry run is true: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit-file read, dry_run carried)
+- The usage error reads “base_hash absent is only for write; this command takes the file's hash”: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit-file base_hash absent)
+- The usage error reads “missing field `content`”: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: write without content)
+- The usage error reads “`items` must be an array of items”: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch items not an array)
+- The usage error reads “item 0: `move_file` needs `destination`”: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch move_file without destination)
+- The usage error reads “base_hash absent is only for write; this command takes the file's hash”: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit base_hash absent)
+- The batch contains one edit of lib.rs::f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, Ting answers)
+- The edit replaces a with b: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, Ting answers)
+- There is no base hash: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, Ting answers)
+- Dry run is false: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, Ting answers)
+- The batch contains one edit of lib.rs::f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, no Ting)
+- The edit replaces a with b: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, no Ting)
+- There is no base hash: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, no Ting)
+- Dry run is false: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch edit item, no Ting)
+- The edit targets lib.rs::f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit, Ting answers)
+- The edit replaces a with b: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit, Ting answers)
+- There is no base hash: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit, Ting answers)
+- Dry run is true: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit, Ting answers)
+- The only batch item deletes a.txt: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch read)
+- There is no expected hash: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: batch read)
+- Batch ID abc gives a checked Undo call: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: undo)
+- The checked call is Unavailable: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: edit, no Ting)
+- The checked call is Unavailable: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: rename, no Ting)
+- The checked call is Unavailable: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: move, no Ting)
+- The checked call is Unavailable: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: inline, no Ting)
+- The checked call is Unavailable: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, no Ting)
+- The rename changes f to g: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: rename, Ting answers)
+- Dry run is true: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: rename, Ting answers)
+- The move sends lib.rs::f to src/util.rs: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: move, Ting answers)
+- Dry run is true: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: move, Ting answers)
+- Inline targets f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: inline, Ting answers)
+- Delete is false: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: inline, Ting answers)
+- Dry run is false: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: inline, Ting answers)
+- Inline targets f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: inline, delete and dry run)
+- Delete is true: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: inline, delete and dry run)
+- Dry run is true: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: inline, delete and dry run)
+- Deletion targets f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, Ting answers)
+- Cascade mode is Off: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, Ting answers)
+- Test callers are not allowed: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, Ting answers)
+- Dry run is false: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, Ting answers)
+- Deletion targets f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, dry run with test callers)
+- Cascade mode is Apply: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, dry run with test callers)
+- Test callers are allowed: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, dry run with test callers)
+- Dry run is true: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, dry run with test callers)
+- Deletion targets f: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, preview)
+- Cascade mode is Preview: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, preview)
+- Test callers are not allowed: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, preview)
+- Dry run is false: `src/run/check_call_tests.rs::check_call_reads_every_command_or_names_the_usage_error` (row: delete, preview)
+- Moving f to util.rs returns Unavailable when Part::C is missing: `src/run/check_call_tests.rs::move_requires_both_parts` (row: Part::C)
+- Moving f to util.rs returns Unavailable when Part::B is missing: `src/run/check_call_tests.rs::move_requires_both_parts` (row: Part::B)
+- Passing --base-hash absent to edit-file exits 2: `tests/surface/file_verbs.rs::edit_absent_hash`
+- Standard error mentions absent: `tests/surface/file_verbs.rs::edit_absent_hash`
+- The file stays unchanged: `tests/surface/file_verbs.rs::edit_absent_hash`
+
+## render_answer
+
+- JSON output occupies one newline-terminated line even with savings enabled: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- The JSON verb is move: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- The JSON outcome is unavailable: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- The ok flag is false: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- The files array is empty: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- The reason is why: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- The next step is retry: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- The token count is zero: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text`
+- Text starts with “move: unavailable”: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: None)
+- The second line is “reason: why”: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: None)
+- No savings line appears: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: None)
+- Text ends with “next: retry” and a newline: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: None)
+- Text starts with “move: unavailable”: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: Some("[ccxiu] saved"))
+- The second line is “reason: why”: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: Some("[ccxiu] saved"))
+- The third line is “[ccxiu] saved”: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: Some("[ccxiu] saved"))
+- Text ends with “next: retry” and a newline: `src/run/render_answer_tests.rs::render_answer_prints_one_json_line_or_the_text` (row: Some("[ccxiu] saved"))
+
+## report_recovery
+
+- No batches are reported recovered: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no records)
+- No batches are kept: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no records)
+- There is no reason: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no records)
+- The ting_told flag is true: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no records)
+- The next step is “the command's next”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no records)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no records)
+- The batch of 64 ones is marked as planned for recovery: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: dry run)
+- No batches are kept: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: dry run)
+- There is no reason: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: dry run)
+- The ting_told flag is true: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: dry run)
+- The next step is “the command's next”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: dry run)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: dry run)
+- The batches of 64 ones and 64 twos are marked undone in order: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: Ting takes the restored files)
+- No batches are kept: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: Ting takes the restored files)
+- There is no reason: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: Ting takes the restored files)
+- The ting_told flag is true: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: Ting takes the restored files)
+- The next step is “the command's next”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: Ting takes the restored files)
+- Ting records one notification listing one.txt then sub/two.txt: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: Ting takes the restored files)
+- The batches of 64 ones and 64 twos are marked undone in order: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, written)
+- No batches are kept: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, written)
+- The reason is “edit note; Code Chi Ting was not told of the change: Code Chi Ting does not answer part A”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, written)
+- The ting_told flag is false: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, written)
+- The next step is “run ccting changed one.txt sub/two.txt target.txt once Code Chi Ting answers, or let its watcher catch up”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, written)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, written)
+- The batches of 64 ones and 64 twos are marked undone in order: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, refused)
+- No batches are kept: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, refused)
+- The reason is “Code Chi Ting was not told of the change: Code Chi Ting does not answer part A”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, refused)
+- The ting_told flag is false: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, refused)
+- The next step is “the command's next; run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its watcher catch up”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, refused)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: no Ting, refused)
+- No batches are reported recovered: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, written)
+- The kept batch of 64 threes lists outside/a.txt then outside/in: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, written)
+- There is no reason: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, written)
+- The ting_told flag is true: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, written)
+- The next step is “the command's next; recover it from a session without walls”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, written)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, written)
+- No batches are reported recovered: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, dry run)
+- The kept batch of 64 threes lists outside/a.txt then outside/in: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, dry run)
+- There is no reason: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, dry run)
+- The ting_told flag is true: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, dry run)
+- The next step is “the command's next; recover it from a session without walls”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, dry run)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, dry run)
+- No batches are reported recovered: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next)
+- The kept batch of 64 threes lists outside/a.txt then outside/in: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next)
+- There is no reason: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next)
+- The ting_told flag is true: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next)
+- The next step is “recover it from a session without walls”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next)
+- The batches of 64 ones and 64 twos are marked undone in order: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next, no Ting, refused)
+- The kept batch of 64 threes lists outside/a.txt then outside/in: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next, no Ting, refused)
+- The reason is “Code Chi Ting was not told of the change: Code Chi Ting does not answer part A”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next, no Ting, refused)
+- The ting_told flag is false: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next, no Ting, refused)
+- The next step is “run ccting changed one.txt sub/two.txt once Code Chi Ting answers, or let its watcher catch up; recover it from a session without walls”: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next, no Ting, refused)
+- Ting records no change notifications: `src/run/report_recovery_tests.rs::report_recovery_lists_the_batches_and_tells_ting_of_restored_files` (row: kept, empty next, no Ting, refused)
+
+## run_main
+
+- --describe exits 0 with empty standard error: `tests/surface/shared_flags.rs::describe`
+- --version exits 0 with empty standard error: `tests/surface/shared_flags.rs::version`
+- --help exits 0 with empty standard error: `tests/surface/shared_flags.rs::help`
+- The single newline-terminated line starts with “ccxiu: ” followed by a nonempty description: `tests/surface/shared_flags.rs::describe`
+- Standard output is “ccxiu ” followed by the package version and a newline: `tests/surface/shared_flags.rs::version`
+- Help lists edit, edit-file, write, rename, move, inline, delete, batch and undo: `tests/surface/shared_flags.rs::help`
+- Help includes lines for exit codes 3, 4 and 5: `tests/surface/shared_flags.rs::help`
+- The final line is “next: ccxiu --json <command> ... to get one JSON answer”: `tests/surface/shared_flags.rs::help`
+- The server exits 0 after two stats calls: `tests/surface/run_main.rs::serve_reads_the_clock_for_each_stats_call`
+- Reply ID 1 reports since as 2026-01-03T00:00:00Z: `tests/surface/run_main.rs::serve_reads_the_clock_for_each_stats_call` (row: call 1)
+- Reply ID 2 reports since as 2026-01-13T00:00:00Z: `tests/surface/run_main.rs::serve_reads_the_clock_for_each_stats_call` (row: call 2)
+
+## run_stats
+
+- The JSON answer ends in a newline: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--json"])
+- The since timestamp is 2025-12-03T00:00:00Z: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--json"])
+- The repository list is empty: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--json"])
+- Total calls are zero: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--json"])
+- Total tokens saved are zero: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--json"])
+- The JSON answer ends in a newline: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: [])
+- The since timestamp is 2025-12-03T00:00:00Z: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: [])
+- The repository list is empty: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: [])
+- Total calls are zero: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: [])
+- Total tokens saved are zero: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: [])
+- The JSON answer ends in a newline: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--since", "24h", "--json"])
+- The since timestamp is 2025-12-09T00:00:00Z: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--since", "24h", "--json"])
+- The repository list is empty: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--since", "24h", "--json"])
+- Total calls are zero: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--since", "24h", "--json"])
+- Total tokens saved are zero: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word` (row: ["--since", "24h", "--json"])
+- The extra word extra produces an error: `src/run/run_stats_tests.rs::run_stats_answers_json_and_refuses_an_extra_word`
+- Malformed and incomplete log entries produce one JSON line with exit 0: `tests/surface/savings.rs::stats_bad_line`
+- The reporting period starts at 2026-01-03T00:00:00Z: `tests/surface/savings.rs::stats_bad_line`
+- /alpha precedes /beta with 2 calls each saving 1,500 and 900 tokens respectively: `tests/surface/savings.rs::stats_bad_line`
+- The total is 4 calls and 2,400 tokens saved: `tests/surface/savings.rs::stats_bad_line`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/savings.rs::stats_bad_line`
+- An empty home produces one JSON line with exit 0: `tests/surface/savings.rs::stats_empty_home`
+- The reporting period starts at 2026-01-03T00:00:00Z: `tests/surface/savings.rs::stats_empty_home`
+- The repository list is empty: `tests/surface/savings.rs::stats_empty_home`
+- The total is 0 calls and 0 tokens saved: `tests/surface/savings.rs::stats_empty_home`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/savings.rs::stats_empty_home`
+- stats --since yesterday exits 2: `tests/surface/savings.rs::stats_invalid_since`
+- stats --json produces one JSON line with exit 0: `tests/surface/savings.rs::stats_json_after`
+- The reporting period starts at 2026-01-03T00:00:00Z: `tests/surface/savings.rs::stats_json_after`
+- /alpha precedes /beta with 2 calls each saving 1,500 and 900 tokens respectively: `tests/surface/savings.rs::stats_json_after`
+- The total is 4 calls and 2,400 tokens saved: `tests/surface/savings.rs::stats_json_after`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/savings.rs::stats_json_after`
+- --json stats produces one JSON line with exit 0: `tests/surface/savings.rs::stats_json_before`
+- The reporting period starts at 2026-01-03T00:00:00Z: `tests/surface/savings.rs::stats_json_before`
+- /alpha precedes /beta with 2 calls each saving 1,500 and 900 tokens respectively: `tests/surface/savings.rs::stats_json_before`
+- The total is 4 calls and 2,400 tokens saved: `tests/surface/savings.rs::stats_json_before`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/savings.rs::stats_json_before`
+- --since 2026-01-09 produces one JSON line with exit 0: `tests/surface/savings.rs::stats_since_date`
+- The reporting period starts at 2026-01-09T00:00:00Z: `tests/surface/savings.rs::stats_since_date`
+- /beta has 2 calls saving 900 tokens followed by /alpha with 1 saving 100: `tests/surface/savings.rs::stats_since_date`
+- The total is 3 calls and 1,000 tokens saved: `tests/surface/savings.rs::stats_since_date`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/savings.rs::stats_since_date`
+- --since 24h produces one JSON line with exit 0: `tests/surface/savings.rs::stats_since_hours`
+- The reporting period starts at 2026-01-09T00:00:00Z: `tests/surface/savings.rs::stats_since_hours`
+- /beta has 2 calls saving 900 tokens followed by /alpha with 1 saving 100: `tests/surface/savings.rs::stats_since_hours`
+- The total is 3 calls and 1,000 tokens saved: `tests/surface/savings.rs::stats_since_hours`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/savings.rs::stats_since_hours`
+- Text stats with a nonexistent repository produces six text lines with exit 0: `tests/surface/savings.rs::stats_text`
+- The reporting period starts at 2026-01-03T00:00:00Z: `tests/surface/savings.rs::stats_text`
+- /alpha precedes /beta with 2 calls each saving 1,500 and 900 tokens respectively: `tests/surface/savings.rs::stats_text`
+- The total is 4 calls and 2,400 tokens saved: `tests/surface/savings.rs::stats_text`
+- The last two lines start with “estimate: ” and “next: ” respectively: `tests/surface/savings.rs::stats_text`
+- Equal savings for /beta and /alpha produce one JSON line with exit 0: `tests/surface/savings.rs::stats_tie_order`
+- The reporting period starts at 2026-01-03T00:00:00Z: `tests/surface/savings.rs::stats_tie_order`
+- /alpha precedes /beta with 1 call saving 900 tokens each: `tests/surface/savings.rs::stats_tie_order`
+- The total is 2 calls and 1,800 tokens saved: `tests/surface/savings.rs::stats_tie_order`
+- The estimate describes characters divided by four, at most eight files per call, each once per named session, less the answer size: `tests/surface/savings.rs::stats_tie_order`
+
+## settle_savings
+
+- The answer records 990 tokens saved: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: text, line off by default)
+- There is no savings line: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: text, line off by default)
+- There are no warnings: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: text, line off by default)
+- The answer records 990 tokens saved: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: text, line on)
+- The line reads “[ccxiu] saved ≈ 990 tokens (estimate)”: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: text, line on)
+- There are no warnings: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: text, line on)
+- The answer records 965 tokens saved: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: json, line on)
+- There is no savings line: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: json, line on)
+- There are no warnings: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: json, line on)
+- The answer records 0 tokens saved: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: planned text)
+- The line reads “[ccxiu] saved ≈ 0 tokens (estimate)”: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: planned text)
+- There are no warnings: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: planned text)
+- The answer records 0 tokens saved: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: planned json)
+- There is no savings line: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: planned json)
+- There are no warnings: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: planned json)
+- The answer records 0 tokens saved: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: refused text)
+- The line reads “[ccxiu] saved ≈ 0 tokens (estimate)”: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: refused text)
+- There are no warnings: `src/run/settle_savings_tests.rs::settle_savings_sets_tokens_saved_and_gives_the_line` (row: refused text)
+
+## count_savings
+
+- The state folder exists as a directory: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- No warning is emitted: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The new log contains one newline-terminated object: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The logged timestamp is 1970-01-01T00:00:00Z: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The folder is /repo: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The verb is write: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The output token count is two: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The baseline is zero: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The session is empty: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The files array is empty: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: missing folder)
+- The state folder exists as a directory: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- No warning is emitted: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The existing empty JSON object precedes the new line: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The logged timestamp is 1970-01-01T00:00:00Z: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The folder is /repo: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The verb is write: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The output token count is two: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The baseline is zero: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The session is empty: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The files array is empty: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: existing log)
+- The state folder exists as a directory: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: symlink)
+- No warning is emitted: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: symlink)
+- The symlink target still contains untouched: `src/savings/count_savings_tests.rs::count_savings_logs_through_disk` (row: symlink)
+- An unknown state key yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::bad_config`
+- The savings line is enabled: `tests/surface/savings.rs::bad_config`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::bad_config`
+- The only warning says “ccxiu: ignoring ~/.config/ccxiu/config.toml: unknown key `state`”: `tests/surface/savings.rs::bad_config`
+- A log one byte below 16 MiB yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::below_rotation`
+- The savings line is enabled: `tests/surface/savings.rs::below_rotation`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::below_rotation`
+- The existing bytes remain before the appended JSON line and no backup appears: `tests/surface/savings.rs::below_rotation`
+- A newly created file yields 0 baseline tokens, 2 output tokens and 0 saved: `tests/surface/savings.rs::created`
+- The savings line is enabled: `tests/surface/savings.rs::created`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::created`
+- The repeat reports zero baseline and savings with two output tokens: `tests/surface/savings.rs::created`
+- The first log line stays intact and the second credits no files: `tests/surface/savings.rs::created`
+- CCXIU_TOKENS_SAVED=0 with savings_line enabled yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::env_off_beats_config_on`
+- The savings line is disabled: `tests/surface/savings.rs::env_off_beats_config_on`
+- The log records an empty session and only the absolute path to file0.txt: `tests/surface/savings.rs::env_off_beats_config_on`
+- The first file in session-one yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::first_file`
+- The savings line is enabled: `tests/surface/savings.rs::first_file`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::first_file`
+- The invalid session a/b yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::invalid_session`
+- The savings line is disabled: `tests/surface/savings.rs::invalid_session`
+- The log records an empty session and only the absolute path to file0.txt: `tests/surface/savings.rs::invalid_session`
+- Enabling savings_line without a session yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::line_on_by_config`
+- The savings line is enabled: `tests/surface/savings.rs::line_on_by_config`
+- The log records an empty session and only the absolute path to file0.txt: `tests/surface/savings.rs::line_on_by_config`
+- Setting CCXIU_TOKENS_SAVED=1 without a session yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::line_on_by_env`
+- The savings line is enabled: `tests/surface/savings.rs::line_on_by_env`
+- The log records an empty session and only the absolute path to file0.txt: `tests/surface/savings.rs::line_on_by_env`
+- A write without a session yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::no_session`
+- The savings line is disabled: `tests/surface/savings.rs::no_session`
+- The log records an empty session and only the absolute path to file0.txt: `tests/surface/savings.rs::no_session`
+- A file already logged in savings.jsonl.1 for this session yields 0 baseline tokens, 2 output tokens and 0 saved: `tests/surface/savings.rs::older_key`
+- The savings line is enabled: `tests/surface/savings.rs::older_key`
+- The log records session-one and an empty file list: `tests/surface/savings.rs::older_key`
+- A planned write yields 0 baseline tokens, 2 output tokens and 0 saved: `tests/surface/savings.rs::planned`
+- The savings line is enabled: `tests/surface/savings.rs::planned`
+- The log records session-one and an empty file list: `tests/surface/savings.rs::planned`
+- A refused write yields 0 baseline tokens, 2 output tokens and 0 saved: `tests/surface/savings.rs::refused`
+- The savings line is enabled: `tests/surface/savings.rs::refused`
+- The log records session-one and an empty file list: `tests/surface/savings.rs::refused`
+- The first write before a same-session repeat yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::repeat_in_session`
+- The savings line is enabled: `tests/surface/savings.rs::repeat_in_session`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::repeat_in_session`
+- The repeat reports zero baseline and savings with two output tokens: `tests/surface/savings.rs::repeat_in_session`
+- The first log line stays intact and the second credits no files: `tests/surface/savings.rs::repeat_in_session`
+- A write marked repeated yields 0 baseline tokens, 2 output tokens and 0 saved: `tests/surface/savings.rs::repeated_batch`
+- The savings line is enabled: `tests/surface/savings.rs::repeated_batch`
+- The log records session-one and an empty file list: `tests/surface/savings.rs::repeated_batch`
+- A 16 MiB log yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::rotation`
+- The savings line is enabled: `tests/surface/savings.rs::rotation`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::rotation`
+- savings.jsonl.1 replaces the old backup with all 16 MiB of original bytes: `tests/surface/savings.rs::rotation`
+- The new log contains one newline-terminated JSON record: `tests/surface/savings.rs::rotation`
+- The first write before switching sessions yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::same_file_new_session`
+- The savings line is enabled: `tests/surface/savings.rs::same_file_new_session`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::same_file_new_session`
+- The second write saves 8 tokens again and logs the same path under session-two: `tests/surface/savings.rs::same_file_new_session`
+- The first sessionless write yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::sessionless_repeat`
+- The savings line is disabled: `tests/surface/savings.rs::sessionless_repeat`
+- The log records an empty session and only the absolute path to file0.txt: `tests/surface/savings.rs::sessionless_repeat`
+- The second write again saves 8 tokens with the line disabled and logs the same path without a session: `tests/surface/savings.rs::sessionless_repeat`
+- Setting savings_line to false yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::switch_off`
+- The savings line is disabled: `tests/surface/savings.rs::switch_off`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::switch_off`
+- A ten-file write yields 80 baseline tokens, 2 output tokens and 78 saved: `tests/surface/savings.rs::ten_files`
+- The savings line is enabled: `tests/surface/savings.rs::ten_files`
+- The log records session-one and only the first eight absolute file paths: `tests/surface/savings.rs::ten_files`
+- An undo yields 0 baseline tokens, 2 output tokens and 0 saved: `tests/surface/savings.rs::undo`
+- The savings line is enabled: `tests/surface/savings.rs::undo`
+- The log records session-one and an empty file list: `tests/surface/savings.rs::undo`
+- The subsequent write saves 8 tokens and logs file0.txt with a baseline of 10: `tests/surface/savings.rs::undo`
+- A symlink at the log path yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::symlink_log`
+- The savings line is enabled: `tests/surface/savings.rs::symlink_log`
+- The link target still reads “untouched”: `tests/surface/savings.rs::symlink_log`
+- An unreadable configuration directory yields 10 baseline tokens, 2 output tokens and 8 saved: `tests/surface/savings.rs::unreadable_config`
+- The savings line is enabled: `tests/surface/savings.rs::unreadable_config`
+- The log records session-one and only the absolute path to file0.txt: `tests/surface/savings.rs::unreadable_config`
+- Exactly one warning starts with “ccxiu: ignoring ~/.config/ccxiu/config.toml:”: `tests/surface/savings.rs::unreadable_config`
+- The repeated batch reports a.txt, b.txt, moved/b.txt and c.txt in order: `tests/surface/batch.rs::batch_repeat_credits_nothing`
+- The repeat logs session-one with zero baseline tokens and no credited files: `tests/surface/batch.rs::batch_repeat_credits_nothing`
+- The later edit in session-one credits only a.txt with 51 baseline tokens: `tests/surface/batch.rs::batch_repeat_credits_nothing`
+
+## credit_files
+
+- No files receive credit: `src/savings/credit_files_tests.rs::credit_files_skips_seen_and_repeats_and_takes_eight` (row: &[], &[])
+- The credited files in order are ["/r/b.rs", "/r/a.rs"]: `src/savings/credit_files_tests.rs::credit_files_skips_seen_and_repeats_and_takes_eight` (row: &["/r/b.rs", "/r/a.rs"], &[])
+- The credited files in order are ["/r/a.rs", "/r/c.rs"]: `src/savings/credit_files_tests.rs::credit_files_skips_seen_and_repeats_and_takes_eight` (row: &["/r/a.rs", "/r/b.rs", "/r/c.rs"], &["/r/b.rs"])
+- The credited files in order are ["/r/a.rs", "/r/b.rs"]: `src/savings/credit_files_tests.rs::credit_files_skips_seen_and_repeats_and_takes_eight` (row: &["/r/a.rs", "/r/a.rs", "/r/b.rs"], &[])
+- The credited files in order are ["/1", "/3", "/4", "/5", "/6", "/7", "/8", "/9"]: `src/savings/credit_files_tests.rs::credit_files_skips_seen_and_repeats_and_takes_eight` (row: &["/1", "/2", "/1", "/3", "/4", "/5", "/6", "/7", "/8", "/9", "/10"], &["/2"])
+
+## days_from_civil
+
+- The day count since 1970-01-01 is 0: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 1970, 1, 1)
+- The day count since 1970-01-01 is 59: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 1970, 3, 1)
+- The day count since 1970-01-01 is 790: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 1972, 3, 1)
+- The day count since 1970-01-01 is 11_016: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 2000, 2, 29)
+- The day count since 1970-01-01 is 11_017: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 2000, 3, 1)
+- The day count since 1970-01-01 is 20_432: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 2025, 12, 10)
+- The day count since 1970-01-01 is 20_454: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 2026, 1, 1)
+- The day count since 1970-01-01 is 47_541: `src/savings/days_from_civil_tests.rs::days_from_civil_counts_days_since_1970` (row: 2100, 3, 1)
+
+## line_switched_on
+
+- The savings line is off: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: None, None, None)
+- The savings line is on: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("1"), None, None)
+- The savings line is on: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("1"), Some(false), None)
+- The savings line is off: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("0"), Some(true), None)
+- The savings line is off: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("0"), None, Some("s1"))
+- The savings line is on: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("yes"), Some(true), None)
+- The savings line is off: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some(""), Some(false), Some("s1"))
+- The savings line is off: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("2"), None, None)
+- The savings line is on: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: None, Some(true), None)
+- The savings line is off: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: None, Some(false), Some("s1"))
+- The savings line is on: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: None, None, Some("s1"))
+- The savings line is on: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("true"), None, Some("s1"))
+- The savings line is off: `src/savings/line_switched_on_tests.rs::line_switched_on_takes_the_first_rule_that_decides` (row: Some("off"), None, None)
+
+## parse_since
+
+- The window starts at Unix second 1_764_763_200: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: None)
+- The window starts at Unix second 1_764_763_200: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("7d"))
+- The window starts at Unix second 1_765_368_000: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("0d"))
+- The window starts at Unix second 1_765_281_600: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("24h"))
+- The window starts at Unix second 0: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("100000d"))
+- The window starts at Unix second 1_765_324_800: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("2025-12-10"))
+- The window starts at Unix second 1_709_164_800: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("2024-02-29"))
+- The window starts at Unix second 0: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("1970-01-01"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("2025-02-29"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("2025-13-01"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("2025-00-10"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("1969-12-31"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some(""))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("7"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("d"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("7w"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("-1d"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("7D"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some(" 7d"))
+- The error reads “`--since` takes <n>d, <n>h or a date YYYY-MM-DD”: `src/savings/parse_since_tests.rs::parse_since_gives_the_window_start` (row: Some("2025-1-10"))
+
+## plain_session
+
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: None)
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some(""))
+- The session name remains lead-7: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some("lead-7"))
+- The session name remains a.b: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some("a.b"))
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some("a/b"))
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some("a\\b"))
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some("c:x"))
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some("a\0b"))
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some(".."))
+- There is no session name: `src/savings/plain_session_tests.rs::plain_session_keeps_only_plain_names` (row: Some("x..y"))
+
+## read_savings_stats
+
+- Total calls are zero: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: missing)
+- Total tokens saved are zero: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: missing)
+- The repository list is empty: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: missing)
+- Total calls are two: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: current and rotated)
+- Total tokens saved are 16: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: current and rotated)
+- Only /repo is listed: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: current and rotated)
+- The repository has two calls: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: current and rotated)
+- The repository saved 16 tokens: `src/savings/read_savings_stats_tests.rs::read_savings_stats_totals_the_home_logs` (row: current and rotated)
+
+## savings_line
+
+- The line reads “[ccxiu] saved ≈ 526,660 tokens (estimate)”: `src/savings/savings_line_tests.rs::savings_line_reads_exactly` (row: Savings { baseline_tokens: 540_252, output_tokens: 13_592, saved: 526_660 })
+- The line reads “[ccxiu] saved ≈ 0 tokens (estimate)”: `src/savings/savings_line_tests.rs::savings_line_reads_exactly` (row: Savings { baseline_tokens: 999, output_tokens: 1_000, saved: 0 })
+- The line reads “[ccxiu] saved ≈ 990 tokens (estimate)”: `src/savings/savings_line_tests.rs::savings_line_reads_exactly` (row: Savings { baseline_tokens: 1_000, output_tokens: 10, saved: 990 })
+
+## savings_log_line
+
+- The log is a single JSON object with time 2025-12-10T00:00:00Z: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: /r)
+- The folder is /r: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: /r)
+- The verb is rename: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: /r)
+- Output tokens are 25: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: /r)
+- Baseline tokens are 100: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: /r)
+- The session is lead-7: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: /r)
+- Files list /r/a.rs then /r/b.rs: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: /r)
+- The log is a single JSON object with time 2025-12-10T00:00:00Z: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: C:\\r \"x\")
+- The folder escapes the backslash and quotes as C:\\r \"x\": `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: C:\\r \"x\")
+- The verb is rename: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: C:\\r \"x\")
+- Output tokens are 25: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: C:\\r \"x\")
+- Baseline tokens are 100: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: C:\\r \"x\")
+- The session is lead-7: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: C:\\r \"x\")
+- The files array is empty: `src/savings/savings_log_line_tests.rs::savings_log_line_writes_one_json_object` (row: C:\\r \"x\")
+
+## savings_numbers
+
+- The baseline token count is 100: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 400, 100)
+- The output token count is 25: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 400, 100)
+- The saved token count is 75: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 400, 100)
+- The baseline token count is 540_252: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 2_161_007, 400)
+- The output token count is 100: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 2_161_007, 400)
+- The saved token count is 540_152: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 2_161_007, 400)
+- The baseline token count is 10: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 40, 400)
+- The output token count is 100: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 40, 400)
+- The saved token count is 0: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 40, 400)
+- The baseline token count is 0: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 1, 0)
+- The output token count is 0: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 1, 0)
+- The saved token count is 0: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 1, 0)
+- The baseline token count is 2: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 6, 2)
+- The output token count is 1: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 6, 2)
+- The saved token count is 1: `src/savings/savings_numbers_tests.rs::savings_numbers_gives_baseline_output_and_saved` (row: 6, 2)
+
+## savings_paths
+
+- The configuration path is /home/a/.config/ccxiu/config.toml: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), None)
+- The savings log is /home/a/.local/state/ccxiu/savings.jsonl: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), None)
+- Outside Windows the configuration path is /home/a/.config/ccxiu/config.toml: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), Some("/users/b"))
+- Outside Windows the savings log is /home/a/.local/state/ccxiu/savings.jsonl: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), Some("/users/b"))
+- On Windows the configuration path is /users/b/.config/ccxiu/config.toml: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), Some("/users/b"))
+- On Windows the savings log is /users/b/.local/state/ccxiu/savings.jsonl: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), Some("/users/b"))
+- The configuration path is /users/b/.config/ccxiu/config.toml: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some(""), Some("/users/b"))
+- The savings log is /users/b/.local/state/ccxiu/savings.jsonl: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some(""), Some("/users/b"))
+- The configuration path is /home/a/.config/ccxiu/config.toml: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), Some(""))
+- The savings log is /home/a/.local/state/ccxiu/savings.jsonl: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: Some("/home/a"), Some(""))
+- The configuration path is /users/b/.config/ccxiu/config.toml: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: None, Some("/users/b"))
+- The savings log is /users/b/.local/state/ccxiu/savings.jsonl: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: None, Some("/users/b"))
+- Neither path is available: `src/savings/savings_paths_tests.rs::savings_paths_finds_the_home_folder` (row: None, Some(""))
+
+## savings_switch
+
+- The savings_line setting is None: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: "")
+- The moot setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: "")
+- The savings_line setting is None: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: # only a comment\n\n)
+- The moot setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: # only a comment\n\n)
+- The savings_line setting is Some(false): `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line = false\n)
+- The moot setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line = false\n)
+- The savings_line setting is Some(true): `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line=true)
+- The moot setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line=true)
+- The savings_line setting is Some(false): `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row:   savings_line   =   false   # quiet, please\n)
+- The moot setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row:   savings_line   =   false   # quiet, please\n)
+- The savings_line setting is Some(false): `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: # off\nsavings_line = false\n)
+- The moot setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: # off\nsavings_line = false\n)
+- The savings_line setting is Some(false): `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line = true\nsavings_line = false\n)
+- The moot setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line = true\nsavings_line = false\n)
+- The error reads “moot must be true or false”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: moot = yes)
+- The error reads “unknown key `colour`”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: colour = true\n)
+- The error reads “unknown key `state`”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: state = false\n)
+- The error reads “unknown key `colour`”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line = true\ncolour = true\n)
+- The error reads “line 2 does not parse”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: # head\nsavings_line\n)
+- The error reads “line 1 does not parse”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: [section]\n)
+- The error reads “line 1 does not parse”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: = true\n)
+- The error reads “savings_line must be true or false”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line = yes\n)
+- The error reads “savings_line must be true or false”: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line = \"false\"\n)
+- The savings_line setting is unset: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: moot = true)
+- The moot setting is true: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: moot = true)
+- The savings_line setting is true: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line=true\nmoot=false # off)
+- The moot setting is false: `src/savings/savings_switch_tests.rs::savings_switch_reads_the_config_text` (row: savings_line=true\nmoot=false # off)
+
+## seen_files
+
+- The seen set contains only /r/a.rs, /r/b.rs and /r/e.rs: `src/savings/seen_files_tests.rs::seen_files_gathers_the_sessions_files` (row: s1)
+- Only /r/c.rs was seen: `src/savings/seen_files_tests.rs::seen_files_gathers_the_sessions_files` (row: s2)
+- The seen set is empty: `src/savings/seen_files_tests.rs::seen_files_gathers_the_sessions_files` (row: s3)
+
+## stats_json
+
+- The since timestamp is 2025-12-03T00:00:00Z: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- The repositories are /r/b then /r/a: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- Total calls are three: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- Total tokens saved are 650: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- The estimate explains characters / 4 for at most eight changed files per call, each once per named session, less the answer size: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- The first repository has one call: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- The first repository saved 500 tokens: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- The second repository has two calls: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- The second repository saved 150 tokens: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &two[..])
+- The since timestamp is 2025-12-03T00:00:00Z: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &[][..])
+- The repository list is empty: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &[][..])
+- Total calls are zero: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &[][..])
+- Total tokens saved are zero: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &[][..])
+- The estimate explains characters / 4 for at most eight changed files per call, each once per named session, less the answer size: `src/savings/stats_json_tests.rs::stats_json_gives_repos_total_and_how_counted` (row: &[][..])
+
+## stats_sum
+
+- The repository list is empty: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: empty log)
+- The repository list in order is /r/b, /r/a: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: two repos, most saved first)
+- The call count for /r/b is 1: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: two repos, most saved first)
+- The saving for /r/b is 500 tokens: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: two repos, most saved first)
+- The call count for /r/a is 2: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: two repos, most saved first)
+- The saving for /r/a is 150 tokens: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: two repos, most saved first)
+- The repository list in order is /r/a: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: a line before the window is left out; one at its start counts)
+- The call count for /r/a is 1: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: a line before the window is left out; one at its start counts)
+- The saving for /r/a is 40 tokens: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: a line before the window is left out; one at its start counts)
+- The repository list in order is /r/a: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: output over baseline counts the call and 0 tokens)
+- The call count for /r/a is 1: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: output over baseline counts the call and 0 tokens)
+- The saving for /r/a is 0 tokens: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: output over baseline counts the call and 0 tokens)
+- The repository list in order is /r/m, /r/z: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: equal savings sort by repository)
+- The call count for /r/m is 1: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: equal savings sort by repository)
+- The saving for /r/m is 8 tokens: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: equal savings sort by repository)
+- The call count for /r/z is 1: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: equal savings sort by repository)
+- The saving for /r/z is 8 tokens: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: equal savings sort by repository)
+- The repository list in order is /r/a: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: lines that are not whole entries are skipped)
+- The call count for /r/a is 1: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: lines that are not whole entries are skipped)
+- The saving for /r/a is 8 tokens: `src/savings/stats_sum_tests.rs::stats_sum_sums_each_repository_in_the_window` (row: lines that are not whole entries are skipped)
+
+## stats_text
+
+- Line 1 reads “stats: tokens saved since 2025-12-03T00:00:00Z (estimates)”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-03T00:00:00Z)
+- Line 2 reads “/r/b: 1 calls, 526,660 tokens saved”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-03T00:00:00Z)
+- Line 3 reads “/r/a: 2 calls, 150 tokens saved”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-03T00:00:00Z)
+- Line 4 reads “total: 3 calls, 526,810 tokens saved”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-03T00:00:00Z)
+- Line 5 reads “estimate: how counted”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-03T00:00:00Z)
+- Line 6 reads “next: ccxiu stats --since 30d to look further back”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-03T00:00:00Z)
+- Line 1 reads “stats: tokens saved since 2025-12-09T12:00:00Z (estimates)”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-09T12:00:00Z)
+- Line 2 reads “total: 0 calls, 0 tokens saved”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-09T12:00:00Z)
+- Line 3 reads “estimate: how counted”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-09T12:00:00Z)
+- Line 4 reads “next: ccxiu stats --since 30d to look further back”: `src/savings/stats_text_tests.rs::stats_text_renders_each_line` (row: 2025-12-09T12:00:00Z)
+
+## sum_day
+
+- Folder a has two writes on 2026-12-01: `src/savings/sum_day_tests.rs::sums_matching_valid_rows_flooring_each_saving`
+- Folder a has one edit on 2026-12-01: `src/savings/sum_day_tests.rs::sums_matching_valid_rows_flooring_each_saving`
+- The day totals 13 tokens saved for folder a: `src/savings/sum_day_tests.rs::sums_matching_valid_rows_flooring_each_saving`
+
+## tokens_of
+
+- The token count for 0 characters is 0: `src/savings/tokens_of_tests.rs::tokens_of_divides_by_four_rounding_half_up` (row: 0)
+- The token count for 1 characters is 0: `src/savings/tokens_of_tests.rs::tokens_of_divides_by_four_rounding_half_up` (row: 1)
+- The token count for 2 characters is 1: `src/savings/tokens_of_tests.rs::tokens_of_divides_by_four_rounding_half_up` (row: 2)
+- The token count for 3 characters is 1: `src/savings/tokens_of_tests.rs::tokens_of_divides_by_four_rounding_half_up` (row: 3)
+- The token count for 4 characters is 1: `src/savings/tokens_of_tests.rs::tokens_of_divides_by_four_rounding_half_up` (row: 4)
+- The token count for 6 characters is 2: `src/savings/tokens_of_tests.rs::tokens_of_divides_by_four_rounding_half_up` (row: 6)
+- The token count for 2_161_007 characters is 540_252: `src/savings/tokens_of_tests.rs::tokens_of_divides_by_four_rounding_half_up` (row: 2_161_007)
+
+## utc_timestamp
+
+- 0 renders as 1970-01-01T00:00:00Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 0)
+- 59 renders as 1970-01-01T00:00:59Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 59)
+- 86_399 renders as 1970-01-01T23:59:59Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 86_399)
+- 951_782_400 renders as 2000-02-29T00:00:00Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 951_782_400)
+- 951_868_800 renders as 2000-03-01T00:00:00Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 951_868_800)
+- 1_765_324_800 renders as 2025-12-10T00:00:00Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 1_765_324_800)
+- 1_767_225_599 renders as 2025-12-31T23:59:59Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 1_767_225_599)
+- 1_767_225_600 renders as 2026-01-01T00:00:00Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 1_767_225_600)
+- 4_107_542_400 renders as 2100-03-01T00:00:00Z: `src/savings/utc_timestamp_tests.rs::utc_timestamp_writes_rfc_3339_seconds` (row: 4_107_542_400)
+
+## run_edit
+
+- The edit of ambiguous f exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_ambiguous`
+- The reason is “f names 2 symbols, so nothing was changed.”: `tests/surface/kept_records.rs::kept_edit_ambiguous`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_ambiguous`
+- The edit of missing f exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_not_found`
+- The reason is “f was not found.”: `tests/surface/kept_records.rs::kept_edit_not_found`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_not_found`
+- The edit with mismatched old_source exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_old_source`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_old_source`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_old_source`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_old_source`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_old_source`
+- A dry run of the edit with mismatched old_source exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_old_source_dry`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_old_source_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_old_source_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_old_source_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_old_source_dry`
+- The edit with a parse failure exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_parse`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_parse`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_parse`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_parse`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_parse`
+- A dry run of the edit with a parse failure exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_parse_dry`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_parse_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_parse_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_parse_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_parse_dry`
+- The edit with stale file contents exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_stale`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_stale`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_stale`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_stale`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_stale`
+- A dry run of the edit with stale file contents exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_stale_dry`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_stale_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_stale_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_stale_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_stale_dry`
+- The edit of an unreadable file exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_unreadable`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_unreadable`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_unreadable`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_unreadable`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_unreadable`
+- A dry run of the edit of an unreadable file exits 1 with outcome refused: `tests/surface/kept_records.rs::kept_edit_unreadable_dry`
+- The reason starts with “`inside/a.txt` overlaps batch” and names its ID: `tests/surface/kept_records.rs::kept_edit_unreadable_dry`
+- The kept entry lists only outside/out.txt: `tests/surface/kept_records.rs::kept_edit_unreadable_dry`
+- The next step is “recover it from a session without walls”: `tests/surface/kept_records.rs::kept_edit_unreadable_dry`
+- Both inside/a.txt and the pending record retain their original bytes: `tests/surface/kept_records.rs::kept_edit_unreadable_dry`
+- Without Ting, edit exits 3: `tests/surface/verbs.rs::edit_json`
+- One JSON line reports outcome unavailable and ok false: `tests/surface/verbs.rs::edit_json`
+- The reason mentions Ting: `tests/surface/verbs.rs::edit_json`
+- tokens_saved is zero: `tests/surface/verbs.rs::edit_json`
+- The unchanged lib.rs remains the only repository entry: `tests/surface/verbs.rs::edit_json`
+- An ambiguous f exits 1 with outcome refused: `tests/surface/edit.rs::edit_ambiguous_json`
+- The candidates are lib.rs::f at lib.rs:2 and other.rs::f at other.rs:9 in that order: `tests/surface/edit.rs::edit_ambiguous_json`
+- The reason is “f names 2 symbols, so nothing was changed.”: `tests/surface/edit.rs::edit_ambiguous_json`
+- The contents of lib.rs stay unchanged: `tests/surface/edit.rs::edit_ambiguous_json`
+- An ambiguous f exits 1 in text mode: `tests/surface/edit.rs::edit_ambiguous_text`
+- The candidate lines list lib.rs::f (lib.rs:2) then other.rs::f (other.rs:9): `tests/surface/edit.rs::edit_ambiguous_text`
+- The last line starts with “next:”: `tests/surface/edit.rs::edit_ambiguous_text`
+- The contents of lib.rs stay unchanged: `tests/surface/edit.rs::edit_ambiguous_text`
+- A dry edit of lib.rs::f exits 0 with outcome planned: `tests/surface/edit.rs::edit_dry_run`
+- The first file is lib.rs: `tests/surface/edit.rs::edit_dry_run`
+- The contents of lib.rs stay unchanged: `tests/surface/edit.rs::edit_dry_run`
+- A parse error exits 1 with outcome refused: `tests/surface/edit.rs::edit_parse_failure`
+- The reason locates the syntax error in lib.rs at line 7, column 4 counted from zero in UTF-16 units: `tests/surface/edit.rs::edit_parse_failure`
+- The contents of lib.rs stay unchanged: `tests/surface/edit.rs::edit_parse_failure`
+- Editing lib.rs::f exits 0 with outcome written: `tests/surface/edit.rs::edit_write`
+- The edit changes f to pub fn f() { 1; } without changing the preceding comment or g: `tests/surface/edit.rs::edit_write`
+- The first file entry gives lib.rs and the hash of the resulting content: `tests/surface/edit.rs::edit_write`
+- A dry edit of unreadable lib.rs outside the walls exits 1 with outcome refused: `tests/surface/edit.rs::edit_outside_walls_unreadable_dry_run`
+- The reason is “lib.rs: outside the zone walls: lib.rs”: `tests/surface/edit.rs::edit_outside_walls_unreadable_dry_run`
+- The contents of lib.rs stay unchanged: `tests/surface/edit.rs::edit_outside_walls_unreadable_dry_run`
+- An edit of unreadable lib.rs outside the walls exits 1 with outcome refused: `tests/surface/edit.rs::edit_outside_walls_unreadable_write`
+- The reason is “lib.rs: outside the zone walls: lib.rs”: `tests/surface/edit.rs::edit_outside_walls_unreadable_write`
+- The contents of lib.rs stay unchanged: `tests/surface/edit.rs::edit_outside_walls_unreadable_write`
+
+## incomplete_reason
+
+- A complete answer has no incomplete reason: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order`
+- An incomplete answer without reasons ends with “so nothing was changed.”: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order`
+- The combined reason includes “not-indexed: a” at position 1 in the reason sequence: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order` (row: ReasonKind::NotIndexed, "a")
+- The combined reason includes “unresolved: b” at position 2 in the reason sequence: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order` (row: ReasonKind::Unresolved, "b")
+- The combined reason includes “name-only: c” at position 3 in the reason sequence: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order` (row: ReasonKind::NameOnly, "c")
+- The combined reason includes “dynamic: d” at position 4 in the reason sequence: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order` (row: ReasonKind::Dynamic, "d")
+- The combined reason includes “stale: e” at position 5 in the reason sequence: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order` (row: ReasonKind::Stale, "e")
+- The combined reason includes “unknown: f” at position 6 in the reason sequence: `src/symbol_verbs/incomplete_reason_tests.rs::reasons_keep_kind_and_detail_in_order` (row: ReasonKind::Other("unknown".into()), "f")
+
+## name_only_alone
+
+- The name-only check returns false: `src/symbol_verbs/name_only_alone_tests.rs::name_only_alone_rows` (row: true, vec![NameOnly])
+- The name-only check returns true: `src/symbol_verbs/name_only_alone_tests.rs::name_only_alone_rows` (row: false, vec![NameOnly])
+- The name-only check returns true: `src/symbol_verbs/name_only_alone_tests.rs::name_only_alone_rows` (row: false, vec![NameOnly, NameOnly])
+- The name-only check returns false: `src/symbol_verbs/name_only_alone_tests.rs::name_only_alone_rows` (row: false, vec![NameOnly, Dynamic])
+- The name-only check returns false: `src/symbol_verbs/name_only_alone_tests.rs::name_only_alone_rows` (row: false, vec![])
+- The name-only check returns false: `src/symbol_verbs/name_only_alone_tests.rs::name_only_alone_rows` (row: false, vec![Other("x".into())])
+
+## unverified_places
+
+- The first unverified place is the use in b at line 5 column 0: `src/symbol_verbs/unverified_places_tests.rs::only_unverified_non_test_names_in_order`
+- The second is the import in a at line 3 column 4: `src/symbol_verbs/unverified_places_tests.rs::only_unverified_non_test_names_in_order`
+- The verified definition is omitted: `src/symbol_verbs/unverified_places_tests.rs::only_unverified_non_test_names_in_order`
+- The unverified test name is omitted: `src/symbol_verbs/unverified_places_tests.rs::only_unverified_non_test_names_in_order`
+
+## lookup_refusal
+
+- The outcome is Refused: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::<()>::NotFound { message: "gone".into() }))
+- The refusal kind is Some(RefusalKind::SymbolNotFound): `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::<()>::NotFound { message: "gone".into() }))
+- The reason contains “gone”: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::<()>::NotFound { message: "gone".into() }))
+- There are no candidates: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::<()>::NotFound { message: "gone".into() }))
+- The outcome is Refused: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::Ambiguous(vec![place(8), place(2)])))
+- The refusal kind is Some(RefusalKind::SymbolAmbiguous): `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::Ambiguous(vec![place(8), place(2)])))
+- The reason contains “f names 2”: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::Ambiguous(vec![place(8), place(2)])))
+- The candidate lines are 8 then 2: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::Ambiguous(vec![place(8), place(2)])))
+- The outcome is Unavailable: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::NotCaughtUp { message: "busy".into(), completeness }))
+- The refusal kind is None: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::NotCaughtUp { message: "busy".into(), completeness }))
+- The reason contains “busy”: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::NotCaughtUp { message: "busy".into(), completeness }))
+- There are no candidates: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Ok(Lookup::NotCaughtUp { message: "busy".into(), completeness }))
+- The outcome is Refused: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::OutsideRepo { index: "away".into() }))
+- The refusal kind is Some(RefusalKind::OtherFolderIndex): `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::OutsideRepo { index: "away".into() }))
+- The reason contains “away”: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::OutsideRepo { index: "away".into() }))
+- There are no candidates: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::OutsideRepo { index: "away".into() }))
+- The outcome is Unavailable: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::NotAvailable))
+- The refusal kind is None: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::NotAvailable))
+- A reason is present: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::NotAvailable))
+- There are no candidates: `src/symbol_verbs/lookup_refusal_tests.rs::lookup_outcome_and_candidate_order` (row: Err(TingError::NotAvailable))
+
+## resolve_symbol_place
+
+- The outcome is Refused: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
+- The refusal kind is Some(RefusalKind::SymbolNotFound): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
+- The reason contains “gone”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
+- The outcome is Stale: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
+- The refusal kind is None: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
+- The reason contains “hash h1”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
+- The outcome is Refused: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
+- The refusal kind is Some(RefusalKind::OtherFolderIndex): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
+- The reason contains “resolve Get”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
+- The outcome is Unavailable: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
+- The refusal kind is None: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
+- The reason contains “resolve Get”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
+
+## symbol_canonical
+
+- The canonical bytes read {"args":{"new_name":"Fetch","symbol":"Get"},"symbol":"id","verb":"rename"}: `src/symbol_verbs/symbol_canonical_tests.rs::canonical_uses_resolved_id_and_sorted_arguments`
+- The arguments put new_name Fetch before symbol Get: `src/symbol_verbs/symbol_canonical_tests.rs::canonical_uses_resolved_id_and_sorted_arguments`
+- The outer symbol is the resolved ID id: `src/symbol_verbs/symbol_canonical_tests.rs::canonical_uses_resolved_id_and_sorted_arguments`
+- The verb is rename: `src/symbol_verbs/symbol_canonical_tests.rs::canonical_uses_resolved_id_and_sorted_arguments`
+
+## write_symbol_batch
+
+- The outcome is Planned: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: plan)
+- The parse_checked flag is true: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: plan)
+- The ting_told flag is true: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: plan)
+- The first file is a.rs: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: plan)
+- Reading a.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: plan)
+- Ting records no notifications: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: plan)
+- The outcome is Written: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: write)
+- The parse_checked flag is true: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: write)
+- The ting_told flag is true: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: write)
+- The first file is a.rs: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: write)
+- The file a.rs contains new followed by a newline: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: write)
+- Ting records one notification for a.rs: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: write)
+- The outcome is Planned: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: unchecked)
+- The parse_checked flag is false: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: unchecked)
+- The ting_told flag is true: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: unchecked)
+- The first file is a.rs: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: unchecked)
+- Reading a.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: unchecked)
+- Ting records no notifications: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: unchecked)
+- The outcome is Written: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: notification failed)
+- The parse_checked flag is true: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: notification failed)
+- The ting_told flag is false: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: notification failed)
+- The first file is a.rs: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: notification failed)
+- The file a.rs contains new followed by a newline: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: notification failed)
+- Ting records one notification for a.rs: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: notification failed)
+- The reason reads “the parse check was not run: no parser”: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: unchecked)
+- The next step reads “run ccting changed a.rs once Code Chi Ting answers, or let its watcher catch up”: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_results` (row: notification failed)
+- The batch is refused: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: first write)
+- The refusal kind is ParseError: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: first write)
+- The reason contains “a.rs would not parse”: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: first write)
+- Reading a.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: first write)
+- Reading b.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: first write)
+- The batch is refused: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: second write)
+- The refusal kind is ParseError: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: second write)
+- The reason contains “b.rs would not parse”: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: second write)
+- Reading a.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: second write)
+- Reading b.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: second write)
+- The batch is refused: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: outside repo)
+- The refusal kind is OtherFolderIndex: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: outside repo)
+- The reason contains “/other”: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: outside repo)
+- Reading a.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: outside repo)
+- Reading b.rs fails: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_parse_refusals` (row: outside repo)
+- The initial outcome is Written: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- Repeating the same rename gives Written: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The repeated flag is true: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The repeat reason is “already written; nothing changed”: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The repeat lists one file: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The file is a.rs: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The old character count is zero: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The changed range is absent: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The line ending is absent: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- The file still contains new followed by a newline: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+- Ting records only one notification: `src/symbol_verbs/write_symbol_batch_tests.rs::write_symbol_batch_repeated`
+
+## run_delete
+
+- Without Ting, delete exits 3: `tests/surface/verbs.rs::delete_json`
+- One JSON line reports outcome unavailable and ok false: `tests/surface/verbs.rs::delete_json`
+- The reason mentions Ting: `tests/surface/verbs.rs::delete_json`
+- tokens_saved is zero: `tests/surface/verbs.rs::delete_json`
+- The unchanged lib.rs remains the only repository entry: `tests/surface/verbs.rs::delete_json`
+- Deleting the JavaScript function below a doc line exits 0 with outcome written: `tests/surface/delete.rs::delete_other_language` (row: doc)
+- The removed list contains only inside/root.js::root: `tests/surface/delete.rs::delete_other_language` (row: doc)
+- Only the /// doc line remains in inside/root.js: `tests/surface/delete.rs::delete_other_language` (row: doc)
+- Deleting the JavaScript function below @deco exits 1 with outcome refused: `tests/surface/delete.rs::delete_other_language` (row: decorator)
+- The reason points to inside/root.js:1: `tests/surface/delete.rs::delete_other_language` (row: decorator)
+- The JavaScript file stays unchanged: `tests/surface/delete.rs::delete_other_language` (row: decorator)
+- Deleting the JavaScript function below #[attr] exits 1 with outcome refused: `tests/surface/delete.rs::delete_other_language` (row: hash_attribute)
+- The reason points to inside/root.js:1: `tests/surface/delete.rs::delete_other_language` (row: hash_attribute)
+- The JavaScript file stays unchanged: `tests/surface/delete.rs::delete_other_language` (row: hash_attribute)
+- Deleting the JavaScript function below [attr] exits 1 with outcome refused: `tests/surface/delete.rs::delete_other_language` (row: bracket_attribute)
+- The reason points to inside/root.js:1: `tests/surface/delete.rs::delete_other_language` (row: bracket_attribute)
+- The JavaScript file stays unchanged: `tests/surface/delete.rs::delete_other_language` (row: bracket_attribute)
+- A dry cascade through two definitions in one file exits 0 with outcome planned: `tests/surface/delete.rs::delete_dry`
+- Both chain and removed list root and mid in inside/root.py followed by leaf in outside/leaf.py: `tests/surface/delete.rs::delete_dry`
+- The second entry for inside/root.py goes from the hash of mid alone to the hash of empty content: `tests/surface/delete.rs::delete_dry`
+- The subsequent write matches the plan for chain, removed, files, batch_id and reason: `tests/surface/delete.rs::delete_dry`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry`
+- The dry run creates no batch record or Ting change notification: `tests/surface/delete.rs::delete_dry`
+- The dry cascade exits 0 with outcome planned: `tests/surface/delete.rs::delete_dry_from_outside`
+- The reason reports a stop at inside/mid.py::mid and cites outside this repository: `tests/surface/delete.rs::delete_dry_from_outside`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_from_outside`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_from_outside`
+- The dry cascade exits 0 with outcome planned: `tests/surface/delete.rs::delete_dry_name_only`
+- The reason reports a stop at inside/mid.py::mid and cites a name-only use at uses.py:3: `tests/surface/delete.rs::delete_dry_name_only`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_name_only`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_name_only`
+- The only unverified use is uses.py:3:4: `tests/surface/delete.rs::delete_dry_name_only`
+- The dry cascade exits 0 with outcome planned: `tests/surface/delete.rs::delete_dry_nested`
+- The reason reports a stop at inside/mid.py::mid and cites inside/root.py::root.inner: `tests/surface/delete.rs::delete_dry_nested`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_nested`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_nested`
+- The dry cascade exits 0 with outcome planned: `tests/surface/delete.rs::delete_dry_stopped`
+- The reason reports a stop at inside/mid.py::mid and cites caller.py::caller at caller.py:7: `tests/surface/delete.rs::delete_dry_stopped`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_stopped`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_stopped`
+- The dry cascade exits 0 with outcome planned: `tests/surface/delete.rs::delete_dry_test_only`
+- The reason reports a stop at inside/mid.py::mid and cites caller.py::test_mid: `tests/surface/delete.rs::delete_dry_test_only`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_test_only`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_test_only`
+- The cascade exits 0 with outcome written: `tests/surface/delete.rs::delete_name_only_stopped`
+- The reason reports a stop at inside/mid.py::mid and cites a name-only use at uses.py:3: `tests/surface/delete.rs::delete_name_only_stopped`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_name_only_stopped`
+- Only inside/root.py is emptied: `tests/surface/delete.rs::delete_name_only_stopped`
+- The only unverified use is uses.py:3:4: `tests/surface/delete.rs::delete_name_only_stopped`
+- The cascade exits 0 with outcome written: `tests/surface/delete.rs::delete_stopped`
+- The reason reports a stop at inside/mid.py::mid and cites caller.py::caller at caller.py:7: `tests/surface/delete.rs::delete_stopped`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_stopped`
+- Only inside/root.py is emptied: `tests/surface/delete.rs::delete_stopped`
+- The dry cascade exits 1 with outcome refused: `tests/surface/delete.rs::delete_dry_kept`
+- The reason names the kept batch and inside/mid.py: `tests/surface/delete.rs::delete_dry_kept`
+- All three source files stay unchanged: `tests/surface/delete.rs::delete_dry_kept`
+- The first kept entry lists only held.txt: `tests/surface/delete.rs::delete_dry_kept`
+- The answer lists no files and has no removed key: `tests/surface/delete.rs::delete_dry_kept`
+- The existing batch record remains unchanged and is still the only record: `tests/surface/delete.rs::delete_dry_kept`
+- The dry cascade exits 1 with outcome refused: `tests/surface/delete.rs::delete_dry_walls`
+- The reason identifies outside/leaf.py as outside the walls: `tests/surface/delete.rs::delete_dry_walls`
+- All three source files stay unchanged: `tests/surface/delete.rs::delete_dry_walls`
+- The answer lists no files and has no removed key: `tests/surface/delete.rs::delete_dry_walls`
+- The cascade exits 1 with outcome refused: `tests/surface/delete.rs::delete_kept`
+- The reason names the kept batch and inside/mid.py: `tests/surface/delete.rs::delete_kept`
+- All three source files stay unchanged: `tests/surface/delete.rs::delete_kept`
+- The first kept entry lists only held.txt: `tests/surface/delete.rs::delete_kept`
+- The cascade exits 1 with outcome refused: `tests/surface/delete.rs::delete_walls`
+- The reason identifies outside/leaf.py as outside the walls: `tests/surface/delete.rs::delete_walls`
+- All three source files stay unchanged: `tests/surface/delete.rs::delete_walls`
+- The dry cascade exits 1 with outcome refused when a blank line separates mid from its decorator: `tests/surface/delete.rs::delete_dry_parted`
+- The reason points to inside/mid.py:1: `tests/surface/delete.rs::delete_dry_parted`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_parted`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_parted`
+- The cascade exits 1 with outcome refused when a blank line separates mid from its decorator: `tests/surface/delete.rs::delete_parted`
+- The reason points to inside/mid.py:1: `tests/surface/delete.rs::delete_parted`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_parted`
+- Only inside/root.py is emptied: `tests/surface/delete.rs::delete_parted`
+- A parse error during a dry cascade exits 1 with outcome refused: `tests/surface/delete.rs::delete_dry_parse`
+- The reason includes “would not parse”: `tests/surface/delete.rs::delete_dry_parse`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_parse`
+- A stale orphan file makes the dry cascade exit 4 with outcome stale: `tests/surface/delete.rs::delete_dry_stale`
+- The reason names inside/mid.py: `tests/surface/delete.rs::delete_dry_stale`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_stale`
+- The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_stale`
+- With --allow-test-callers and only a test caller, deletion exits 0 with outcome written: `tests/surface/delete.rs::delete_allow_test_callers`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_allow_test_callers`
+- The root file is empty while mid and leaf remain intact: `tests/surface/delete.rs::delete_allow_test_callers`
+- Ting receives one change notification for inside/root.py: `tests/surface/delete.rs::delete_allow_test_callers`
+- With cascade off, deletion exits 0 with outcome written: `tests/surface/delete.rs::delete_off`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_off`
+- The root file is empty while mid and leaf remain intact: `tests/surface/delete.rs::delete_off`
+- Ting receives one change notification for inside/root.py: `tests/surface/delete.rs::delete_off`
+- With @deco directly above root, deletion exits 0 with outcome written: `tests/surface/delete.rs::delete_run`
+- Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_run`
+- The root file is empty while mid and leaf remain intact: `tests/surface/delete.rs::delete_run`
+- Ting receives one change notification for inside/root.py: `tests/surface/delete.rs::delete_run`
+- Applying the cascade exits 0 with outcome written: `tests/surface/delete.rs::delete_apply`
+- The removed list gives root, mid and leaf in order: `tests/surface/delete.rs::delete_apply`
+- All three files are empty: `tests/surface/delete.rs::delete_apply`
+- Ting receives separate changes for root.py, mid.py and leaf.py in order: `tests/surface/delete.rs::delete_apply`
+- Applying the cascade exits 0 with outcome written: `tests/surface/delete.rs::delete_run_shared`
+- The removed list gives root, mid and leaf in order: `tests/surface/delete.rs::delete_run_shared`
+- The root and leaf files are empty while the separate mid file stays intact: `tests/surface/delete.rs::delete_run_shared`
+- Ting receives two changes for inside/root.py followed by outside/leaf.py: `tests/surface/delete.rs::delete_run_shared`
+- A direct caller causes deletion to exit 1 with outcome refused: `tests/surface/delete.rs::delete_call`
+- The reason cites caller.py::caller at caller.py:7: `tests/surface/delete.rs::delete_call`
+- All three files stay unchanged: `tests/surface/delete.rs::delete_call`
+- A file reference even with --allow-test-callers causes deletion to exit 1 with outcome refused: `tests/surface/delete.rs::delete_file_use`
+- The reason cites caller.py:7: `tests/surface/delete.rs::delete_file_use`
+- All three files stay unchanged: `tests/surface/delete.rs::delete_file_use`
+- Incomplete dynamic reachability causes deletion to exit 1 with outcome refused: `tests/surface/delete.rs::delete_incomplete`
+- The reason cites dynamic and dynamic calls: `tests/surface/delete.rs::delete_incomplete`
+- All three files stay unchanged: `tests/surface/delete.rs::delete_incomplete`
+- A name-only reference causes deletion to exit 1 with outcome refused: `tests/surface/delete.rs::delete_name_only`
+- The reason cites a name-only use at uses.py:3: `tests/surface/delete.rs::delete_name_only`
+- All three files stay unchanged: `tests/surface/delete.rs::delete_name_only`
+- A test caller without permission causes deletion to exit 1 with outcome refused: `tests/surface/delete.rs::delete_test_callers`
+- The reason cites caller.py::test_root: `tests/surface/delete.rs::delete_test_callers`
+- All three files stay unchanged: `tests/surface/delete.rs::delete_test_callers`
+- The only unverified use is uses.py:3:4: `tests/surface/delete.rs::delete_name_only`
+- Cascade preview exits 0 with outcome planned: `tests/surface/delete.rs::delete_preview`
+- The chain lists root, mid and leaf in order: `tests/surface/delete.rs::delete_preview`
+- All three files stay unchanged: `tests/surface/delete.rs::delete_preview`
+
+## run_inline
+
+- Without Ting, inline exits 3: `tests/surface/verbs.rs::inline_json`
+- One JSON line reports outcome unavailable and ok false: `tests/surface/verbs.rs::inline_json`
+- The reason mentions Ting: `tests/surface/verbs.rs::inline_json`
+- tokens_saved is zero: `tests/surface/verbs.rs::inline_json`
+- The unchanged lib.rs remains the only repository entry: `tests/surface/verbs.rs::inline_json`
+- An ambiguous inline check exits 1 with outcome refused: `tests/surface/inline.rs::inline_ambiguous`
+- The candidates include definition.rs::plus_one and other.rs::plus_one: `tests/surface/inline.rs::inline_ambiguous`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_ambiguous`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_ambiguous`
+- Using --delete with an unverified call exits 1 with outcome refused: `tests/surface/inline.rs::inline_delete_unverified`
+- The only unverified site is caller.rs:2:24: `tests/surface/inline.rs::inline_delete_unverified`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_delete_unverified`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_delete_unverified`
+- An incomplete check with an unresolved call exits 1 with outcome refused: `tests/surface/inline.rs::inline_incomplete`
+- The reason mentions unresolved: `tests/surface/inline.rs::inline_incomplete`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_incomplete`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_incomplete`
+- A symbol that disappears during the inline check exits 1 with outcome refused: `tests/surface/inline.rs::inline_not_found`
+- The reason includes “symbol disappeared”: `tests/surface/inline.rs::inline_not_found`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_not_found`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_not_found`
+- A negative inlinability verdict exits 1 with outcome refused: `tests/surface/inline.rs::inline_refused`
+- The reason includes “defer”: `tests/surface/inline.rs::inline_refused`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_refused`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_refused`
+- A call with side effects exits 1 with outcome refused: `tests/surface/inline.rs::inline_side_effects`
+- The reason says caller.rs line 1 has side effects: `tests/surface/inline.rs::inline_side_effects`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_side_effects`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_side_effects`
+- An unsupported symbol exits 1 with outcome refused: `tests/surface/inline.rs::inline_unsupported_symbol`
+- The reason includes “not a function”: `tests/surface/inline.rs::inline_unsupported_symbol`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_unsupported_symbol`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_unsupported_symbol`
+- A caller outside the walls exits 1 with outcome refused: `tests/surface/inline.rs::inline_walls`
+- The reason names caller.rs and the walls: `tests/surface/inline.rs::inline_walls`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_walls`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_walls`
+- A definition hash mismatch exits 4 with outcome stale: `tests/surface/inline.rs::inline_definition_stale`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_definition_stale`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_definition_stale`
+- A caller marked stale exits 4 with outcome stale: `tests/surface/inline.rs::inline_file_stale`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_file_stale`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_file_stale`
+- A caller hash mismatch exits 4 with outcome stale: `tests/surface/inline.rs::inline_hash`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_hash`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_hash`
+- An inline check marked stale exits 4 with outcome stale: `tests/surface/inline.rs::inline_stale`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_stale`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_stale`
+- An index still catching up exits 3 with outcome unavailable: `tests/surface/inline.rs::inline_not_caught_up`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_not_caught_up`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_not_caught_up`
+- A definition in a Go file exits 3 with outcome unavailable: `tests/surface/inline.rs::inline_language`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_language`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_language`
+- The reason includes “not supported for go yet”: `tests/surface/inline.rs::inline_language`
+- Ting receives no inline-check request: `tests/surface/inline.rs::inline_language`
+- An inline check that reports Go as unsupported exits 3 with outcome unavailable: `tests/surface/inline.rs::inline_unsupported_language`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_unsupported_language`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_unsupported_language`
+- The reason includes “not supported for go yet”: `tests/surface/inline.rs::inline_unsupported_language`
+- A dry run exits 0 with outcome planned: `tests/surface/inline.rs::inline_dry`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_dry`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_dry`
+- Inlining with --delete exits 0 with outcome written: `tests/surface/inline.rs::inline_delete`
+- The two calls in caller.rs become ((2 + 3) + 1) and (4 + 1) in order: `tests/surface/inline.rs::inline_delete`
+- The definition file is empty: `tests/surface/inline.rs::inline_delete`
+- Ting receives changes for caller.rs and definition.rs: `tests/surface/inline.rs::inline_delete`
+- Inlining both verified calls exits 0 with outcome written: `tests/surface/inline.rs::inline_success`
+- The two calls in caller.rs become ((2 + 3) + 1) and (4 + 1) in order: `tests/surface/inline.rs::inline_success`
+- The definition stays intact: `tests/surface/inline.rs::inline_success`
+- Ting receives a change for caller.rs: `tests/surface/inline.rs::inline_success`
+- The MCP server exits 0 after xiu_inline: `tests/surface/inline.rs::inline_mcp`
+- The two calls in caller.rs become ((2 + 3) + 1) and (4 + 1) in order: `tests/surface/inline.rs::inline_mcp`
+- The xiu_inline reply reports written in structuredContent.outcome: `tests/surface/inline.rs::inline_mcp`
+- A name-only second call allows inlining to exit 0 with outcome written: `tests/surface/inline.rs::inline_unverified`
+- The only unverified site is caller.rs:2:24: `tests/surface/inline.rs::inline_unverified`
+- The first call becomes ((2 + 3) + 1) while the second remains plus_one(4): `tests/surface/inline.rs::inline_unverified`
+- The definition stays intact: `tests/surface/inline.rs::inline_unverified`
+- An unverified call outside the walls allows inlining to exit 0 with outcome written: `tests/surface/inline.rs::inline_unverified_outside_walls`
+- The only unverified site is other.rs:1:24: `tests/surface/inline.rs::inline_unverified_outside_walls`
+- The verified call in caller.rs becomes ((2 + 3) + 1): `tests/surface/inline.rs::inline_unverified_outside_walls`
+- The contents of other.rs stay unchanged: `tests/surface/inline.rs::inline_unverified_outside_walls`
+
+## run_move
+
+- Without Ting, move exits 3: `tests/surface/verbs.rs::move_json`
+- One JSON line reports outcome unavailable and ok false: `tests/surface/verbs.rs::move_json`
+- The reason mentions Ting: `tests/surface/verbs.rs::move_json`
+- tokens_saved is zero: `tests/surface/verbs.rs::move_json`
+- The unchanged lib.rs remains the only repository entry: `tests/surface/verbs.rs::move_json`
+- An importer outside the walls causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_importer_walls`
+- The reason names consumer.py and the walls: `tests/surface/move.rs::move_importer_walls`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_importer_walls`
+- Ting receives no change notification: `tests/surface/move.rs::move_importer_walls`
+- A missing imports result causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_imports_missing`
+- The reason includes “consumer disappeared”: `tests/surface/move.rs::move_imports_missing`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_imports_missing`
+- Ting receives no change notification: `tests/surface/move.rs::move_imports_missing`
+- A null imports hash causes the move to exit 4 with outcome stale: `tests/surface/move.rs::move_imports_no_hash`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_imports_no_hash`
+- Ting receives no change notification: `tests/surface/move.rs::move_imports_no_hash`
+- Stale consumer imports causes the move to exit 4 with outcome stale: `tests/surface/move.rs::move_imports_stale`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_imports_stale`
+- Ting receives no change notification: `tests/surface/move.rs::move_imports_stale`
+- Incomplete references with an unresolved call causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_incomplete`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_incomplete`
+- Ting receives no change notification: `tests/surface/move.rs::move_incomplete`
+- A missing target module causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_module_missing`
+- The reason includes “target module missing”: `tests/surface/move.rs::move_module_missing`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_module_missing`
+- Ting receives no change notification: `tests/surface/move.rs::move_module_missing`
+- A stale target module file causes the move to exit 4 with outcome stale: `tests/surface/move.rs::move_module_stale`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_module_stale`
+- Ting receives no change notification: `tests/surface/move.rs::move_module_stale`
+- An index still catching up causes the move to exit 3 with outcome unavailable: `tests/surface/move.rs::move_not_caught_up`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_not_caught_up`
+- Ting receives no change notification: `tests/surface/move.rs::move_not_caught_up`
+- Moving get to source.py itself causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_same_file`
+- The reason says the target is already the symbol's file: `tests/surface/move.rs::move_same_file`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_same_file`
+- Ting receives no change notification: `tests/surface/move.rs::move_same_file`
+- A target that already defines get causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_target_declaration`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_target_declaration`
+- Ting receives no change notification: `tests/surface/move.rs::move_target_declaration`
+- A target importing get from other causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_target_import`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_target_import`
+- Ting receives no change notification: `tests/surface/move.rs::move_target_import`
+- A target outside the walls causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_target_walls`
+- The reason names target.py and the walls: `tests/surface/move.rs::move_target_walls`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_target_walls`
+- Ting receives no change notification: `tests/surface/move.rs::move_target_walls`
+- An ambiguous get causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_ambiguous`
+- The candidates begin with source.py::get followed by other.py::get: `tests/surface/move.rs::move_ambiguous`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_ambiguous`
+- Ting receives no change notification: `tests/surface/move.rs::move_ambiguous`
+- A Python header importing sqrt from .math causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_relative_header`
+- The reason identifies a relative import in source.py: `tests/surface/move.rs::move_relative_header`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_relative_header`
+- Ting receives no change notification: `tests/surface/move.rs::move_relative_header`
+- A function that calls a helper in the source file causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_source_dependency`
+- The reason names source.py and says the moved text uses helper: `tests/surface/move.rs::move_source_dependency`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_source_dependency`
+- Ting receives no change notification: `tests/surface/move.rs::move_source_dependency`
+- A verified source.get() call causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_verified_path`
+- The reason identifies a qualified use at consumer.py:2: `tests/surface/move.rs::move_verified_path`
+- The source, target and consumer files stay unchanged: `tests/surface/move.rs::move_verified_path`
+- Ting receives no change notification: `tests/surface/move.rs::move_verified_path`
+- A dry move exits 0 with outcome planned: `tests/surface/move.rs::move_dry_run`
+- The files list includes source.py, target.py and consumer.py: `tests/surface/move.rs::move_dry_run`
+- All three files stay unchanged: `tests/surface/move.rs::move_dry_run`
+- Ting receives no change notification: `tests/surface/move.rs::move_dry_run`
+- Moving get to an existing Python file exits 0 with outcome written: `tests/surface/move.rs::move_python_existing`
+- Only the sqrt import and a blank line remain in source.py: `tests/surface/move.rs::move_python_existing`
+- The target imports sqrt before value = 1 and appends get with its @staticmethod decorator: `tests/surface/move.rs::move_python_existing`
+- The consumer imports get from target and keeps result = get(): `tests/surface/move.rs::move_python_existing`
+- One Ting change notification covers source.py, target.py and consumer.py: `tests/surface/move.rs::move_python_existing`
+- The answer includes a string batch_id: `tests/surface/move.rs::move_python_existing`
+- A successful text-mode move exits 0 with a final “next:” line: `tests/surface/move.rs::move_text`
+- Only the sqrt import and a blank line remain in source.py: `tests/surface/move.rs::move_text`
+- The target imports sqrt before value = 1 and appends get with its @staticmethod decorator: `tests/surface/move.rs::move_text`
+- The consumer imports get from target and keeps result = get(): `tests/surface/move.rs::move_text`
+- One Ting change notification covers source.py, target.py and consumer.py: `tests/surface/move.rs::move_text`
+- A name-only reference allows the move to exit 0 with outcome written: `tests/surface/move.rs::move_name_only`
+- Only the sqrt import and a blank line remain in source.py: `tests/surface/move.rs::move_name_only`
+- The target imports sqrt before value = 1 and appends get with its @staticmethod decorator: `tests/surface/move.rs::move_name_only`
+- The consumer imports get from target and keeps result = get(): `tests/surface/move.rs::move_name_only`
+- The only unverified use is unverified.py:1:0: `tests/surface/move.rs::move_name_only`
+- The call in unverified.py stays unchanged: `tests/surface/move.rs::move_name_only`
+- Moving to ../outside.rs exits 1: `tests/surface/move.rs::move_outside_path_before_resolution`
+- The reason says `../outside.rs` leads out: `tests/surface/move.rs::move_outside_path_before_resolution`
+- Ting receives neither a symbol nor a module-path request: `tests/surface/move.rs::move_outside_path_before_resolution`
+- The MCP server exits 0 after xiu_move: `tests/surface/move.rs::move_mcp`
+- The xiu_move reply reports written in structuredContent.outcome: `tests/surface/move.rs::move_mcp`
+- The consumer imports get from target and keeps result = get(): `tests/surface/move.rs::move_mcp`
+- Moving get to pkg/target.py exits 0 with outcome written: `tests/surface/move.rs::move_python_new_package`
+- The new target contains the sqrt import and the decorated get function: `tests/surface/move.rs::move_python_new_package`
+- The new pkg/__init__.py is empty: `tests/surface/move.rs::move_python_new_package`
+- The consumer imports get from pkg.target and keeps result = get(): `tests/surface/move.rs::move_python_new_package`
+- One Ting change notification covers the source, consumer, target and package initializer: `tests/surface/move.rs::move_python_new_package`
+- A glob import causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_import_refusal_glob`
+- The reason identifies src/consumer.rs line 1 and says a glob import cannot be rewritten safely: `tests/surface/move.rs::move_import_refusal_glob`
+- No src/target.rs file is created: `tests/surface/move.rs::move_import_refusal_glob`
+- The source, parent and consumer files stay unchanged: `tests/surface/move.rs::move_import_refusal_glob`
+- Ting receives no change notification: `tests/surface/move.rs::move_import_refusal_glob`
+- Moving a private Rust function causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_rust_private`
+- The reason names src/consumer.rs and says the move would hide get: `tests/surface/move.rs::move_rust_private`
+- No src/target.rs file is created: `tests/surface/move.rs::move_rust_private`
+- The source, parent and consumer files stay unchanged: `tests/surface/move.rs::move_rust_private`
+- Ting receives no change notification: `tests/surface/move.rs::move_rust_private`
+- A Rust header importing super::helper causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_rust_relative_header`
+- The reason identifies a relative import at src/source.rs:1: `tests/surface/move.rs::move_rust_relative_header`
+- No src/target.rs file is created: `tests/surface/move.rs::move_rust_relative_header`
+- The source, parent and consumer files stay unchanged: `tests/surface/move.rs::move_rust_relative_header`
+- Ting receives no change notification: `tests/surface/move.rs::move_rust_relative_header`
+- An existing mod target declaration causes the move to exit 1 with outcome refused: `tests/surface/move.rs::move_target_refusal_mod_clash`
+- The reason identifies src/lib.rs line 3 and says the parent module already declares mod target: `tests/surface/move.rs::move_target_refusal_mod_clash`
+- No src/target.rs file is created: `tests/surface/move.rs::move_target_refusal_mod_clash`
+- The source, parent and consumer files stay unchanged: `tests/surface/move.rs::move_target_refusal_mod_clash`
+- Ting receives no change notification: `tests/surface/move.rs::move_target_refusal_mod_clash`
+- Moving get into a file with a grouped import exits 0 with outcome written: `tests/surface/move.rs::move_existing_group_import`
+- The target keeps use std::cmp::{max, min}; as its sole import above get: `tests/surface/move.rs::move_existing_group_import`
+- The consumer imports crate::target::get: `tests/surface/move.rs::move_existing_group_import`
+- Only the max import and a blank line remain in src/source.rs: `tests/surface/move.rs::move_existing_group_import`
+- The parent src/lib.rs stays unchanged: `tests/surface/move.rs::move_existing_group_import`
+- Moving f with a comment before pub exits 0 with outcome written: `tests/surface/move.rs::move_rust_commented_visibility`
+- The target preserves #[a] /* c */ pub fn f() below the max import: `tests/surface/move.rs::move_rust_commented_visibility`
+- The consumer imports crate::target::f: `tests/surface/move.rs::move_rust_commented_visibility`
+- Only the max import and a blank line remain in src/source.rs: `tests/surface/move.rs::move_rust_commented_visibility`
+- The single Ting change notification includes src/lib.rs: `tests/surface/move.rs::move_rust_commented_visibility`
+- Moving get to a new Rust module exits 0 with outcome written: `tests/surface/move.rs::move_rust_new_target`
+- The target imports std::cmp::max above public get returning max(1, 2): `tests/surface/move.rs::move_rust_new_target`
+- The consumer imports crate::target::get: `tests/surface/move.rs::move_rust_new_target`
+- Only the max import and a blank line remain in src/source.rs: `tests/surface/move.rs::move_rust_new_target`
+- The parent src/lib.rs appends pub(crate) mod target;: `tests/surface/move.rs::move_rust_new_target`
+- Moving a Go function exits 3 with outcome unavailable: `tests/surface/move.rs::move_go_unsupported`
+- The reason includes “not supported for go yet”: `tests/surface/move.rs::move_go_unsupported`
+- The source stays unchanged and target.go is not created: `tests/surface/move.rs::move_go_unsupported`
+- Ting receives no change notification: `tests/surface/move.rs::move_go_unsupported`
+
+## run_rename
+
+- Without Ting, rename --dry-run exits 3: `tests/surface/verbs.rs::rename_dry_run`
+- One JSON line reports outcome unavailable and ok false: `tests/surface/verbs.rs::rename_dry_run`
+- The reason mentions Ting: `tests/surface/verbs.rs::rename_dry_run`
+- tokens_saved is zero: `tests/surface/verbs.rs::rename_dry_run`
+- The unchanged lib.rs remains the only repository entry: `tests/surface/verbs.rs::rename_dry_run`
+- Without Ting, rename exits 3: `tests/surface/verbs.rs::rename_json`
+- One JSON line reports outcome unavailable and ok false: `tests/surface/verbs.rs::rename_json`
+- The reason mentions Ting: `tests/surface/verbs.rs::rename_json`
+- tokens_saved is zero: `tests/surface/verbs.rs::rename_json`
+- The unchanged lib.rs remains the only repository entry: `tests/surface/verbs.rs::rename_json`
+- Without Ting, rename exits 3: `tests/surface/verbs.rs::rename_text`
+- The final output line starts with “next: ”: `tests/surface/verbs.rs::rename_text`
+- The unchanged lib.rs remains the only repository entry: `tests/surface/verbs.rs::rename_text`
+- An ambiguous Get causes rename to exit 1 with outcome refused: `tests/surface/rename.rs::rename_ambiguous`
+- The first candidate starts on line 1 and the second is other.py::Get on line 5: `tests/surface/rename.rs::rename_ambiguous`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_ambiguous`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_ambiguous`
+- A changed uses.py hash causes rename to exit 4 with outcome stale: `tests/surface/rename.rs::rename_hash`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_hash`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_hash`
+- An unresolved reference causes rename to exit 1 with outcome refused: `tests/surface/rename.rs::rename_incomplete`
+- The reason contains “unresolved” and “unknown call”: `tests/surface/rename.rs::rename_incomplete`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_incomplete`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_incomplete`
+- An overlapping kept batch causes rename to exit 1 with outcome refused: `tests/surface/rename.rs::rename_kept`
+- The reason names the kept batch and inside/def.py: `tests/surface/rename.rs::rename_kept`
+- The first kept entry lists only held.txt: `tests/surface/rename.rs::rename_kept`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_kept`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_kept`
+- A dynamic reference alongside a name-only reference causes rename to exit 1 with outcome refused: `tests/surface/rename.rs::rename_name_only_plus`
+- The reason mentions dynamic: `tests/surface/rename.rs::rename_name_only_plus`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_name_only_plus`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_name_only_plus`
+- A missing reference lookup causes rename to exit 1 with outcome refused: `tests/surface/rename.rs::rename_not_found`
+- The reason includes “no references for target”: `tests/surface/rename.rs::rename_not_found`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_not_found`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_not_found`
+- A stale uses.py index entry causes rename to exit 4 with outcome stale: `tests/surface/rename.rs::rename_stale`
+- The reason names uses.py: `tests/surface/rename.rs::rename_stale`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_stale`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_stale`
+- An unreadable uses.py outside the walls causes rename to exit 1 with outcome refused: `tests/surface/rename.rs::rename_walls`
+- The reason names uses.py and the walls: `tests/surface/rename.rs::rename_walls`
+- The definition and uses files stay unchanged: `tests/surface/rename.rs::rename_walls`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_walls`
+- A dry rename exits 0 with outcome planned: `tests/surface/rename.rs::rename_dry_run`
+- The answer lists two files: `tests/surface/rename.rs::rename_dry_run`
+- The only unverified use is uses.py:4:0: `tests/surface/rename.rs::rename_dry_run`
+- Both files stay unchanged: `tests/surface/rename.rs::rename_dry_run`
+- Ting receives no change notification: `tests/surface/rename.rs::rename_dry_run`
+- A rename with only name-only references marked incomplete exits 0 with outcome written: `tests/surface/rename.rs::rename_name_only`
+- The only unverified use is uses.py:4:0: `tests/surface/rename.rs::rename_name_only`
+- The definition becomes def Fetch(): with the pass body intact: `tests/surface/rename.rs::rename_name_only`
+- The first two calls become Fetch() and the test becomes test_Fetch while the last Get() stays unchanged: `tests/surface/rename.rs::rename_name_only`
+- One Ting change notification covers inside/def.py and uses.py: `tests/surface/rename.rs::rename_name_only`
+- The answer lists two files: `tests/surface/rename.rs::rename_name_only`
+- A text-mode rename exits 0 with a final “next:” line: `tests/surface/rename.rs::rename_text`
+- The text includes “unverified: uses.py:4:0”: `tests/surface/rename.rs::rename_text`
+- The definition becomes def Fetch(): with the pass body intact: `tests/surface/rename.rs::rename_text`
+- The first two calls become Fetch() and the test becomes test_Fetch while the last Get() stays unchanged: `tests/surface/rename.rs::rename_text`
+- One Ting change notification covers inside/def.py and uses.py: `tests/surface/rename.rs::rename_text`
+- Renaming Get to Fetch exits 0 with outcome written: `tests/surface/rename.rs::rename_write`
+- The only unverified use is uses.py:4:0: `tests/surface/rename.rs::rename_write`
+- The definition becomes def Fetch(): with the pass body intact: `tests/surface/rename.rs::rename_write`
+- The first two calls become Fetch() and the test becomes test_Fetch while the last Get() stays unchanged: `tests/surface/rename.rs::rename_write`
+- One Ting change notification covers inside/def.py and uses.py: `tests/surface/rename.rs::rename_write`
+- The answer lists two files: `tests/surface/rename.rs::rename_write`
+
+## source_language
+
+- The source language is rust: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: src/a.rs)
+- The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.py)
+- The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.pyi)
+- The unsupported language error returns “go”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.go)
+- The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.tsx)
+- The unsupported language error returns “javascript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.mjs)
+- The unsupported language error returns “xyz”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.xyz)
+- The unsupported language error returns “cpp”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.hpp)
+- The unsupported language error returns “csharp”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.cs)
+- The unsupported language error returns “files without an extension”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: Makefile)
+
+## append_savings_log
+
+- A log one byte under 16 MiB is not rotated: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: below)
+- The appended log is one byte under 16 MiB plus the four bytes of the new line: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: below)
+- At 16 MiB the old bytes move to savings.jsonl.1: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: at bound)
+- After rotation the log holds only the new line: `src/savings/append_savings_log_tests.rs::append_savings_log_rotates_at_the_size_bound` (row: at bound)
+
+## call_place
+
+- UTF-16 column 3 after the supplementary character on line 2 maps to byte 8: `src/symbol_verbs/inline/call_place_tests.rs::call_place_maps_utf16_and_keeps_both_flags`
+- End column 6 maps to byte 11: `src/symbol_verbs/inline/call_place_tests.rs::call_place_maps_utf16_and_keeps_both_flags`
+- The call remains unverified: `src/symbol_verbs/inline/call_place_tests.rs::call_place_maps_utf16_and_keeps_both_flags`
+- The side_effects flag stays true: `src/symbol_verbs/inline/call_place_tests.rs::call_place_maps_utf16_and_keeps_both_flags`
+- Column 1 inside the surrogate pair gives Refused: `src/symbol_verbs/inline/call_place_tests.rs::call_place_maps_utf16_and_keeps_both_flags`
+- The reason reads “x.py:2: invalid call span”: `src/symbol_verbs/inline/call_place_tests.rs::call_place_maps_utf16_and_keeps_both_flags`
+
+## changed_span
+
+- The changed range is 2–3: `src/symbol_verbs/move/changed_span_tests.rs::changed_span_rows` (row: "a\nd\n", "a\nb\nc\nd\n")
+- The changed range is 2–2: `src/symbol_verbs/move/changed_span_tests.rs::changed_span_rows` (row: "a\nb\nc\n", "a\nc\n")
+- The changed range is 3–3: `src/symbol_verbs/move/changed_span_tests.rs::changed_span_rows` (row: "a\nb\n", "a\nb\nc\n")
+- The changed range is 2–2: `src/symbol_verbs/move/changed_span_tests.rs::changed_span_rows` (row: "a\nb\n", "a\nb\n")
+- Removing all content leaves no changed range: `src/symbol_verbs/move/changed_span_tests.rs::changed_span_rows` (row: "a\n", "")
+
+## counted
+
+- The time is now: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"a","verb":"write","baseline_tokens":11,"output_tokens":3})
+- The folder is a: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"a","verb":"write","baseline_tokens":11,"output_tokens":3})
+- The verb is write: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"a","verb":"write","baseline_tokens":11,"output_tokens":3})
+- The saving is 8 tokens: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"a","verb":"write","baseline_tokens":11,"output_tokens":3})
+- The time is then: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"then","folder":"b","baseline_tokens":9,"output_tokens":4})
+- The folder is b: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"then","folder":"b","baseline_tokens":9,"output_tokens":4})
+- No verb is returned: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"then","folder":"b","baseline_tokens":9,"output_tokens":4})
+- The saving is 5 tokens: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"then","folder":"b","baseline_tokens":9,"output_tokens":4})
+- The time is now: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"c","verb":42,"baseline_tokens":7,"output_tokens":1})
+- The folder is c: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"c","verb":42,"baseline_tokens":7,"output_tokens":1})
+- No verb is returned: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"c","verb":42,"baseline_tokens":7,"output_tokens":1})
+- The saving is 6 tokens: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"c","verb":42,"baseline_tokens":7,"output_tokens":1})
+- The time is now: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"d","verb":"edit","baseline_tokens":2,"output_tokens":5})
+- The folder is d: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"d","verb":"edit","baseline_tokens":2,"output_tokens":5})
+- The verb is edit: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"d","verb":"edit","baseline_tokens":2,"output_tokens":5})
+- The saving is 0 tokens: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"d","verb":"edit","baseline_tokens":2,"output_tokens":5})
+- A missing baseline yields no entry: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: {"time":"now","folder":"a","verb":"write","output_tokens":3})
+- Invalid JSON yields no entry: `src/savings/counted_tests.rs::counted_reads_required_fields_and_optional_verb` (row: not json)
+
+## delete_answer
+
+- A stopped cascade starts its reason with “the cascade stopped at mid”: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure`
+- The stop reason includes caller.py:7: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure`
+- The reason ends with “; root.py”: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure`
+- A name-only refusal changes Planned to Refused: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure`
+- The refusal retains the unverified use in uses.py at line 3 column 4: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure`
+- The outcome becomes Stale: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure` (row: Err(Box::new(stale)))
+- Only root remains listed as removed: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure` (row: Err(Box::new(stale)))
+- The outcome stays Planned: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure` (row: CascadeOutcome::Removed)
+- The removals list root then mid: `src/symbol_verbs/delete/delete_answer_tests.rs::delete_answer_lists_planned_removals_and_keeps_progress_on_failure` (row: CascadeOutcome::Removed)
+
+## delete_unverified
+
+- The verified call passes the deletion check: `src/symbol_verbs/inline/delete_unverified_tests.rs::inline_delete_unverified_refuses_the_first_unverified_site` (row: vec![site("x.rs", 1, true)])
+- Deletion is refused: `src/symbol_verbs/inline/delete_unverified_tests.rs::inline_delete_unverified_refuses_the_first_unverified_site` (row: vec![site("x.rs", 1, true), site("z.rs", 7, false)])
+- The reason reads “the call at z.rs line 7 is unverified, so `f` cannot be deleted”: `src/symbol_verbs/inline/delete_unverified_tests.rs::inline_delete_unverified_refuses_the_first_unverified_site` (row: vec![site("x.rs", 1, true), site("z.rs", 7, false)])
+- Deletion is refused: `src/symbol_verbs/inline/delete_unverified_tests.rs::inline_delete_unverified_refuses_the_first_unverified_site` (row: vec![site("z.rs", 7, false), site("a.rs", 2, false)])
+- The reason reads “the call at z.rs line 7 is unverified, so `f` cannot be deleted”: `src/symbol_verbs/inline/delete_unverified_tests.rs::inline_delete_unverified_refuses_the_first_unverified_site` (row: vec![site("z.rs", 7, false), site("a.rs", 2, false)])
+
+## DryView::reachable
+
+- The caller list is ["root", "other"]: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: false, vec![root, other], false)
+- The reached flag is true: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: false, vec![root, other], false)
+- The from_outside flag is false: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: false, vec![root, other], false)
+- The caller list is []: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root], false)
+- The reached flag is false: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root], false)
+- The from_outside flag is false: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root], false)
+- The caller list is ["other"]: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root, other], false)
+- The reached flag is true: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root, other], false)
+- The from_outside flag is false: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root, other], false)
+- The caller list is ["a file-level use"]: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root, None], false)
+- The reached flag is true: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root, None], false)
+- The from_outside flag is false: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root, None], false)
+- The caller list is []: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root], true)
+- The reached flag is false: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root], true)
+- The from_outside flag is true: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![root], true)
+- The caller list is []: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![], false)
+- The reached flag is true: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![], false)
+- The from_outside flag is false: `src/symbol_verbs/delete/dry_view_tests.rs::reachable_discounts_only_simulated_removals` (row: true, vec![], false)
+
+## inline_refusal_answer
+
+- The verb is Inline: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::UnsupportedLanguage, None, None)
+- The outcome is Unavailable: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::UnsupportedLanguage, None, None)
+- The reason reads “original”: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::UnsupportedLanguage, None, None)
+- The verb is Inline: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::Refused, Some("lib.rs"), None)
+- The outcome is Refused: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::Refused, Some("lib.rs"), None)
+- The reason reads “lib.rs: original”: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::Refused, Some("lib.rs"), None)
+- The verb is Inline: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::Refused, Some("lib.rs"), Some(9))
+- The outcome is Refused: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::Refused, Some("lib.rs"), Some(9))
+- The reason reads “lib.rs:9: original”: `src/symbol_verbs/inline/inline_refusal_answer_tests.rs::inline_refusal_answer_preserves_reason_and_distinguishes_language` (row: InlineRefusalKind::Refused, Some("lib.rs"), Some(9))
+
+## inline_ting_answer
+
+- The outcome is Stale: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Stale { hash: "disk".into() }))
+- The reason contains f.rs: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Stale { hash: "disk".into() }))
+- The outcome is Unavailable: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Unsupported { id: None, reason: "lang".into() }))
+- The reason contains lang: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Unsupported { id: None, reason: "lang".into() }))
+- The outcome is Refused: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Unsupported { id: Some("f".into()), reason: "type".into() }))
+- The reason contains type: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Unsupported { id: Some("f".into()), reason: "type".into() }))
+- The outcome is Refused: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Checked(Lookup::NotFound { message: "gone".into() })))
+- The reason contains gone: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Ok(InlineCheckLookup::Checked(Lookup::NotFound { message: "gone".into() })))
+- The outcome is Unavailable: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Err(TingError::NotAvailable))
+- The reason contains Ting: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_distinguishes_stale_unsupported_and_lookup_failures` (row: Err(TingError::NotAvailable))
+- The only unverified location is caller.rs at line 5 column 1: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, None)
+- The check succeeds: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, None)
+- The only unverified location is caller.rs at line 5 column 1: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, Some(Completeness { complete: true, reasons: vec![] }))
+- The check succeeds: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, Some(Completeness { complete: true, reasons: vec![] }))
+- The only unverified location is caller.rs at line 5 column 1: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, incomplete(vec![ReasonKind::NameOnly]))
+- The check succeeds: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, incomplete(vec![ReasonKind::NameOnly]))
+- The only unverified location is caller.rs at line 5 column 1: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, incomplete(vec![]))
+- The outcome is Refused: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, incomplete(vec![]))
+- The only unverified location is caller.rs at line 5 column 1: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, incomplete(vec![ReasonKind::NameOnly, ReasonKind::Dynamic]))
+- The outcome is Refused: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: false, incomplete(vec![ReasonKind::NameOnly, ReasonKind::Dynamic]))
+- The only unverified location is caller.rs at line 5 column 1: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: true, incomplete(vec![ReasonKind::Dynamic]))
+- The outcome is Stale: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: true, incomplete(vec![ReasonKind::Dynamic]))
+- The stale reason names caller.rs: `src/symbol_verbs/inline/inline_ting_answer_tests.rs::inline_ting_answer_checks_staleness_first_and_keeps_unverified_on_refusal` (row: true, incomplete(vec![ReasonKind::Dynamic]))
+
+## inline_writes
+
+- Only b.py receives a write: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2, 6], None)
+- The old hash is second: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2, 6], None)
+- The old character count is 20: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2, 6], None)
+- The replacement bytes spell new: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2, 6], None)
+- The changed range is 2–6: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2, 6], None)
+- The line ending is CRLF: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2, 6], None)
+- Only b.py receives a write: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![], Some((3, 4)))
+- The old hash is second: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![], Some((3, 4)))
+- The old character count is 20: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![], Some((3, 4)))
+- The replacement bytes spell new: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![], Some((3, 4)))
+- The changed range is 3–4: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![], Some((3, 4)))
+- The line ending is CRLF: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![], Some((3, 4)))
+- Only b.py receives a write: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![6], Some((1, 2)))
+- The old hash is second: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![6], Some((1, 2)))
+- The old character count is 20: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![6], Some((1, 2)))
+- The replacement bytes spell new: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![6], Some((1, 2)))
+- The changed range is 1–6: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![6], Some((1, 2)))
+- The line ending is CRLF: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![6], Some((1, 2)))
+- Only b.py receives a write: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
+- The old hash is second: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
+- The old character count is 20: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
+- The replacement bytes spell new: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
+- The changed range is 2–5: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
+- The line ending is CRLF: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
+
+## workspace layers
+
+- No crate directory falls outside files, ting, edits, refactor and cli: `tests/surface/layer_check.rs::dependencies`
+- The workspace manifests contain no disallowed dependencies between those crates: `tests/surface/layer_check.rs::dependencies`
+- The only breach is files -> edits: `tests/surface/layer_check.rs::manifest_rows` (row: plain)
+- The manifest yields no breach: `tests/surface/layer_check.rs::manifest_rows` (row: allowed)
+- The only breach is files -> refactor: `tests/surface/layer_check.rs::manifest_rows` (row: table form)
+- The only breach is files -> edits: `tests/surface/layer_check.rs::manifest_rows` (row: renamed inline)
+- The only breach is files -> edits: `tests/surface/layer_check.rs::manifest_rows` (row: renamed table)
+- The only breach is files -> edits: `tests/surface/layer_check.rs::manifest_rows` (row: renamed dotted)
+- The only breach is files -> edits: `tests/surface/layer_check.rs::manifest_rows` (row: renamed quoted key)
+- The only breach is files -> edits: `tests/surface/layer_check.rs::manifest_rows` (row: commented header)
+- The only breach is files -> edits: `tests/surface/layer_check.rs::manifest_rows` (row: commented table header)
+- The manifest yields no breach: `tests/surface/layer_check.rs::manifest_rows` (row: commented-out line)
+- The manifest yields no breach: `tests/surface/layer_check.rs::manifest_rows` (row: not a dependency section)
+
+## merge_member
+
+- The ting_told flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, false], [false, true])
+- The parse_checked flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, false], [false, true])
+- The reason reads “root.py; mid.py”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, false], [false, true])
+- The files are root.py then mid.py: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, false], [false, true])
+- The next step contains ccting changed: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, false], [false, true])
+- The next step includes “ccting changed root.py once”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, false], [false, true])
+- The ting_told flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, true], [false, true])
+- The parse_checked flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, true], [false, true])
+- The reason reads “root.py; mid.py”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, true], [false, true])
+- The files are root.py then mid.py: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, true], [false, true])
+- The next step contains ccting changed: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, true], [false, true])
+- The next step includes “ccting changed mid.py once”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, true], [false, true])
+- The ting_told flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, true], [false, true])
+- The parse_checked flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, true], [false, true])
+- The reason reads “root.py; mid.py”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, true], [false, true])
+- The files are root.py then mid.py: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, true], [false, true])
+- The next step contains ccting changed: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, true], [false, true])
+- The next step includes “ccting changed root.py mid.py once”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, true], [false, true])
+- The ting_told flag is true: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [false, true])
+- The parse_checked flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [false, true])
+- The reason reads “root.py; mid.py”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [false, true])
+- The files are root.py then mid.py: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [false, true])
+- The next step omits ccting changed: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [false, true])
+- The ting_told flag is true: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [true, true])
+- The parse_checked flag is true: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [true, true])
+- The reason reads “root.py; mid.py”: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [true, true])
+- The files are root.py then mid.py: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [true, true])
+- The next step omits ccting changed: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [false, false], [true, true])
+
+## move_completeness
+
+- The completeness check succeeds: `src/symbol_verbs/move/move_completeness_tests.rs::only_name_only_is_safe` (row: true, vec![], false)
+- The completeness check succeeds: `src/symbol_verbs/move/move_completeness_tests.rs::only_name_only_is_safe` (row: false, vec![NameOnly], false)
+- The check returns Refused: `src/symbol_verbs/move/move_completeness_tests.rs::only_name_only_is_safe` (row: false, vec![NameOnly, Dynamic], false)
+- The check returns Refused: `src/symbol_verbs/move/move_completeness_tests.rs::only_name_only_is_safe` (row: false, vec![], false)
+- The check returns Stale: `src/symbol_verbs/move/move_completeness_tests.rs::only_name_only_is_safe` (row: true, vec![], true)
+
+## move_ting_answers
+
+- The supplied Rust module, import and symbol answers pass the check: `src/symbol_verbs/move/move_ting_answers_tests.rs::answers_stop_before_planning`
+- A stale source symbol list gives Stale: `src/symbol_verbs/move/move_ting_answers_tests.rs::answers_stop_before_planning`
+- A missing source symbol list gives Refused: `src/symbol_verbs/move/move_ting_answers_tests.rs::answers_stop_before_planning`
+- Unsupported imports give Unavailable: `src/symbol_verbs/move/move_ting_answers_tests.rs::answers_stop_before_planning`
+- An unsupported target module path gives Unavailable: `src/symbol_verbs/move/move_ting_answers_tests.rs::answers_stop_before_planning`
+
+## plan_move_files
+
+- Moving f from a.rs to b.rs plans three writes: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata`
+- A write is planned for a.rs: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: a.rs)
+- The original hash covers the documented function with CRLF endings: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: a.rs)
+- The old character count is 22: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: a.rs)
+- The replacement is empty: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: a.rs)
+- There is no changed range: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: a.rs)
+- The ending is CRLF: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: a.rs)
+- A write is planned for b.rs: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: b.rs)
+- There is no original hash: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: b.rs)
+- The old character count is 0: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: b.rs)
+- The replacement retains the doc line with é and the function with CRLF endings: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: b.rs)
+- The changed range is 1–2: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: b.rs)
+- The ending is CRLF: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: b.rs)
+- A write is planned for lib.rs: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: lib.rs)
+- The original hash covers mod a; and its newline: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: lib.rs)
+- The old character count is 7: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: lib.rs)
+- The replacement appends mod b; on its own line after mod a;: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: lib.rs)
+- Only line 2 changes: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: lib.rs)
+- The ending is LF: `src/symbol_verbs/move/plan_move_files_tests.rs::move_write_metadata` (row: lib.rs)
+- A target without a parent gives Refused: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: rust)
+- The refusal kind is TargetRefused: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: rust)
+- The reason begins with “b.rs:”: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: rust)
+- A target without a parent gives Unavailable: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: go)
+- The refusal kind is None: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: go)
+- The reason begins with “b.rs:”: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: go)
+
+## read_inline_files
+
+- A call site a/../b.rs, with folder a present, is read as b.rs: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: existing folder)
+- A call site a/../b.rs that resolves to kept b.rs is refused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
+- That refusal's kind is KeptRecord: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
+- That refusal exits 1: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
+- A call site a/../b.rs with folder a absent is refused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- That refusal's kind is PathRefused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- That refusal exits 1: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- The reason is “a/../b.rs: climbs out of its folder with ".."”: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- A call site ../x.rs is refused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
+- That refusal's kind is PathRefused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
+- That refusal exits 1: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
+- The reason is “../x.rs: outside the repository root: ../x.rs”: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
+
+## read_rename_files
+
+- The unverified use yields no file entries: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: skip name-only use)
+- No hash and character-count pairs are returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: skip name-only use)
+- The path ../outside gives Refused: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: refuse file)
+- The refusal kind is PathRefused: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: refuse file)
+- The path ../outside gives Refused: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: refuse place without file)
+- The refusal kind is PathRefused: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: refuse place without file)
+- The outcome is Stale: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: missing read)
+- The reason reads “a.rs: stale hash”: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: missing read)
+- The outcome is Stale: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: hash mismatch)
+- The reason reads “a.rs: stale hash”: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: hash mismatch)
+- The outcome is Refused: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: invalid span)
+- The reason reads “a.rs:1: invalid reference span”: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: invalid span)
+- Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- The place kind is Definition: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- The verified flag is true: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- The hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- The character count is three: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- The place kind is Use: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- The verified flag is true: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- The hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- The character count is three: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- The place kind is Import: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- The verified flag is true: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- The hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- The character count is three: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+- The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+- The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+- The place kind is TestName: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+- The verified flag is false: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+- The hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+- The character count is three: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+
+## read_savings_config
+
+- The savings line setting is unset: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: missing)
+- The moot setting is unset: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: missing)
+- No warnings are emitted: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: missing)
+- The savings line is enabled: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: enabled)
+- The moot setting is unset: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: enabled)
+- No warnings are emitted: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: enabled)
+- The savings line setting is unset: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: unparseable)
+- The moot setting is unset: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: unparseable)
+- One warning is emitted: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: unparseable)
+- The savings line setting is unset: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: non-UTF-8)
+- The moot setting is unset: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: non-UTF-8)
+- One warning is emitted: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: non-UTF-8)
+- The warning reads “ccxiu: ignoring ~/.config/ccxiu/config.toml: stream did not contain valid UTF-8”: `src/savings/read_savings_config_tests.rs::read_savings_config_handles_missing_valid_and_invalid_files` (row: non-UTF-8)
+
+## refactor_inline_request
+
+- The definition includes @cache and the complete dbl function through its final newline but not next(): `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: a.py)
+- Deletion covers lines 1–3: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: a.py)
+- The definition retains the doc line and Rust function with CRLF endings: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: a.rs)
+- No deletion is requested: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: a.rs)
+- The definition excludes the preceding assignment and has no final newline: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: b.py)
+- Deletion covers lines 2–3: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: b.py)
+- A separated attribute gives Refused: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: b.rs)
+- The reason reads “b.rs:1: an attribute, decorator or doc line parted from the symbol”: `src/symbol_verbs/inline/refactor_inline_request_tests.rs::inline_source_and_deletion_follow_symbol_lines` (row: b.rs)
+
+## remove_member
+
+- The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: middle)
+- The first file reports changed lines 2–2: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: middle)
+- The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: last)
+- The first file reports changed lines 1–1: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: last)
+- The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: invalid utf8)
+- With a 0xFF byte on line 1, the first file reports changed lines 2–2: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: invalid utf8)
+- Removal is refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: wall)
+- The reason mentions “outside the zone walls”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: wall)
+- Removal is refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: folder)
+- The reason mentions “is a folder”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: folder)
+- Removal is refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: link)
+- The reason mentions “outside the repository”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: link)
+- The outcome is Refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "unknown", true, "wrong", "member", 2)
+- The reason reads “unknown cascade member: unknown”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "unknown", true, "wrong", "member", 2)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "unknown", true, "wrong", "member", 2)
+- The outcome is Stale: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", false, "wrong", "member", 2)
+- The reason reads “item.py: stale hash”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", false, "wrong", "member", 2)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", false, "wrong", "member", 2)
+- The outcome is Stale: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "wrong", "member", 2)
+- The reason reads “item.py: stale hash”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "wrong", "member", 2)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "wrong", "member", 2)
+- The outcome is Refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9)
+- The reason reads “item.py: lines 1 to 9 are outside the file of 2 lines”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9)
+- The outcome is Refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2)
+- The reason reads “item.py: `other` is not on lines 1 to 2”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2)
+
+## rewrite_refusal
+
+- A failed rename rewrite gives Refused: `src/symbol_verbs/rename/rewrite_refusal_tests.rs::rewrite_refusal_names_the_failed_place`
+- The kind is RewriteRefused: `src/symbol_verbs/rename/rewrite_refusal_tests.rs::rewrite_refusal_names_the_failed_place`
+- The reason reads “src/lib.rs:7: expected Get”: `src/symbol_verbs/rename/rewrite_refusal_tests.rs::rewrite_refusal_names_the_failed_place`
+
+## stale
+
+- The outcome for src/lib.rs is Stale: `src/symbol_verbs/move/stale_tests.rs::stale_names_the_file`
+- The reason names src/lib.rs: `src/symbol_verbs/move/stale_tests.rs::stale_names_the_file`
+
+## TingReachAnswers::orphaned_by
+
+- Only one orphan ID a is added: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::orphaned_by_keeps_first_places_and_stops_on_incomplete_rounds` (row: true)
+- The first member starts at line 2: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::orphaned_by_keeps_first_places_and_stops_on_incomplete_rounds` (row: true)
+- The first file hash is abc: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::orphaned_by_keeps_first_places_and_stops_on_incomplete_rounds` (row: true)
+- No orphan IDs are added: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::orphaned_by_keeps_first_places_and_stops_on_incomplete_rounds` (row: false)
+- The stored problem is Refused: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::orphaned_by_keeps_first_places_and_stops_on_incomplete_rounds` (row: false)
+
+## TingReachAnswers::reachable
+
+- The caller kind is Call: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("caller"), "call")
+- Allowing test callers does not permit deletion: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("caller"), "call")
+- The caller ID is caller: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("caller"), "call")
+- The caller kind is Reference: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("caller"), "reference")
+- Allowing test callers does not permit deletion: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("caller"), "reference")
+- The caller ID is caller: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("caller"), "reference")
+- The caller kind is Test: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("test"), "test")
+- Allowing test callers permits deletion: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("test"), "test")
+- The caller ID is test: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: Some("test"), "test")
+- The caller kind is Reference: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: None, "reference")
+- Allowing test callers does not permit deletion: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: None, "reference")
+- The caller ID is a file-level use: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: None, "reference")
+- The caller kind is Reference: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: None, "test")
+- Allowing test callers does not permit deletion: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: None, "test")
+- The caller ID is a file-level use: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_preserves_test_exceptions_but_not_for_file_level_uses` (row: None, "test")
+- Deletion is refused even with test callers allowed: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(uses.clone()))
+- No problem is stored: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(uses.clone()))
+- The symbol is reached: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(uses.clone()))
+- The last caller is a name-only use: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(uses.clone()))
+- The caller is in other.py at line 2: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(uses.clone()))
+- The only unverified location is other.py at line 2 column 11: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(uses.clone()))
+- Deletion is refused even with test callers allowed: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(json!([])))
+- The stored problem is Refused: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(json!([])))
+- The from_outside flag is true: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(json!([])))
+- The caller list is empty: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(json!([])))
+- There are no unverified locations: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(json!([])))
+- The problem reason mentions name-only: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], Some(json!([])))
+- Deletion is refused even with test callers allowed: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], None)
+- The stored problem is Unavailable: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], None)
+- The from_outside flag is true: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], None)
+- The caller list is empty: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], None)
+- There are no unverified locations: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name.clone()], None)
+- Deletion is refused even with test callers allowed: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name, json!({"kind":"dynamic","detail":"calls"})], Some(uses))
+- The stored problem is Refused: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name, json!({"kind":"dynamic","detail":"calls"})], Some(uses))
+- The from_outside flag is true: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name, json!({"kind":"dynamic","detail":"calls"})], Some(uses))
+- The caller list is empty: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name, json!({"kind":"dynamic","detail":"calls"})], Some(uses))
+- There are no unverified locations: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name, json!({"kind":"dynamic","detail":"calls"})], Some(uses))
+- The problem reason mentions name-only: `src/symbol_verbs/delete/ting_reach_answers_tests.rs::reachable_blocks_name_only_uses_and_refuses_mixed_reasons` (row: vec![name, json!({"kind":"dynamic","detail":"calls"})], Some(uses))
+
+## unverified_calls
+
+- The first unverified call is z.rs at line 3 column 0: `src/symbol_verbs/inline/unverified_calls_tests.rs::unverified_calls_keeps_only_unverified_in_ting_order`
+- The second is a.rs at line 1 column 7: `src/symbol_verbs/inline/unverified_calls_tests.rs::unverified_calls_keeps_only_unverified_in_ting_order`
+- The verified call in z.rs at line 5 is excluded: `src/symbol_verbs/inline/unverified_calls_tests.rs::unverified_calls_keeps_only_unverified_in_ting_order`
+
+## with_commas
+
+- 0 renders as 0: `src/savings/with_commas_tests.rs::with_commas_groups_digits_in_threes` (row: 0)
+- 999 renders as 999: `src/savings/with_commas_tests.rs::with_commas_groups_digits_in_threes` (row: 999)
+- 1000 renders as 1,000: `src/savings/with_commas_tests.rs::with_commas_groups_digits_in_threes` (row: 1000)
+- 526_660 renders as 526,660: `src/savings/with_commas_tests.rs::with_commas_groups_digits_in_threes` (row: 526_660)
+- 1_234_567 renders as 1,234,567: `src/savings/with_commas_tests.rs::with_commas_groups_digits_in_threes` (row: 1_234_567)

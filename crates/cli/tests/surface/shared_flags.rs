@@ -1,4 +1,4 @@
-// codechi:test zut
+// codechi:test zit
 use super::support::Scratch;
 
 #[test]

@@ -5,12 +5,7 @@ use refactor::CascadeOutcome;
 pub(super) fn delete_answer(mut answer: Answer, result: Result<CascadeOutcome, Box<Answer>>) -> Answer {
     match result {
         Err(mut failure) => {
-            if let Some(note) = answer.reason {
-                failure.reason = Some(match failure.reason {
-                    Some(reason) => format!("{reason}; {note}"),
-                    None => note,
-                });
-            }
+            failure.reason = edits::join_notes(failure.reason.take().into_iter().chain(answer.reason));
             failure.parse_checked &= answer.parse_checked;
             failure.ting_told &= answer.ting_told;
             failure.removed = answer.removed;
@@ -29,10 +24,7 @@ pub(super) fn delete_answer(mut answer: Answer, result: Result<CascadeOutcome, B
         Ok(CascadeOutcome::Stopped { at, reason, removed }) => {
             answer.removed = removed;
             let stop = format!("the cascade stopped at {at}: {reason}");
-            answer.reason = Some(match answer.reason {
-                Some(note) => format!("{stop}; {note}"),
-                None => stop,
-            });
+            answer.reason = edits::join_notes([stop].into_iter().chain(answer.reason.take()));
         }
         Ok(CascadeOutcome::Removed { removed }) => answer.removed = removed,
     }

@@ -1,16 +1,19 @@
+use super::import_line_number::import_line_number;
 use super::import_name::ImportName;
 use super::rust_use::RustUse;
-use super::{ImportLine, ImportRefusal};
+use super::ImportRefusal;
+use ting::ImportLine;
 use crate::language::Language;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
 
-const UNREADABLE: &str = "a use form the writer does not read";
+pub(crate) const UNREADABLE: &str = "a use form the writer does not read";
 
 pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefusal> {
+    let line = import_line_number(import);
     let refuse = |form| ImportRefusal::UnsafeForm {
-        line: import.line,
+        line,
         form,
     };
     let text = import.text.strip_suffix('\r').unwrap_or(&import.text);
@@ -53,7 +56,7 @@ pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefus
     let (module, entries) = split_path(body).ok_or(refuse(UNREADABLE))?;
     let names = entries
         .into_iter()
-        .map(|entry| read_name(entry, import.line).map_err(refuse))
+        .map(|entry| read_name(entry, line).map_err(refuse))
         .collect::<Result<Vec<_>, _>>()?;
     Ok(RustUse {
         module: module.to_string(),
@@ -62,8 +65,6 @@ pub(crate) fn parse_rust_use(import: &ImportLine) -> Result<RustUse, ImportRefus
     })
 }
 
-// The module path and the name entries of a use body; None when the module is not a plain path or a group is
-// empty.
 fn split_path(body: &str) -> Option<(&str, Vec<&str>)> {
     let (module, entries) = match body.strip_suffix('}') {
         Some(open) => {
@@ -79,7 +80,6 @@ fn split_path(body: &str) -> Option<(&str, Vec<&str>)> {
     (!entries.is_empty() && module.split("::").all(is_ident)).then_some((module, entries))
 }
 
-// One entry, `x` or `x as y`; the refusal's phrase when the entry is `self` or not a plain name.
 fn read_name(entry: &str, line: usize) -> Result<ImportName, &'static str> {
     let words: Vec<&str> = entry.split_whitespace().collect();
     let (name, alias) = match words.as_slice() {

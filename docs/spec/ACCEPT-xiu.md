@@ -58,6 +58,8 @@ The A19–A21 probes run the sample project's own check commands directly in the
 
 ## Install (added 2026-12-11)
 
+Deferred: A27 is not part of 1.0.0 or 1.1.0. It waits for ccvcslib to release `codechi-install`. Until then a release ships with this gap documented.
+
 - **A27.** With a temporary home and stand-in `claude`, `codex` and `grok` programs first on the `PATH`, each recording its arguments:
   - `ccxiu install --target grok` places `ccxiu` in the home's `.local/bin`, makes one `grok mcp add ccxiu -- ccxiu serve --mcp` call, writes `.grok/skills/ccxiu/`, and touches neither Claude Code nor Codex;
   - with no terminal and neither `--target` nor `-y`, install wires no harness;

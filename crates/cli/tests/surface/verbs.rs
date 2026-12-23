@@ -1,4 +1,6 @@
-use super::support::{field, Scratch};
+// codechi:test zit
+use super::support::Scratch;
+use serde_json::{json, Value};
 use std::fs;
 
 fn usage(args: &[&str]) {
@@ -20,10 +22,11 @@ fn unavailable(args: &[&str], json: bool) {
     let stdout = std::str::from_utf8(&output.stdout).unwrap();
     if json {
         assert_eq!(stdout.lines().count(), 1, "{stdout}");
-        assert_eq!(field(stdout, "outcome"), "\"unavailable\"");
-        assert_eq!(field(stdout, "ok"), "false");
-        assert!(field(stdout, "reason").contains("Ting"));
-        assert_eq!(field(stdout, "tokens_saved"), "0");
+        let value = serde_json::from_str::<Value>(stdout).expect("JSON answer");
+        assert_eq!(value.get("outcome").expect("outcome in answer"), &json!("unavailable"));
+        assert_eq!(value.get("ok").expect("ok in answer"), &json!(false));
+        assert!(value.get("reason").expect("reason in answer").as_str().expect("string reason").contains("Ting"));
+        assert_eq!(value.get("tokens_saved").expect("tokens_saved in answer"), &json!(0));
     } else {
         assert!(stdout.lines().last().unwrap_or("").starts_with("next: "), "{stdout}");
     }

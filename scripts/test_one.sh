@@ -63,7 +63,9 @@ case "$rest" in
         # The unit run skips every test whose path holds `integration::`, and every test this module filter selects
         # has a segment ending in integration in its path, so the run would skip them all: refuse it.
         case "$rest/" in */*integration/*) echo "test-one: a module path with a segment ending in integration has no unit tests here; use DIR=$root GROUP=integration"; exit 2 ;; esac
-        m=$(echo "${rest#/src/}" | sed 's|/|::|g')
+        m=$(printf '%s\n' "${rest#/src/}" | awk -F/ '
+            BEGIN { n = split("as break const continue else enum extern false fn for if impl in let loop match mod move mut pub ref return static struct trait true type unsafe use where while async await dyn abstract become box do final macro override priv typeof unsized virtual yield try gen", k, " "); for (i = 1; i <= n; i++) kw[k[i]] = 1 }
+            { out = ""; for (i = 1; i <= NF; i++) { s = $i; if (s in kw) s = "r#" s; out = out (i > 1 ? "::" : "") s }; print out }')
         case "$args" in
             ""|-*) $cargo test --manifest-path "$root/Cargo.toml" --lib "$m::" $args $sep --skip integration:: ;;
             *) $cargo test --manifest-path "$root/Cargo.toml" --lib $args $sep --skip integration:: ;;

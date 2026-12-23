@@ -99,7 +99,7 @@ fn check_walls_cases() {
     ];
     for (label, walls, paths, expected) in cases {
         let outcome = check_walls(walls, paths).map_err(|error| match error {
-            FilesError::Refused { path, reason } => (path, reason),
+            FilesError::Refused { path, reason, why: crate::RefusedWhy::OutsideWalls } => (path, reason),
             other => panic!("{label}: {other:?}"),
         });
         let expected = expected.map_err(|(path, reason)| (PathBuf::from(path), reason.to_string()));

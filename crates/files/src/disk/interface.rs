@@ -19,4 +19,5 @@ pub trait Disk {
     fn symlink(&self, text: &Path, link: &Path) -> io::Result<()>;
     fn set_mode(&self, path: &Path, mode: u32) -> io::Result<()>;
     fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()>;
+    fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()>;
 }

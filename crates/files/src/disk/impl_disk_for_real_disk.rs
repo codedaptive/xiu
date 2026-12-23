@@ -1,3 +1,4 @@
+use super::real_disk_append::real_disk_append;
 use super::{create_new_error::create_new_error, Disk, DiskEntry, EntryKind, RealDisk};
 use std::ffi::OsString;
 use std::fs;
@@ -11,14 +12,17 @@ fn entry(metadata: fs::Metadata) -> DiskEntry {
         EntryKind::Symlink
     } else if metadata.is_dir() {
         EntryKind::Dir
-    } else {
+    } else if metadata.is_file() {
         EntryKind::File
+    } else {
+        EntryKind::Other
     };
     #[cfg(unix)]
     let mode = metadata.permissions().mode() & 0o7777;
     #[cfg(not(unix))]
     let mode = if metadata.permissions().readonly() { 0o444 } else { 0o644 };
-    DiskEntry { kind, mode }
+    let len = metadata.len();
+    DiskEntry { kind, mode, len }
 }
 
 impl Disk for RealDisk {
@@ -114,5 +118,9 @@ impl Disk for RealDisk {
             return Err(error);
         }
         Ok(())
+    }
+
+    fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        real_disk_append(path, bytes)
     }
 }

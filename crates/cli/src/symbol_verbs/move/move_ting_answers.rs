@@ -1,13 +1,13 @@
 use super::{move_error, stale, MoveAnswers};
 use crate::answer::{Answer, Outcome};
 use crate::args::Verb;
-use crate::symbol_verbs::{lookup_refusal, PartCTing};
+use crate::symbol_verbs::lookup_refusal;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use ting::{FileHash, ImportsAnswer, Lookup, ModulePathAnswer, PlaceKind, ReferencesAnswer, SymbolPlace, SymbolsInAnswer};
 
 pub(super) fn move_ting_answers<'a>(
-    repo: &Path, ting: &dyn PartCTing, source: &'a SymbolPlace, target: &'a str,
+    repo: &Path, ting: &dyn ting::Ting, source: &'a SymbolPlace, target: &'a str,
     language: &'static str, refs: &ReferencesAnswer,
 ) -> Result<MoveAnswers<'a>, Box<Answer>> {
     let importers: BTreeSet<_> = refs.places.iter()
@@ -44,7 +44,7 @@ pub(super) fn move_ting_answers<'a>(
     Ok(answers)
 }
 
-fn collect_imports(repo: &Path, ting: &dyn PartCTing, a: &mut MoveAnswers<'_>) -> Result<(), Box<Answer>> {
+fn collect_imports(repo: &Path, ting: &dyn ting::Ting, a: &mut MoveAnswers<'_>) -> Result<(), Box<Answer>> {
     let existing = a.modules[a.target].hash.is_some().then_some(a.target);
     let files = std::iter::once(a.source.file.as_str()).chain(a.importers.iter().map(String::as_str));
     for file in files.chain(existing) {

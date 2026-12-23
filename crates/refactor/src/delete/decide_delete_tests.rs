@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::delete::{decide_delete, Caller, CallerKind, Decision, Reachability};
 
 fn caller(id: &str, file: &str, line: u32, kind: CallerKind) -> Caller {

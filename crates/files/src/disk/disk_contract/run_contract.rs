@@ -1,3 +1,4 @@
+use super::append_rows::append_rows;
 use super::canonicalize_rows::canonicalize_rows;
 use super::create_dir_all_rows::create_dir_all_rows;
 use super::create_dir_rows::create_dir_rows;
@@ -40,6 +41,7 @@ fn contract_rows() -> Vec<Row> {
     [
         read_rows(),
         write_new_rows(),
+        append_rows(),
         symlink_metadata_rows(),
         metadata_rows(),
         read_link_rows(),

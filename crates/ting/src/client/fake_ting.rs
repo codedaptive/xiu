@@ -10,6 +10,7 @@ use std::path::Path;
 #[derive(Default)]
 pub struct FakeTing {
     pub unavailable: bool,
+    pub unavailable_parts: Vec<Part>,
     pub symbols: HashMap<String, Result<SymbolAnswer, TingError>>,
     pub references: HashMap<String, Result<Lookup<ReferencesAnswer>, TingError>>,
     pub reachable: HashMap<String, Result<Lookup<ReachableAnswer>, TingError>>,
@@ -22,11 +23,12 @@ pub struct FakeTing {
     pub parse: Option<Result<ParseCheckAnswer, TingError>>,
     pub change: Option<Result<ChangedAnswer, TingError>>,
     pub changed: RefCell<Vec<Vec<String>>>,
+    pub parse_check_paths: RefCell<Vec<String>>,
 }
 
 impl Ting for FakeTing {
-    fn answers(&self, _: Part) -> bool {
-        !self.unavailable
+    fn answers(&self, part: Part) -> bool {
+        !self.unavailable && !self.unavailable_parts.contains(&part)
     }
 
     fn symbol(&self, _: &Path, id_or_name: &str) -> Result<SymbolAnswer, TingError> {
@@ -37,7 +39,8 @@ impl Ting for FakeTing {
         self.symbols_in.get(file).cloned().unwrap_or(Err(TingError::NotAvailable))
     }
 
-    fn parse_check(&self, _: &Path, _: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+    fn parse_check(&self, _: &Path, path: &str, content: &[u8]) -> Result<ParseCheckAnswer, TingError> {
+        self.parse_check_paths.borrow_mut().push(path.to_string());
         self.parse_checks.get(content).or(self.parse.as_ref()).cloned().unwrap_or(Ok(ParseCheckAnswer::Parses))
     }
 

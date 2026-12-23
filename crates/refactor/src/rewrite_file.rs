@@ -1,17 +1,12 @@
-// Rename's rewrite of one file: Ting's places, as byte spans, applied to the file's exact bytes.
 use crate::file_rewrite::FileRewrite;
 use crate::line_of::line_of;
 use crate::matches_whole_name::matches_whole_name;
 use crate::order_places::order_places;
 use crate::place::Place;
-use crate::place_kind::PlaceKind;
+use ting::PlaceKind;
 use crate::refusal::Refusal;
 use crate::rename_test_name::rename_test_name;
 
-/// Renames `old_name` to `new_name` at every verified place, and at every test-name place, verified or not. Each
-/// byte outside the rewritten spans, line endings included, is kept. Unverified places of any other kind are left
-/// untouched and returned. Refuses the first place that is outside the file or overlaps another, a verified definition,
-/// use or import whose text is not `old_name` as a whole identifier, and a test name without `old_name` as a whole word.
 pub fn rewrite_file(
     content: &[u8],
     old_name: &str,

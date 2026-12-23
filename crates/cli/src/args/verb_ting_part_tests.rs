@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use super::Verb;
 use ting::Part;
 

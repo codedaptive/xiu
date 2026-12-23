@@ -1,12 +1,11 @@
 use super::lookup_refusal;
 use crate::answer::{file_answer, Answer, Outcome};
 use crate::args::Verb;
-use edits::TingClient;
 use std::path::Path;
 use ting::{FoundSymbol, Lookup, SymbolAnswer, TingError};
 
 pub fn resolve_symbol_place(
-    verb: Verb, ting: &dyn TingClient, repo: &Path, symbol: &str,
+    verb: Verb, ting: &dyn ting::Ting, repo: &Path, symbol: &str,
 ) -> Result<FoundSymbol, Box<Answer>> {
     let (outcome, reason) = match ting.symbol(repo, symbol) {
         Ok(SymbolAnswer::Found(found)) => return Ok(found),

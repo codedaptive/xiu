@@ -3,7 +3,7 @@ use super::memory_disk_has_children::has_children;
 use super::memory_disk_node::MemoryDiskNode as Node;
 use super::memory_disk_rename_check::rename_check;
 use super::{Disk, DiskEntry, EntryKind, MemoryDisk};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::ffi::OsString;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
@@ -11,9 +11,13 @@ use std::rc::Rc;
 
 impl Disk for MemoryDisk {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        if let Some(kind) = self.read_faults.borrow().get(path) {
+            return Err((*kind).into());
+        }
         match &*self.node_at(&self.resolve(path)?)? {
-            Node::File(body) => Ok(body.bytes.clone()),
-            _ => Err(ErrorKind::IsADirectory.into()),
+            Node::File(body) => Ok(body.bytes.borrow().clone()),
+            Node::Other => Err(ErrorKind::InvalidInput.into()),
+            Node::Dir { .. } | Node::Symlink { .. } => Err(ErrorKind::IsADirectory.into()),
         }
     }
 
@@ -29,7 +33,11 @@ impl Disk for MemoryDisk {
     }
 
     fn metadata(&self, path: &Path) -> io::Result<DiskEntry> {
-        Ok(self.node_at(&self.resolve(path)?)?.entry())
+        let mut entry = self.node_at(&self.resolve(path)?)?.entry();
+        if self.other_at_read.borrow().contains(path) {
+            entry.kind = EntryKind::Other;
+        }
+        Ok(entry)
     }
 
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
@@ -130,8 +138,12 @@ impl Disk for MemoryDisk {
 
     fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
         self.insert(path, Node::File(Rc::new(FileBody {
-            bytes: bytes.to_vec(),
+            bytes: RefCell::new(bytes.to_vec()),
             mode: Cell::new(0o644),
         })))
+    }
+
+    fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.append_bytes(path, bytes)
     }
 }

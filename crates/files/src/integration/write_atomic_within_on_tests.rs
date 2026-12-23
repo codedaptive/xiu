@@ -22,7 +22,7 @@ fn write_atomic_within_on_cases() {
     ] {
         let before = disk.read_dir(Path::new(folder)).unwrap();
         assert!(matches!(write_atomic_within_on(&disk, root, walls, Path::new(name), b"other"),
-            Err(FilesError::Refused { path, reason }) if path == Path::new(name) && reason == expected
+            Err(FilesError::Refused { path, reason, .. }) if path == Path::new(name) && reason == expected
         ), "{label}");
         assert_eq!(disk.read_dir(Path::new(folder)).unwrap(), before, "{label}");
         match held {

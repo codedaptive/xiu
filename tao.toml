@@ -19,3 +19,44 @@ paths = ["crates/*/src/**/*.rs"]
 exclude = ["**/*_tests.rs"]
 severity = "error"
 fix = "Move each public function, type or trait but one into its own file named after it, or make it private if only this file uses it."
+
+[[rule]]
+id = "no-std-io"
+engine = "ast-grep"
+check = "rules/rust/no-std-io.yml"
+paths = ["crates/edits/src/**/*.rs", "crates/refactor/src/**/*.rs", "crates/cli/src/**/*.rs"]
+exclude = ["crates/cli/src/main.rs", "crates/cli/src/program/**"]
+severity = "error"
+fix = "Reach the disk, processes and the environment through an interface; only cli's main.rs and src/program/ use std::fs, std::process and std::env."
+
+[[rule]]
+id = "files-layer"
+engine = "ast-grep"
+check = "rules/rust/files-layer.yml"
+paths = ["crates/files/**/*.rs"]
+severity = "error"
+fix = "files depends on no other crate (product.md); move the call up to the crate that may make it."
+
+[[rule]]
+id = "ting-layer"
+engine = "ast-grep"
+check = "rules/rust/ting-layer.yml"
+paths = ["crates/ting/**/*.rs"]
+severity = "error"
+fix = "ting depends on no other crate (product.md); move the call up to the crate that may make it."
+
+[[rule]]
+id = "edits-layer"
+engine = "ast-grep"
+check = "rules/rust/edits-layer.yml"
+paths = ["crates/edits/**/*.rs"]
+severity = "error"
+fix = "edits depends only on files and ting (product.md); move the call up to the crate that may make it."
+
+[[rule]]
+id = "refactor-layer"
+engine = "ast-grep"
+check = "rules/rust/refactor-layer.yml"
+paths = ["crates/refactor/**/*.rs"]
+severity = "error"
+fix = "refactor depends only on edits and ting (product.md); move the call up to the crate that may make it."

@@ -5,7 +5,7 @@ mod support;
 
 mod integration {
     use super::support::{read, write, ScratchDir};
-    use files::{apply_batch_with_stop, hash_bytes, plan_batch_within, BatchItem, BatchOutcome, FilesError};
+    use files::{apply_batch_with_stop_on, hash_bytes, plan_batch_on, BatchItem, BatchOutcome, FilesError, RealDisk};
     use std::path::Path;
 
     type BatchCall = fn(&Path, Option<&str>, &[u8], &[BatchItem]) -> Result<BatchOutcome, FilesError>;
@@ -30,8 +30,8 @@ mod integration {
             }
         }).collect();
         let calls: [(&str, BatchCall); 2] = [
-            ("plan", plan_batch_within),
-            ("apply", |r, w, c, i| apply_batch_with_stop(r, w, c, i, None)),
+            ("plan", |r, w, c, i| plan_batch_on(&RealDisk, r, w, c, i)),
+            ("apply", |r, w, c, i| apply_batch_with_stop_on(&RealDisk, r, w, c, i, None)),
         ];
         for (name, call) in calls {
             match call(root, None, b"A6 four writes", &items) {

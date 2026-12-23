@@ -1,7 +1,6 @@
 use super::inline_error;
 use crate::answer::{Answer, Outcome};
-use crate::symbol_verbs::place_span;
-use refactor::CallPlace;
+use refactor::{place_span, CallPlace};
 use ting::CallSite;
 
 pub(super) fn call_place(content: &[u8], site: &CallSite) -> Result<CallPlace, Box<Answer>> {

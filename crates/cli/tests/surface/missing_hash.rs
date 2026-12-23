@@ -1,17 +1,18 @@
 // codechi:test zit
 use super::sha256::sha256_hex;
-use super::support::{field, Scratch};
-use serde_json::json;
+use super::support::Scratch;
+use serde_json::{json, Value};
 use std::fs;
 use std::process::Output;
 
 const HASH: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const UNDER_FILE: &str = "plain/sub/x.rs: is under a file, not a folder";
 
-fn answer(s: &Scratch, output: &Output, code: i32) -> String {
-    let text = String::from_utf8_lossy(&output.stdout).into_owned();
+fn answer(s: &Scratch, output: &Output, code: i32) -> Value {
+    let text = String::from_utf8_lossy(&output.stdout);
     assert_eq!(output.status.code(), Some(code), "stdout: {text}; stderr: {}", String::from_utf8_lossy(&output.stderr));
-    assert_eq!(field(&text, "outcome"), if code == 4 { "\"stale\"" } else { "\"refused\"" }, "{text}");
+    let value = serde_json::from_str::<Value>(&text).expect("JSON answer");
+    assert_eq!(value.get("outcome").expect("outcome in answer"), &json!(if code == 4 { "stale" } else { "refused" }), "{text}");
     assert_eq!(fs::read(s.repo.join("plain")).unwrap(), b"plain\n");
     assert_eq!(sha256_hex(&fs::read(s.repo.join("existing.txt")).unwrap()), sha256_hex(b"existing\n"));
     for path in ["missing.txt", "other.txt", "moved.txt", "nofolder"] {
@@ -21,7 +22,7 @@ fn answer(s: &Scratch, output: &Output, code: i32) -> String {
     if records.exists() {
         assert!(fs::read_dir(records).unwrap().all(|entry| entry.unwrap().path().extension().is_none_or(|ext| ext != "json")));
     }
-    text
+    value
 }
 
 fn setup() -> Scratch {
@@ -57,9 +58,9 @@ fn batch_case(row: &str, dry_run: bool) {
     let mut args = vec!["batch", "--items", &items];
     if dry_run { args.push("--dry-run"); }
     let output = s.command().arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
-    let text = answer(&s, &output, expected_code(row));
+    let value = answer(&s, &output, expected_code(row));
     if row.ends_with("under_file") {
-        assert_eq!(field(&text, "reason"), json!(UNDER_FILE).to_string(), "{text}");
+        assert_eq!(value.get("reason").expect("reason in answer"), &json!(UNDER_FILE), "{value}");
     }
 }
 
@@ -82,8 +83,11 @@ fn file_case(verb: &str, under_file: bool, dry_run: bool) {
     };
     if dry_run { args.push("--dry-run"); }
     let output = s.command().arg("--json").arg("--repo").arg(&s.repo).args(args).output().unwrap();
-    let text = answer(&s, &output, if under_file { 1 } else { 4 });
-    if under_file { assert!(field(&text, "reason").contains("is under a file, not a folder"), "{text}"); }
+    let value = answer(&s, &output, if under_file { 1 } else { 4 });
+    if under_file {
+        let reason = value.get("reason").expect("reason in answer").as_str().expect("string reason");
+        assert!(reason.contains("is under a file, not a folder"), "{value}");
+    }
 }
 
 macro_rules! batch_rows {

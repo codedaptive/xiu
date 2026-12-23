@@ -1,10 +1,11 @@
-// codechi:test zut
+// codechi:test zit
 
 use super::parse_python_from::parse_python_from;
 use super::python_refuse_clash::python_refuse_clash;
-use crate::{ImportLine, ImportRefusal};
+use crate::ImportRefusal;
+use ting::ImportLine;
 
-type Row = (&'static str, Vec<(usize, &'static str)>, &'static str, Result<(), ImportRefusal>);
+type Row = (&'static str, Vec<(u32, &'static str)>, &'static str, Result<(), ImportRefusal>);
 
 const OLD: &str = "from pkg.old import receipt";
 const ALIASED: &str = "from pkg.old import receipt as r";

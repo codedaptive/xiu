@@ -1,7 +1,7 @@
-// codechi:test rit
+// codechi:test zut
 use super::TingReachAnswers;
 use crate::answer::{Outcome, Unverified};
-use crate::symbol_verbs::FakeTing;
+use ting::FakeTing;
 use refactor::{decide_delete, CallerKind, Decision, ReachAnswers};
 use serde_json::json;
 use std::path::Path;

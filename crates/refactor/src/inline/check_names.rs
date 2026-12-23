@@ -1,13 +1,20 @@
+use super::bound_at::bound_at;
+use super::form::Form;
 use crate::language::Language;
 use super::free_identifiers::free_identifiers;
 use super::known_name::known_name;
-use super::InlineParam;
+use ting::InlineParam;
 
-pub(super) fn check_names(text: &str, params: &[InlineParam], language: Language, site: &str) -> Result<(), String> {
+pub(super) fn check_names(
+    text: &str, params: &[InlineParam], forms: &[Form], language: Language, site: &str,
+) -> Result<(), String> {
     for span in free_identifiers(text, language).map_err(|f| format!("cannot be read safely: {f}"))? {
         let tail = text[span.end..].trim_start();
         let macro_call = language == Language::Rust && tail.starts_with('!') && !tail.starts_with("!=");
-        let id = &text[span];
+        let id = &text[span.clone()];
+        if bound_at(forms, id, span.start) {
+            continue;
+        }
         if !macro_call && params.iter().any(|p| p.name.as_deref() == Some(id)) {
             continue;
         }

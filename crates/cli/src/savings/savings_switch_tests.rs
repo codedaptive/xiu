@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use super::{savings_switch, SavingsConfig};
 
 type Want = Result<Option<bool>, &'static str>;

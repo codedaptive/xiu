@@ -1,25 +1,24 @@
-use crate::answer::{file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
+use crate::answer::{edit_refusal_answer, file_answer, files_error_answer, ting_catch_up, Answer, FileChange, Outcome};
 use crate::args::Verb;
 use crate::batch_verbs::{file_change_from_record, WriteScope};
-use edits::{tell_ting, LinesChanged, TingClient};
-use files::{BatchItem, Eol};
-
-type Write = (String, Option<String>, u64, Vec<u8>, LinesChanged, Eol);
+use edits::tell_ting;
+use files::BatchItem;
 
 pub fn write_symbol_batch(
     verb: Verb,
     canonical: &[u8],
-    writes: Vec<Write>,
+    writes: Vec<super::SymbolWrite>,
     dry_run: bool,
     scope: WriteScope<'_>,
-    ting: &dyn TingClient,
+    ting: &dyn ting::Ting,
 ) -> Result<Answer, Box<Answer>> {
-    let WriteScope { repo, walls, .. } = scope;
+    let WriteScope { disk, repo, walls, .. } = scope;
     let mut changes = Vec::new();
     let mut items = Vec::new();
     let mut notes = Vec::new();
     for (path, hash, old_chars, bytes, lines_changed, eol) in writes {
-        notes.extend(super::parse_note(verb, ting, repo, &path, &bytes)?);
+        notes.extend(edits::parse_gate(ting, repo, &path, &bytes)
+            .map_err(|refusal| Box::new(edit_refusal_answer(verb, refusal.into())))?);
         changes.push(FileChange {
             path: path.clone(), old_hash: hash.clone(), old_chars, lines_changed,
             new_hash: Some(files::hash_bytes(&bytes)), eol: Some(eol),
@@ -28,15 +27,15 @@ pub fn write_symbol_batch(
     }
     let stop = |e| Box::new(files_error_answer(verb, e));
     let outcome = if dry_run {
-        files::plan_batch_within(repo, walls, canonical, &items)
+        files::plan_batch_on(disk, repo, walls, canonical, &items)
     } else {
-        files::apply_batch_with_stop(repo, walls, canonical, &items, scope.stop)
+        files::apply_batch_with_stop_on(disk, repo, walls, canonical, &items, scope.stop)
     }.map_err(stop)?;
     let kind = if dry_run { Outcome::Planned } else { Outcome::Written };
     let mut answer = file_answer(verb, kind, changes, None);
     answer.parse_checked = notes.is_empty();
     if outcome.already_done {
-        let done = files::done_changes_within(repo, walls, &outcome.batch_id).map_err(stop)?.unwrap_or_default();
+        let done = files::done_changes_on(disk, repo, walls, &outcome.batch_id).map_err(stop)?.unwrap_or_default();
         answer.files = done.iter().map(file_change_from_record).collect();
         answer.batch_id = Some(outcome.batch_id);
         answer.repeated = !dry_run;
@@ -52,6 +51,6 @@ pub fn write_symbol_batch(
             answer.next = ting_catch_up(&paths.into_iter().map(String::from).collect::<Vec<_>>());
         }
     }
-    answer.reason = (!notes.is_empty()).then(|| notes.join("; "));
+    answer.reason = edits::join_notes(notes);
     Ok(answer)
 }
