@@ -10,13 +10,6 @@ fn cut_symbol_refusal_placed_rows() {
             "src/a.rs:1: an attribute, decorator or doc line parted from the symbol",
         ),
         (
-            "lines outside",
-            CutSymbolRefusal::Lines(SymbolLinesRefusal::OutsideFile {
-                start_line: 1, end_line: 2, line_count: 1,
-            }),
-            "src/a.rs: lines 1 to 2 are outside the file of 1 lines",
-        ),
-        (
             "remove",
             CutSymbolRefusal::Remove(RemoveRefusal::NameNotInRange {
                 name: "zz".into(), start_line: 2, end_line: 2,

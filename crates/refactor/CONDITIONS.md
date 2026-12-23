@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 1789. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 1788. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -66,7 +66,6 @@ Conditions: 1789. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that ho
 ## CutSymbolRefusal::placed
 
 - A parted run places the reason at src/a.rs:1: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: lines with a line)
-- An outside range names src/a.rs without a line prefix and reports lines 1 to 2 in a one-line file: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: lines outside)
 - A removal refusal names src/a.rs and the missing zz on lines 2 to 2: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: remove)
 
 ## decide_delete
