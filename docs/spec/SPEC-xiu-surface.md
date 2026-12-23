@@ -1067,7 +1067,7 @@ The 23 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. Th
 
 `ccxiu --help` prints the commands and flags. See also `CLI-SPEC-codechi.md`. The shared flags on line 3
 come before the command. `-h`, `-q` and `--repo=<path>` are accepted. An unknown flag there exits 2.
-`--describe` prints one line, `ccxiu: change source code by name: ...`. `--version` prints `ccxiu 1.0.0`.
+`--describe` prints one line, `ccxiu: change source code by name: ...`. `--version` prints `ccxiu 1.1.0`.
 
 For [Commands](#commands), lines 13–22, the first argument is positional except for `batch` and `stats`,
 which take no positional arguments. The second argument of `rename` and `move` is positional too.

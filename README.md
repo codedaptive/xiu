@@ -8,7 +8,7 @@
 
 [First run](#first-run) · [Why not the harness's own edit](#why-not-the-harnesss-own-edit) · [What it needs and what it touches](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Status](#status) · [Contribute](#contribute)
 
-**Current workspace version: 1.0.0.**
+**Current workspace version: 1.1.0.**
 
 [![release](https://img.shields.io/github/v/release/codedaptive/xiu?label=release&color=success)](https://github.com/codedaptive/xiu/releases)
 ![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
@@ -87,7 +87,7 @@ read either.
 
 ## What ships first
 
-The 1.0.0 workspace carries these file-editing commands:
+The workspace carries these file-editing commands:
 
 | Command | What it does |
 |---|---|
