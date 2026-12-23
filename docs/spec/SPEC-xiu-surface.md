@@ -643,7 +643,7 @@ For `delete_cascade`, the root must pass `decide_delete` on its B2 answer first,
 
 The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing removed. `Previewed`, the chain in discovery order, root first; it may include a member that `Apply` would stop at. `Removed`, the ids removed in order (`Off`, or an `Apply` that removed the whole chain). `Stopped`, `Apply` stopped at member `at` that B2 still reports reached; `removed` stay removed and `at` was not removed. `Stopped` is a reported outcome, not a refusal; the exit code is the cli's to map.
 
-`remove_symbol_lines` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns the removed range with the resulting content.
+`remove_symbol_lines` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns a `RemovedSymbol` with the removed range, the resulting `content` and `offset`: the raw byte offset in `content` where the removed lines were. The offset counts the original bytes before the removed lines, not bytes in a lossy UTF-8 rendering.
 `EmptyRange`, `OutsideFile` (start at 0 or end past the last line) and `NameNotInRange` each display one sentence:
 - `EmptyRange`: "lines S to E are no range: the last line comes before the first";
 - `OutsideFile`: "lines S to E are outside the file, which has N lines";
@@ -705,7 +705,7 @@ refuses a symbol right under a string over several lines; that cost is accepted.
 
 A refusal's `line()` gives the line it names: `Some` for each kind but `OutsideFile`, which gives `None`. Its
 `reason()` gives its sentence without the line. It displays as `line N: ` followed by `reason()`, or `reason()` alone
-for `OutsideFile`. A caller that names the file builds its text from `line()` and `reason()`, never from the display.
+for `OutsideFile`. `placed(path)` gives `path:line: reason` when `line()` is `Some`, or `path: reason` when it is `None`; it uses `reason()`, not the display.
 
 `after_outer_attributes(line)` gives a Rust line's text after the outer attributes it starts with: each `#[` ... `]`
 that closes on the line, with the literals in it read as literals, and the whitespace after it. When one does not
@@ -740,10 +740,12 @@ widened start to `end_line`. It refuses when `name` is not a whole identifier in
 `SymbolCut`:
 - `symbol`: the widened range;
 - `text`: `symbol_text` of the widened range;
-- `removed`: the file without them, every other byte unchanged.
+- `removed`: the `RemovedSymbol`, including the file without those lines, every other byte unchanged, and the raw
+  byte offset where they were removed.
 
 A refusal is `CutSymbolRefusal::Lines(SymbolLinesRefusal)` or `CutSymbolRefusal::Remove(RemoveRefusal)`, and
-changes nothing.
+changes nothing. Its `placed(path)` delegates a `Lines` refusal to `SymbolLinesRefusal::placed(path)`; a `Remove`
+refusal gives `path: error`, using the removal error's display.
 
 ### Inline
 
