@@ -824,7 +824,8 @@ the language gate below, `Refused` for everything else.
   In a Rust pattern, an identifier binds when it starts with a lowercase letter or `_`, with or without `ref` and
   `mut`, and so does the name before `@`. A path (`A::B`), a literal, a struct or tuple-struct name before `{` or
   `(`, and `None`, `Some`, `Ok` and `Err` do not bind. Any other bare identifier (such as `Red` or `MAX`) may be a
-  constant or a unit variant: the body is refused, `a pattern name refactor cannot read`.
+  constant or a unit variant: the body is refused with ``the body of `NAME` cannot be read safely: a pattern name
+  refactor cannot read``.
 
   Scopes nest as the language's lexical scopes do: inside any enclosing form that binds a name, the name is that
   form's own. A walrus inside a lambda binds in the lambda's body and is judged there; a walrus inside a
@@ -867,7 +868,10 @@ the language gate below, `Refused` for everything else.
   - an argument naming something the body binds itself (a binding form above, or a nested function body) is refused
     when the argument is substituted inside that form's scope, since the form would capture it;
   - a walrus target binds where the call stands: the body is refused when the target is a parameter, or when the
-    calling file names the target anywhere outside the call, since the caller's name would change.
+    calling file names the target anywhere outside the call, since the caller's name would change. The refusal says
+    ``the body of `NAME` binds `TARGET` with `:=`, which is a parameter`` or ``the body of `NAME` binds `TARGET` with
+    `:=`, which the calling code names outside the call at FILE line N``. The outside-call check conservatively scans
+    whole-word matches throughout the calling file, including strings and comments.
 
   A name a binding form binds is not a name the body reads from outside within its scope: it counts neither for
   shadowing nor for "Names the body uses".
