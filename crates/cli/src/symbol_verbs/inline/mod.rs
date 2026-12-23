@@ -33,6 +33,8 @@ mod inline_ting_answer_tests;
 #[cfg(test)]
 mod inline_writes_tests;
 #[cfg(test)]
+mod read_inline_files_tests;
+#[cfg(test)]
 mod refactor_inline_request_tests;
 #[cfg(test)]
 mod unverified_calls_tests;

@@ -7,13 +7,23 @@ pub fn kept_overlap<'a>(
     paths: &[String],
     kept: &'a [files::Kept],
 ) -> Option<(&'a files::Kept, String)> {
-    let root = disk.canonicalize(repo).ok()?;
-    let calls: Vec<(&String, Forms)> = paths
+    let named: Vec<_> = paths
         .iter()
-        .filter_map(|path| {
-            let relative = normalise_repo_path(path).ok()?;
-            Some((path, forms(disk, &root, &relative, &[false, true])))
-        })
+        .filter_map(|path| Some((path.as_str(), normalise_repo_path(path).ok()?)))
+        .collect();
+    overlap_at(disk, repo, &named, kept)
+}
+
+pub(super) fn overlap_at<'a>(
+    disk: &dyn files::Disk,
+    repo: &Path,
+    named: &[(&str, PathBuf)],
+    kept: &'a [files::Kept],
+) -> Option<(&'a files::Kept, String)> {
+    let root = disk.canonicalize(repo).ok()?;
+    let calls: Vec<_> = named
+        .iter()
+        .map(|(path, relative)| (*path, forms(disk, &root, relative, &[false, true])))
         .collect();
     kept.iter().find_map(|record| {
         let held: Vec<Forms> = record.sides.iter().map(|side| side_forms(disk, &root, side)).collect();
