@@ -1,24 +1,24 @@
 // codechi:test zit
 use crate::{cut_symbol, CutSymbolRefusal, RemoveRefusal, RemovedSymbol, SymbolCut, SymbolLineRange, SymbolLinesRefusal};
 
-type SuccessRow<'a> = (&'a str, &'a [u8], usize, usize, &'a str, &'a str, &'a str, &'a [u8], usize, usize);
+type SuccessRow<'a> = (&'a str, &'a [u8], usize, usize, &'a str, &'a str, &'a str, &'a [u8], usize, usize, usize);
 
 type RefusalRow<'a> = (&'a str, &'a [u8], usize, usize, &'a str, &'a str, CutSymbolRefusal);
 
 #[test]
 fn cut_symbol_success_rows() {
     let rows: [SuccessRow; 5] = [
-        ("rust attributes", b"fn a() {}\n#[test]\n/// docs\nfn b() {\n}\nfn c() {}\n", 4, 5, "b", "rust", "#[test]\n/// docs\nfn b() {\n}\n", b"fn a() {}\nfn c() {}\n", 2, 5),
-        ("python decorator", b"x = 1\n@decorator\ndef f():\n    pass\ny = 2\n", 3, 4, "f", "python", "@decorator\ndef f():\n    pass\n", b"x = 1\ny = 2\n", 2, 4),
-        ("plain rust", b"fn a() {}\nfn b() {}\nfn c() {}\n", 2, 2, "b", "rust", "fn b() {}\n", b"fn a() {}\nfn c() {}\n", 2, 2),
-        ("invalid utf8", b"\xff\nfn b() { \xff }\n\xff\n", 2, 2, "b", "rust", "fn b() { \u{fffd} }\n", b"\xff\n\xff\n", 2, 2),
-        ("crlf", b"fn a() {}\r\n#[test]\r\nfn b() {\r\n}\r\nfn c() {}\r\n", 3, 4, "b", "rust", "#[test]\r\nfn b() {\r\n}\r\n", b"fn a() {}\r\nfn c() {}\r\n", 2, 4),
+        ("rust attributes", b"fn a() {}\n#[test]\n/// docs\nfn b() {\n}\nfn c() {}\n", 4, 5, "b", "rust", "#[test]\n/// docs\nfn b() {\n}\n", b"fn a() {}\nfn c() {}\n", 2, 5, 10),
+        ("python decorator", b"x = 1\n@decorator\ndef f():\n    pass\ny = 2\n", 3, 4, "f", "python", "@decorator\ndef f():\n    pass\n", b"x = 1\ny = 2\n", 2, 4, 6),
+        ("plain rust", b"fn a() {}\nfn b() {}\nfn c() {}\n", 2, 2, "b", "rust", "fn b() {}\n", b"fn a() {}\nfn c() {}\n", 2, 2, 10),
+        ("invalid utf8", b"\xff\nfn b() { \xff }\n\xff\n", 2, 2, "b", "rust", "fn b() { \u{fffd} }\n", b"\xff\n\xff\n", 2, 2, 2),
+        ("crlf", b"fn a() {}\r\n#[test]\r\nfn b() {\r\n}\r\nfn c() {}\r\n", 3, 4, "b", "rust", "#[test]\r\nfn b() {\r\n}\r\n", b"fn a() {}\r\nfn c() {}\r\n", 2, 4, 11),
     ];
-    for (case, content, start, end, name, language, text, kept, first, last) in rows {
+    for (case, content, start, end, name, language, text, kept, first, last, offset) in rows {
         let want = SymbolCut {
             symbol: SymbolLineRange { start_line: first, end_line: last },
             text: text.to_string(),
-            removed: RemovedSymbol { content: kept.to_vec(), start_line: first, end_line: last },
+            removed: RemovedSymbol { content: kept.to_vec(), start_line: first, end_line: last, offset },
         };
         assert_eq!(cut_symbol(content, start, end, name, language), Ok(want), "{case}");
     }

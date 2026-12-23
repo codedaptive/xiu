@@ -2,7 +2,7 @@ use super::{
     HeaderFacts, MoveInput, MoveOutcome, MoveRefusal, MoveWrite, apply_line_edits,
     check_move_places, header_lines, import_changes, target_changes,
 };
-use crate::{CutSymbolRefusal, ImportEdit};
+use crate::ImportEdit;
 use std::collections::{BTreeMap, HashSet};
 
 pub fn plan_move(
@@ -15,13 +15,7 @@ pub fn plan_move(
     let end = usize::try_from(input.source.end_line).unwrap_or(usize::MAX);
     let start = crate::cut_symbol(
         contents[source].as_bytes(), a1_start, end, &input.source.name, input.language,
-    ).map_err(|error| refused(match error {
-        CutSymbolRefusal::Lines(r) => match r.line() {
-            Some(line) => format!("{source}:{line}: {}", r.reason()),
-            None => format!("{source}: {}", r.reason()),
-        },
-        CutSymbolRefusal::Remove(e) => format!("{source}: {e}"),
-    }))?.symbol.start_line;
+    ).map_err(|error| refused(error.placed(source)))?.symbol.start_line;
     let lines: Vec<_> = contents[source].lines().collect();
     let moved = &lines[start - 1..end];
     let words: HashSet<_> = moved.iter().flat_map(|line| {

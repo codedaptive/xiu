@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 1769. Test functions: 109. Test files: 45 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 1789. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -38,25 +38,36 @@ Conditions: 1769. Test functions: 109. Test files: 45 zut, 57 zit, and 3 that ho
 - The extracted function includes its test attribute and doc line: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: rust attributes)
 - Only functions a and c remain: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: rust attributes)
 - The removal reports lines 2–5: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: rust attributes)
+- The cut lines started at byte 10 of the kept content: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: rust attributes)
 - The symbol range widens to lines 2–4: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python decorator)
 - The extracted function includes its Python decorator: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python decorator)
 - The assignments on either side remain intact: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python decorator)
 - The removal reports lines 2–4: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python decorator)
+- The cut lines started at byte 6 of the kept content: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python decorator)
 - The symbol range stays on line 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
 - The extracted function includes its final newline: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
 - Only functions a and c remain: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
 - The removal reports line 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
+- The cut lines started at byte 10 of the kept content: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: plain rust)
 - The symbol range stays on line 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
 - The extracted text replaces the invalid byte with U+FFFD: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
 - Invalid bytes outside the cut remain unchanged: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
 - The removal reports line 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
+- The cut starts at raw byte offset 2 despite invalid UTF-8 before it: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: invalid utf8)
 - The symbol range widens to lines 2–4: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
 - The attribute and function retain CRLF in the extracted text: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
 - Both remaining functions retain CRLF: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
 - The removal reports lines 2–4: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
+- The cut lines started at byte 11 of the kept content: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: crlf)
 - A range of 1–2 in a one-line file returns an OutsideFile line refusal: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: outside)
 - A blank line after the attribute returns a PartedRun line refusal at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: parted)
 - A missing name returns a removal refusal naming missing and the widened range 1–2: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: name absent after widening)
+
+## CutSymbolRefusal::placed
+
+- A parted run places the reason at src/a.rs:1: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: lines with a line)
+- An outside range names src/a.rs without a line prefix and reports lines 1 to 2 in a one-line file: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: lines outside)
+- A removal refusal names src/a.rs and the missing zz on lines 2 to 2: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: remove)
 
 ## decide_delete
 
@@ -293,6 +304,7 @@ Conditions: 1769. Test functions: 109. Test files: 45 zut, 57 zit, and 3 that ho
 - Only a.rs and b.rs are written in that order: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: empty target uses lf endings)
 - A blank line separating the attribute from f causes refusal at a.rs:1 without a specialized kind: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: parted run)
 - A missing zz in the indicated range causes refusal naming a.rs and lines 2 to 2 without a specialized kind: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: name not in range)
+- A range outside the file causes refusal naming a.rs without a line prefix and reporting lines 9 to 9 in a two-line file: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: outside file)
 
 ## place_span
 
@@ -316,20 +328,28 @@ Conditions: 1769. Test functions: 109. Test files: 45 zut, 57 zit, and 3 that ho
 
 - Removing the middle function joins the two neighbors: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: middle)
 - The removal reports lines 2–3: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: middle)
+- The cut lines started at byte 10 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: middle)
 - Removing the first function leaves only the second: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: first)
 - The removal reports line 1: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: first)
+- The cut lines started at byte 0 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: first)
 - Removing the last function leaves only the first: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: last)
 - The removal reports line 2: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: last)
+- The cut lines started at byte 10 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: last)
 - Removing an unterminated last function preserves the previous newline: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: no final newline, last)
 - The removal reports line 2: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: no final newline, last)
+- The cut lines started at byte 10 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: no final newline, last)
 - Removing a middle function leaves the final function unterminated: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: no final newline, middle)
 - The removal reports line 2: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: no final newline, middle)
+- The cut lines started at byte 10 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: no final newline, middle)
 - Removing the middle function preserves both neighboring CRLF endings: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: crlf kept)
 - The removal reports lines 2–3: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: crlf kept)
+- The cut lines started at byte 11 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: crlf kept)
 - Both surrounding blank lines survive removal: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: blank lines kept)
 - The removal reports line 3: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: blank lines kept)
+- The cut lines started at byte 11 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: blank lines kept)
 - Removing the only function leaves empty content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: whole file)
 - The removal reports line 1: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: whole file)
+- The cut lines started at byte 0 of the kept content: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: whole file)
 - Lines 3–2 return EmptyRange with those endpoints: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_refusal_rows` (row: end before start)
 - Lines 0–1 return OutsideFile for a three-line file: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_refusal_rows` (row: start 0)
 - Lines 3–4 return OutsideFile for a three-line file: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_refusal_rows` (row: end past file)
@@ -478,6 +498,12 @@ Conditions: 1769. Test functions: 109. Test files: 45 zut, 57 zit, and 3 that ho
 - BlockComment gives the reason “a block comment over several lines or a doc block, which may hide an attribute”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: BlockComment)
 - Unreadable gives the reason “a literal that does not close on the line”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: Unreadable)
 - Annotation gives the reason “an annotation or attribute Xiu does not read yet”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: Annotation)
+
+## SymbolLinesRefusal::placed
+
+- PartedRun places the reason at a.rs:4: `src/symbol_lines_refusal_placed_tests.rs::symbol_lines_refusal_placed_rows` (row: PartedRun)
+- Annotation places the reason at a.rs:8: `src/symbol_lines_refusal_placed_tests.rs::symbol_lines_refusal_placed_rows` (row: Annotation)
+- OutsideFile names a.rs without a line prefix and reports lines 3 to 5 in a two-line file: `src/symbol_lines_refusal_placed_tests.rs::symbol_lines_refusal_placed_rows` (row: OutsideFile)
 
 ## symbol_text
 

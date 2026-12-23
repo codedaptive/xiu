@@ -42,6 +42,13 @@ fn plan_move_rows() {
                 outcome: MoveOutcome::Refused, kind: None, reason: "a.rs: `zz` is not on lines 2 to 2".into(),
             }),
         ),
+        (
+            "outside file", "fn g() {}\npub fn f() {}\n", None, "\n", "\n", "f", 9,
+            Err(MoveRefusal {
+                outcome: MoveOutcome::Refused, kind: None,
+                reason: "a.rs: lines 9 to 9 are outside the file of 2 lines".into(),
+            }),
+        ),
     ];
     for (name, old, target, source_eol, target_eol, symbol_name, line, expected) in rows {
         let mut symbol = source();

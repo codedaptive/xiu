@@ -4,6 +4,7 @@ mod attribute_line;
 mod block_comment_close;
 mod cut_symbol;
 mod cut_symbol_refusal;
+mod cut_symbol_refusal_placed;
 mod delete;
 mod file_places;
 mod file_rewrite;
@@ -39,6 +40,7 @@ mod symbol_lines;
 mod symbol_lines_refusal;
 mod symbol_lines_refusal_display;
 mod symbol_lines_refusal_line;
+mod symbol_lines_refusal_placed;
 mod symbol_lines_refusal_reason;
 mod symbol_run;
 mod symbol_text;
@@ -84,6 +86,8 @@ mod attribute_close_tests;
 #[cfg(test)]
 mod block_comment_close_tests;
 #[cfg(test)]
+mod cut_symbol_refusal_placed_tests;
+#[cfg(test)]
 mod cut_symbol_tests;
 #[cfg(test)]
 mod has_whole_name_tests;
@@ -121,6 +125,8 @@ mod skip_literal_tests;
 mod symbol_lines_refusal_display_tests;
 #[cfg(test)]
 mod symbol_lines_refusal_line_tests;
+#[cfg(test)]
+mod symbol_lines_refusal_placed_tests;
 #[cfg(test)]
 mod symbol_lines_refusal_reason_tests;
 #[cfg(test)]
