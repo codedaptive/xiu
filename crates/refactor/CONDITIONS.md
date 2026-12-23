@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2068. Test functions: 126. Test files: 57 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2103. Test functions: 127. Test files: 58 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -309,6 +309,8 @@ Conditions: 2068. Test functions: 126. Test files: 57 zut, 61 zit, and 3 that ho
 - Moving f to b.rs updates both the import and the qualified call in c.rs: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: import and path)
 - Moving f to b.rs updates the qualified call in c.rs without adding an import: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: path only)
 - A use inside f imports crate::b::f once in the moved body with no copied header: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved import)
+- Moving f with a nested `use super::a::x;` refuses with `a.rs:3: relative import`: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved relative import)
+- A verified import of f in `use super::a::f;` inside f refuses with `a.rs:3: relative import`: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved relative import of the moved symbol)
 - A recursive call inside the moved function names crate::b in the target: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved recursive)
 - Moving f to b.rs is planned when a.rs has a top-level b the original text does not name: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved text names a source item like the target module)
 - Moving f to b.rs is planned when a.rs has a top-level a and f names a only in the source module path crate::a: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved text names a source item like the source module)
@@ -674,7 +676,8 @@ Conditions: 2068. Test functions: 126. Test files: 57 zut, 61 zit, and 3 that ho
 - Crate visibility keeps f visible to the importer: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: crate visibility)
 - Public visibility keeps f visible to the importer: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: public)
 - A private function is refused because the move would hide f at c.rs:1: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: private)
-- A private function can move when its only use is a recursive call in the moved text: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: private recursive call)
+- A verified use at a.rs:4 inside private f on lines 3 to 5 allows the move: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: private recursive call)
+- A verified use after private f on lines 3 to 5 refuses with `a.rs:7: move would hide f`: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: private outside call)
 - An inline attribute does not obscure public visibility: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: attributed public)
 - Multiple attributes do not obscure crate visibility: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: multiple attributes)
 - An attributed private function is refused because the move would hide f at c.rs:1: `src/move_plan/check_move_places_tests.rs::check_move_places_visibility_rows` (row: attributed private)
@@ -824,6 +827,10 @@ Conditions: 2068. Test functions: 126. Test files: 57 zut, 61 zit, and 3 that ho
 ## header_lines
 
 - A source import inside the moved lines is not copied even when the moved text uses its alias: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved import)
+- A moved `use crate::myself::x;` adds no header and is not refused: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved myself)
+- A moved `use super::a::x;` refuses with `a.rs:3: relative import`: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved super)
+- An unused moved `use self::a::x;` refuses with `a.rs:3: relative import`: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved self)
+- A moved `use ::a::x;` refuses with `a.rs:3: relative import`: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: moved leading)
 - An identical import including its trailing note is not copied twice: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: already spelled)
 - The word yy does not require an import of alias y: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: unused)
 - A cross-crate import replaces crate with lib: `src/move_plan/header_lines_tests.rs::header_lines_preserve_spelling_and_check_bindings` (row: cross crate)
@@ -1269,7 +1276,7 @@ Conditions: 2068. Test functions: 126. Test files: 57 zut, 61 zit, and 3 that ho
 - A moved call to the source crate is rewritten as crate::b in the target crate: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: cross crate moved)
 - A bare call inside the moved range stays unchanged without an edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved bare)
 - An import inside the moved range names crate::b in the moved text and blanks the module path without a source edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved import)
-- A group import inside the moved range refuses with `a.rs:2: a path the writer does not read`: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved group import)
+- A group import inside the moved range refuses with `a.rs:2: a use group in the moved text`: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved group import)
 - A use already covered by an import line yields no edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: use on import line)
 - Only the qualified call changes and the bare call keeps the file out of the path-only set: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: path and bare)
 - The qualified call changes and the import keeps the file out of the path-only set: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: path and import)
@@ -1703,6 +1710,37 @@ Conditions: 2068. Test functions: 126. Test files: 57 zut, 61 zit, and 3 that ho
 - SideEffectArg renders as side-effect-arg: `src/inline/refusal_reason_text_tests.rs::refusal_reason_text_rows` (row: RefusalReason::SideEffectArg)
 - NotSingleStatement renders as not-single-statement: `src/inline/refusal_reason_text_tests.rs::refusal_reason_text_rows` (row: RefusalReason::NotSingleStatement)
 - Other("new kind".into()) renders as new kind: `src/inline/refusal_reason_text_tests.rs::refusal_reason_text_rows` (row: RefusalReason::Other("new kind".into()))
+
+## relative_import
+
+- A super prefix is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use super::a::x;)
+- An indented self prefix is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use self::a::x;)
+- A leading double colon is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use ::a::x;)
+- A public super import is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: pub use super::x;)
+- The module myself does not make a crate path relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::myself::x;)
+- A crate prefix is not relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::a::x;)
+- A Python import from dot is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from . import x)
+- An indented Python import from a dotted sibling is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from .m import x)
+- A Python import from m is not relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from m import x)
+- A grouped super path is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use {super::a::x};)
+- A self path in a multiline group is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use {\n    self::a,\n};)
+- A grouped leading double colon is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use {::a::x};)
+- A super path after a tab is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use\tsuper::a;)
+- A bare self in a crate group is not relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::a::{self, b};)
+- A Python sibling import without a space after from is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from.x import a)
+- A Python import from dot without spaces around the dot is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from.import a)
+- A super group adjacent to use is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use{super::a::x};)
+- A self group adjacent to a restricted public use is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: pub(crate)use{self::a};)
+- A second use with a super path is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::a; use super::b;)
+- A second use with a self path is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::a; use self::b;)
+- A super path in a trailing Rust comment does not count: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::a::b; // use super::y)
+- A Rust use in a trailing Python comment does not count: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from m import x  # use super::y)
+- Two spaces before a sibling module are allowed: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from  .x import a)
+- A tab before a relative dot is allowed: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: from\t.import a)
+- A nested super path after a block comment is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::{a, {b, /* self::x */ super::c}};)
+- A super path inside a multiline block comment does not count: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::{a, /*\n, super::x\n */ b};)
+- A grouped super path directly after a comment is relative: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use crate::{a, /* c */super::x};)
+- A comment alone separates use from a relative super path: `src/move_plan/relative_import_tests.rs::relative_import_rows` (row: use/* c */super::x;)
 
 ## rename_test_name
 

@@ -48,6 +48,7 @@ pub use import_refusal::ImportRefusal;
 pub use module_crates::ModuleCrates;
 pub use module_path::ModulePath;
 pub use plan_target_file::plan_target_file;
+pub(crate) use python_from_rest::python_from_rest;
 pub(crate) use python_import_edits::python_import_edits;
 pub use reference_site::ReferenceSite;
 pub(crate) use rust_import_edits::rust_import_edits;

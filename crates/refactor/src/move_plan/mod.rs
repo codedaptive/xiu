@@ -14,6 +14,7 @@ mod path_use;
 mod path_use_edits;
 mod plan_move;
 mod plan_path_uses;
+mod relative_import;
 mod target_changes;
 mod top_level;
 
@@ -33,6 +34,7 @@ pub(crate) use path_use::path_use;
 pub(crate) use path_use_edits::PathUseEdits;
 pub use plan_move::plan_move;
 pub(crate) use plan_path_uses::plan_path_uses;
+pub(crate) use relative_import::relative_import;
 pub(crate) use target_changes::target_changes;
 pub(crate) use top_level::top_level;
 
@@ -54,6 +56,8 @@ mod path_use_tests;
 mod plan_move_tests;
 #[cfg(test)]
 mod plan_path_uses_tests;
+#[cfg(test)]
+mod relative_import_tests;
 #[cfg(test)]
 mod target_changes_tests;
 #[cfg(test)]

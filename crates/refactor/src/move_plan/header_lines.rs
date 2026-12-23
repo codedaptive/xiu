@@ -1,4 +1,4 @@
-use crate::move_plan::{HeaderFacts, import_bound_names, top_level};
+use crate::move_plan::{HeaderFacts, import_bound_names, relative_import, top_level};
 use std::collections::{HashMap, HashSet};
 use std::ops::RangeInclusive;
 use ting::ImportLine;
@@ -18,17 +18,14 @@ pub(crate) fn header_lines(
     let mut headers = Vec::new();
     for import in facts.source_imports {
         let line = usize::try_from(import.line).unwrap_or(0);
-        if moved.contains(&line) {
-            continue;
-        }
         let file = facts.source_file;
-        if import.names.iter().any(|name| name == "*") {
-            if source.get(line.saturating_sub(1)).is_some_and(|s| !s.starts_with(char::is_whitespace)) {
-                return Err(format!("{file}:{}: a glob import the moved text may need", import.line));
+        if moved.contains(&line) {
+            if relative_import(import) {
+                return Err(format!("{file}:{}: relative import", import.line));
             }
             continue;
         }
-        if !import_bound_names(import).any(|(name, _)| words.contains(name)) {
+        if !needed(import, source, line, file, words)? {
             continue;
         }
         let lines = extract(import, source, file, cross)?;
@@ -96,6 +93,22 @@ fn spell(path: &str, cross: Option<&str>) -> String {
     }
 }
 
+fn needed(
+    import: &ImportLine, source: &[&str], line: usize, file: &str, words: &HashSet<&str>,
+) -> Result<bool, String> {
+    if import.names.iter().any(|name| name == "*") {
+        if source.get(line.saturating_sub(1)).is_some_and(|s| !s.starts_with(char::is_whitespace)) {
+            return Err(format!("{file}:{}: a glob import the moved text may need", import.line));
+        }
+        return Ok(false);
+    }
+    Ok(import_bound_names(import).any(|(name, _)| words.contains(name)))
+}
+
+fn use_path(import: &ImportLine) -> Option<&str> {
+    import.text.split_once("use ").map(|(_, s)| s.trim_start())
+}
+
 fn extract(
     import: &ImportLine,
     source: &[&str],
@@ -104,17 +117,14 @@ fn extract(
 ) -> Result<Vec<String>, String> {
     let refuse = |why| format!("{file}:{}: {why}", import.line);
     let text = &import.text;
-    let path = text.split_once("use ").map(|(_, s)| s.trim_start());
-    if text.contains("super::") || text.contains("self::") || text.starts_with("from .")
-        || path.is_some_and(|s| s.starts_with("::"))
-    {
+    if relative_import(import) {
         return Err(refuse("relative import"));
     }
     let start = usize::try_from(import.line).ok().and_then(|l| l.checked_sub(1));
     let lines = start.and_then(|i| source.get(i..i + text.lines().count())).filter(|s| !s.is_empty())
         .ok_or_else(|| refuse("invalid import range"))?;
     let mut result: Vec<_> = lines.iter().map(|line| line.to_string()).collect();
-    if let Some(lib) = cross.filter(|_| path.is_some_and(|s| s.starts_with("crate::"))) {
+    if let Some(lib) = cross.filter(|_| use_path(import).is_some_and(|s| s.starts_with("crate::"))) {
         result[0] = result[0].replacen("crate::", &format!("{lib}::"), 1);
     }
     Ok(result)

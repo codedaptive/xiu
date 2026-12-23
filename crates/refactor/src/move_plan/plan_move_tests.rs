@@ -86,6 +86,13 @@ fn plan_move_path_use_rows() {
             Ok(("fn g() {}\n", "pub fn f() { crate::b::f(); }\n", None))),
         ("moved import", "fn g() {}\npub fn f() {\n    use crate::a::f;\n}\n", None, None,
             Ok(("fn g() {}\n", "pub fn f() {\n    use crate::b::f;\n}\n", None))),
+        ("moved relative import", "fn g() {}\npub fn f() {\n    use super::a::x;\n    x(); }\n", None, None,
+            Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
+                reason: "a.rs:3: relative import".into() })),
+        ("moved relative import of the moved symbol",
+            "fn g() {}\npub fn f() {\n    use super::a::f;\n}\n", None, None,
+            Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
+                reason: "a.rs:3: relative import".into() })),
         ("moved text names a source item like the target module",
             "fn b() {}\npub fn f() { crate::a::f(); }\n", None, Some("b"),
             Ok(("fn b() {}\n", "pub fn f() { crate::b::f(); }\n", None))),
@@ -101,7 +108,7 @@ fn plan_move_path_use_rows() {
     ];
     for (name, old, other, item, expected) in rows {
         let mut symbol = source();
-        if name == "moved import" { symbol.end_line = 4; }
+        if name == "moved import" || name.starts_with("moved relative import") { symbol.end_line = 4; }
         let mut facts = input(&symbol);
         facts.modules.get_mut("b.rs").unwrap().hash = Some("existing".into());
         facts.contents.insert("a.rs".into(), old.into());
@@ -124,9 +131,14 @@ fn plan_move_path_use_rows() {
             } else { vec![] };
             facts.imports.insert("c.rs".into(), imports);
             answer.places.push(place("c.rs", 2, 10, PlaceKind::Use));
-        } else if name == "moved import" {
+        } else if name == "moved relative import" {
             facts.imports.insert("a.rs".into(), vec![ImportLine {
-                line: 3, text: "    use crate::a::f;".into(), names: vec!["f".into()], from: Some("crate::a".into()),
+                line: 3, text: "    use super::a::x;".into(), names: vec!["x".into()], from: Some("super::a".into()),
+            }]);
+        } else if matches!(name, "moved import" | "moved relative import of the moved symbol") {
+            let module = if name == "moved import" { "crate::a" } else { "super::a" };
+            facts.imports.insert("a.rs".into(), vec![ImportLine {
+                line: 3, text: format!("    use {module}::f;"), names: vec!["f".into()], from: Some(module.into()),
             }]);
             answer.places.push(place("a.rs", 3, 18, PlaceKind::Import));
         } else if name == "moved recursive" || item.is_some() {

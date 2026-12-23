@@ -37,10 +37,21 @@ fn check_move_places_visibility_rows() {
         assert_eq!(check_move_places(&a, &references, &moved, 1, &HashSet::new()),
             expected, "{name}");
     }
-    let mut recursive = refs();
-    recursive.places.push(ReferencePlace {
-        file: "a.rs".into(), line: 3, col: 9, end_col: 10, kind: PlaceKind::Use, verified: true,
-    });
-    assert_eq!(check_move_places(&a, &recursive, &["fn f() { f() }"], 3, &HashSet::new()),
-        Ok(()), "private recursive call");
+    let mut span = source();
+    span.start_line = 3;
+    span.end_line = 5;
+    let facts = input(&span);
+    let moved = ["fn f() {", "    f();", "}"];
+    for (name, line, expected) in [
+        ("private recursive call", 4, Ok(())),
+        ("private outside call", 7, Err(MoveRefusal {
+            outcome: MoveOutcome::Refused, kind: None, reason: "a.rs:7: move would hide f".into(),
+        })),
+    ] {
+        let mut answer = refs();
+        answer.places.push(ReferencePlace {
+            file: "a.rs".into(), line, col: 4, end_col: 5, kind: PlaceKind::Use, verified: true,
+        });
+        assert_eq!(check_move_places(&facts, &answer, &moved, 3, &HashSet::new()), expected, "{name}");
+    }
 }

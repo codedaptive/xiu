@@ -1,4 +1,6 @@
-use super::{MoveInput, MoveOutcome, MoveRefusal, PathForm, PathUseEdits, import_bound_names, path_use};
+use super::{
+    MoveInput, MoveOutcome, MoveRefusal, PathForm, PathUseEdits, import_bound_names, path_use, relative_import,
+};
 use crate::{ImportEdit, ModulePath, spelled};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::RangeInclusive;
@@ -67,15 +69,18 @@ fn plan_use(
 ) -> Result<bool, &'static str> {
     let file = &place.file;
     let imports = &facts.imports[file];
-    if place.kind == PlaceKind::Use && imports.iter().any(|import| {
+    let covering = imports.iter().find(|import| {
         place.line.checked_sub(import.line).and_then(|n| usize::try_from(n).ok())
             .is_some_and(|n| n < import.text.lines().count())
-    }) {
-        return Ok(false);
+    });
+    match (place.kind, covering) {
+        (PlaceKind::Use, Some(_)) => return Ok(false),
+        (PlaceKind::Import, Some(import)) if relative_import(import) => return Err("relative import"),
+        _ => {}
     }
     let form = path_use(&facts.contents[file], place).ok_or("invalid reference span")?;
     let (start, end, segments) = match form {
-        PathForm::Bare if place.kind == PlaceKind::Import => return Err("a path the writer does not read"),
+        PathForm::Bare if place.kind == PlaceKind::Import => return Err("a use group in the moved text"),
         PathForm::Bare => return Ok(false),
         PathForm::Dotted => return Err("cannot rewrite a qualified use"),
         _ if facts.language != "rust" => return Err("cannot rewrite a qualified use"),

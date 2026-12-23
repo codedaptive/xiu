@@ -21,7 +21,7 @@ fn plan_path_uses_rows() {
         ("cross crate moved", "crate::a::f()", None, "moved"),
         ("moved bare", "f()", None, "moved"),
         ("moved import", "use crate::a::f;", Some("use crate::b::f;"), "moved"),
-        ("moved group import", "use crate::a::{f, g};", None, "a path the writer does not read"),
+        ("moved group import", "use crate::a::{f, g};", None, "a use group in the moved text"),
         ("use on import line", "use crate::a::f;", None, "covered"),
         ("path and bare", "crate::a::f(); f()", Some("crate::b::f(); f()"), "bare"),
         ("path and import", "crate::a::f()", Some("crate::b::f()"), "import"),
@@ -72,7 +72,7 @@ fn plan_path_uses_rows() {
         answer.places.push(place(2, last, if moved_import { PlaceKind::Import } else { PlaceKind::Use }));
         if mode == "two" || mode == "bare" { answer.places.push(place(2, 10, PlaceKind::Use)); }
         if mode == "import" { answer.places.push(place(1, 14, PlaceKind::Import)); }
-        let expected = if mode.starts_with("a path") || mode == "cannot rewrite a qualified use" {
+        let expected = if mode.starts_with("a ") || mode == "cannot rewrite a qualified use" {
             Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None, reason: format!("{file}:2: {mode}") })
         } else {
             let outside = replacement.filter(|_| !in_moved);
