@@ -492,12 +492,12 @@ call so a caller never reads the reason text:
   A path that escapes through a link is `OutsideRoot` or `OutsideWalls`, by where it lands.
 - `Link`: a dangling symlink, final or on the way.
 - `NotRegularFile`: an `Other` entry where a regular file is needed (`is not a regular file`).
-- `RecordPath`: a batch path or recorded path that is absolute, has `..` or names no file.
+- `RecordPath`: a batch item path or recorded path that is absolute, has `..` or names no file.
 - `Record`: a batch record that is unknown, `pending` where `done` is needed, or does not parse, and a held record
   path that names no record or is a symlink.
 - `OffUnix`: off Unix, a batch that deletes or moves a link, or an undo or recovery that would put back a link.
-- `Other`: any other refusal, such as a batch path that is not UTF-8, a write path with no file name or that climbs
-  with `..`, a path under a file, or a recovered side at neither of its hashes.
+- `Other`: any other refusal, such as a batch path that is not UTF-8, a single write or edit-file path (not a batch
+  item) with no file name or that climbs with `..`, a path under a file, or a recovered side at neither of its hashes.
 
 `FilesError::is_outside_root` is true for a `Refused` whose `why` is `OutsideRoot`, and false for every other
 error.
