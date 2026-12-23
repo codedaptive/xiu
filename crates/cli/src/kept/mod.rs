@@ -9,6 +9,9 @@ mod kept_overlap_tests;
 mod kept_refusal;
 #[cfg(test)]
 mod kept_refusal_tests;
+mod overlap_at;
+#[cfg(test)]
+mod overlap_at_tests;
 
 pub use check_edit_target::check_edit_target;
 pub use check_path_target::check_path_target;

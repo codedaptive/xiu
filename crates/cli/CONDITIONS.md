@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
+Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 
 ## Answer::ok
 
@@ -1975,6 +1975,32 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - There is no overlap with a/b.rs: `src/kept/kept_overlap_tests.rs::kept_overlap_rows` (row: other.rs)
 - The overlap with kept a/b.rs is reported under link/b.rs: `src/kept/kept_overlap_tests.rs::kept_overlap_rows` (row: link/b.rs)
 
+## kept_overlap_resolved
+
+- A Ting path a/../b.rs, with folder a present, overlaps kept b.rs and is reported as given: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../b.rs, has_a=true)
+- A Ting path a/../a/b.rs overlaps kept a/b.rs and is reported as given: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../a/b.rs, has_a=true)
+- A plain path a/b.rs overlaps kept a/b.rs: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/b.rs, has_a=true)
+- other.rs overlaps no kept record: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: other.rs, has_a=true)
+- An empty path gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: , has_a=true)
+- The path . (the root) gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: ., has_a=true)
+- An absolute path /b.rs gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: /b.rs, has_a=true)
+- A path climbing out, ../x, gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: ../x, has_a=true)
+- A path climbing out through a folder, a/../../x, gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../../x, has_a=true)
+- a/.. (no file name) gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/.., has_a=true)
+- a/../b.rs with folder a absent gives no overlap: `src/kept/kept_overlap_resolved_tests.rs::kept_overlap_resolved_rows` (row: a/../b.rs, has_a=false)
+
+## overlap_at
+
+- A link side the record deletes counts at its own location, so a/b.rs does not overlap held link: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link delete)
+- A link side the record moves from counts at its own location: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link move source)
+- A link side the record moves to counts at its own location: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link move destination)
+- A link side the record writes is followed, so a/b.rs overlaps held link: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: link write)
+- A non-link side the record deletes is followed, so a/b.rs overlaps: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: non-link delete)
+- A held folder a holds the call a/b.rs: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: held parent)
+- When two calls overlap, the first in call order is reported: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: first call)
+- A record whose second side overlaps is found: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: second side)
+- A repository that does not exist gives no overlap: `src/kept/overlap_at_tests.rs::overlap_at_rows` (row: missing repo)
+
 ## kept_refusal
 
 - The reason identifies `in/y.txt` as overlapping the batch of 64 ones kept pending for paths outside the walls and lists out.txt: `src/kept/kept_refusal_tests.rs::kept_refusal_names_the_path_the_batch_and_the_kept_paths` (row: one held path)
@@ -3769,6 +3795,21 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - A target without a parent gives Unavailable: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: go)
 - The refusal kind is None: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: go)
 - The reason begins with “b.rs:”: `src/symbol_verbs/move/plan_move_files_tests.rs::move_refusal_mapping` (row: go)
+
+## read_inline_files
+
+- A call site a/../b.rs, with folder a present, is read as b.rs: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: existing folder)
+- A call site a/../b.rs that resolves to kept b.rs is refused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
+- That refusal's kind is KeptRecord: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
+- That refusal exits 1: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
+- A call site a/../b.rs with folder a absent is refused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- That refusal's kind is PathRefused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- That refusal exits 1: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- The reason is “a/../b.rs: climbs out of its folder with ".."”: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: missing folder)
+- A call site ../x.rs is refused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
+- That refusal's kind is PathRefused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
+- That refusal exits 1: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
+- The reason is “../x.rs: outside the repository root: ../x.rs”: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: outside root)
 
 ## read_rename_files
 

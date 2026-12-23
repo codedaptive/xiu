@@ -1,4 +1,4 @@
-use super::kept_overlap::overlap_at;
+use super::overlap_at::overlap_at;
 use std::path::{Component, Path, PathBuf};
 
 pub(super) fn kept_overlap_resolved<'a>(
