@@ -822,7 +822,7 @@ the language gate below, `Refused` for everything else.
   - a walrus target: Python binds it in the scope where the call stands, so it is judged as below.
 
   In a Rust pattern, an identifier binds when it starts with a lowercase letter or `_`, with or without `ref` and
-  `mut`, and so does the name before `@`. A path (`A::B`), a literal, a struct or tuple-struct name before `{` or
+  `mut`. The name before `@` always binds, whatever its case (`X @ _` binds `X`). A path (`A::B`), a literal, a struct or tuple-struct name before `{` or
   `(`, and `None`, `Some`, `Ok` and `Err` do not bind. Any other bare identifier (such as `Red` or `MAX`) may be a
   constant or a unit variant: the body is refused with ``the body of `NAME` cannot be read safely: a pattern name
   refactor cannot read``.
@@ -1264,7 +1264,8 @@ Ting is told of each path (A4).
   - A first segment that no top-level `use` binds, such as a module declared with `mod a` in the file, is read as
     relative to the file's module and refused as a relative path.
   - The rest of the line is kept byte for byte; the name and any generic arguments after it are not touched.
-  - Refused (exit 1, naming the place): a path that names another module (`a path to another module`), a relative
+  - Refused (exit 1, naming the place): a path that names another module (`a path to another module`), including
+    one whose first segment is a crate name C1 gave, such as `serde::f`; a relative
     path (`self::`, `super::` or a leading `::`), a qualified path such as `<T as Trait>::name`, and a path with a
     space or comment inside it (`a path the writer does not read`).
   - Places in the source file and in importing files are both rewritten; a file with path uses and imports gets both
@@ -1283,11 +1284,13 @@ Ting is told of each path (A4).
   - a target that already binds the symbol's name, by a declaration (A2) or an import (C2);
   - a verified Python use written with a path, such as `m.name`: Python paths are not rewritten (see "Path uses");
   - a Rust path use that "Path uses" refuses;
-  - a name the moved text uses that is a top-level item of the source file (A2), other than the symbol itself;
+  - a name the moved text uses that is a top-level item of the source file (A2), other than the symbol itself; the
+    module segments of a path use that "Path uses" rewrites (the `a` in `crate::a::f`) are not names it uses;
   - a target whose extension is another language than the source's (see "A file's language"), checked after A1
     and before Ting is asked anything more;
   - in Rust, a symbol that is not `pub` or `pub(crate)` and has a place outside the target file, since the move
-    would hide it from that place. A name-only place counts. The visibility is read from A1's first line after its
+    would hide it from that place. A name-only place counts; a place inside the moved text itself, such as a
+    recursive call, does not, since it moves with the symbol. The visibility is read from A1's first line after its
     outer attributes, which refactor's `after_outer_attributes` gives (see "Symbol lines"), with comments left out;
     when a block comment is still open at the line's end, it is read from that text as it stands. For example,
     `#[a] /* c */ pub fn f()`, `#[inline] /* x */ pub fn f`, `/* x */ pub fn f` and
