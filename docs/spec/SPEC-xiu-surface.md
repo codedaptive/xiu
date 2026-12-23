@@ -376,11 +376,6 @@ walls, before any is read or hashed: a file side through its symlink, a link sid
 the root or walls, or one through an outward or dangling link, is `Refused` (exit 1), even when an earlier file would
 already have answered `None`. Errors name paths relative to `root`.
 
-`finished_batch_within(disk, root, walls, canonical)` hashes the canonical items to find their batch record and
-returns the same done-record changes, or `None` if the record is absent, not done, or a side no longer has its new
-hash. It uses the supplied disk and applies the same root, wall, side-resolution and error rules as
-`done_changes_on`.
-
 `undo_batch_on` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
 touched. A file already at its old hash is skipped, so undo is safe to repeat. An unknown id, or a `pending` batch, is
 `Refused`. In the undo forms each file is read through its symlink, after holding it to the root and walls: a link
