@@ -217,6 +217,11 @@ setting its mode or appending bytes through either name is visible through the o
 Its `rename` replaces an existing empty destination folder when the source is a folder. A file renamed onto a folder,
 or a folder renamed onto a nonempty folder, returns `IsADirectory`. A folder cannot be renamed into its own subtree.
 
+`fail_read(path, kind)` makes `read` at the path as given return the supplied `io::ErrorKind`; metadata and
+symlink metadata are unaffected. The injected read failure is checked before resolving the path. `create_other(path)`
+inserts an `Other` entry: metadata and symlink metadata report `Other` with length 0; without an injected read failure,
+reading it returns `InvalidInput`, as does appending to it. `remove_file` removes it; `set_mode` returns `NotFound`.
+
 ### Hash
 
 For `hash_bytes` see line 7. `hash_file(path)` hashes the bytes at `path` as they are now, a link followed. Nothing
@@ -376,7 +381,7 @@ returns the same done-record changes, or `None` if the record is absent, not don
 hash. It uses the supplied disk and applies the same root, wall, side-resolution and error rules as
 `done_changes_on`.
 
-`undo_batch_within` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
+`undo_batch_on` restores a `done` batch. A file at neither its new hash nor its old hash is `Stale`, and nothing is
 touched. A file already at its old hash is skipped, so undo is safe to repeat. An unknown id, or a `pending` batch, is
 `Refused`. In the undo forms each file is read through its symlink, after holding it to the root and walls: a link
 out of the root or walls, or a dangling link, is `Refused` before anything is touched. Putting a file back still removes
@@ -386,14 +391,14 @@ and a symlink gives `link_hash` of its own text, taken without following it, so 
 a regular file there is `Stale`. A side with no `link` field is hashed by its bytes. Off Unix, an undo that would put
 back a link is `Refused` before any step.
 
-`recover_within` undoes every `pending` record left by a kill. It removes the `.<name>.xiu-tmp-*` files beside every
+`recover_on` undoes every `pending` record left by a kill. It removes the `.<name>.xiu-tmp-*` files beside every
 path a record names, deletes the record, and returns `Recovered { batch_id, action: Undone, files }`. In the recovery
 forms every sweep location is resolved against the root and walls before any of that record's temps is removed; a
 refusal there stops recovery and keeps the record. A file at neither side is `Refused`, and that batch's record is
 kept. A record that does not parse, or whose write or delete names a destination, is refused as unreadable (`Refused`,
 exit 1, record kept); only a move may name a destination. No batch function recovers first.
 
-Recovery stops at the first record it cannot recover. The report (`recover_on`, `plan_recovery_on` and their `_within` forms) lists
+Recovery stops at the first record it cannot recover. The report (`recover_on` and `plan_recovery_on`) lists
 the records undone (or planned) before the stop, and `stopped` holds the stop: `Refused` or `Missing` (exit 1), or
 `Disk` (exit 5). Its path is relative to the root, and a refusal names the record. A pending record that does not parse
 stops recovery before anything is undone, because every record is parsed first.
@@ -436,8 +441,8 @@ resolve inside the root for every write, read and delete of a record. A `.xiu` s
 one, refuses the batch, undo, plan or recovery (exit 1), and nothing is created, read or restored from outside. A
 record file that is itself a symlink is refused, never followed, and stops recovery before anything is undone.
 
-Error paths: every path in an error that a batch, undo or recovery function returns (the `_within` and `plan_*_within`
-forms too), that a report's `stopped` holds, or that `done_changes_on` returns is relative to
+Error paths: every path in an error that a batch, undo or recovery function returns, that a report's `stopped` holds,
+or that `done_changes_on` returns is relative to
 `root`, written with `/` separators on every platform, including `Disk`, an item that fails while writing, and a record
 that is unknown or does not parse (`.xiu/batches/<id>.json`). A record refused for its content (bad hex, a stray
 destination) names the path of the file entry in it. A path outside `root` is given as it is.
@@ -456,8 +461,8 @@ items, stop)` and `done_changes_on(disk, root, walls, batch_id)` use the supplie
 
 `plan_undo_on(disk, root, walls, batch_id)` and `undo_batch_on(disk, root, walls, batch_id)` use the supplied
 `&dyn Disk` and return `Result<BatchOutcome, FilesError>`. `plan_recovery_on(disk, root, walls)` and
-`recover_on(disk, root, walls)` use the supplied disk and return `RecoveryReport`. Their corresponding `_within`
-forms delegate to them with `RealDisk`, with the same answers and root-relative error paths.
+`recover_on(disk, root, walls)` use the supplied disk and return `RecoveryReport`. Their error paths are relative to
+`root` as described above.
 
 `apply_batch_with_stop_on(disk, root, walls, canonical, items, stop)` accepts `stop: Option<&dyn StopHook>`. After each
 successful item, before marking the record done, it calls a supplied hook's `after_item(done)` with a count starting at
