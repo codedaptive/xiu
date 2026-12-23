@@ -504,10 +504,6 @@ error.
 
 For these files path checks on Windows, a rooted path with no drive takes the root's drive before it is judged against the root and walls. In an outside-root reason it is then shown like an absolute path: relative to the root or canonical root when under it, otherwise as the full path with its drive and `\` separators. The `Refused` path field retains the caller's spelling.
 
-`slash_path(path)` gives a repository-relative path as text: its names joined by "/" on every platform, "."
-parts skipped, and "." when nothing is left; a path that climbs or is absolute is returned as given. It is the one
-home of that spelling: cli calls it and keeps no copy.
-
 `FilesError::refused(path, reason)` builds `Refused { path, reason, why: Other }`; `FilesError::refused_as(path, reason, why)` builds it with the given `why`, and files uses it for every refusal it makes. Display is unchanged: `PATH: reason`.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with

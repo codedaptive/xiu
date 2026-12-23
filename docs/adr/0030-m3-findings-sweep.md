@@ -10,8 +10,9 @@
 - "Batch, undo and recovery": files' planning refusals name the path without the item prefix; an `edit_file` item's
   edits planning refusal takes it (vxslrxzs#9).
 - Python imports: the refusal text is `an import form the writer does not read`, as the code prints (knuqvkzx#4).
-- "Errors" in files: public `slash_path`, the one home of the slash spelling; cli's copy goes (vxslrxzs#6, house
-  rule 1).
+- vxslrxzs#6: files' crate-private `slash_path` and cli's `slashed_path` stay separate. They answer differently
+  for an empty path, `./a`, an absolute path and a Windows climbing path (Orc-Xiu #6390), so they are two
+  functions, not one copied; merging them would change cli's answers.
 - Inline capture: a name after `.` in an argument is not a name it carries (yuqqsoyl#1).
 
 ## Interface notes already in the spec
