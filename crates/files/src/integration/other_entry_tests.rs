@@ -161,7 +161,7 @@ macro_rules! batch_test {
     };
 }
 
-batch_test!(plan_batch_within_socket, |root: &Path, items: &[BatchItem]| {
+batch_test!(plan_batch_on_socket, |root: &Path, items: &[BatchItem]| {
     plan_batch_on(&RealDisk, root, None, b"batch", items)
 });
 batch_test!(apply_batch_with_stop_socket, |root: &Path, items: &[BatchItem]| {

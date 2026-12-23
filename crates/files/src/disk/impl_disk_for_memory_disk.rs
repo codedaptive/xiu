@@ -33,7 +33,11 @@ impl Disk for MemoryDisk {
     }
 
     fn metadata(&self, path: &Path) -> io::Result<DiskEntry> {
-        Ok(self.node_at(&self.resolve(path)?)?.entry())
+        let mut entry = self.node_at(&self.resolve(path)?)?.entry();
+        if self.other_at_read.borrow().contains(path) {
+            entry.kind = EntryKind::Other;
+        }
+        Ok(entry)
     }
 
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {

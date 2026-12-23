@@ -2,43 +2,43 @@
 
 Each line names a condition a function of the files crate must meet and the test that checks it. Most sections are
 public functions; the crate-internal ones are listed too where their tests carry conditions (FilesError::refuse_folder,
-the matching_done_record rows under finished_batch_within, refuse_target, and the Disk section).
+matching_done_record, refuse_target, and the Disk section).
 
 ## apply_batch_with_stop_on
 
-- Windows refuses applying a link delete: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply delete)
-- Applying a link delete leaves files unchanged on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply delete)
-- Applying a link delete records no batch on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply delete)
-- Windows refuses applying a link move: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply move)
-- Applying a link move leaves files unchanged on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply move)
-- Applying a link move records no batch on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply move)
-- One outside write refuses both writes: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: two writes across walls)
-- One outside write prevents recording: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: two writes across walls)
-- Bookkeeping alone is exempt from walls: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: .xiu outside walls)
-- An outward bookkeeping link cannot create records: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: .xiu link outside root)
-- A dangling bookkeeping link remains untouched: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: dangling .xiu link)
-- An outside done record cannot establish a repeat: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: done record behind .xiu link)
-- Write checks target bytes: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write through link inside root)
-- Write replaces target bytes: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write through link inside root)
-- Write retains the link: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write through link inside root)
-- Write refuses an outward target at the named link: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write through link outside root)
-- A destination outside walls leaves the source in place: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: move destination outside walls)
-- Write cannot make a parent above walls: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write folder above walls)
-- Move cannot make a destination parent above walls: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: move destination folder above walls)
-- Link moves obey the same parent restriction: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: link move destination folder above walls)
-- Write refuses a file ancestor: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write under file)
-- Delete refuses a file ancestor: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: delete under file)
-- Move refuses a destination under a file: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: move under file)
-- A failed later write names the relative path: `src/integration/apply_batch_within_tests.rs::apply_batch_within_disk_failure_cases`
-- A failed later write rolls back earlier bytes: `src/integration/apply_batch_within_tests.rs::apply_batch_within_disk_failure_cases`
-- Successful rollback drops the pending record: `src/integration/apply_batch_within_tests.rs::apply_batch_within_disk_failure_cases`
-- An absolute write path is refused as given: `src/integration/apply_batch_within_tests.rs::apply_batch_within_path_cases` (row: absolute write)
-- A parent escape creates no file: `src/integration/apply_batch_within_tests.rs::apply_batch_within_path_cases` (row: parent write)
-- A parent escape creates no record: `src/integration/apply_batch_within_tests.rs::apply_batch_within_path_cases` (row: parent write)
-- An empty path cannot name a file: `src/integration/apply_batch_within_tests.rs::apply_batch_within_path_cases` (row: empty write)
-- A destination containing a parent component is refused: `src/integration/apply_batch_within_tests.rs::apply_batch_within_path_cases` (row: parent move)
-- An absolute destination leaves the source alone: `src/integration/apply_batch_within_tests.rs::apply_batch_within_path_cases` (row: absolute move)
-- A leading current directory component is accepted: `src/integration/apply_batch_within_tests.rs::apply_batch_within_path_cases` (row: dot write)
+- Windows refuses applying a link delete: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: apply delete)
+- Applying a link delete leaves files unchanged on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: apply delete)
+- Applying a link delete records no batch on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: apply delete)
+- Windows refuses applying a link move: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: apply move)
+- Applying a link move leaves files unchanged on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: apply move)
+- Applying a link move records no batch on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: apply move)
+- One outside write refuses both writes: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: two writes across walls)
+- One outside write prevents recording: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: two writes across walls)
+- Bookkeeping alone is exempt from walls: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: .xiu outside walls)
+- An outward bookkeeping link cannot create records: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: .xiu link outside root)
+- A dangling bookkeeping link remains untouched: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: dangling .xiu link)
+- An outside done record cannot establish a repeat: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: done record behind .xiu link)
+- Write checks target bytes: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write through link inside root)
+- Write replaces target bytes: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write through link inside root)
+- Write retains the link: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write through link inside root)
+- Write refuses an outward target at the named link: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write through link outside root)
+- A destination outside walls leaves the source in place: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: move destination outside walls)
+- Write cannot make a parent above walls: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write folder above walls)
+- Move cannot make a destination parent above walls: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: move destination folder above walls)
+- Link moves obey the same parent restriction: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: link move destination folder above walls)
+- Write refuses a file ancestor: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write under file)
+- Delete refuses a file ancestor: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: delete under file)
+- Move refuses a destination under a file: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: move under file)
+- A failed later write names the relative path: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_disk_failure_cases`
+- A failed later write rolls back earlier bytes: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_disk_failure_cases`
+- Successful rollback drops the pending record: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_disk_failure_cases`
+- An absolute write path is refused as given: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_path_cases` (row: absolute write)
+- A parent escape creates no file: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_path_cases` (row: parent write)
+- A parent escape creates no record: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_path_cases` (row: parent write)
+- An empty path cannot name a file: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_path_cases` (row: empty write)
+- A destination containing a parent component is refused: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_path_cases` (row: parent move)
+- An absolute destination leaves the source alone: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_path_cases` (row: absolute move)
+- A leading current directory component is accepted: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_path_cases` (row: dot write)
 - Even an internal parent component is invalid: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: a/../b)
 - A final parent component is invalid: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: a/..)
 - The root itself is invalid: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: .)
@@ -60,13 +60,13 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A folder cannot be replaced with bytes: `src/integration/prepare_batch_tests.rs::prepare_batch_cases` (row: write onto a folder)
 - An occupied file destination is Exists: `src/integration/prepare_batch_tests.rs::prepare_batch_cases` (row: move onto a file)
 - An occupied folder destination sets the folder flag: `src/integration/prepare_batch_tests.rs::prepare_batch_cases` (row: move onto a folder)
-- Moving an absent source without a hash gives Missing: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: move missing)
-- Moving an absent source with a hash gives Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: move stale)
-- Deleting an absent source with a hash gives Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: delete stale)
-- Replacing an absent file with a hash gives Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: write stale)
-- A hashless write requires absence: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: create occupied)
-- A disk read error through a link names the item, not its target: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: read failure through link)
-- An Other entry behind a link is refused as not a regular file, naming the item, not its target: `src/integration/apply_batch_within_tests.rs::batch_refuses_socket_through_link`
+- Moving an absent source without a hash gives Missing: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: move missing)
+- Moving an absent source with a hash gives Stale: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: move stale)
+- Deleting an absent source with a hash gives Stale: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: delete stale)
+- Replacing an absent file with a hash gives Stale: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: write stale)
+- A hashless write requires absence: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: create occupied)
+- A disk read error through a link names the item, not its target: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: read failure through link)
+- An Other entry behind a link is refused as not a regular file, naming the item, not its target: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_socket_through_link`
 - Creation tracks newly made parents for rollback: `src/integration/apply_item_tests.rs::apply_item_cases` (row: create)
 - Replacing bytes creates no parents: `src/integration/apply_item_tests.rs::apply_item_cases` (row: replace)
 - Moving bytes tracks new destination folders: `src/integration/apply_item_tests.rs::apply_item_cases` (row: move)
@@ -114,29 +114,29 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Deleting an outward link removes only the link: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: delete undo)
 - A dangling source is present for deletion: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: dangling delete undo)
 - A moved link is recognized without following it: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: move repeat)
-- An outward recorded file link refuses a repeat: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: link out of the root)
-- A dangling recorded file link refuses a repeat: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: dangling link)
-- An inward link with matching bytes gives the caller’s changes, not the record’s: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: link inside the root)
-- A repeat cannot hash a target outside walls: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: link outside walls)
+- An outward recorded file link refuses a repeat: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: link out of the root)
+- A dangling recorded file link refuses a repeat: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: dangling link)
+- An inward link with matching bytes gives the caller’s changes, not the record’s: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: link inside the root)
+- A repeat cannot hash a target outside walls: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: link outside walls)
 - Report Exists without the folder flag if a file blocks link publication: `src/integration/create_link_tests.rs::create_link_existing_destination` (row: file)
 - Report Exists with the folder flag if a directory blocks link publication: `src/integration/create_link_tests.rs::create_link_existing_destination` (row: folder)
-- Roll back newly created folders after a later item fails: `src/integration/roll_back_folders_tests.rs::apply_batch_within_removes_folders_after_failed_item`
-- Clear the pending record after a later item fails: `src/integration/roll_back_folders_tests.rs::apply_batch_within_removes_folders_after_failed_item`
-- Move an outward link by link hash: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: move with link hash)
-- Record the moved link’s text: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: move with link hash)
-- Do not record external content for a moved link: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: move with link hash)
-- Do not record the external hash for a moved link: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: move with link hash)
-- Delete an outward link by link hash: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: delete with link hash)
-- Do not record external bytes for a deleted link: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: delete with link hash)
-- Do not record the external hash for a deleted link: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: delete with link hash)
-- Reject a move using the external file hash as stale: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: move with outside hash)
-- Leave both locations unchanged after rejecting the external file hash: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: move with outside hash)
-- Reject deletion using the external file hash as stale: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: delete with outside hash)
-- Preserve the link after rejecting deletion by external file hash: `src/integration/link_read_within_tests.rs::apply_batch_within_outside_link_cases` (row: delete with outside hash)
-- Reject an occupied live-link destination: `src/integration/link_read_within_tests.rs::apply_batch_within_move_onto_live_link`
-- Record no move for an occupied live-link destination: `src/integration/link_read_within_tests.rs::apply_batch_within_move_onto_live_link`
-- Reject a link hash for an ordinary file even if its bytes equal the link text: `src/integration/link_read_within_tests.rs::apply_batch_within_file_given_link_hash`
-- Do not treat a moved link replaced by a plain file as a completed repeat: `src/integration/link_read_within_tests.rs::apply_batch_within_moved_link_replaced_by_file`
+- Roll back newly created folders after a later item fails: `src/integration/roll_back_folders_tests.rs::apply_batch_with_stop_on_removes_folders_after_failed_item`
+- Clear the pending record after a later item fails: `src/integration/roll_back_folders_tests.rs::apply_batch_with_stop_on_removes_folders_after_failed_item`
+- Move an outward link by link hash: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: move with link hash)
+- Record the moved link’s text: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: move with link hash)
+- Do not record external content for a moved link: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: move with link hash)
+- Do not record the external hash for a moved link: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: move with link hash)
+- Delete an outward link by link hash: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: delete with link hash)
+- Do not record external bytes for a deleted link: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: delete with link hash)
+- Do not record the external hash for a deleted link: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: delete with link hash)
+- Reject a move using the external file hash as stale: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: move with outside hash)
+- Leave both locations unchanged after rejecting the external file hash: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: move with outside hash)
+- Reject deletion using the external file hash as stale: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: delete with outside hash)
+- Preserve the link after rejecting deletion by external file hash: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_outside_link_cases` (row: delete with outside hash)
+- Reject an occupied live-link destination: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_move_onto_live_link`
+- Record no move for an occupied live-link destination: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_move_onto_live_link`
+- Reject a link hash for an ordinary file even if its bytes equal the link text: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_file_given_link_hash`
+- Do not treat a moved link replaced by a plain file as a completed repeat: `src/integration/link_read_within_tests.rs::apply_batch_with_stop_on_moved_link_replaced_by_file`
 - A supplied hook receives one StopHook::after_item call per completed item: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
 - The done count starts at one and increases by one per call: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
 - Each call observes exactly the reported number of writes on disk: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: hook)
@@ -149,17 +149,25 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## done_changes_on
 
-- A completed batch inside walls reports its write: `src/integration/done_changes_within_tests.rs::done_changes_within_applied_batch`
-- A completed batch inside walls reports both move sides: `src/integration/done_changes_within_tests.rs::done_changes_within_applied_batch`
-- Changes follow record order: `src/integration/done_changes_within_tests.rs::done_changes_within_cases` (row: finished)
-- Move source precedes destination: `src/integration/done_changes_within_tests.rs::done_changes_within_cases` (row: finished)
-- Changes include deletes: `src/integration/done_changes_within_tests.rs::done_changes_within_cases` (row: finished)
-- An unknown valid id returns None: `src/integration/done_changes_within_tests.rs::done_changes_within_cases` (row: no record)
-- A changed destination returns None: `src/integration/done_changes_within_tests.rs::done_changes_within_cases` (row: changed since batch)
-- A matching pending record is not a done receipt: `src/integration/done_changes_within_tests.rs::done_changes_within_cases` (row: pending)
-- An outside path outranks an earlier hash mismatch: `src/integration/done_changes_within_tests.rs::done_changes_within_refused_cases` (row: outside walls)
-- An escaping ancestor outranks an earlier mismatch: `src/integration/done_changes_within_tests.rs::done_changes_within_refused_cases` (row: outward folder link)
-- A dangling file link outranks an earlier mismatch: `src/integration/done_changes_within_tests.rs::done_changes_within_refused_cases` (row: dangling link)
+- A record that is a symlink is refused at its record path and never followed: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_side_cases` (row: record symlink; unix)
+- A removed side returns None: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_side_cases` (row: side removed)
+- A folder at a side gives a disk read error at the side path: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_side_cases` (row: folder at side)
+- A folder read error has kind IsADirectory on unix: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_side_cases` (row: folder at side; unix)
+- A folder at a side under a root reached through a symlink gives a disk read error at the relative side path: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_side_cases` (row: folder at side, linked root; unix)
+- A moved link reports the source and destination sides with the link-text hash: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_link_cases` (row: link; unix)
+- A moved dangling link reports the source and destination sides with the link-text hash: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_link_cases` (row: dangling link; unix)
+- A dangling link's receipt is unchanged when its target appears: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_link_cases` (row: dangling link; unix)
+- A completed batch inside walls reports its write: `src/integration/done_changes_on_real_tests.rs::done_changes_on_applied_batch`
+- A completed batch inside walls reports both move sides: `src/integration/done_changes_on_real_tests.rs::done_changes_on_applied_batch`
+- Changes follow record order: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_cases` (row: finished)
+- Move source precedes destination: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_cases` (row: finished)
+- Changes include deletes: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_cases` (row: finished)
+- An unknown valid id returns None: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_cases` (row: no record)
+- A changed destination returns None: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_cases` (row: changed since batch)
+- A matching pending record is not a done receipt: `src/integration/done_changes_on_real_tests.rs::done_changes_on_real_cases` (row: pending)
+- An outside path outranks an earlier hash mismatch: `src/integration/done_changes_on_real_tests.rs::done_changes_on_refused_cases` (row: outside walls)
+- An escaping ancestor outranks an earlier mismatch: `src/integration/done_changes_on_real_tests.rs::done_changes_on_refused_cases` (row: outward folder link)
+- A dangling file link outranks an earlier mismatch: `src/integration/done_changes_on_real_tests.rs::done_changes_on_refused_cases` (row: dangling link)
 - Recorded links are checked at their own location: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: move repeat)
 - A regular side is hashed by its bytes: `src/integration/current_hash_tests.rs::current_hash_cases` (row: file)
 - Absence has no hash: `src/integration/current_hash_tests.rs::current_hash_cases` (row: absent)
@@ -170,20 +178,8 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Malformed JSON is refused at its path: `src/integration/read_record_tests.rs::read_record_cases` (row: bad json)
 - A directory in place of a record is a disk read error: `src/integration/read_record_tests.rs::read_record_cases` (row: a folder)
 
-## finished_batch_within
+## matching_done_record (crate-internal)
 
-- A done batch answers its changes, including the old and new hashes: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: done)
-- A missing record answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: no record)
-- A pending record answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: pending)
-- A side whose bytes have changed answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: changed since)
-- Different canonical bytes answer None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: different canonical)
-- A side outside the walls is Refused at its relative path: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: outside walls)
-- A symlink at the record path is Refused and never followed: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: record symlink)
-- A folder at a write side is a disk read error at its relative path: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: folder)
-- A moved symlink answers both Move changes with the link-text hash: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: link)
-- A moved dangling symlink answers both Move changes with the link-text hash: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: dangling link)
-- A write side through a folder link outside the root is Refused at its relative path: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: outside root)
-- A write side deleted after the done record was written answers None: `src/batch/finished_batch_within_tests.rs::finished_batch_within_cases` (row: nothing there)
 - A pending record answers None before the side check runs: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: pending)
 - The side check's refusal answers: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: check refuses)
 - A changed side answers None: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: changed side)
@@ -191,50 +187,50 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## plan_batch_on
 
-- Windows refuses planning a link delete: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan delete)
-- Planning a link delete leaves files unchanged on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan delete)
-- Planning a link delete records no batch on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan delete)
-- Windows refuses planning a link move: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan move)
-- Planning a link move leaves files unchanged on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan move)
-- Planning a link move records no batch on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan move)
-- Planning reports the canonical id: `src/integration/plan_batch_within_tests.rs::plan_batch_within_cases`
-- Planning reports original hashes: `src/integration/plan_batch_within_tests.rs::plan_batch_within_cases`
-- Planning reports replacement hashes: `src/integration/plan_batch_within_tests.rs::plan_batch_within_cases`
-- Planning leaves bytes unchanged: `src/integration/plan_batch_within_tests.rs::plan_batch_within_cases`
-- Planning creates no bookkeeping: `src/integration/plan_batch_within_tests.rs::plan_batch_within_cases`
+- Windows refuses planning a link delete: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: plan delete)
+- Planning a link delete leaves files unchanged on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: plan delete)
+- Planning a link delete records no batch on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: plan delete)
+- Windows refuses planning a link move: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: plan move)
+- Planning a link move leaves files unchanged on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: plan move)
+- Planning a link move records no batch on Windows: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_refuses_link_removal` (row: plan move)
+- Planning reports the canonical id: `src/integration/plan_batch_on_real_tests.rs::plan_batch_on_real_cases`
+- Planning reports original hashes: `src/integration/plan_batch_on_real_tests.rs::plan_batch_on_real_cases`
+- Planning reports replacement hashes: `src/integration/plan_batch_on_real_tests.rs::plan_batch_on_real_cases`
+- Planning leaves bytes unchanged: `src/integration/plan_batch_on_real_tests.rs::plan_batch_on_real_cases`
+- Planning creates no bookkeeping: `src/integration/plan_batch_on_real_tests.rs::plan_batch_on_real_cases`
 - A stale later hash refuses the whole plan: `tests/batch_all_or_nothing.rs::stale_fourth_item_rejects_the_whole_batch` (row: plan)
-- Forbidden parent creation has the same path as apply: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write folder above walls)
-- Forbidden parent creation has the same reason as apply: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write folder above walls)
-- Move planning checks new destination folders: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: move destination folder above walls)
-- Link move planning checks new folders: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: link move destination folder above walls)
-- A write beneath a file is refused: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: write under file)
-- A delete beneath a file is refused: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: delete under file)
-- A move beneath a file is refused: `src/integration/apply_batch_within_tests.rs::apply_batch_within_cases` (row: move under file)
-- An absent hashless move is Missing: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: move missing)
-- Planning an absent hashless move writes nothing: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: move missing)
-- A missing hashed move is Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: move stale)
-- A missing hashed delete is Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: delete stale)
-- A missing hashed write is Stale: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: write stale)
-- Planning creation requires absence: `src/integration/apply_batch_within_tests.rs::batch_hash_boundaries` (row: create occupied)
-- Repeat plans return the caller’s changes: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: link inside the root)
-- Repeat plans create no file: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: link inside the root)
+- Forbidden parent creation has the same path as apply: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write folder above walls)
+- Forbidden parent creation has the same reason as apply: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write folder above walls)
+- Move planning checks new destination folders: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: move destination folder above walls)
+- Link move planning checks new folders: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: link move destination folder above walls)
+- A write beneath a file is refused: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: write under file)
+- A delete beneath a file is refused: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: delete under file)
+- A move beneath a file is refused: `src/integration/apply_batch_with_stop_on_real_tests.rs::apply_batch_with_stop_on_real_cases` (row: move under file)
+- An absent hashless move is Missing: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: move missing)
+- Planning an absent hashless move writes nothing: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: move missing)
+- A missing hashed move is Stale: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: move stale)
+- A missing hashed delete is Stale: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: delete stale)
+- A missing hashed write is Stale: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: write stale)
+- Planning creation requires absence: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: create occupied)
+- Repeat plans return the caller’s changes: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: link inside the root)
+- Repeat plans create no file: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: link inside the root)
 
 ## plan_recovery_on
 
 - With no bookkeeping on the given disk the plan is empty: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
 - A pending write on the given disk is reported as undone: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
 - Planning recovery leaves the given disk's bytes and record unchanged: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
-- A pending write is reported as undone: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_cases`
-- Planning recovery of a pending write leaves bytes unchanged: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_cases`
-- Planning recovery of a pending write leaves the receipt unchanged: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_cases`
-- The plan lists earlier recoveries: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_partial_report_cases`
-- The plan lists the first stop: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_partial_report_cases`
-- Planning leaves both records unchanged: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_partial_report_cases`
-- An outside receipt is unchanged: `src/integration/recover_kept_within_tests.rs::plan_recovery_within_kept`
-- Outside bytes are unchanged: `src/integration/recover_kept_within_tests.rs::plan_recovery_within_kept`
-- The outside record is listed as kept: `src/integration/recover_kept_within_tests.rs::plan_recovery_within_kept`
-- Plans include inside sides of kept records: `src/integration/recover_kept_within_tests.rs::plan_recovery_within_kept` (shared row in `check_kept_side_cases`: link delete outside and write inside)
-- Plans retain both sides of kept link moves: `src/integration/recover_kept_within_tests.rs::plan_recovery_within_kept` (shared row in `check_kept_side_cases`: link move from outside to inside)
+- A pending write is reported as undone: `src/integration/plan_recovery_on_real_tests.rs::plan_recovery_on_real_cases`
+- Planning recovery of a pending write leaves bytes unchanged: `src/integration/plan_recovery_on_real_tests.rs::plan_recovery_on_real_cases`
+- Planning recovery of a pending write leaves the receipt unchanged: `src/integration/plan_recovery_on_real_tests.rs::plan_recovery_on_real_cases`
+- The plan lists earlier recoveries: `src/integration/plan_recovery_on_real_tests.rs::plan_recovery_on_partial_report_cases`
+- The plan lists the first stop: `src/integration/plan_recovery_on_real_tests.rs::plan_recovery_on_partial_report_cases`
+- Planning leaves both records unchanged: `src/integration/plan_recovery_on_real_tests.rs::plan_recovery_on_partial_report_cases`
+- An outside receipt is unchanged: `src/integration/recover_kept_within_tests.rs::plan_recovery_on_kept`
+- Outside bytes are unchanged: `src/integration/recover_kept_within_tests.rs::plan_recovery_on_kept`
+- The outside record is listed as kept: `src/integration/recover_kept_within_tests.rs::plan_recovery_on_kept`
+- Plans include inside sides of kept records: `src/integration/recover_kept_within_tests.rs::plan_recovery_on_kept` (shared row in `check_kept_side_cases`: link delete outside and write inside)
+- Plans retain both sides of kept link moves: `src/integration/recover_kept_within_tests.rs::plan_recovery_on_kept` (shared row in `check_kept_side_cases`: link move from outside to inside)
 - Planning a move preserves both temps: `src/integration/recover_record_tests.rs::recover_record_cases` (row: dry run)
 - Planning a move preserves the receipt: `src/integration/recover_record_tests.rs::recover_record_cases` (row: dry run)
 
@@ -244,13 +240,14 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Already restored bytes give an empty already-done plan: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
 - A third hash gives Stale naming the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
 - A wall refusal names the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
-- Planning link restoration is refused off Unix: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: plan)
-- Planning link restoration off Unix leaves files unchanged: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: plan)
-- Planning link restoration off Unix leaves the receipt unchanged: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: plan)
-- Already restored bytes give an empty already-done plan: `src/integration/plan_undo_within_tests.rs::plan_undo_within_cases`
-- A third hash gives Stale: `src/integration/plan_undo_within_tests.rs::plan_undo_within_cases`
-- A third hash leaves bytes unchanged: `src/integration/plan_undo_within_tests.rs::plan_undo_within_cases`
-- A wall refusal names the relative entry: `src/integration/plan_undo_within_tests.rs::plan_undo_within_cases`
+- Planning link restoration is refused off Unix: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: plan)
+- Planning link restoration off Unix leaves files unchanged: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: plan)
+- Planning link restoration off Unix leaves the receipt unchanged: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: plan)
+- Already restored bytes give an empty already-done plan: `src/integration/plan_undo_on_real_tests.rs::plan_undo_on_real_cases`
+- A third hash gives Stale: `src/integration/plan_undo_on_real_tests.rs::plan_undo_on_real_cases`
+- A third hash leaves bytes unchanged: `src/integration/plan_undo_on_real_tests.rs::plan_undo_on_real_cases`
+- A wall refusal names the relative entry: `src/integration/plan_undo_on_real_tests.rs::plan_undo_on_real_cases`
+- A folder at a side under a root reached through a symlink gives a disk read error at the relative side path: `src/integration/plan_undo_on_real_tests.rs::plan_undo_on_real_folder_at_side_linked_root` (unix)
 - The plan lists inverse operations in restoration order: `src/integration/restore_record_tests.rs::restore_record_cases` (row: dry run)
 - The plan lists hashes in restoration order: `src/integration/restore_record_tests.rs::restore_record_cases` (row: dry run)
 - Planning performs no inverse operations: `src/integration/restore_record_tests.rs::restore_record_cases` (row: dry run)
@@ -269,28 +266,28 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Recovery removes the receipt: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
 - Recovery removes temps: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
 - Recovery is repeatable: `tests/batch_kill_recovery.rs::killed_batch_is_recovered`
-- No bookkeeping means no recovery: `src/integration/recover_within_tests.rs::recover_within_cases` (row: no .xiu)
-- Done receipts remain intact: `src/integration/recover_within_tests.rs::recover_within_cases` (row: done record)
-- Parent escapes stop recovery: `src/integration/recover_within_tests.rs::recover_within_invalid_record_path_cases` (row: parent path)
-- Recovery writes nothing on a parent escape: `src/integration/recover_within_tests.rs::recover_within_invalid_record_path_cases` (row: parent path)
-- Absolute paths stop recovery: `src/integration/recover_within_tests.rs::recover_within_invalid_record_path_cases` (row: absolute path)
-- Recovery writes nothing on an absolute path: `src/integration/recover_within_tests.rs::recover_within_invalid_record_path_cases` (row: absolute path)
-- A later stale record stops recovery: `src/integration/recover_within_tests.rs::recover_within_partial_report_cases`
-- Earlier restorations stand after a later stale record: `src/integration/recover_within_tests.rs::recover_within_partial_report_cases`
-- Earlier restorations are reported after a later stale record: `src/integration/recover_within_tests.rs::recover_within_partial_report_cases`
-- A stray write destination prevents restoration: `src/integration/recover_within_tests.rs::recover_within_refuses_write_record_naming_a_destination`
-- A stray write destination prevents sweeping: `src/integration/recover_within_tests.rs::recover_within_refuses_write_record_naming_a_destination`
-- An outward file link protects the target: `src/integration/recover_within_tests.rs::recover_within_refuses_pending_write_at_leaf_link_out_of_root`
-- An outward file link protects the target’s temps: `src/integration/recover_within_tests.rs::recover_within_refuses_pending_write_at_leaf_link_out_of_root`
-- Recovery writes through an inward file link: `src/integration/recover_within_tests.rs::recover_within_restores_link_and_sweeps_target_temp`
-- Recovery sweeps beside the target of an inward file link: `src/integration/recover_within_tests.rs::recover_within_restores_link_and_sweeps_target_temp`
-- An escaping bookkeeping folder stops recovery at the relative batches path: `src/integration/recover_within_tests.rs::recover_within_refuses_xiu_link_outside_root`
-- A record symlink is refused: `src/integration/recover_within_tests.rs::recover_within_refuses_pending_record_link_outside_root`
-- Recovery does not follow a record symlink: `src/integration/recover_within_tests.rs::recover_within_refuses_pending_record_link_outside_root`
-- Recovery does not delete a record symlink: `src/integration/recover_within_tests.rs::recover_within_refuses_pending_record_link_outside_root`
-- Malformed later JSON prevents any earlier restoration: `src/integration/recover_within_tests.rs::recover_within_parses_all_before_restore`
-- Off Unix a required link restoration stops all recovery: `src/integration/recover_within_tests.rs::recover_within_preflights_unsupported_links`
-- Off Unix kept records are collected before the link restoration stop: `src/integration/recover_within_tests.rs::recover_within_preflights_unsupported_links`
+- No bookkeeping means no recovery: `src/integration/recover_on_real_tests.rs::recover_on_real_cases` (row: no .xiu)
+- Done receipts remain intact: `src/integration/recover_on_real_tests.rs::recover_on_real_cases` (row: done record)
+- Parent escapes stop recovery: `src/integration/recover_on_real_tests.rs::recover_on_invalid_record_path_cases` (row: parent path)
+- Recovery writes nothing on a parent escape: `src/integration/recover_on_real_tests.rs::recover_on_invalid_record_path_cases` (row: parent path)
+- Absolute paths stop recovery: `src/integration/recover_on_real_tests.rs::recover_on_invalid_record_path_cases` (row: absolute path)
+- Recovery writes nothing on an absolute path: `src/integration/recover_on_real_tests.rs::recover_on_invalid_record_path_cases` (row: absolute path)
+- A later stale record stops recovery: `src/integration/recover_on_real_tests.rs::recover_on_partial_report_cases`
+- Earlier restorations stand after a later stale record: `src/integration/recover_on_real_tests.rs::recover_on_partial_report_cases`
+- Earlier restorations are reported after a later stale record: `src/integration/recover_on_real_tests.rs::recover_on_partial_report_cases`
+- A stray write destination prevents restoration: `src/integration/recover_on_real_tests.rs::recover_on_refuses_write_record_naming_a_destination`
+- A stray write destination prevents sweeping: `src/integration/recover_on_real_tests.rs::recover_on_refuses_write_record_naming_a_destination`
+- An outward file link protects the target: `src/integration/recover_on_real_tests.rs::recover_on_refuses_pending_write_at_leaf_link_out_of_root`
+- An outward file link protects the target’s temps: `src/integration/recover_on_real_tests.rs::recover_on_refuses_pending_write_at_leaf_link_out_of_root`
+- Recovery writes through an inward file link: `src/integration/recover_on_real_tests.rs::recover_on_restores_link_and_sweeps_target_temp`
+- Recovery sweeps beside the target of an inward file link: `src/integration/recover_on_real_tests.rs::recover_on_restores_link_and_sweeps_target_temp`
+- An escaping bookkeeping folder stops recovery at the relative batches path: `src/integration/recover_on_real_tests.rs::recover_on_refuses_xiu_link_outside_root`
+- A record symlink is refused: `src/integration/recover_on_real_tests.rs::recover_on_refuses_pending_record_link_outside_root`
+- Recovery does not follow a record symlink: `src/integration/recover_on_real_tests.rs::recover_on_refuses_pending_record_link_outside_root`
+- Recovery does not delete a record symlink: `src/integration/recover_on_real_tests.rs::recover_on_refuses_pending_record_link_outside_root`
+- Malformed later JSON prevents any earlier restoration: `src/integration/recover_on_real_tests.rs::recover_on_parses_all_before_restore`
+- Off Unix a required link restoration stops all recovery: `src/integration/recover_on_real_tests.rs::recover_on_preflights_unsupported_links`
+- Off Unix kept records are collected before the link restoration stop: `src/integration/recover_on_real_tests.rs::recover_on_preflights_unsupported_links`
 - Only pending JSON entries participate: `src/integration/pending_records_tests.rs::pending_records_cases` (row: pending only, sorted)
 - Pending entries follow filename order: `src/integration/pending_records_tests.rs::pending_records_cases` (row: pending only, sorted)
 - Unreadable JSON identifies its record: `src/integration/pending_records_tests.rs::pending_records_cases` (row: unreadable)
@@ -301,20 +298,20 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Unexpected destination bytes preserve the receipt: `src/integration/recover_record_tests.rs::recover_record_cases` (row: neither side)
 - Only matching dot-prefixed temp names are swept: `src/integration/sweep_temps_tests.rs::sweep_temps_cases` (row: beside a.txt)
 - A missing parent needs no sweep: `src/integration/sweep_temps_tests.rs::sweep_temps_cases` (row: missing folder)
-- Restoring a deleted link recreates its text: `src/integration/link_restore_within_tests.rs::recover_within_deleted_link`
-- Restoring a deleted link leaves outside bytes unchanged: `src/integration/link_restore_within_tests.rs::recover_within_deleted_link`
-- A record outside walls is reported: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (row: outside only)
-- A record outside walls is retained: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (row: outside only)
-- Temps for a record outside walls are retained: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (row: outside only)
-- Recovery continues to the next in-wall record: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (row: continues inside)
-- Kept records follow filename order: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (row: two kept records)
-- Kept paths follow entry order: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (row: two kept records)
-- A mixed record retains inside writes and outside link deletes together: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (shared row in `check_kept_side_cases`: link delete outside and write inside)
-- Both move sides inherit the link flag: `src/integration/recover_kept_within_tests.rs::recover_within_kept_cases` (shared row in `check_kept_side_cases`: link move from outside to inside)
-- An escaping target is refused rather than kept: `src/integration/recover_kept_within_tests.rs::recover_within_root_refusals_before_walls` (row: outside root link)
-- An invalid delete is refused rather than kept: `src/integration/recover_kept_within_tests.rs::recover_within_root_refusals_before_walls` (row: unreadable delete)
-- Without walls an escaping ancestor is still refused: `src/integration/recover_kept_within_tests.rs::recover_within_refuses_outside_root_without_walls`
-- Without walls nothing is kept for an escaping ancestor: `src/integration/recover_kept_within_tests.rs::recover_within_refuses_outside_root_without_walls`
+- Restoring a deleted link recreates its text: `src/integration/link_restore_within_tests.rs::recover_on_deleted_link`
+- Restoring a deleted link leaves outside bytes unchanged: `src/integration/link_restore_within_tests.rs::recover_on_deleted_link`
+- A record outside walls is reported: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (row: outside only)
+- A record outside walls is retained: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (row: outside only)
+- Temps for a record outside walls are retained: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (row: outside only)
+- Recovery continues to the next in-wall record: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (row: continues inside)
+- Kept records follow filename order: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (row: two kept records)
+- Kept paths follow entry order: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (row: two kept records)
+- A mixed record retains inside writes and outside link deletes together: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (shared row in `check_kept_side_cases`: link delete outside and write inside)
+- Both move sides inherit the link flag: `src/integration/recover_kept_within_tests.rs::recover_on_kept_cases` (shared row in `check_kept_side_cases`: link move from outside to inside)
+- An escaping target is refused rather than kept: `src/integration/recover_kept_within_tests.rs::recover_on_root_refusals_before_walls` (row: outside root link)
+- An invalid delete is refused rather than kept: `src/integration/recover_kept_within_tests.rs::recover_on_root_refusals_before_walls` (row: unreadable delete)
+- Without walls an escaping ancestor is still refused: `src/integration/recover_kept_within_tests.rs::recover_on_refuses_outside_root_without_walls`
+- Without walls nothing is kept for an escaping ancestor: `src/integration/recover_kept_within_tests.rs::recover_on_refuses_outside_root_without_walls`
 - An in-wall path is not kept: `src/batch/outside_walls_tests.rs::outside_walls_cases` (row: inside)
 - An outside delete is listed: `src/batch/outside_walls_tests.rs::outside_walls_cases` (row: outside)
 - An outside move destination is listed: `src/batch/outside_walls_tests.rs::outside_walls_cases` (row: destination)
@@ -333,21 +330,21 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A wall refusal leaves the given disk's bytes and record unchanged: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 - Undo restores the old bytes on the given disk: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 - Undo reports the change with reversed hashes: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
-- Off Unix a required link restoration refuses the whole undo: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: undo)
-- Off Unix undo writes nothing when link restoration is required: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: undo)
+- Off Unix a required link restoration refuses the whole undo: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: undo)
+- Off Unix undo writes nothing when link restoration is required: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: undo)
 - Undo restores original write bytes: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
 - Undo restores original move bytes: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
 - Undo restores original delete bytes: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
 - Undo removes the move destination: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
 - A second undo has no changes: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
 - A second undo preserves the receipt: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
-- A later stale side preserves earlier files: `src/integration/undo_batch_within_tests.rs::undo_batch_within_cases`
-- A later stale side preserves the receipt: `src/integration/undo_batch_within_tests.rs::undo_batch_within_cases`
-- A later stale side reports both hashes: `src/integration/undo_batch_within_tests.rs::undo_batch_within_cases`
-- A recorded parent escape leaves the record unchanged: `src/integration/undo_batch_within_tests.rs::undo_batch_within_invalid_record_path_cases` (row: parent path)
-- An absolute move destination cannot be restored: `src/integration/undo_batch_within_tests.rs::undo_batch_within_invalid_record_path_cases` (row: absolute destination)
-- An unknown id names the relative JSON path: `src/integration/undo_batch_within_tests.rs::undo_batch_within_unknown_id_path`
-- An outward bookkeeping link cannot supply a done record: `src/integration/undo_batch_within_tests.rs::undo_batch_within_refuses_done_record_behind_xiu_link`
+- A later stale side preserves earlier files: `src/integration/undo_batch_on_real_tests.rs::undo_batch_on_real_cases`
+- A later stale side preserves the receipt: `src/integration/undo_batch_on_real_tests.rs::undo_batch_on_real_cases`
+- A later stale side reports both hashes: `src/integration/undo_batch_on_real_tests.rs::undo_batch_on_real_cases`
+- A recorded parent escape leaves the record unchanged: `src/integration/undo_batch_on_real_tests.rs::undo_batch_on_invalid_record_path_cases` (row: parent path)
+- An absolute move destination cannot be restored: `src/integration/undo_batch_on_real_tests.rs::undo_batch_on_invalid_record_path_cases` (row: absolute destination)
+- An unknown id names the relative JSON path: `src/integration/undo_batch_on_real_tests.rs::undo_batch_on_unknown_id_path`
+- An outward bookkeeping link cannot supply a done record: `src/integration/undo_batch_on_real_tests.rs::undo_batch_on_refuses_done_record_behind_xiu_link`
 - A done receipt is eligible for restoration: `src/integration/done_record_tests.rs::done_record_cases` (row: done)
 - Uppercase ids are refused: `src/integration/done_record_tests.rs::done_record_cases` (row: upper-case id)
 - An id cannot select another folder: `src/integration/done_record_tests.rs::done_record_cases` (row: path in id)
@@ -393,16 +390,16 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A stale first file leaves all operation types unchanged: `src/integration/restore_record_tests.rs::restore_record_cases` (row: w.txt changed since)
 - An illegal new parent blocks the whole undo: `src/integration/restore_record_within_tests.rs::restore_record_preflights_every_side` (row: folder above walls)
 - A file ancestor blocks the whole undo: `src/integration/restore_record_within_tests.rs::restore_record_preflights_every_side` (row: parent is a file)
-- An outward file link is refused: `src/integration/restore_record_within_tests.rs::undo_batch_within_restore_record_leaf_link_cases` (row: link out of the root)
-- A dangling file link is refused: `src/integration/restore_record_within_tests.rs::undo_batch_within_restore_record_leaf_link_cases` (row: dangling link)
-- Removing a created side removes the link: `src/integration/restore_record_within_tests.rs::undo_batch_within_restore_record_leaf_link_cases` (row: link inside the root)
-- Removing a created side preserves the link target: `src/integration/restore_record_within_tests.rs::undo_batch_within_restore_record_leaf_link_cases` (row: link inside the root)
+- An outward file link is refused: `src/integration/restore_record_within_tests.rs::undo_batch_on_restore_record_leaf_link_cases` (row: link out of the root)
+- A dangling file link is refused: `src/integration/restore_record_within_tests.rs::undo_batch_on_restore_record_leaf_link_cases` (row: dangling link)
+- Removing a created side removes the link: `src/integration/restore_record_within_tests.rs::undo_batch_on_restore_record_leaf_link_cases` (row: link inside the root)
+- Removing a created side preserves the link target: `src/integration/restore_record_within_tests.rs::undo_batch_on_restore_record_leaf_link_cases` (row: link inside the root)
 - Restoring bytes recreates missing folders: `src/integration/restore_side_tests.rs::restore_side_cases` (row: write back into a gone folder)
 - Undo recreates an outward link with its original text: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: delete undo)
 - Undo recreates a dangling link: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: dangling delete undo)
 - Undo restores the source link: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: move undo)
 - Undo removes the destination: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: move undo)
-- Refuse stale undo if a file with matching text replaced a deleted link: `src/integration/link_read_within_tests.rs::undo_batch_within_link_replaced_by_file`
+- Refuse stale undo if a file with matching text replaced a deleted link: `src/integration/link_read_within_tests.rs::undo_batch_on_link_replaced_by_file`
 
 ## Kept::new
 
@@ -589,6 +586,7 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Permission denial propagates the original I/O error as Disk: `src/read/classify_tests.rs::classify_outcomes` (row: denied)
 - Permission denial reports action read: `src/read/classify_tests.rs::classify_outcomes` (row: denied)
 - Permission denial reports the supplied path: `src/read/classify_tests.rs::classify_outcomes` (row: denied)
+- A file whose followed metadata is Other is refused as not a regular file, naming the supplied relative path: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: read refused)
 
 ## read_within
 
@@ -763,6 +761,7 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Refuse a climb above the repository root: `src/integration/check_target_tests.rs::target_resolution_failures` (row: above root)
 - Report Disk against the requested path when parent metadata cannot be read: `src/integration/check_target_tests.rs::target_resolution_failures` (row: unreadable parent)
 - Report Disk against the requested path when final metadata cannot be read: `src/integration/check_target_tests.rs::target_resolution_failures` (row: unreadable leaf)
+- Write passes the target check when only the followed metadata of the file says Other: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: write check passes)
 
 ## create_atomic_within
 
@@ -1058,9 +1057,12 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Appending to an Other entry gives InvalidInput: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: append)
 - create_other at an occupied path gives AlreadyExists: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: duplicate)
 - remove_file deletes an Other entry: `src/disk/memory_disk_create_other_tests.rs::create_other_rows` (row: removed)
+- After other_at_read, symlink_metadata of that path still gives File: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: symlink_metadata)
+- After other_at_read, metadata of that path gives Other: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: metadata)
+- other_at_read affects only the path it names; another file still reads its bytes: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: other path)
 
 ## Totals
 
-Conditions: 914
+Conditions: 916
 
-Tests: 146
+Tests: 149

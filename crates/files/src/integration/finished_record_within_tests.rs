@@ -8,7 +8,7 @@ use std::os::unix::fs::symlink;
 use std::path::PathBuf;
 
 #[test]
-fn apply_batch_within_finished_record_leaf_link_cases() {
+fn apply_batch_with_stop_on_finished_record_leaf_link_cases() {
     let cases = ["link out of the root", "dangling link", "link inside the root", "link outside walls"];
     let mut failed = Vec::new();
     for name in cases {

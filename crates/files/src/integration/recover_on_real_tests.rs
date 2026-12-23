@@ -16,7 +16,7 @@ use std::path::PathBuf;
 const DONE: &str = r#"{"batch_id":"d","state":"done","files":[]}"#;
 
 #[test]
-fn recover_within_cases() {
+fn recover_on_real_cases() {
     let cases = [("no .xiu", None), ("done record", Some(DONE))];
     for (name, record) in cases {
         let dir = ScratchDir::new();
@@ -33,7 +33,7 @@ fn recover_within_cases() {
 }
 
 #[test]
-fn recover_within_invalid_record_path_cases() {
+fn recover_on_invalid_record_path_cases() {
     let mut failed = Vec::new();
     for name in ["parent path", "absolute path"] {
         if std::panic::catch_unwind(|| {
@@ -72,7 +72,7 @@ fn recover_within_invalid_record_path_cases() {
 }
 
 #[test]
-fn recover_within_partial_report_cases() {
+fn recover_on_partial_report_cases() {
     let dir = pending_records_fixture();
     let root = dir.path();
     let second_record = fs::read(root.join(SECOND_RECORD)).unwrap();
@@ -85,7 +85,7 @@ fn recover_within_partial_report_cases() {
 
 #[cfg(unix)]
 #[test]
-fn recover_within_refuses_write_record_naming_a_destination() {
+fn recover_on_refuses_write_record_naming_a_destination() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();
@@ -110,7 +110,7 @@ fn recover_within_refuses_write_record_naming_a_destination() {
 
 #[cfg(unix)]
 #[test]
-fn recover_within_refuses_pending_write_at_leaf_link_out_of_root() {
+fn recover_on_refuses_pending_write_at_leaf_link_out_of_root() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();
@@ -139,7 +139,7 @@ fn recover_within_refuses_pending_write_at_leaf_link_out_of_root() {
 
 #[cfg(unix)]
 #[test]
-fn recover_within_restores_link_and_sweeps_target_temp() {
+fn recover_on_restores_link_and_sweeps_target_temp() {
     let dir = ScratchDir::new();
     let root = dir.path();
     let target = root.join("target.txt");
@@ -166,7 +166,7 @@ fn recover_within_restores_link_and_sweeps_target_temp() {
 
 #[cfg(unix)]
 #[test]
-fn recover_within_refuses_xiu_link_outside_root() {
+fn recover_on_refuses_xiu_link_outside_root() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();
@@ -191,7 +191,7 @@ fn recover_within_refuses_xiu_link_outside_root() {
 
 #[cfg(unix)]
 #[test]
-fn recover_within_refuses_pending_record_link_outside_root() {
+fn recover_on_refuses_pending_record_link_outside_root() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();
@@ -215,7 +215,7 @@ fn recover_within_refuses_pending_record_link_outside_root() {
 }
 
 #[test]
-fn recover_within_parses_all_before_restore() {
+fn recover_on_parses_all_before_restore() {
     let dir = pending_records_fixture();
     let root = dir.path();
     fs::write(root.join(SECOND_RECORD), b"{").unwrap();
@@ -230,7 +230,7 @@ fn recover_within_parses_all_before_restore() {
 
 #[cfg(not(unix))]
 #[test]
-fn recover_within_preflights_unsupported_links() {
+fn recover_on_preflights_unsupported_links() {
     let dir = pending_records_fixture();
     let root = dir.path();
     for (record, id, path) in [(SECOND_RECORD, "b", "link"), (".xiu/batches/c.json", "c", "outside")] {

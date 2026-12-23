@@ -8,7 +8,7 @@ const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239
 const NEW: &str = "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"; // "new\n"
 
 #[test]
-fn plan_batch_within_cases() {
+fn plan_batch_on_real_cases() {
     let dir = ScratchDir::new();
     fs::write(dir.path().join("a.txt"), "old\n").unwrap();
     let items = [BatchItem::Write { path: "a.txt".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec() }];

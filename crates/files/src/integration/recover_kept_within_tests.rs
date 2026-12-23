@@ -18,7 +18,7 @@ fn pending(root: &Path, id: &str, path: &str) -> PathBuf {
 }
 
 #[test]
-fn recover_within_kept_cases() {
+fn recover_on_kept_cases() {
     for (name, continues_inside, two_kept) in [
         ("outside only", false, false),
         ("continues inside", true, false),
@@ -79,7 +79,7 @@ fn recover_within_kept_cases() {
 }
 
 #[test]
-fn recover_within_root_refusals_before_walls() {
+fn recover_on_root_refusals_before_walls() {
     for name in ["outside root link", "unreadable delete"] {
         let dir = ScratchDir::new();
         let outside = ScratchDir::new();
@@ -119,7 +119,7 @@ fn recover_within_root_refusals_before_walls() {
 }
 
 #[test]
-fn plan_recovery_within_kept() {
+fn plan_recovery_on_kept() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::create_dir(root.join("outside")).unwrap();
@@ -188,7 +188,7 @@ fn check_kept_side_cases(recover: fn(&Path, Option<&str>) -> crate::RecoveryRepo
 }
 
 #[test]
-fn recover_within_refuses_outside_root_without_walls() {
+fn recover_on_refuses_outside_root_without_walls() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();

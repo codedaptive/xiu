@@ -13,7 +13,7 @@ const NEW: &str = "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977
 const OTHER: &str = "7e4fa2eb8c7ac089739d5defc4489fad68a100d92082ca35c6b40a4524821f87"; // "other\n"
 
 #[test]
-fn undo_batch_within_cases() {
+fn undo_batch_on_real_cases() {
     let dir = ScratchDir::new();
     fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
     let file = |path: &str| {
@@ -36,7 +36,7 @@ fn undo_batch_within_cases() {
 }
 
 #[test]
-fn undo_batch_within_invalid_record_path_cases() {
+fn undo_batch_on_invalid_record_path_cases() {
     let mut failed = Vec::new();
     for name in ["parent path", "absolute destination"] {
         if std::panic::catch_unwind(|| {
@@ -74,7 +74,7 @@ fn undo_batch_within_invalid_record_path_cases() {
 }
 
 #[test]
-fn undo_batch_within_unknown_id_path() {
+fn undo_batch_on_unknown_id_path() {
     let dir = ScratchDir::new();
     match undo_batch_on(&RealDisk, dir.path(), None, ID) {
         Err(FilesError::Refused { path, .. }) => assert_eq!(path, PathBuf::from(format!(".xiu/batches/{ID}.json"))),
@@ -84,7 +84,7 @@ fn undo_batch_within_unknown_id_path() {
 
 #[cfg(unix)]
 #[test]
-fn undo_batch_within_refuses_done_record_behind_xiu_link() {
+fn undo_batch_on_refuses_done_record_behind_xiu_link() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();

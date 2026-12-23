@@ -8,7 +8,7 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
 #[test]
-fn apply_batch_within_removes_folders_after_failed_item() {
+fn apply_batch_with_stop_on_removes_folders_after_failed_item() {
     let dir = ScratchDir::new();
     let root = dir.path();
     let ro = root.join("ro");

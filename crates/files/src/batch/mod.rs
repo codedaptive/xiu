@@ -8,7 +8,6 @@ mod done_changes_on;
 mod done_record;
 mod done_record_checked;
 mod file_changes;
-mod finished_batch_within;
 mod kept;
 mod kept_new;
 mod kept_op;
@@ -41,8 +40,6 @@ mod write_record;
 mod apply_batch_with_stop_on_tests;
 #[cfg(test)]
 mod done_changes_on_tests;
-#[cfg(test)]
-mod finished_batch_within_tests;
 #[cfg(test)]
 mod kept_new_tests;
 #[cfg(test)]
@@ -78,7 +75,6 @@ pub use apply_batch_with_stop_on::apply_batch_with_stop_on;
 pub use batch_item::BatchItem;
 pub use batch_outcome::BatchOutcome;
 pub use done_changes_on::done_changes_on;
-pub use finished_batch_within::finished_batch_within;
 pub use kept::Kept;
 pub use kept_op::KeptOp;
 pub use kept_side::KeptSide;

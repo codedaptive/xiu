@@ -12,7 +12,7 @@ mod walls;
 mod write;
 
 pub use batch::{
-    apply_batch_with_stop_on, done_changes_on, finished_batch_within, plan_batch_on,
+    apply_batch_with_stop_on, done_changes_on, plan_batch_on,
     plan_recovery_on, plan_undo_on, recover_on, undo_batch_on, BatchItem, BatchOutcome, Kept,
     KeptOp, KeptSide, Recovered, RecoveryAction, RecoveryReport, StopHook,
 };

@@ -9,7 +9,7 @@ const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239
 const NEW: &str = "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"; // "new\n"
 
 #[test]
-fn plan_undo_within_cases() {
+fn plan_undo_on_real_cases() {
     let dir = ScratchDir::new();
     fs::create_dir_all(dir.path().join(".xiu/batches")).unwrap();
     fs::write(
@@ -28,4 +28,28 @@ fn plan_undo_within_cases() {
     assert!(matches!(plan_undo_on(&RealDisk, dir.path(), Some("inside"), ID),
         Err(crate::FilesError::Refused { path, .. }) if path == std::path::Path::new("a.txt")));
     assert_eq!(fs::read(dir.path().join("a.txt")).unwrap(), b"other");
+}
+
+#[cfg(unix)]
+#[test]
+fn plan_undo_on_real_folder_at_side_linked_root() {
+    let dir = ScratchDir::new();
+    fs::create_dir(dir.path().join("real")).unwrap();
+    fs::write(dir.path().join("real/a.txt"), b"old\n").unwrap();
+    let root = dir.path().join("link");
+    std::os::unix::fs::symlink("real", &root).unwrap();
+    let items = [crate::BatchItem::Write {
+        path: "a.txt".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec(),
+    }];
+    let outcome = crate::apply_batch_with_stop_on(&RealDisk, &root, None, b"batch", &items, None).unwrap();
+    fs::remove_file(dir.path().join("real/a.txt")).unwrap();
+    fs::create_dir(dir.path().join("real/a.txt")).unwrap();
+    match plan_undo_on(&RealDisk, &root, None, &outcome.batch_id) {
+        Err(crate::FilesError::Disk { path, action, source }) => {
+            assert_eq!(path, std::path::Path::new("a.txt"));
+            assert_eq!(action, "read");
+            assert_eq!(source.kind(), std::io::ErrorKind::IsADirectory);
+        }
+        other => panic!("expected Disk error, got {other:?}"),
+    }
 }

@@ -55,7 +55,7 @@ fn restore_record_preflights_every_side() {
 }
 
 #[test]
-fn undo_batch_within_restore_record_leaf_link_cases() {
+fn undo_batch_on_restore_record_leaf_link_cases() {
     let cases = ["link out of the root", "dangling link", "link inside the root"];
     let mut failed = Vec::new();
     for name in cases {

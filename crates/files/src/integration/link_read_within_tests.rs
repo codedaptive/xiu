@@ -9,7 +9,7 @@ use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
 #[test]
-fn apply_batch_within_outside_link_cases() {
+fn apply_batch_with_stop_on_outside_link_cases() {
     let mut failed = Vec::new();
     for (name, is_move, use_link_hash) in [
         ("move with link hash", true, true),
@@ -72,7 +72,7 @@ fn apply_batch_within_outside_link_cases() {
 }
 
 #[test]
-fn apply_batch_within_move_onto_live_link() {
+fn apply_batch_with_stop_on_move_onto_live_link() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("source"), b"old\n").unwrap();
@@ -91,7 +91,7 @@ fn apply_batch_within_move_onto_live_link() {
 }
 
 #[test]
-fn apply_batch_within_file_given_link_hash() {
+fn apply_batch_with_stop_on_file_given_link_hash() {
     let dir = ScratchDir::new();
     let root = dir.path();
     let bytes = b"plain\n";
@@ -114,7 +114,7 @@ fn apply_batch_within_file_given_link_hash() {
 }
 
 #[test]
-fn undo_batch_within_link_replaced_by_file() {
+fn undo_batch_on_link_replaced_by_file() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("target.txt"), b"target bytes").unwrap();
@@ -130,7 +130,7 @@ fn undo_batch_within_link_replaced_by_file() {
 }
 
 #[test]
-fn apply_batch_within_moved_link_replaced_by_file() {
+fn apply_batch_with_stop_on_moved_link_replaced_by_file() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("target.txt"), b"target bytes").unwrap();

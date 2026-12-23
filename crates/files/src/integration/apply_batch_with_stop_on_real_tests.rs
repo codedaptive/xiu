@@ -15,7 +15,7 @@ const APPLY: Call = |r, w, c, i| apply_batch_with_stop_on(&RealDisk, r, w, c, i,
 const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee"; // "old\n"
 
 #[test]
-fn apply_batch_within_cases() {
+fn apply_batch_with_stop_on_real_cases() {
     let cases = [
         ("two writes across walls", None),
         (".xiu outside walls", None),
@@ -283,7 +283,7 @@ fn apply_batch_within_cases() {
 
 #[cfg(unix)]
 #[test]
-fn apply_batch_within_disk_failure_cases() {
+fn apply_batch_with_stop_on_disk_failure_cases() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::write(root.join("a.txt"), "old\n").unwrap();
@@ -307,7 +307,7 @@ fn apply_batch_within_disk_failure_cases() {
 
 #[cfg(unix)]
 #[test]
-fn apply_batch_within_path_cases() {
+fn apply_batch_with_stop_on_path_cases() {
     let mut failed = Vec::new();
     for name in ["absolute write", "parent write", "empty write", "parent move", "absolute move", "dot write"] {
         if std::panic::catch_unwind(|| {

@@ -13,7 +13,7 @@ const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239
 const NEW: &str = "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c"; // "new\n"
 
 #[test]
-fn plan_recovery_within_cases() {
+fn plan_recovery_on_real_cases() {
     let dir = ScratchDir::new();
     let record = format!(
         r#"{{"batch_id":"p","state":"pending","files":[{{"op":"write","path":"a.txt","destination":null,"old_content":"6f6c640a","old_hash":"{OLD}","new_hash":"{NEW}"}}]}}"#
@@ -31,7 +31,7 @@ fn plan_recovery_within_cases() {
 }
 
 #[test]
-fn plan_recovery_within_partial_report_cases() {
+fn plan_recovery_on_partial_report_cases() {
     let dir = pending_records_fixture();
     let root = dir.path();
     let paths = ["first.txt", "second.txt", FIRST_RECORD, SECOND_RECORD];

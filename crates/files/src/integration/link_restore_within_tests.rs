@@ -50,7 +50,7 @@ fn link_batch_within_cases() {
 }
 
 #[test]
-fn recover_within_deleted_link() {
+fn recover_on_deleted_link() {
     let dir = ScratchDir::new();
     let outside = ScratchDir::new();
     let root = dir.path();

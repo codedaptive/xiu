@@ -1,5 +1,7 @@
 // codechi:test zit
 use super::scratch_dir::ScratchDir;
+#[cfg(unix)]
+use crate::hash::link_hash;
 use crate::{apply_batch_with_stop_on, done_changes_on, BatchItem, FileChange, FilesError, RealDisk, RecordOp};
 use std::fs;
 use std::path::Path;
@@ -8,7 +10,7 @@ const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239
 const NEW: &str = "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c";
 
 #[test]
-fn done_changes_within_refused_cases() {
+fn done_changes_on_refused_cases() {
     let mut failed = Vec::new();
     for (name, path) in [
         ("outside walls", "outside/a.txt"),
@@ -45,7 +47,7 @@ fn done_changes_within_refused_cases() {
 }
 
 #[test]
-fn done_changes_within_applied_batch() {
+fn done_changes_on_applied_batch() {
     let dir = ScratchDir::new();
     let root = dir.path();
     fs::create_dir(root.join("inside")).unwrap();
@@ -67,7 +69,7 @@ fn done_changes_within_applied_batch() {
 }
 
 #[test]
-fn done_changes_within_cases() {
+fn done_changes_on_real_cases() {
     let mut failed = Vec::new();
     for (name, query_id, changed, expected) in [
         ("finished", None, false, Some(vec![
@@ -107,6 +109,108 @@ fn done_changes_within_cases() {
                 fs::write(record, serde_json::to_vec(&json).unwrap()).unwrap();
             }
             assert_eq!(done_changes_on(&RealDisk, root, None, &id).unwrap(), expected, "{name}");
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[test]
+fn done_changes_on_real_side_cases() {
+    let mut failed = Vec::new();
+    for name in [
+        #[cfg(unix)]
+        "record symlink",
+        "side removed",
+        "folder at side",
+        #[cfg(unix)]
+        "folder at side, linked root",
+    ] {
+        if std::panic::catch_unwind(|| {
+            let dir = ScratchDir::new();
+            #[cfg(unix)]
+            let linked_root = dir.path().join("link");
+            #[cfg(unix)]
+            let root = if name == "folder at side, linked root" {
+                fs::create_dir(dir.path().join("real")).unwrap();
+                std::os::unix::fs::symlink("real", &linked_root).unwrap();
+                linked_root.as_path()
+            } else {
+                dir.path()
+            };
+            #[cfg(not(unix))]
+            let root = dir.path();
+            fs::write(root.join("a.txt"), b"old\n").unwrap();
+            let items = [BatchItem::Write { path: "a.txt".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec() }];
+            let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &items, None).unwrap();
+            let record = format!(".xiu/batches/{}.json", outcome.batch_id);
+            match name {
+                #[cfg(unix)]
+                "record symlink" => {
+                    fs::copy(root.join(&record), root.join("held")).unwrap();
+                    fs::remove_file(root.join(&record)).unwrap();
+                    std::os::unix::fs::symlink(root.join("held"), root.join(&record)).unwrap();
+                }
+                "side removed" => fs::remove_file(root.join("a.txt")).unwrap(),
+                "folder at side" | "folder at side, linked root" => {
+                    fs::remove_file(root.join("a.txt")).unwrap();
+                    fs::create_dir(root.join("a.txt")).unwrap();
+                }
+                _ => unreachable!(),
+            }
+            let result = done_changes_on(&RealDisk, root, None, &outcome.batch_id);
+            match (name, result) {
+                #[cfg(unix)]
+                ("record symlink", Err(FilesError::Refused { path, reason })) => {
+                    assert_eq!(path, Path::new(&record), "{name}");
+                    assert_eq!(reason, "is a symlink; a batch record is never followed", "{name}");
+                }
+                ("side removed", Ok(None)) => {}
+                ("folder at side" | "folder at side, linked root", Err(FilesError::Disk { path, action, source })) => {
+                    assert_eq!(path, Path::new("a.txt"), "{name}");
+                    assert_eq!(action, "read", "{name}");
+                    #[cfg(unix)]
+                    assert_eq!(source.kind(), std::io::ErrorKind::IsADirectory, "{name}");
+                    #[cfg(not(unix))]
+                    let _ = source;
+                }
+                (_, other) => panic!("{name}: unexpected result {other:?}"),
+            }
+        }).is_err() {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
+#[cfg(unix)]
+#[test]
+fn done_changes_on_real_link_cases() {
+    let mut failed = Vec::new();
+    for (name, target) in [("link", "target"), ("dangling link", "missing")] {
+        if std::panic::catch_unwind(|| {
+            let dir = ScratchDir::new();
+            let root = dir.path();
+            if name == "link" {
+                fs::write(root.join("target"), b"target bytes").unwrap();
+            }
+            std::os::unix::fs::symlink(target, root.join("link")).unwrap();
+            let items = [BatchItem::Move {
+                path: "link".into(), destination: "dest".into(), old_hash: Some(link_hash(Path::new(target))),
+            }];
+            let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &items, None).unwrap();
+            let expected = Some(vec![
+                FileChange { op: RecordOp::Move, path: "link".into(), destination: Some("dest".into()),
+                    old_hash: Some(link_hash(Path::new(target))), new_hash: None },
+                FileChange { op: RecordOp::Move, path: "dest".into(), destination: None,
+                    old_hash: None, new_hash: Some(link_hash(Path::new(target))) },
+            ]);
+            assert_eq!(done_changes_on(&RealDisk, root, None, &outcome.batch_id).unwrap(), expected, "{name}");
+            if name == "dangling link" {
+                fs::write(root.join("missing"), b"now present").unwrap();
+                assert_eq!(done_changes_on(&RealDisk, root, None, &outcome.batch_id).unwrap(), expected, "{name}");
+            }
         }).is_err() {
             failed.push(name);
         }
