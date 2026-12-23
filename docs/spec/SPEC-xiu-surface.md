@@ -1251,7 +1251,8 @@ Ting is told of each path (A4).
 - **Header lines** are the source file's C2 imports, outside the moved lines, whose names the moved text uses as a
   whole word. Each keeps its own
   lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
-  the Rust import writer spells it.
+  the Rust import writer spells it. Imports inside the moved lines are not checked by the header-line relative-path
+  refusal: for example, a nested `use super::x` can travel unchanged and resolve differently in the target module.
 - **Each importing file** with a C2 import that touches the item gets `import_edits`, from the source's module to
   the target's. A file whose only uses are path uses gets their rewrite and no import edits.
 - **Path uses.** A verified Rust place outside a `use` line whose name is preceded by a path, such as
