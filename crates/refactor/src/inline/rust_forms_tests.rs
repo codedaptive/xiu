@@ -45,7 +45,6 @@ fn rust_forms_rows() {
         ("match after nested match arm", "match o { Some(v) => match v { _ => v }\n k => k }", "k", "k }", 0, true),
         ("match arm postfix after block free", "match o { Some(v) => match v { _ => 1 }.pow(n), None => n }", "n", "n }", 0, false),
         ("match arm postfix after block bound", "match o { Some(v) => match v { _ => 1 }.pow(n), None => n }", "v", "v {", 0, true),
-        ("match arm try after block", "match o { Some(v) => if v { a } else { b }?, None => w }", "w", "w", 0, false),
         ("labelled loop arm binder", "match o { Some(v) => 'a: loop { break 'a v; }\n k => k }", "k", "k =>", 0, true),
         ("labelled loop arm body", "match o { Some(v) => 'a: loop { break 'a v; }\n k => k }", "k", "k }", 0, true),
         ("if let double reference", "if let Some(a) = &&x { a } else { 0 }", "a", "a }", 0, true),

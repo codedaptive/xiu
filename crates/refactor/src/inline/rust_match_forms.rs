@@ -51,7 +51,7 @@ fn block_end(tokens: &[Token], mut start: usize, depth: usize) -> usize {
         let open = stop(tokens, start, depth, &["{"]);
         let close = stop(tokens, open + 1, depth + 1, &[]);
         let end = (close + 1).min(tokens.len());
-        if matches!(tokens.get(end), Some(("." | "?", _))) {
+        if matches!(tokens.get(end), Some((".", _))) {
             return rust_expression_end(tokens, end, depth);
         }
         if tokens.get(start) != Some(&("if", depth)) || tokens.get(end) != Some(&("else", depth)) {

@@ -98,6 +98,8 @@ mod known_name_tests;
 #[cfg(test)]
 mod match_line_endings_tests;
 #[cfg(test)]
+mod parameter_index_tests;
+#[cfg(test)]
 mod place_dependent_name_tests;
 #[cfg(test)]
 mod plan_inline_tests;
@@ -116,11 +118,19 @@ mod rewrite_inline_file_tests;
 #[cfg(test)]
 mod rust_bound_names_tests;
 #[cfg(test)]
-mod rust_forms_tests;
-#[cfg(test)]
 mod rust_candidate_tests;
 #[cfg(test)]
+mod rust_expression_end_tests;
+#[cfg(test)]
+mod rust_forms_tests;
+#[cfg(test)]
+mod rust_item_forms_tests;
+#[cfg(test)]
 mod rust_item_tests;
+#[cfg(test)]
+mod rust_match_forms_tests;
+#[cfg(test)]
+mod rust_pattern_names_tests;
 #[cfg(test)]
 mod rust_stop_tests;
 #[cfg(test)]

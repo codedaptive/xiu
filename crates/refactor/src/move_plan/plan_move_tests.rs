@@ -75,15 +75,29 @@ fn plan_move_rows() {
 fn plan_move_path_use_rows() {
     let rows = [
         ("source path", "fn g() { crate::a::f(); }\npub fn f() {}\n", None,
-            "fn g() { crate::b::f(); }\n", None),
+            None, Ok(("fn g() { crate::b::f(); }\n", "pub fn f() {}\n", None))),
         ("import and path", "fn g() {}\npub fn f() {}\n",
-            Some("use crate::a::f;\ncrate::a::f();\n"), "fn g() {}\n",
-            Some("use crate::b::f;\ncrate::b::f();\n")),
+            Some("use crate::a::f;\ncrate::a::f();\n"), None,
+            Ok(("fn g() {}\n", "pub fn f() {}\n", Some("use crate::b::f;\ncrate::b::f();\n")))),
         ("path only", "fn g() {}\npub fn f() {}\n",
-            Some("\ncrate::a::f();\n"), "fn g() {}\n",
-            Some("\ncrate::b::f();\n")),
+            Some("\ncrate::a::f();\n"), None,
+            Ok(("fn g() {}\n", "pub fn f() {}\n", Some("\ncrate::b::f();\n")))),
+        ("moved recursive", "fn g() {}\npub fn f() { crate::a::f(); }\n", None, None,
+            Ok(("fn g() {}\n", "pub fn f() { crate::b::f(); }\n", None))),
+        ("moved text names a source item like the target module",
+            "fn b() {}\npub fn f() { crate::a::f(); }\n", None, Some("b"),
+            Ok(("fn b() {}\n", "pub fn f() { crate::b::f(); }\n", None))),
+        ("moved text names a source item like the source module",
+            "fn a() {}\npub fn f() { crate::a::f(); }\n", None, Some("a"),
+            Ok(("fn a() {}\n", "pub fn f() { crate::b::f(); }\n", None))),
+        ("moved text uses a source item named like the source module",
+            "fn a() {}\npub fn f() { crate::a::f(); a(); }\n", None, Some("a"),
+            Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
+                reason: "a.rs:1: moved text uses a".into() })),
+        ("moved body naming the source module through a use", "use crate::a as m;\npub fn f() { m::f(); }\n", None,
+            None, Ok(("use crate::a as m;\n", "pub fn f() { crate::b::f(); }\n", None))),
     ];
-    for (name, old, other, expected_source, expected_other) in rows {
+    for (name, old, other, item, expected) in rows {
         let symbol = source();
         let mut facts = input(&symbol);
         facts.modules.get_mut("b.rs").unwrap().hash = Some("existing".into());
@@ -107,16 +121,32 @@ fn plan_move_path_use_rows() {
             } else { vec![] };
             facts.imports.insert("c.rs".into(), imports);
             answer.places.push(place("c.rs", 2, 10, PlaceKind::Use));
+        } else if name == "moved recursive" || item.is_some() {
+            if let Some(item) = item {
+                facts.symbols.get_mut("a.rs").unwrap().push(ting::FileSymbol {
+                    id: format!("a.rs::{item}"), name: item.into(), kind: "function".into(),
+                    start_line: 1, end_line: 1, start_byte: 0, end_byte: 9,
+                });
+            }
+            answer.places.push(place("a.rs", 2, 23, PlaceKind::Use));
+        } else if name == "moved body naming the source module through a use" {
+            facts.imports.insert("a.rs".into(), vec![ImportLine {
+                line: 1, text: "use crate::a as m;".into(), names: vec!["a as m".into()], from: Some("crate".into()),
+            }]);
+            answer.places.push(place("a.rs", 2, 16, PlaceKind::Use));
         } else {
             answer.places.push(place("a.rs", 1, 19, PlaceKind::Use));
         }
-        let mut expected = vec![
-            MoveWrite { path: "a.rs".into(), text: expected_source.into() },
-            MoveWrite { path: "b.rs".into(), text: "pub fn f() {}\n".into() },
-        ];
-        if let Some(text) = expected_other {
-            expected.push(MoveWrite { path: "c.rs".into(), text: text.into() });
-        }
-        assert_eq!(plan_move(&facts, &answer), Ok(expected), "{name}");
+        let expected = expected.map(|(source, target, other)| {
+            let mut writes = vec![
+                MoveWrite { path: "a.rs".into(), text: source.into() },
+                MoveWrite { path: "b.rs".into(), text: target.into() },
+            ];
+            if let Some(text) = other {
+                writes.push(MoveWrite { path: "c.rs".into(), text: text.into() });
+            }
+            writes
+        });
+        assert_eq!(plan_move(&facts, &answer), expected, "{name}");
     }
 }

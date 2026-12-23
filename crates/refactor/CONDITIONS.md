@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2065. Test functions: 126. Test files: 57 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -308,6 +308,11 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - Moving f to b.rs rewrites the call left in a.rs to crate::b::f: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: source path)
 - Moving f to b.rs updates both the import and the qualified call in c.rs: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: import and path)
 - Moving f to b.rs updates the qualified call in c.rs without adding an import: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: path only)
+- A recursive call inside the moved function names crate::b in the target: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved recursive)
+- Moving f to b.rs is planned when a.rs has a top-level b the original text does not name: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved text names a source item like the target module)
+- Moving f to b.rs is planned when a.rs has a top-level a and f names a only in the source module path crate::a: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved text names a source item like the source module)
+- Moving f is refused at a.rs:1 when f also calls the top-level a() in a.rs: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved text uses a source item named like the source module)
+- A moved call through a source module alias is rewritten without copying the now-unused import: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved body naming the source module through a use)
 
 ## place_span
 
@@ -1096,6 +1101,17 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - A lone closing bracket is parted: `src/outer_attribute_line_tests.rs::outer_attribute_line_rows` (row: ])
 - An unclosed outer bracket makes the attribute parted: `src/outer_attribute_line_tests.rs::outer_attribute_line_rows` (row: #[a[b])
 
+## parameter_index
+
+- Named parameter keeps its position: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Named parameter keeps its position)
+- Unknown name has no index: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Unknown name has no index)
+- Macro name is not a parameter use: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Macro name is not a parameter use)
+- Inequality keeps the parameter: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Inequality keeps the parameter)
+- Python bang keeps the parameter: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Python bang keeps the parameter)
+- Local binding hides the parameter: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Local binding hides the parameter)
+- Parameter returns outside the binding: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Parameter returns outside the binding)
+- Unnamed parameter cannot match its text: `src/inline/parameter_index_tests.rs::parameter_index_rows` (row: Unnamed parameter cannot match its text)
+
 ## parse_python_from
 
 - A dot touching from starts the module .x: `src/imports/parse_python_from_tests.rs::parse_python_from_rows` (row: a dot straight after from)
@@ -1243,7 +1259,13 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - With a top-level use of crate::a the call a::f becomes crate::b::f in a path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: module use)
 - With a top-level use of super::a the call a::f is refused at c.rs:2 as a path the writer does not read: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: relative module use)
 - Both paths change to crate::b::f in one line replacement in a path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: two on one line)
-- A path inside the moved range yields no edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved range)
+- A path inside the moved range is rewritten to crate::b in the moved text without an edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved range)
+- A moved self-relative call is refused at a.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved self)
+- A moved super-relative call is refused at a.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved super)
+- A moved Self-relative call is refused at a.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved Self)
+- A moved call to the source crate is rewritten as crate::b in the target crate: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: cross crate moved)
+- A bare call inside the moved range stays unchanged without an edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved bare)
+- An import place inside the moved range stays unchanged without an edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved import)
 - A use already covered by an import line yields no edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: use on import line)
 - Only the qualified call changes and the bare call keeps the file out of the path-only set: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: path and bare)
 - The qualified call changes and the import keeps the file out of the path-only set: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: path and import)
@@ -1256,6 +1278,9 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - A space before the separator is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: space before)
 - A comment before the final name is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: comment)
 - Python m.f is refused at c.rs:2 because a qualified use cannot be rewritten: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: python)
+- An unbound module-relative a::f is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: mod a)
+- A binding from self::a is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: use self::a)
+- A binding from ::a is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: use ::a)
 
 ## python_blank
 
@@ -1812,6 +1837,22 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - `true` is not a Rust binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows` (row: true)
 - A nested x immediately followed by a colon is not a binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows`
 
+## rust_expression_end
+
+- First outer comma ends the expression: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: First outer comma ends the expression)
+- Semicolon ends the expression: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Semicolon ends the expression)
+- Lower depth ends the expression: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Lower depth ends the expression)
+- No delimiter reaches the end: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: No delimiter reaches the end)
+- Closure comma is internal: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Closure comma is internal)
+- Async move preserves the header: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Async move preserves the header)
+- Mutable borrow preserves the header: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Mutable borrow preserves the header)
+- Return preserves the header: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Return preserves the header)
+- Nested closure skips both headers: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Nested closure skips both headers)
+- Return type comma is internal: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Return type comma is internal)
+- Turbofish comma is internal: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Turbofish comma is internal)
+- Leading angle protects nested arguments: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Leading angle protects nested arguments)
+- Comparison ends at the comma: `src/inline/rust_expression_end_tests.rs::rust_expression_end_rows` (row: Comparison ends at the comma)
+
 ## rust_forms
 
 - The closure binds i at its declaration: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure binder)
@@ -1850,7 +1891,6 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - After a nested match without a trailing comma the next pattern binds k in its arm body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match after nested match arm)
 - After a method call on a nested match the next arm reads a free n: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match arm postfix after block free)
 - The Some pattern binds v in the scrutinee of a nested match followed by a method call: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match arm postfix after block bound)
-- After an if expression followed by `?` the next arm reads a free w: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match arm try after block)
 - After a labelled loop without a trailing comma the next pattern binds k at its declaration: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: labelled loop arm binder)
 - After a labelled loop without a trailing comma the next pattern binds k in its arm body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: labelled loop arm body)
 - An if let with a double reference scrutinee binds a in the then block: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let double reference)
@@ -1996,6 +2036,23 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - An anonymous extern crate alias marks no name: `src/inline/rust_item_tests.rs::rust_item_rows` (row: vec!["extern", "crate", "serde", "as", "_", ";"])
 - An extern block marks no name: `src/inline/rust_item_tests.rs::rust_item_rows` (row: vec!["extern", "\"", "{", "}"])
 
+## rust_item_forms
+
+- Outside a block no item binds: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Outside a block no item binds)
+- Ordinary expressions introduce no items: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Ordinary expressions introduce no items)
+- Function pointer is not a declaration: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Function pointer is not a declaration)
+- Nested item restores the outer scope: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Nested item restores the outer scope)
+- Grouped imports keep aliases and globs: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Grouped imports keep aliases and globs)
+- Parenthesized macro tokens are not block items: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Parenthesized macro tokens are not block items)
+- Parameters stay within the function: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Parameters stay within the function)
+- Generics exclude bound arguments and signature items: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Generics exclude bound arguments and signature items)
+- Bound parentheses are not parameters: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Bound parentheses are not parameters)
+- Bodyless declaration binds only its name: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Bodyless declaration binds only its name)
+- Missing parameter list creates no function scope: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Missing parameter list creates no function scope)
+- Unclosed item block is refused: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Unclosed item block is refused)
+- Unclosed function body is refused: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Unclosed function body is refused)
+- Unreadable parameter propagates refusal: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Unreadable parameter propagates refusal)
+
 ## rust_line_code
 
 - A raw string ending in a backslash survives without its trailing comment: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: raw string ending in backslash)
@@ -2018,6 +2075,22 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - An unclosed outer block gives no code: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: outer block left open)
 - An extra block close gives no code: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: extra close)
 
+## rust_match_forms
+
+- Expression ends before the comma: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Expression ends before the comma)
+- Block ends before the next pattern: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Block ends before the next pattern)
+- Labelled loop ends at its brace: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Labelled loop ends at its brace)
+- Conditional includes the else block: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Conditional includes the else block)
+- Else if chain includes its final branch: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Else if chain includes its final branch)
+- Nested match stays in one outer arm: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Nested match stays in one outer arm)
+- Postfix call extends the match arm: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Postfix call extends the match arm)
+- Async block ends at its brace: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Async block ends at its brace)
+- Async move block ends at its brace: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Async move block ends at its brace)
+- Unsafe block ends at its brace: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Unsafe block ends at its brace)
+- Last expression excludes the match brace: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Last expression excludes the match brace)
+- Guard binding is refused: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Guard binding is refused)
+- Missing arrow is refused: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Missing arrow is refused)
+
 ## rust_old_use_edits
 
 - The sole receipt use on line 3 switches to crate::new: `src/imports/rust_old_use_edits_tests.rs::rust_old_use_edits_rows` (row: sole name replaced, comment kept)
@@ -2031,6 +2104,24 @@ Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that ho
 - The bound list still contains receipt exactly once: `src/imports/rust_old_use_edits_tests.rs::rust_old_use_edits_rows` (row: group of three left in braces, name already bound)
 - The replacement on line 3 imports receipt from crate::new as r despite the plain binding: `src/imports/rust_old_use_edits_tests.rs::rust_old_use_edits_rows` (row: alias kept though the plain name is bound)
 - The bound list keeps receipt and appends r: `src/imports/rust_old_use_edits_tests.rs::rust_old_use_edits_rows` (row: alias kept though the plain name is bound)
+
+## rust_pattern_names
+
+- Lowercase name binds: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Lowercase name binds)
+- Underscore prefix binds: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Underscore prefix binds)
+- Wildcard and modifiers do not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Wildcard and modifiers do not bind)
+- Standard variants do not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Standard variants do not bind)
+- Booleans do not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Booleans do not bind)
+- Neither path segment binds: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Neither path segment binds)
+- Struct name does not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Struct name does not bind)
+- Tuple constructor does not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Tuple constructor does not bind)
+- Macro name does not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Macro name does not bind)
+- Field binds its value not its label: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Field binds its value not its label)
+- Annotation ends at the outer comma: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Annotation ends at the outer comma)
+- Generic arguments do not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Generic arguments do not bind)
+- At pattern permits uppercase: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: At pattern permits uppercase)
+- Numbers and punctuation do not bind: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Numbers and punctuation do not bind)
+- Bare uppercase is refused: `src/inline/rust_pattern_names_tests.rs::rust_pattern_names_rows` (row: Bare uppercase is refused)
 
 ## rust_read_touching
 

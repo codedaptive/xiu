@@ -18,11 +18,10 @@ pub fn plan_move(
     ).map_err(|error| refused(error.placed(source)))?.symbol.start_line;
     let lines: Vec<_> = contents[source].lines().collect();
     let moved = &lines[start - 1..end];
-    let words: HashSet<_> = moved.iter().flat_map(|line| {
-        line.split(|c: char| !c.is_alphanumeric() && c != '_')
-    }).collect();
     let paths = plan_path_uses(input, refs, start..=end)?;
-    check_move_places(input, refs, moved, start, &words)?;
+    let rewritten: Vec<_> = paths.moved.iter().map(String::as_str).collect();
+    let blanked: Vec<_> = paths.blanked.iter().map(String::as_str).collect();
+    check_move_places(input, refs, moved, start, &words(&blanked))?;
     let target: Vec<_> = contents.get(input.target).into_iter().flat_map(|s| s.lines()).collect();
     let headers = header_lines(&HeaderFacts {
         name: &input.source.name,
@@ -33,7 +32,7 @@ pub fn plan_move(
         source_imports: &input.imports[source],
         target_imports: input.imports.get(input.target).map_or(&[], Vec::as_slice),
         target_symbols: input.symbols.get(input.target).map_or(&[], Vec::as_slice),
-    }, &lines, &target, &words).map_err(refused)?;
+    }, &lines, &target, &words(&rewritten)).map_err(refused)?;
     let mut edits: BTreeMap<String, Vec<ImportEdit>> = BTreeMap::new();
     edits.insert(source.clone(), (start..=end).map(|line| ImportEdit::Delete { line }).collect());
     for file in input.importers.difference(&paths.path_only) {
@@ -44,7 +43,7 @@ pub fn plan_move(
     for (file, changes) in paths.edits {
         edits.entry(file).or_default().extend(changes);
     }
-    target_changes(input, &target, headers, moved, &mut edits)?;
+    target_changes(input, &target, headers, &rewritten, &mut edits)?;
     let fallback = input.separators.get(source).map_or("\n", String::as_str);
     edits.into_iter().map(|(path, changes)| {
         let ending = input.separators.get(&path).map_or(fallback, String::as_str);
@@ -52,5 +51,11 @@ pub fn plan_move(
         let text = apply_line_edits(old, changes, ending)
             .map_err(|why| refused(format!("{path}: {why}")))?;
         Ok(MoveWrite { path, text })
+    }).collect()
+}
+
+fn words<'a>(lines: &[&'a str]) -> HashSet<&'a str> {
+    lines.iter().flat_map(|line| {
+        line.split(|c: char| !c.is_alphanumeric() && c != '_')
     }).collect()
 }
