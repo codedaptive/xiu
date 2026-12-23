@@ -41,6 +41,9 @@ fn place_dependent_name_rows() {
         (Rust, "\"line!()\"", None),
         (Rust, "format!(\"{}\", x)", None),
         (Python, "dir()", Some("dir")),
+        (Python, "dir(x)", Some("dir")),
+        (Python, "(lambda dir: dir)(1)", None),
+        (Python, "[vars for vars in xs]", None),
         (Python, "eval(code)", Some("eval")),
         (Python, "exec(code)", Some("exec")),
         (Python, "globals()", Some("globals")),
@@ -54,10 +57,12 @@ fn place_dependent_name_rows() {
         (Python, "vars == x", Some("vars")),
     ];
     for (language, body, expected) in rows {
-        assert_eq!(place_dependent_name(body, &[], language).as_deref(), expected, "{body}");
+        let forms = super::body_forms::body_forms(body, language).unwrap();
+        assert_eq!(place_dependent_name(body, &[], &forms, language).as_deref(), expected, "{body}");
     }
     let params = [InlineParam { name: Some("dir".into()), text: "dir".into() }];
     for (body, expected) in [("dir", None), ("dir + locals()", Some("locals"))] {
-        assert_eq!(place_dependent_name(body, &params, Python).as_deref(), expected, "{body}");
+        let forms = super::body_forms::body_forms(body, Python).unwrap();
+        assert_eq!(place_dependent_name(body, &params, &forms, Python).as_deref(), expected, "{body}");
     }
 }

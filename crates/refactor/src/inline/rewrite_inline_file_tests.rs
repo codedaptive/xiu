@@ -32,7 +32,30 @@ fn rewrite_inline_file_rows() {
     let constant = "const STEP: i32 = 1;\nfn g() { let n = inc(1); }";
     let module = "STEP = 1\ndef g(y):\n    return inc(y)\n";
     let a = &[InlineParam { name: Some("a".into()), text: "a".into() }][..];
+    let p = &[InlineParam { name: Some("p".into()), text: "p".into() }][..];
+    let y = &[InlineParam { name: Some("y".into()), text: "y".into() }][..];
     for (label, input, calls, name, body, params, language, definition, expected) in [
+        ("closure", "f(q);", vec![at(0)], "f", "xs.map(|p| p) + p", p, Rust, true, Ok(("xs.map(|p| p) + q;", vec![1]))),
+        ("match", "f(q);", vec![at(0)], "f", "match o { Some(p) => p, None => p }", p, Rust, true, Ok(("match o { Some(p) => p, None => q };", vec![1]))),
+        ("if let", "f(q);", vec![at(0)], "f", "if let Some(p) = p { p } else { p }", p, Rust, true, Ok(("if let Some(p) = q { p } else { q };", vec![1]))),
+        ("lambda", "f(q)\n", vec![at(0)], "f", "(lambda p: p)(p)", p, Python, true, Ok(("(lambda p: p)(q)\n", vec![1]))),
+        ("list", "f(q)\n", vec![at(0)], "f", "[p for p in p]", p, Python, true, Ok(("[p for p in q]\n", vec![1]))),
+        ("set", "f(q)\n", vec![at(0)], "f", "{p for p in p}", p, Python, true, Ok(("{p for p in q}\n", vec![1]))),
+        ("dict", "f(q)\n", vec![at(0)], "f", "{p: p for p in p}", p, Python, true, Ok(("{p: p for p in q}\n", vec![1]))),
+        ("generator", "f(q)\n", vec![at(0)], "f", "sum(p for p in p)", p, Python, true, Ok(("sum(p for p in q)\n", vec![1]))),
+        ("walrus safe", "f(q)\n", vec![at(0)], "f", "(y := p) + y", p, Python, true, Ok(("(y := q) + y\n", vec![1]))),
+        ("closure capture", "f(i);", vec![at(0)], "f", "xs.map(|i| i + p)", p, Rust, true, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(1),
+            reason: "the body of `f` binds `i`, which an argument of the call at b.rs line 1 names".into(),
+        })),
+        ("walrus parameter", "f(1)\n", vec![at(0)], "f", "(y := 1) + y", y, Python, true, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(1),
+            reason: "the body of `f` binds `y` with `:=`, which is a parameter".into(),
+        })),
+        ("walrus named outside", "y = 0\nz = f(1)\n", vec![at(10)], "f", "(y := p) + y", p, Python, true, Err(InlineRefusal {
+            kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(2),
+            reason: "the body of `f` binds `y` with `:=`, which the calling code names outside the call at b.py line 2".into(),
+        })),
         ("no sites", "keep\n", vec![], "f", "1 + 2", &[][..], Rust, false, Ok(("keep\n", vec![]))),
         ("shared line and statement value", "f(); f();", vec![at(5), at(0)], "f", "1 + 2", &[], Rust, false,
             Ok(("1 + 2; 1 + 2;", vec![1]))),
@@ -57,23 +80,14 @@ fn rewrite_inline_file_rows() {
             kind: InlineRefusalKind::Refused, path: Some("b.py".into()), line: Some(3),
             reason: "the body of `inc` reads `len`, which the calling code may bind at b.py line 3".into(),
         })),
-        ("captured elsewhere", captured, vec![at(captured.find("f(").unwrap())], "f", nested, x, Rust, false,
-            Err(InlineRefusal {
-                kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(2),
-                reason: "the body of `f` binds `v`, which an argument of the call at b.rs line 2 names".into(),
-            })),
-        ("captured", captured, vec![at(captured.find("f(").unwrap())], "f", nested, x, Rust, true,
-            Err(InlineRefusal {
-                kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(2),
-                reason: "the body of `f` binds `v`, which an argument of the call at b.rs line 2 names".into(),
-            })),
+        ("nested fn scope elsewhere", captured, vec![at(captured.find("f(").unwrap())], "f", nested, x, Rust, false,
+            Ok(("fn g(v: u8) -> u8 {\n    ({ fn h(v: u8) -> u8 { v } h(v) })\n}\n", vec![2]))),
+        ("nested fn scope", captured, vec![at(captured.find("f(").unwrap())], "f", nested, x, Rust, true,
+            Ok(("fn g(v: u8) -> u8 {\n    ({ fn h(v: u8) -> u8 { v } h(v) })\n}\n", vec![2]))),
         ("not captured", safe, vec![at(8)], "f", nested, x, Rust, true,
             Ok(("let y = ({ fn h(v: u8) -> u8 { v } h(k) });\n", vec![1]))),
-        ("argument k + v binds v", "let y = f(k + v);\n", vec![at(8)], "f", nested, x, Rust, true,
-            Err(InlineRefusal {
-                kind: InlineRefusalKind::Refused, path: Some("b.rs".into()), line: Some(1),
-                reason: "the body of `f` binds `v`, which an argument of the call at b.rs line 1 names".into(),
-            })),
+        ("argument k + v outside the nested fn", "let y = f(k + v);\n", vec![at(8)], "f", nested, x, Rust, true,
+            Ok(("let y = ({ fn h(v: u8) -> u8 { v } h((k + v)) });\n", vec![1]))),
         ("argument obj.v is no capture", "let y = f(obj.v);\n", vec![at(8)], "f", nested, x, Rust, true,
             Ok(("let y = ({ fn h(v: u8) -> u8 { v } h(obj.v) });\n", vec![1]))),
         ("Python local", py_local, inc(py_local), "inc", "a + STEP", a, Python, true, Err(InlineRefusal {

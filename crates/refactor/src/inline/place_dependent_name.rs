@@ -1,3 +1,5 @@
+use super::bound_at::bound_at;
+use super::form::Form;
 use crate::language::Language;
 use crate::skip_literal::skip_literal;
 use ting::InlineParam;
@@ -33,7 +35,9 @@ fn python_builtin(word: &str, before: &str, after: &str, params: &[InlineParam])
         && (!after.starts_with('=') || after.starts_with("=="))
 }
 
-pub(super) fn place_dependent_name(body: &str, params: &[InlineParam], language: Language) -> Option<String> {
+pub(super) fn place_dependent_name(
+    body: &str, params: &[InlineParam], forms: &[Form], language: Language,
+) -> Option<String> {
     let mut at = 0;
     while at < body.len() {
         if let Some(end) = skip_literal(body.as_bytes(), at, language).ok()? {
@@ -51,7 +55,8 @@ pub(super) fn place_dependent_name(body: &str, params: &[InlineParam], language:
         let found = match (language, word) {
             (_, "await") => Some(word.to_owned()),
             (Language::Rust, _) => rust_name(word, after),
-            (Language::Python, _) => python_builtin(word, &body[..at], after, params).then(|| word.to_owned()),
+            (Language::Python, _) => (python_builtin(word, &body[..at], after, params)
+                && !bound_at(forms, word, at)).then(|| word.to_owned()),
         };
         if found.is_some() {
             return found;

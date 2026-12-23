@@ -1,5 +1,6 @@
 use ting::{InlineVerdict, RefusalReason};
 use crate::language::Language;
+use super::body_forms::body_forms;
 use super::body_refusal::body_refusal;
 use super::free_identifiers::free_identifiers;
 use super::inline_body::InlineBody;
@@ -49,7 +50,9 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
     let body = read_inline_body(&request.definition_source, body, language)
         .map_err(|e| refuse(body_refusal(name, e)))?;
     let (InlineBody::Value(text) | InlineBody::Statement(text)) = &body;
-    if let Some(found) = place_dependent_name(text, params, language) {
+    let forms = body_forms(text, language)
+        .map_err(|f| refuse(format!("the body of `{name}` cannot be read safely: {f}")))?;
+    if let Some(found) = place_dependent_name(text, params, &forms, language) {
         return Err(refuse(format!("the body of `{name}` uses `{found}`, whose value depends on where it is written")));
     }
     free_identifiers(text, language)

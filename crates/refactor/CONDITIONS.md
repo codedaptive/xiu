@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 1989. Test functions: 121. Test files: 52 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -204,6 +204,7 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 
 ## plan_inline
 
+- The bare match pattern Red makes the body of f unreadable at a.rs without a call line: `src/inline/plan_inline_tests.rs::plan_inline_rows` (row: unreadable pattern)
 - A caller parameter shadowing drop blocks app at a.rs line 1: `src/inline/plan_inline_tests.rs::plan_inline_rows` (row: prelude parameter)
 - A caller let binding shadowing drop blocks app at a.rs line 1: `src/inline/plan_inline_tests.rs::plan_inline_rows` (row: prelude let)
 - An extern crate alias shadowing drop blocks app at a.rs line 1: `src/inline/plan_inline_tests.rs::plan_inline_rows` (row: prelude extern alias)
@@ -601,11 +602,30 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - One close reduces depth two to one: `src/block_comment_close_tests.rs::block_comment_close_rows` (row:  a */)
 - Empty input leaves depth three unchanged: `src/block_comment_close_tests.rs::block_comment_close_rows` (row: "")
 
+## body_forms
+
+- A Rust closure binds x in its body: `src/inline/body_forms_tests.rs::body_forms_rows` (row: rust closure)
+- A Python lambda binds x in its body: `src/inline/body_forms_tests.rs::body_forms_rows` (row: python lambda)
+- Rust closure bars do not bind x in Python: `src/inline/body_forms_tests.rs::body_forms_rows` (row: python pipe)
+- A bare Red pattern gives the Rust unreadable pattern refusal: `src/inline/body_forms_tests.rs::body_forms_rows` (row: unreadable pattern)
+
 ## body_refusal
 
 - A decorated definition gets the decoration refusal without a function name: `src/inline/body_refusal_tests.rs::body_refusal_rows` (row: f)
 - An empty body is identified as the reason f is not one expression: `src/inline/body_refusal_tests.rs::body_refusal_rows` (row: f)
 - An unreadable definition is identified as the reason double is not one expression: `src/inline/body_refusal_tests.rs::body_refusal_rows` (row: double)
+
+## bound_at
+
+- The first byte of a scope binds a: `src/inline/bound_at_tests.rs::bound_at_rows` (row: inside)
+- The end offset is outside the scope of a: `src/inline/bound_at_tests.rs::bound_at_rows` (row: end)
+- A byte before the scope does not bind a: `src/inline/bound_at_tests.rs::bound_at_rows` (row: before)
+- A scope for a does not bind b: `src/inline/bound_at_tests.rs::bound_at_rows` (row: other name)
+- The second scope binds a at byte 8: `src/inline/bound_at_tests.rs::bound_at_rows` (row: second scope)
+- The gap between scopes leaves a free: `src/inline/bound_at_tests.rs::bound_at_rows` (row: scope gap)
+- An outer a stays bound inside the scope of b: `src/inline/bound_at_tests.rs::bound_at_rows` (row: outer binding)
+- Without forms a is free: `src/inline/bound_at_tests.rs::bound_at_rows` (row: empty)
+- A call-site binding covers the last byte of its scope: `src/inline/bound_at_tests.rs::bound_at_rows` (row: call site)
 
 ## bound_name
 
@@ -619,10 +639,15 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 
 ## captured_name
 
-- The second argument names the local i and reports it as captured: `src/inline/captured_name_tests.rs::captured_name_rows` (row: vec![arg("list"), arg("i")])
-- Neither list nor k captures i: `src/inline/captured_name_tests.rs::captured_name_rows` (row: vec![arg("list"), arg("k")])
-- Neither list nor obj captures i: `src/inline/captured_name_tests.rs::captured_name_rows` (row: vec![arg("list"), arg("obj")])
-- An argument naming i captures nothing without locals: `src/inline/captured_name_tests.rs::captured_name_rows` (row: vec![arg("i")])
+- The closure captures argument i where p is used: `src/inline/captured_name_tests.rs::captured_name_rows` (row: closure capture)
+- The closure binding i leaves argument k free: `src/inline/captured_name_tests.rs::captured_name_rows` (row: closure safe)
+- Argument i stays free when p follows the closure: `src/inline/captured_name_tests.rs::captured_name_rows` (row: outside closure)
+- The match arm captures v in the argument v + 1: `src/inline/captured_name_tests.rs::captured_name_rows` (row: match capture)
+- The comprehension target captures i in the element expression: `src/inline/captured_name_tests.rs::captured_name_rows` (row: comprehension capture)
+- Argument i stays free in the first iterable: `src/inline/captured_name_tests.rs::captured_name_rows` (row: first iterable)
+- Parameter n of inner does not capture n passed to inner: `src/inline/captured_name_tests.rs::captured_name_rows` (row: inner parameter)
+- The nested function name captures argument inner in its enclosing block: `src/inline/captured_name_tests.rs::captured_name_rows` (row: inner function)
+- The walrus target captures argument y: `src/inline/captured_name_tests.rs::captured_name_rows` (row: walrus)
 
 ## cascade_chain
 
@@ -631,6 +656,12 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - Two orphans follow the root in answer order z then m: `src/delete/cascade_chain_tests.rs::cascade_chain_rows` (row: one round returning two ids, in answer order)
 - An answer repeating b and root ends the chain at root then b: `src/delete/cascade_chain_tests.rs::cascade_chain_rows` (row: answer repeating ids already in the set ends the loop)
 - A repeated b in one answer follows the root only once: `src/delete/cascade_chain_tests.rs::cascade_chain_rows` (row: an id repeated within one answer is listed once)
+
+## check_bindings
+
+- A caller binding of i shadows the free i after the closure at b.rs line 1: `src/inline/check_bindings_tests.rs::check_bindings_rows` (row: shadow)
+- The closure would capture argument i at b.rs line 1: `src/inline/check_bindings_tests.rs::check_bindings_rows` (row: capture)
+- A caller binding of i is harmless when only the closure uses i and the argument is k: `src/inline/check_bindings_tests.rs::check_bindings_rows` (row: safe closure)
 
 ## check_move_places
 
@@ -648,6 +679,11 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 
 ## check_names
 
+- The closure parameter i and outer parameters items and a pass the name check: `src/inline/check_names_tests.rs::check_names_rows` (row: items.map(|i| i + a))
+- The free i after the closure is reported at b.rs line 1: `src/inline/check_names_tests.rs::check_names_rows` (row: items.map(|i| i) + i)
+- The match arm may use its pattern binding v: `src/inline/check_names_tests.rs::check_names_rows` (row: match a { Some(v) => v, None => 0 })
+- The comprehension target i, parameter a and builtin range pass the name check: `src/inline/check_names_tests.rs::check_names_rows` (row: [i * a for i in range(3)])
+- The lambda parameter k and outer parameter a pass the name check: `src/inline/check_names_tests.rs::check_names_rows` (row: lambda k: k + a)
 - An out-of-scope STEP is reported at b.rs line 1: `src/inline/check_names_tests.rs::check_names_rows` (row: a + STEP)
 - The vec macro with parameter a passes the Rust name check: `src/inline/check_names_tests.rs::check_names_rows` (row: vec![a])
 
@@ -1183,6 +1219,9 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - Rust `"line!()"` has no place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: \"line!()\")
 - Rust `format!("{}", x)` has no place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: format!(\"{}\", x))
 - Python `dir()` reports dir as its first place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: dir())
+- Python `dir(x)` reports dir as its first place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: dir(x))
+- Python `(lambda dir: dir)(1)` has no place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: (lambda dir: dir)(1))
+- Python `[vars for vars in xs]` has no place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: [vars for vars in xs])
 - Python `eval(code)` reports eval as its first place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: eval(code))
 - Python `exec(code)` reports exec as its first place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: exec(code))
 - Python `globals()` reports globals as its first place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: globals())
@@ -1281,6 +1320,46 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - Plain text ends at byte 5: `src/imports/python_code_end_tests.rs::python_code_end_rows` (row: plain)
 - A comment before a carriage return starts at byte 2: `src/imports/python_code_end_tests.rs::python_code_end_rows` (row: a # c\r)
 - An open quote before a hash leaves the code end at byte 6: `src/imports/python_code_end_tests.rs::python_code_end_rows` (row: x = '#)
+
+## python_forms
+
+- The lambda binds x at its declaration: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda binder)
+- The default for y reads x outside the lambda body scope: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda default)
+- The lambda binds x in its body: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda body x)
+- The lambda binds y in its body despite its default: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda body y)
+- A lambda passed as an argument binds a in its body: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda argument body)
+- The next argument is outside the lambda scope: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda next argument)
+- The lambda binds the positional arguments name args: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda varargs)
+- The lambda binds the keyword arguments name kw: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda kwargs)
+- The outer lambda binds a inside the inner lambda: `src/inline/python_forms_tests.rs::python_forms_rows` (row: nested lambda outer)
+- The inner lambda binds b in its own body: `src/inline/python_forms_tests.rs::python_forms_rows` (row: nested lambda inner)
+- The list comprehension binds i in the element: `src/inline/python_forms_tests.rs::python_forms_rows` (row: list element)
+- The list comprehension binds i in the filter: `src/inline/python_forms_tests.rs::python_forms_rows` (row: list condition)
+- The list comprehension leaves k free: `src/inline/python_forms_tests.rs::python_forms_rows` (row: list free name)
+- The comprehension binds i at the target: `src/inline/python_forms_tests.rs::python_forms_rows` (row: comprehension binder)
+- The first iterable reads i outside the comprehension scope: `src/inline/python_forms_tests.rs::python_forms_rows` (row: first iterable)
+- The set comprehension binds i in the element: `src/inline/python_forms_tests.rs::python_forms_rows` (row: set element)
+- The unpacked target binds k in the dictionary key: `src/inline/python_forms_tests.rs::python_forms_rows` (row: dict key)
+- The unpacked target binds v in the dictionary value: `src/inline/python_forms_tests.rs::python_forms_rows` (row: dict value)
+- The generator passed to sum binds i in the element: `src/inline/python_forms_tests.rs::python_forms_rows` (row: generator argument)
+- The parenthesised generator binds i in the element: `src/inline/python_forms_tests.rs::python_forms_rows` (row: parenthesised generator)
+- The first target i is bound in the second iterable: `src/inline/python_forms_tests.rs::python_forms_rows` (row: later iterable)
+- The second target j is bound in the element: `src/inline/python_forms_tests.rs::python_forms_rows` (row: later target element)
+- The walrus binds y at its target: `src/inline/python_forms_tests.rs::python_forms_rows` (row: walrus binder)
+- The scope of y includes the right side of the walrus: `src/inline/python_forms_tests.rs::python_forms_rows` (row: walrus whole scope)
+- The walrus binding of y extends past the assignment expression: `src/inline/python_forms_tests.rs::python_forms_rows` (row: walrus after)
+- A walrus inside a lambda binds t in the lambda body: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda walrus body)
+- The lambda’s walrus leaves t free after the call: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda walrus after)
+- Addition leaves a free: `src/inline/python_forms_tests.rs::python_forms_rows` (row: plain expression)
+- Addition produces no binding forms: `src/inline/python_forms_tests.rs::python_forms_rows` (row: plain expression no forms)
+- An unclosed Python string is refused: `src/inline/python_forms_tests.rs::python_forms_rows` (row: unclosed string)
+- A top-level walrus binds y at the call site: `src/inline/python_forms_tests.rs::python_forms_rows` (row: walrus call site)
+- A walrus in a comprehension binds y at the call site: `src/inline/python_forms_tests.rs::python_forms_rows` (row: comprehension walrus call site)
+- A walrus in a lambda body adds no call-site binding: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda walrus local)
+- A walrus in a comprehension inside a lambda stays local to the lambda: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda comprehension walrus local)
+- A walrus in a lambda default binds t at the call site: `src/inline/python_forms_tests.rs::python_forms_rows` (row: lambda default walrus call site)
+- Addition adds no call-site binding: `src/inline/python_forms_tests.rs::python_forms_rows` (row: plain expression call site)
+- Two walruses bind both a and z at the call site: `src/inline/python_forms_tests.rs::python_forms_rows` (row: multiple walrus names sorted)
 
 ## python_from_rest
 
@@ -1492,16 +1571,28 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - Rust `{ return x }` is refused because of an early return: `src/inline/read_body_tests.rs::read_body_rows` (row: inner return)
 - Python `return return x` is refused because of an early return: `src/inline/read_body_tests.rs::read_body_rows` (row: second return)
 - Python `yield x` is refused because of an early return: `src/inline/read_body_tests.rs::read_body_rows` (row: generator)
-- Rust `|x| x` is refused because of a binding form: `src/inline/read_body_tests.rs::read_body_rows` (row: closure)
-- Rust `match x {}` is refused because of a binding form: `src/inline/read_body_tests.rs::read_body_rows` (row: pattern)
-- Rust `if let Some(x) = y {}` is refused because of a binding form: `src/inline/read_body_tests.rs::read_body_rows` (row: inner let)
+- Rust `|x| x` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: closure)
+- Rust `match x {}` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: pattern)
+- Rust `if let Some(x) = y {}` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: inner let)
 - Python `while x: y` is refused because of a declaration or control statement: `src/inline/read_body_tests.rs::read_body_rows` (row: python while)
 - Rust `loop {}` is refused because of a loop: `src/inline/read_body_tests.rs::read_body_rows` (row: rust loop)
 - Rust `while x {}` is refused because of a loop: `src/inline/read_body_tests.rs::read_body_rows` (row: while)
 - Rust `for x in y {}` is refused because of a loop: `src/inline/read_body_tests.rs::read_body_rows` (row: for)
-- Python `lambda x: x` is refused because of a binding form: `src/inline/read_body_tests.rs::read_body_rows` (row: lambda)
-- Python `[x for x in y]` is refused because of a binding form: `src/inline/read_body_tests.rs::read_body_rows` (row: comprehension)
-- Python `(x := y)` is refused because of a binding form: `src/inline/read_body_tests.rs::read_body_rows` (row: walrus)
+- Python `lambda x: x` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: lambda)
+- Python `[x for x in y]` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: comprehension)
+- Python `(x := y)` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: walrus)
+- Rust `|| n` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: zero closure)
+- Rust `a | b` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: bitwise or)
+- Python `{x for x in y}` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: set comprehension)
+- Python `{k: v for k, v in d}` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: dict comprehension)
+- Python `sum(x for x in y)` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: generator expression)
+- Python `lambda x=1: x` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: lambda default)
+- Rust `if let Some(a) = x && let Some(b) = y { a } else { 0 }` is preserved as the body expression: `src/inline/read_body_tests.rs::read_body_rows` (row: let chain)
+- Rust `while let Some(x) = y {}` is refused because of a loop: `src/inline/read_body_tests.rs::read_body_rows` (row: while let)
+- Rust `let Some(x) = y else { return };` is refused because of a declaration or control statement: `src/inline/read_body_tests.rs::read_body_rows` (row: let else)
+- Rust `{ let y = x; y }` is refused because of a declaration or control statement: `src/inline/read_body_tests.rs::read_body_rows` (row: block let)
+- Python `match x:\n    case 1: y` is refused because of more than one statement: `src/inline/read_body_tests.rs::read_body_rows` (row: python match)
+- Python `x for x in y` is refused because of a loop: `src/inline/read_body_tests.rs::read_body_rows` (row: bare comprehension)
 - Python `return x # y` is refused because of a comment: `src/inline/read_body_tests.rs::read_body_rows` (row: hash)
 - Rust `x // y` is refused because of a comment: `src/inline/read_body_tests.rs::read_body_rows` (row: line)
 - Rust `x /* y */` is refused because of a comment: `src/inline/read_body_tests.rs::read_body_rows` (row: block)
@@ -1598,29 +1689,35 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 
 ## rewrite_inline_file
 
-- Without calls the file is unchanged: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: no sites)
-- No lines are marked changed: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: no sites)
-- Both calls become ungrouped statement expressions in source order: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: shared line and statement value)
-- The shared line is reported only once: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: shared line and statement value)
+- Only p after the closure becomes q on line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: closure)
+- Only p in the None arm becomes q on line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: match)
+- The if let scrutinee and else branch use q while the pattern and then branch keep p: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: if let)
+- The lambda keeps its parameter and body and receives q: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: lambda)
+- Only the list comprehension iterable becomes q: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: list)
+- Only the set comprehension iterable becomes q: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: set)
+- Only the dictionary comprehension iterable becomes q: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: dict)
+- Only the generator iterable passed to sum becomes q: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: generator)
+- The walrus expression becomes (y := q) + y on line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: walrus safe)
+- A closure that would capture argument i blocks f at b.rs line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: closure capture)
+- A walrus binding parameter y blocks f at b.py line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: walrus parameter)
+- A caller use of y outside the call blocks the walrus at b.py line 2: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: walrus named outside)
+- Without calls the file is unchanged and no lines are marked changed: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: no sites)
+- Both calls become ungrouped statements in source order and the shared line is reported once: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: shared line and statement value)
 - A Python glob may bind pow and blocks inc at b.py line 3: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: glob import)
 - An imported vec may shadow the macro and blocks inc at b.rs line 2: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: macro import)
 - A parent glob may bind drop and blocks inc at b.rs line 2: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: parent glob)
 - A module assignment to max in another file blocks inc at b.py line 3: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: module shadow elsewhere)
 - A local len in another file blocks inc at b.py line 3: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: builtin shadow elsewhere)
-- A nested binding of the argument v blocks cross-file substitution at b.rs line 2: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: captured elsewhere)
-- A nested binding of the argument v blocks same-file substitution at b.rs line 2: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: captured)
-- The unrelated argument k replaces x in h(x) inside the grouped block: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: not captured)
-- Only b.rs line 1 changes: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: not captured)
-- A free v within k + v would be captured and blocks substitution at b.rs line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: argument k + v binds v)
-- The field in obj.v does not count as a captured v and h receives obj.v: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: argument obj.v is no capture)
-- Only b.rs line 1 changes: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: argument obj.v is no capture)
+- Cross-file inlining produces h(v) outside the nested parameter scope on b.rs line 2: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: nested fn scope elsewhere)
+- Same-file inlining produces h(v) outside the nested parameter scope on b.rs line 2: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: nested fn scope)
+- The grouped block calls h(k) on b.rs line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: not captured)
+- The grouped block calls h((k + v)) outside the nested parameter scope on b.rs line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: argument k + v outside the nested fn)
+- The field in obj.v is not captured and h receives obj.v on b.rs line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: argument obj.v is no capture)
 - A local STEP shadowing the module assignment blocks inc at b.py line 4: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: Python local)
 - A block constant STEP blocks inc at b.rs line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: block constant)
 - A local let binding of STEP blocks inc at b.rs line 1: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: local)
-- A file-level constant STEP is retained and the call becomes (1 + STEP): `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: constant)
-- Only b.rs line 2 changes: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: constant)
-- The module assignment to STEP is retained and the return uses (y + STEP): `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: module assignment)
-- Only b.py line 3 changes: `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: module assignment)
+- The file-level constant STEP is retained and only b.rs line 2 changes to use (1 + STEP): `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: constant)
+- The module assignment to STEP is retained and only b.py line 3 changes to return (y + STEP): `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: module assignment)
 
 ## rust_bound_names
 
@@ -1714,6 +1811,70 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - `Err` is not a Rust binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows` (row: Err)
 - `true` is not a Rust binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows` (row: true)
 - A nested x immediately followed by a colon is not a binding candidate: `src/inline/rust_candidate_tests.rs::rust_candidate_rows`
+
+## rust_forms
+
+- The closure binds i at its declaration: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure binder)
+- The closure binds i in its body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure body)
+- The i after the method chain is free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure after)
+- The closure leaves n free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure free)
+- A closure passed as an argument binds a in its body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure argument body)
+- The next argument is outside the closure scope: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure next argument)
+- A parameterless closure leaves n free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure no parameters)
+- A move closure binds its typed parameter a: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure typed move)
+- The outer closure binds a inside the inner closure: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: nested closure outer)
+- The inner closure binds b in its own body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: nested closure inner)
+- The Some pattern binds v in the guard: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match guard)
+- The Some pattern binds v in the arm expression: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match arm)
+- The None arm lies outside the scope of v: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match other arm)
+- The guard reads a free k: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match guard free)
+- The match scrutinee v is free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match scrutinee)
+- The Some pattern binds w in its arm: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match pattern body)
+- A renamed struct field binds px: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: struct renamed field)
+- A shorthand struct field binds y: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: struct shorthand)
+- The field label x does not bind x: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: struct field label)
+- An @ pattern binds n over the range: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match at pattern)
+- A ref pattern binds r in the arm: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match ref pattern)
+- A mut pattern binds m in the arm: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match mut pattern)
+- The path Color::Red does not bind Red: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match path not binding)
+- Literal alternatives leave z free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match literal alternatives)
+- A boolean pattern leaves z free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match bool literal)
+- A block arm binds v inside its braces: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match block arm)
+- A block arm without a trailing comma leaves v free in the next arm: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match after block arm)
+- The Some pattern binds n in the body of a two-parameter closure: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match closure body)
+- The arm after the closure leaves n free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match after closure body)
+- The Some pattern binds n in the call argument after `::<A, B>`: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match turbofish argument)
+- The arm after the turbofish call leaves n free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match after turbofish)
+- After an if arm without a trailing comma the next pattern binds k at its declaration: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match after if arm binder)
+- After an if arm without a trailing comma the next pattern binds k in its arm body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match after if arm body)
+- After a nested match without a trailing comma the next pattern binds k in its arm body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match after nested match arm)
+- After a method call on a nested match the next arm reads a free n: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match arm postfix after block free)
+- The Some pattern binds v in the scrutinee of a nested match followed by a method call: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match arm postfix after block bound)
+- After an if expression followed by `?` the next arm reads a free w: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: match arm try after block)
+- After a labelled loop without a trailing comma the next pattern binds k at its declaration: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: labelled loop arm binder)
+- After a labelled loop without a trailing comma the next pattern binds k in its arm body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: labelled loop arm body)
+- An if let with a double reference scrutinee binds a in the then block: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let double reference)
+- An if let pattern binds v at its declaration: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let binder)
+- The if let scrutinee reads a free v: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let scrutinee)
+- The if let binding covers the then block: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let first block)
+- The else block lies outside the scope of v: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let else)
+- A nested function binds n in its body: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: nested fn parameter)
+- The nested function name is bound at its call: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: nested fn name)
+- The argument a to the nested function is free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: nested fn free argument)
+- Bitwise OR leaves its left operand free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: bitwise left)
+- Bitwise OR leaves its right operand free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: bitwise right)
+- Logical OR leaves its left operand free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: or left)
+- Logical OR leaves its right operand free: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: or right)
+- Bitwise OR produces no binding forms: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: bitwise no forms)
+- Logical OR produces no binding forms: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: or no forms)
+- The bare variant Red is refused as an unreadable pattern name: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: bare variant)
+- The bare constant MAX is refused as an unreadable pattern name: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: bare constant)
+- The closure pattern Foo is refused as an unreadable pattern name: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: closure unknown pattern)
+- The if let pattern A is refused as an unreadable pattern name: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let unknown pattern)
+- Two let conditions joined by && are refused as a let chain: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: two if let chain)
+- A condition followed by && let is refused as a let chain: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: condition before let)
+- An if let in a match guard is refused as such: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: if let in guard)
+- An unclosed Rust string is refused: `src/inline/rust_forms_tests.rs::rust_forms_rows` (row: unclosed string)
 
 ## rust_import_edits
 
@@ -1964,6 +2125,10 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 
 ## shadowed_name
 
+- A caller binding of i does not shadow the closure parameter: `src/inline/shadowed_name_tests.rs::shadowed_name_rows` (row: xs.map(|i| i + a))
+- A caller binding shadows the free i after the closure: `src/inline/shadowed_name_tests.rs::shadowed_name_rows` (row: xs.map(|i| i) + i)
+- A caller binding shadows the free i after the comprehension: `src/inline/shadowed_name_tests.rs::shadowed_name_rows` (row: [i for i in a] + [i])
+- A caller binding shadows the free v in the else block: `src/inline/shadowed_name_tests.rs::shadowed_name_rows` (row: if let Some(v) = a { v } else { v })
 - A caller binding of STEP shadows the free STEP in a + STEP: `src/inline/shadowed_name_tests.rs::shadowed_name_rows` (row: "a + STEP", "a", "STEP")
 - A caller binding of parameter a does not count as shadowing: `src/inline/shadowed_name_tests.rs::shadowed_name_rows` (row: "a + STEP", "a", "a")
 - The comprehension variable i is not shadowed by a caller binding: `src/inline/shadowed_name_tests.rs::shadowed_name_rows` (row: [i * x for i in range(3)])
@@ -2085,18 +2250,18 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 
 ## substitute
 
-- Only the receiver v becomes x in v.v: `src/inline/substitute_tests.rs::substitute_rows` (row: literal and field)
-- The quoted v stays unchanged: `src/inline/substitute_tests.rs::substitute_rows` (row: literal and field)
-- The longer name v2 stays unchanged: `src/inline/substitute_tests.rs::substitute_rows` (row: literal and field)
-- The spaced macro name v stays unchanged: `src/inline/substitute_tests.rs::substitute_rows` (row: macro not inequality)
-- The macro argument becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: macro not inequality)
-- The left operand of != becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: macro not inequality)
-- The keyword label v stays unchanged: `src/inline/substitute_tests.rs::substitute_rows` (row: keyword)
-- Its value becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: keyword)
+- Only v after the closure becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: rust closure)
+- Only v in the None arm becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: rust match)
+- The if let scrutinee and else branch use x while the pattern and then branch keep v: `src/inline/substitute_tests.rs::substitute_rows` (row: rust if let)
+- Only v after the comprehension becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: python comprehension)
+- The lambda keeps its parameter and body while its argument becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: python lambda)
+- Only the first iterable becomes x in [v for v in v]: `src/inline/substitute_tests.rs::substitute_rows` (row: first iterable)
+- Only the receiver in v.v becomes x, leaving the literal and v2 unchanged: `src/inline/substitute_tests.rs::substitute_rows` (row: literal and field)
+- The macro argument and left operand of != become x while the spaced macro name stays v: `src/inline/substitute_tests.rs::substitute_rows` (row: macro not inequality)
+- Only the keyword value becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: keyword)
 - The Rust range end becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: range)
 - The integer range start becomes 5 without parentheses: `src/inline/substitute_tests.rs::substitute_rows` (row: integer range start)
-- The Rust field label remains v: `src/inline/substitute_tests.rs::substitute_rows` (row: label)
-- The field value becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: label)
+- Only the Rust field value becomes x: `src/inline/substitute_tests.rs::substitute_rows` (row: label)
 - A Python integer receiver is grouped as (5) before bit_length: `src/inline/substitute_tests.rs::substitute_rows` (row: integer method)
 - A Rust integer receiver is grouped as (5) before the spaced method call: `src/inline/substitute_tests.rs::substitute_rows` (row: integer receiver)
 
@@ -2110,6 +2275,15 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - The new use follows the existing use before g: `src/move_plan/target_changes_tests.rs::target_changes_rows` (row: insert after import)
 - A blank line separates g from the appended public f: `src/move_plan/target_changes_tests.rs::target_changes_rows` (row: insert after import)
 - Inserted lines use CRLF including the final terminator: `src/move_plan/target_changes_tests.rs::target_changes_rows` (row: insert after import)
+
+## tokenize
+
+- Rust closure bars and words have separate depth-zero spans that skip spaces: `src/inline/tokenize_tests.rs::tokenize_rows` (row: |a| a + b)
+- Rust :: is one token and the nested string spans both quotes at depth one: `src/inline/tokenize_tests.rs::tokenize_rows` (row: x::y(\"s\"))
+- The list comprehension tokens sit one level inside the brackets: `src/inline/tokenize_tests.rs::tokenize_rows` (row: [i for i in xs])
+- Python := is one token and the call argument sits at depth two: `src/inline/tokenize_tests.rs::tokenize_rows` (row: (y := f(x)))
+- Python indentation and newline markers have empty spans around x: `src/inline/tokenize_tests.rs::tokenize_rows` (row:  x\n)
+- An unclosed Python string is refused: `src/inline/tokenize_tests.rs::tokenize_rows` (row: 'a)
 
 ## top_level
 
@@ -2130,6 +2304,15 @@ Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that ho
 - Verified calls alone do not prevent deletion: `src/inline/unverified_delete_refusal_tests.rs::unverified_delete_refusal_rows` (row: all verified)
 - Deletion of add is refused at the earliest unverified byte in second.rs on line 1: `src/inline/unverified_delete_refusal_tests.rs::unverified_delete_refusal_rows` (row: lowest byte in second file)
 - An unverified call on first.rs line 2 prevents deleting add even when second.rs has an earlier line: `src/inline/unverified_delete_refusal_tests.rs::unverified_delete_refusal_rows` (row: first file wins)
+
+## walrus_refusal
+
+- A caller use of y outside the call blocks the walrus at a.py line 2: `src/inline/walrus_refusal_tests.rs::walrus_refusal_rows` (row: named outside)
+- The walrus is allowed when the caller does not name y: `src/inline/walrus_refusal_tests.rs::walrus_refusal_rows` (row: not named)
+- The longer name ty does not conflict with y: `src/inline/walrus_refusal_tests.rs::walrus_refusal_rows` (row: whole word)
+- A walrus binding parameter y is refused: `src/inline/walrus_refusal_tests.rs::walrus_refusal_rows` (row: parameter)
+- A caller use of t blocks a comprehension walrus at a.py line 2: `src/inline/walrus_refusal_tests.rs::walrus_refusal_rows` (row: comprehension walrus)
+- A caller use of t does not conflict with a lambda-local walrus: `src/inline/walrus_refusal_tests.rs::walrus_refusal_rows` (row: lambda walrus)
 
 ## word
 

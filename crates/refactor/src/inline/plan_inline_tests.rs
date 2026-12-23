@@ -90,6 +90,8 @@ fn plan_inline_rows() {
         ..request("ctx", "return locals()", &[], "x = ctx()\n") };
     scope.files[0].path = "b.py".into();
     let rows = [
+        ("unreadable pattern", request("f", "match c { Red => 1, _ => 0 }", &[], "f();"),
+            refused(None, "the body of `f` cannot be read safely: a pattern name refactor cannot read")),
         ("prelude parameter", request("app", "drop(a)", &["a"], "fn g(drop: fn(i32)) { app(1); }"),
             refused(Some(1), "the body of `app` reads `drop`, which the calling code may bind at a.rs line 1")),
         ("prelude let", request("app", "drop(a)", &["a"], "fn g() { let drop = h; app(1); }"),

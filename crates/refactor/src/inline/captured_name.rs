@@ -1,12 +1,23 @@
-pub(super) fn captured_name<I>(local: &[String], args: I) -> Result<Option<String>, String>
-where
-    I: IntoIterator<Item = Result<Vec<String>, String>>,
-{
-    if local.is_empty() {
+use super::bound_at::bound_at;
+use super::form::Form;
+use super::free_identifier_strings::free_identifier_strings;
+use super::free_identifiers::free_identifiers;
+use super::parameter_index::parameter_index;
+use crate::language::Language;
+use ting::InlineParam;
+
+pub(super) fn captured_name(
+    body: &str, params: &[InlineParam], args: &[String], forms: &[Form], language: Language,
+) -> Result<Option<String>, String> {
+    if forms.is_empty() {
         return Ok(None);
     }
-    for arg in args {
-        if let Some(id) = arg?.into_iter().find(|id| local.contains(id)) {
+    for span in free_identifiers(body, language)? {
+        let Some(index) = parameter_index(body, &span, params, forms, language) else {
+            continue;
+        };
+        let mut names = free_identifier_strings(&args[index], language)?.into_iter();
+        if let Some(id) = names.find(|id| bound_at(forms, id, span.start)) {
             return Ok(Some(id));
         }
     }
