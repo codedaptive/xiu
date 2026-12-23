@@ -15,9 +15,9 @@ pub fn overlap_refusal(
 ) -> (files::RecoveryReport, Option<Answer>) {
     let plan = matches!(checked, CheckedCall::Undo).then(|| {
         let batch_id = call.args.get("batch_id").and_then(Value::as_str).unwrap_or_default();
-        files::plan_undo_within(repo, walls, batch_id)
+        files::plan_undo_on(disk, repo, walls, batch_id)
     });
-    let (report, stop) = run_recovery(call.verb, repo, walls, call.dry_run);
+    let (report, stop) = run_recovery(disk, call.verb, repo, walls, call.dry_run);
     if stop.is_some() {
         return (report, stop);
     }

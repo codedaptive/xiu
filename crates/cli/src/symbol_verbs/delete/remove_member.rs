@@ -2,7 +2,7 @@ use super::TingReachAnswers;
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
-use crate::symbol_verbs::{lines_refusal, source_language, symbol_canonical, write_symbol_batch};
+use crate::symbol_verbs::{source_language, symbol_canonical, write_symbol_batch};
 use std::collections::HashMap;
 use std::path::Path;
 use ting::FileHash;
@@ -36,18 +36,14 @@ pub(super) fn remove_member(
     let text = String::from_utf8_lossy(bytes);
     let language = source_language(path).map_or_else(|other| other, String::from);
     let cut = refactor::cut_symbol(bytes, start, end, &member.name, &language).map_err(|refusal| {
-        let reason = match refusal {
-            refactor::CutSymbolRefusal::Lines(why) => lines_refusal(path, &why),
-            refactor::CutSymbolRefusal::Remove(error) => format!("{path}: {error}"),
-        };
-        Box::new(file_answer(verb, Outcome::Refused, vec![], Some(reason)))
+        Box::new(file_answer(verb, Outcome::Refused, vec![], Some(refusal.placed(path))))
     })?;
     let first = cut.symbol.start_line;
     let removed = cut.removed;
     let chars = edits::char_count(Some(text.as_bytes()));
     let changed = {
         let kept = String::from_utf8_lossy(&removed.content);
-        let before: usize = kept.split_inclusive('\n').take(first - 1).map(str::len).sum();
+        let before = String::from_utf8_lossy(&removed.content[..removed.offset]).len();
         edits::line_span(&kept, before, before)
     };
     let first = u32::try_from(first).map_err(|_| stale())?;

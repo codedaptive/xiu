@@ -26,7 +26,7 @@ pub fn answer_call(
         CheckedCall::EditFile(request) => run_edit_file(disk, &request, repo, walls, ting),
         CheckedCall::Write(request) => run_write(disk, &request, repo, walls, ting),
         CheckedCall::Batch(requests) => run_batch(call, &requests, scope, &records.kept, ting),
-        CheckedCall::Undo => run_undo(call, repo, walls, ting),
+        CheckedCall::Undo => run_undo(disk, call, repo, walls, ting),
         CheckedCall::Unavailable => ting_unavailable(call.verb),
     });
     report_recovery(&mut answer, &records, call.dry_run, repo, ting);

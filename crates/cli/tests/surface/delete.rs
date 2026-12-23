@@ -161,7 +161,7 @@ fn delete_row(row: &str) {
         "preview" => assert_eq!(answer["chain"], json!([ROOT, MID, LEAF])),
         "apply" => assert_eq!(answer["removed"], json!([ROOT, MID, LEAF])),
         "name_only" => {
-            assert_eq!(answer["removed"], Value::Null);
+            assert!(answer.get("removed").is_none(), "{row}: {answer}");
             assert!(answer["reason"].as_str().unwrap().contains("a name-only use at uses.py:3"));
         }
         "call" => assert!(answer["reason"].as_str().unwrap().contains("caller.py::caller at caller.py:7")),
@@ -286,13 +286,13 @@ fn delete_dry_row(row: &str) {
         }
         "dry_walls" => {
             assert_eq!(answer["files"], json!([]));
-            assert_eq!(answer["removed"], Value::Null);
+            assert!(answer.get("removed").is_none(), "{row}: {answer}");
             let reason = answer["reason"].as_str().unwrap();
             assert!(reason.contains("outside/leaf.py") && reason.contains("walls"), "{reason}");
         }
         "dry_kept" => {
             assert_eq!(answer["files"], json!([]));
-            assert_eq!(answer["removed"], Value::Null);
+            assert!(answer.get("removed").is_none(), "{row}: {answer}");
             let reason = answer["reason"].as_str().unwrap();
             assert!(reason.contains(&kept.unwrap()) && reason.contains("inside/mid.py"), "{answer}");
             assert_eq!(answer["kept"][0]["paths"], json!(["held.txt"]));

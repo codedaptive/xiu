@@ -27,6 +27,28 @@ fn check(output: &std::process::Output, code: i32, outcome: Option<&str>, json: 
 }
 
 #[cfg(unix)]
+fn bounded_output(command: &mut Command, root: &std::path::Path, verb: &str) -> std::process::Output {
+    use std::time::{Duration, Instant};
+
+    let stdout = root.join(format!("{verb}-stdout"));
+    let stderr = root.join(format!("{verb}-stderr"));
+    let mut child = command.stdout(fs::File::create(&stdout).unwrap())
+        .stderr(fs::File::create(&stderr).unwrap()).spawn().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    loop {
+        if Instant::now() >= deadline {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            panic!("{verb} did not exit before the deadline");
+        }
+        if let Some(status) = child.try_wait().unwrap() {
+            return std::process::Output { status, stdout: fs::read(stdout).unwrap(), stderr: fs::read(stderr).unwrap() };
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[cfg(unix)]
 #[test]
 fn fifo_target_is_path_refused() {
     use std::os::unix::fs::{FileTypeExt, PermissionsExt};
@@ -43,9 +65,9 @@ fn fifo_target_is_path_refused() {
         vec!["edit-file", "fifo", "--old-string", "old", "--new-string", "new"],
     ] {
         let record = root.join(format!("moot-{}", args[0]));
-        let output = s.command().env("CCXIU_MOOT", "1").env("MOOT_RECORD", &record)
+        let output = bounded_output(s.command().env("CCXIU_MOOT", "1").env("MOOT_RECORD", &record)
             .env_remove("XIU_TEST_STOP_AFTER").arg("--json").arg("--repo").arg(&s.repo)
-            .args(&args).output().unwrap();
+            .args(&args), root, args[0]);
         let answer = check(&output, 1, Some("refused"), true).expect("JSON answer");
         assert_eq!(answer.get("reason").expect("reason in answer"), &json!("fifo: is not a regular file"), "{answer}");
         assert!(fs::symlink_metadata(s.repo.join("fifo")).unwrap().file_type().is_fifo());

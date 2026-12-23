@@ -17,10 +17,6 @@ mod resolve_symbol_place;
 pub use resolve_symbol_place::resolve_symbol_place;
 mod symbol_write;
 pub(crate) use symbol_write::SymbolWrite;
-mod lines_refusal;
-pub use lines_refusal::lines_refusal;
-#[cfg(test)]
-mod lines_refusal_tests;
 mod symbol_canonical;
 pub use symbol_canonical::symbol_canonical;
 mod write_symbol_batch;

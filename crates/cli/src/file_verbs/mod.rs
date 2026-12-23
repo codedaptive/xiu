@@ -1,11 +1,21 @@
 mod check_verb_target;
 mod commit_planned;
+#[cfg(test)]
+mod impl_disk_for_race_disk;
+#[cfg(test)]
+mod race;
+#[cfg(test)]
+mod race_disk;
 mod request_json;
 #[cfg(test)]
 mod request_json_tests;
 mod resolve_verb_target;
 mod run_edit_file;
+#[cfg(test)]
+mod run_edit_file_tests;
 mod run_write;
+#[cfg(test)]
+mod run_write_tests;
 mod slashed_path;
 #[cfg(test)]
 mod slashed_path_tests;

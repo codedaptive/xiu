@@ -35,7 +35,7 @@ pub fn write_symbol_batch(
     let mut answer = file_answer(verb, kind, changes, None);
     answer.parse_checked = notes.is_empty();
     if outcome.already_done {
-        let done = files::done_changes_on(disk, repo, walls,&outcome.batch_id).map_err(stop)?.unwrap_or_default();
+        let done = files::done_changes_on(disk, repo, walls, &outcome.batch_id).map_err(stop)?.unwrap_or_default();
         answer.files = done.iter().map(file_change_from_record).collect();
         answer.batch_id = Some(outcome.batch_id);
         answer.repeated = !dry_run;

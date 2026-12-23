@@ -52,7 +52,7 @@ fn write_batch(
     let checked = check_item_paths(disk, repo, walls, kept, requests, ting)?;
     let repeat = files::plan_batch_on(disk, repo, walls, canonical, &[]).map_err(files_stop)?;
     if repeat.already_done {
-        let done = files::done_changes_on(disk, repo, walls,&repeat.batch_id).map_err(files_stop)?.unwrap_or_default();
+        let done = files::done_changes_on(disk, repo, walls, &repeat.batch_id).map_err(files_stop)?.unwrap_or_default();
         let files = done.iter().map(file_change_from_record).collect();
         return Ok((PlannedBatch { files, ..PlannedBatch::default() }, repeat));
     }

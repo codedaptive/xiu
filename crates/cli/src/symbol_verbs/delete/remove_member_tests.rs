@@ -14,6 +14,7 @@ fn remove_member_planned_lines_and_read_refusals() {
     let call = VerbCall { verb: Verb::Delete, dry_run: true, args: Default::default() };
     for (case, walls, expected) in [
         ("middle", None, Ok((2, 2))),
+        ("invalid utf8", None, Ok((2, 2))),
         ("last", None, Ok((1, 1))),
         ("wall", Some("allowed"), Err("outside the zone walls")),
         ("folder", None, Err("is a folder")),
@@ -22,18 +23,19 @@ fn remove_member_planned_lines_and_read_refusals() {
         let disk = MemoryDisk::new();
         disk.create_dir_all(repo).unwrap();
         let path = repo.join("item.py");
-        let mut content = "x = 'é'\ndef member():\n    pass\n".to_owned();
-        if case == "middle" {
-            content.push_str("y = 2\n");
-        }
+        let content: &[u8] = match case {
+            "middle" => "x = 'é'\ndef member():\n    pass\ny = 2\n".as_bytes(),
+            "invalid utf8" => b"x = '\xff'\ndef member():\n    pass\ny = 2\n",
+            _ => "x = 'é'\ndef member():\n    pass\n".as_bytes(),
+        };
         match case {
             "folder" => disk.create_dir(&path).unwrap(),
             "link" => {
                 let outside = Path::new("/other.py");
-                disk.write_new(outside, content.as_bytes()).unwrap();
+                disk.write_new(outside, content).unwrap();
                 disk.symlink(outside, &path).unwrap();
             }
-            _ => disk.write_new(&path, content.as_bytes()).unwrap(),
+            _ => disk.write_new(&path, content).unwrap(),
         }
         let answers = TingReachAnswers {
             repo, ting: &ting,
@@ -42,7 +44,7 @@ fn remove_member_planned_lines_and_read_refusals() {
                 file: "item.py".into(), start_line: 2, end_line: 3,
             }].into(),
             files: vec![FileHash {
-                file: "item.py".into(), hash: Some(files::hash_bytes(content.as_bytes())), stale: expected.is_err(),
+                file: "item.py".into(), hash: Some(files::hash_bytes(content)), stale: expected.is_err(),
             }].into(),
             unverified: Default::default(), problem: Default::default(),
         };

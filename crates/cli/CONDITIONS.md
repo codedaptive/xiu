@@ -1753,6 +1753,7 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The text output includes a line starting with “[ccxiu] saved ≈”: `tests/surface/file_verbs.rs::written_savings` (row: text)
 - The last line starts with “next:”: `tests/surface/file_verbs.rs::written_savings` (row: text)
 - The edited file starts with new: `tests/surface/file_verbs.rs::written_savings` (row: text)
+- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path; a disk error on that read answers failed, exit 5, naming the path: `src/file_verbs/run_edit_file_tests.rs::run_edit_file_read_errors`
 
 ## run_write
 
@@ -1913,6 +1914,7 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The resulting file contains 80 copies of x: `tests/surface/file_verbs.rs::savings_grow`
 - The single savings record gives baseline_tokens as 3: `tests/surface/file_verbs.rs::savings_grow`
 - The record lists only the absolute path of a.txt: `tests/surface/file_verbs.rs::savings_grow`
+- A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path; a disk error on that read answers failed, exit 5, naming the path: `src/file_verbs/run_write_tests.rs::run_write_read_errors`
 
 ## slashed_path
 
@@ -3032,15 +3034,6 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The refusal kind is None: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
 - The reason contains “resolve Get”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
 
-## lines_refusal
-
-- The refusal reads “a.rs: lines 3 to 4 are outside the file of 2 lines”: `src/symbol_verbs/lines_refusal_tests.rs::refusals_name_the_file_and_offending_line` (row: "a.rs", OutsideFile { start_line: 3, end_line: 4, line_count: 2 })
-- The refusal reads “a.rs:1: an attribute, decorator or doc line parted from the symbol”: `src/symbol_verbs/lines_refusal_tests.rs::refusals_name_the_file_and_offending_line` (row: "a.rs", PartedRun { line: 1 })
-- The refusal reads “a.py:12: the last line of an attribute or decorator over several lines”: `src/symbol_verbs/lines_refusal_tests.rs::refusals_name_the_file_and_offending_line` (row: "a.py", MultiLineAttribute { line: 12 })
-- The refusal reads “b.rs:4: a block comment over several lines or a doc block, which may hide an attribute”: `src/symbol_verbs/lines_refusal_tests.rs::refusals_name_the_file_and_offending_line` (row: "b.rs", BlockComment { line: 4 })
-- The refusal reads “b.py:5: a literal that does not close on the line”: `src/symbol_verbs/lines_refusal_tests.rs::refusals_name_the_file_and_offending_line` (row: "b.py", Unreadable { line: 5 })
-- The refusal reads “a.ts:6: an annotation or attribute Xiu does not read yet”: `src/symbol_verbs/lines_refusal_tests.rs::refusals_name_the_file_and_offending_line` (row: "a.ts", Annotation { line: 6 })
-
 ## symbol_canonical
 
 - The canonical bytes read {"args":{"new_name":"Fetch","symbol":"Get"},"symbol":"id","verb":"rename"}: `src/symbol_verbs/symbol_canonical_tests.rs::canonical_uses_resolved_id_and_sorted_arguments`
@@ -3162,12 +3155,12 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The reason names the kept batch and inside/mid.py: `tests/surface/delete.rs::delete_dry_kept`
 - All three source files stay unchanged: `tests/surface/delete.rs::delete_dry_kept`
 - The first kept entry lists only held.txt: `tests/surface/delete.rs::delete_dry_kept`
-- The answer lists no files and reports no removals: `tests/surface/delete.rs::delete_dry_kept`
+- The answer lists no files and has no removed key: `tests/surface/delete.rs::delete_dry_kept`
 - The existing batch record remains unchanged and is still the only record: `tests/surface/delete.rs::delete_dry_kept`
 - The dry cascade exits 1 with outcome refused: `tests/surface/delete.rs::delete_dry_walls`
 - The reason identifies outside/leaf.py as outside the walls: `tests/surface/delete.rs::delete_dry_walls`
 - All three source files stay unchanged: `tests/surface/delete.rs::delete_dry_walls`
-- The answer lists no files and reports no removals: `tests/surface/delete.rs::delete_dry_walls`
+- The answer lists no files and has no removed key: `tests/surface/delete.rs::delete_dry_walls`
 - The cascade exits 1 with outcome refused: `tests/surface/delete.rs::delete_kept`
 - The reason names the kept batch and inside/mid.py: `tests/surface/delete.rs::delete_kept`
 - All three source files stay unchanged: `tests/surface/delete.rs::delete_kept`
@@ -3686,7 +3679,7 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The changed range is 2–5: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
 - The line ending is CRLF: `src/symbol_verbs/inline/inline_writes_tests.rs::inline_writes_excludes_unchanged_files_and_includes_deletions_in_range` (row: vec![2], Some((4, 5)))
 
-## manifest_breaches
+## workspace layers
 
 - No crate directory falls outside files, ting, edits, refactor and cli: `tests/surface/layer_check.rs::dependencies`
 - The workspace manifests contain no disallowed dependencies between those crates: `tests/surface/layer_check.rs::dependencies`
@@ -3853,6 +3846,8 @@ Conditions: 3573. Test functions: 512. Test files: 110 zut, 16 zit.
 - The first file reports changed lines 2–2: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: middle)
 - The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: last)
 - The first file reports changed lines 1–1: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: last)
+- The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: invalid utf8)
+- With a 0xFF byte on line 1, the first file reports changed lines 2–2: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: invalid utf8)
 - Removal is refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: wall)
 - The reason mentions “outside the zone walls”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: wall)
 - Removal is refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: folder)
