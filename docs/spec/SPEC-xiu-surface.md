@@ -1002,8 +1002,9 @@ The binary constructs `ting::LiveTing` and passes it to `run_main(words, host, t
 `files::MemoryDisk` and a runner stand-in. `MootRunner::locate(&self, env)` returns an optional program path;
 `run(&self, program, args, deadline)` returns whether the run succeeded. `commit_planned` takes the supplied disk and
 passes it to `edits::apply_within_on`. Target and new-folder checks, current-file reads, symbol and ordinary batch
-writes, savings-log append and its rotation size check, and MOOT day-marker reads and writes use the supplied disk.
-Undo and recovery still use `RealDisk` directly. Append errors are ignored. For `write` and `edit-file`, a refused current-file
+writes, undo and recovery (including their dry-run plans and the undo overlap check), savings-log append and its rotation
+size check, and MOOT day-marker reads and writes use the supplied disk. Append errors are ignored. For `write` and
+`edit-file`, a refused current-file
 read maps to a refused answer with kind `path_refused`; a disk read error remains a failed answer (exit 5).
 
 ### Edits refusal kinds
