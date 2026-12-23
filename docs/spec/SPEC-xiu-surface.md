@@ -221,9 +221,10 @@ or a folder renamed onto a nonempty folder, returns `IsADirectory`. A folder can
 symlink metadata are unaffected. The injected read failure is checked before resolving the path. `create_other(path)`
 inserts an `Other` entry: metadata and symlink metadata report `Other` with length 0; without an injected read failure,
 reading it returns `InvalidInput`, as does appending to it. `remove_file` removes it; `set_mode` returns `NotFound`.
-`other_at_read(path)` makes a successful `metadata` lookup at the path as given report `Other` while leaving
-`symlink_metadata` unchanged. This can model a target check that sees a file followed by a read check that refuses a
-non-regular entry. The fault remains set across `remove_file`, `rename` and `write_new`.
+`other_at_read(path)` makes metadata at the path as given report `Other`, with the entry's length and mode
+unchanged. Symlink metadata and `read` are unaffected, so `read` still returns the bytes. A write check passes it,
+and `read_current_at_on` then answers `Refused` as `is not a regular file`. The fault stays until the disk is
+dropped: `remove_file`, `rename` and `write_new` at the path never clear it.
 
 ### Hash
 
@@ -481,15 +482,26 @@ exactly.
 `Exists { path, folder: true }` for a folder at a Create or batch Move destination (a symlink to a folder is not one).
 Display is "PATH already exists" when `folder` is false and "PATH already exists as a folder" when it is true.
 
-`FilesError::is_outside_root` is true for a `Refused` whose reason starts with `outside the repository
-root: ` (the reason the `_within` forms, `check_target` and `resolve_path` give for a path outside the root, followed by
-the path relative to the root, or else to the canonical root, when it is absolute under it, else as given; either way
-with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an absolute path outside the
-root keeps its "\" separators)), and false for every other error, including every other `Refused`.
+`FilesError::Refused` is `Refused { path, reason, why }`. `why` is a `RefusedWhy`, which says what refused the
+call so a caller never reads the reason text:
+- `OutsideRoot`: a path outside the repository root. Its reason starts with `outside the repository root: `,
+  followed by the path relative to the root, or else to the canonical root, when it is absolute under it, else as
+  given; either way with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an
+  absolute path outside the root keeps its "\" separators).
+- `OutsideWalls`: a path inside the root but outside the walls.
+- `Link`: a dangling symlink, or a link out of the root or walls.
+- `NotRegularFile`: an `Other` entry where a regular file is needed (`is not a regular file`).
+- `RecordPath`: a batch path or recorded path that is absolute, has `..` or names no file.
+- `Record`: a batch record that is unknown, `pending` where `done` is needed, or does not parse.
+- `OffUnix`: off Unix, a batch that deletes or moves a link, or an undo or recovery that would put back a link.
+- `Other`: any other refusal.
+
+`FilesError::is_outside_root` is true for a `Refused` whose `why` is `OutsideRoot`, and false for every other
+error.
 
 For these files path checks on Windows, a rooted path with no drive takes the root's drive before it is judged against the root and walls. In an outside-root reason it is then shown like an absolute path: relative to the root or canonical root when under it, otherwise as the full path with its drive and `\` separators. The `Refused` path field retains the caller's spelling.
 
-`FilesError::refused(path, reason)` builds `Refused { path, reason }`.
+`FilesError::refused(path, reason, why)` builds `Refused { path, reason, why }`. Display is unchanged: `PATH: reason`.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
 the path in the reason (its Display names the path). `Stale` is a file whose hash is not the one given (exit 4); `None`
@@ -1012,7 +1024,7 @@ read maps to a refused answer with kind `path_refused`; a disk read error remain
 
 ### Edits refusal kinds
 
-For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists` and `FileMissing` to `path_missing`. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups.
+For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists` and `FileMissing` to `path_missing`. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups. A files `Refused` maps to `path_refused` whatever its `why`; cli and edits choose by `why`, never by the reason text. No text, JSON answer or exit code changes with `why`.
 
 The 23 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
 
