@@ -5,7 +5,7 @@ mod support;
 
 mod integration {
     use super::support::{read, records, write, ScratchDir};
-    use files::{apply_batch_with_stop, hash_bytes, plan_undo_within, undo_batch_within, BatchItem};
+    use files::{apply_batch_with_stop_on, hash_bytes, plan_undo_within, undo_batch_within, BatchItem, RealDisk};
     use std::fs;
     use std::path::PathBuf;
 
@@ -27,7 +27,7 @@ mod integration {
         ];
         let canonical = b"A8 write move delete";
         let id = hash_bytes(canonical);
-        let applied = apply_batch_with_stop(root, None, canonical, &items, None).unwrap();
+        let applied = apply_batch_with_stop_on(&RealDisk, root, None, canonical, &items, None).unwrap();
         assert_eq!(applied.batch_id, id);
         assert!(!applied.already_done);
         assert_eq!(read(root, "u1.txt").as_deref(), Some(&b"first new\n"[..]));

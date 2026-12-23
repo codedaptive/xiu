@@ -1,8 +1,8 @@
 // codechi:test zit
 use super::scratch_dir::ScratchDir;
 use crate::{
-    apply_batch_with_stop, check_target, create_atomic_within, current_hash_within,
-    delete_file_within, hash_file, plan_batch_within, read_current, read_current_at, read_within,
+    apply_batch_with_stop_on, check_target, create_atomic_within, current_hash_within,
+    delete_file_within, hash_file, plan_batch_on, read_current, read_current_at, read_within,
     write_atomic_within, BatchItem, Disk, FilesError, RealDisk, TargetOp,
 };
 use std::fmt::Debug;
@@ -162,8 +162,8 @@ macro_rules! batch_test {
 }
 
 batch_test!(plan_batch_within_socket, |root: &Path, items: &[BatchItem]| {
-    plan_batch_within(root, None, b"batch", items)
+    plan_batch_on(&RealDisk, root, None, b"batch", items)
 });
 batch_test!(apply_batch_with_stop_socket, |root: &Path, items: &[BatchItem]| {
-    apply_batch_with_stop(root, None, b"batch", items, None)
+    apply_batch_with_stop_on(&RealDisk, root, None, b"batch", items, None)
 });

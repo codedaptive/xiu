@@ -12,10 +12,10 @@ mod walls;
 mod write;
 
 pub use batch::{
-    apply_batch_with_stop, apply_batch_with_stop_on, done_changes_on, done_changes_within,
-    finished_batch_within, plan_batch_on, plan_batch_within, plan_recovery_within, plan_undo_within,
-    recover_within, undo_batch_within, BatchItem, BatchOutcome, Kept, KeptOp, KeptSide, Recovered,
-    RecoveryAction, RecoveryReport, StopHook,
+    apply_batch_with_stop_on, done_changes_on, finished_batch_within, plan_batch_on,
+    plan_recovery_on, plan_recovery_within, plan_undo_on, plan_undo_within, recover_on,
+    recover_within, undo_batch_on, undo_batch_within, BatchItem, BatchOutcome, Kept, KeptOp,
+    KeptSide, Recovered, RecoveryAction, RecoveryReport, StopHook,
 };
 pub use eol::{detect_eol, to_eol, Eol};
 pub use disk::{Disk, DiskEntry, EntryKind, RealDisk};

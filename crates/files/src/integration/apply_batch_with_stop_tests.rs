@@ -1,8 +1,7 @@
 // codechi:test zit
-//! Batch stop hooks observe each completed item.
 
 use super::scratch_dir::ScratchDir;
-use crate::{apply_batch_with_stop, BatchItem, StopHook};
+use crate::{apply_batch_with_stop_on, BatchItem, RealDisk, StopHook};
 use std::cell::RefCell;
 use std::fs;
 use std::path::Path;
@@ -40,11 +39,11 @@ fn apply_batch_with_stop_cases() {
             }).collect();
             let hook = Recorder { root, calls: RefCell::new(Vec::new()) };
             if repeat {
-                let first = apply_batch_with_stop(root, None, b"batch", &items, None).unwrap();
+                let first = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &items, None).unwrap();
                 assert!(!first.already_done, "{name}");
             }
             let stop = if use_hook { Some(&hook as &dyn StopHook) } else { None };
-            let outcome = apply_batch_with_stop(root, None, b"batch", &items, stop).unwrap();
+            let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &items, stop).unwrap();
             assert_eq!(outcome.already_done, repeat, "{name}");
             assert_eq!(hook.calls.borrow().as_slice(), expected, "{name}");
             for path in ["a", "b", "c"] {

@@ -2,14 +2,15 @@
 
 use super::scratch_dir::ScratchDir;
 use crate::write::under_a_file::UNDER_A_FILE;
-use crate::{apply_batch_with_stop, plan_batch_within, BatchItem, FilesError};
+use crate::{apply_batch_with_stop_on, plan_batch_on, BatchItem, FilesError, RealDisk};
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::PathBuf;
 
 type Call = fn(&std::path::Path, Option<&str>, &[u8], &[BatchItem]) -> Result<crate::BatchOutcome, FilesError>;
-const APPLY: Call = |r, w, c, i| apply_batch_with_stop(r, w, c, i, None);
+const PLAN: Call = |r, w, c, i| plan_batch_on(&RealDisk, r, w, c, i);
+const APPLY: Call = |r, w, c, i| apply_batch_with_stop_on(&RealDisk, r, w, c, i, None);
 
 const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee"; // "old\n"
 
@@ -147,8 +148,8 @@ fn apply_batch_within_cases() {
             } else {
                 None
             };
-            let planned = plan_first.map(|_| plan_batch_within(root, walls, b"batch", &items));
-            let outcome = apply_batch_with_stop(root, walls, b"batch", &items, None);
+            let planned = plan_first.map(|_| plan_batch_on(&RealDisk, root, walls, b"batch", &items));
+            let outcome = apply_batch_with_stop_on(&RealDisk, root, walls, b"batch", &items, None);
             #[cfg(unix)]
             if name == "read failure through link" {
                 fs::set_permissions(root.join("in/target"), fs::Permissions::from_mode(0o644)).unwrap();
@@ -288,13 +289,12 @@ fn apply_batch_within_disk_failure_cases() {
     fs::write(root.join("a.txt"), "old\n").unwrap();
     fs::create_dir(root.join("locked")).unwrap();
     fs::write(root.join("locked/b.txt"), "old\n").unwrap();
-    // The folder can be read, so every check passes, but no temp file can be made in it to write b.txt.
     fs::set_permissions(root.join("locked"), fs::Permissions::from_mode(0o555)).unwrap();
     let items = [
         BatchItem::Write { path: "a.txt".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec() },
         BatchItem::Write { path: "locked/b.txt".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec() },
     ];
-    let outcome = apply_batch_with_stop(root, None, b"batch", &items, None);
+    let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &items, None);
     fs::set_permissions(root.join("locked"), fs::Permissions::from_mode(0o755)).unwrap();
     match outcome {
         Err(FilesError::Disk { path, action: "write", .. }) => assert_eq!(path, PathBuf::from("locked/b.txt")),
@@ -328,7 +328,7 @@ fn apply_batch_within_path_cases() {
                 "dot write" => (BatchItem::Write { path: "./c.txt".into(), old_hash: None, bytes: b"new\n".to_vec() }, PathBuf::from("./c.txt")),
                 _ => unreachable!(),
             };
-            let outcome = apply_batch_with_stop(&root, None, b"path cases", &[item], None);
+            let outcome = apply_batch_with_stop_on(&RealDisk, &root, None, b"path cases", &[item], None);
             assert!(!dir.path().join(&unique).exists(), "{name}: parent target written");
             assert!(!absolute_path.exists(), "{name}: absolute target written");
             assert_eq!(fs::read(root.join("a.txt")).unwrap(), b"old\n", "{name}: source changed");
@@ -364,7 +364,7 @@ fn batch_hash_boundaries() {
         let dir = ScratchDir::new();
         let root = dir.path();
         fs::write(root.join("here"), b"old\n").unwrap();
-        for call in [plan_batch_within, APPLY] {
+        for call in [PLAN, APPLY] {
             match call(root, None, b"batch", std::slice::from_ref(&item)) {
                 Err(FilesError::Missing { path }) if expected.is_none() && found.is_none() => {
                     assert_eq!(path, PathBuf::from("gone"), "{name}");
@@ -389,7 +389,7 @@ fn batch_refuses_socket_through_link() {
     let _socket = std::os::unix::net::UnixDatagram::bind(root.join("t")).unwrap();
     symlink("t", root.join("link")).unwrap();
     let item = BatchItem::Write { path: "link".into(), old_hash: Some(OLD.into()), bytes: vec![] };
-    let result = apply_batch_with_stop(root, None, b"batch", &[item], None);
+    let result = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &[item], None);
     assert!(matches!(result, Err(FilesError::Refused { path, reason }) if path == std::path::Path::new("link") && reason == "is not a regular file"));
     assert!(!root.join(".xiu").exists());
 }
@@ -405,9 +405,9 @@ fn batch_refuses_link_removal() {
     let delete = BatchItem::Delete { path: "link".into(), old_hash: old_hash.clone() };
     let moved = BatchItem::Move { path: "link".into(), destination: "dest".into(), old_hash };
     let cases: [(&str, Call, &BatchItem); 4] = [
-        ("plan delete", plan_batch_within, &delete),
+        ("plan delete", PLAN, &delete),
         ("apply delete", APPLY, &delete),
-        ("plan move", plan_batch_within, &moved),
+        ("plan move", PLAN, &moved),
         ("apply move", APPLY, &moved),
     ];
     for (name, call, item) in cases {

@@ -1,9 +1,7 @@
 // codechi:test zit
-//! plan_batch_within with no walls: the changes a batch would make, with the files left as they were and no `.xiu`
-//! made.
 
 use super::scratch_dir::ScratchDir;
-use crate::{plan_batch_within, BatchItem, BatchOutcome, FileChange, RecordOp};
+use crate::{plan_batch_on, BatchItem, BatchOutcome, FileChange, RealDisk, RecordOp};
 use std::fs;
 
 const OLD: &str = "01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee"; // "old\n"
@@ -25,7 +23,7 @@ fn plan_batch_within_cases() {
         }],
         already_done: false,
     };
-    assert_eq!(plan_batch_within(dir.path(), None, b"batch", &items).unwrap(), expected);
+    assert_eq!(plan_batch_on(&RealDisk, dir.path(), None, b"batch", &items).unwrap(), expected);
     assert_eq!(fs::read_to_string(dir.path().join("a.txt")).unwrap(), "old\n");
     assert!(!dir.path().join(".xiu").exists());
 }

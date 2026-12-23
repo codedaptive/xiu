@@ -12,7 +12,7 @@ Atomic writes go through `write_temp`: a temp file in the target's folder, flush
 (`write_atomic_within`) or a hard link (`create_atomic_within`). Never write a target in place.
 
 The write and batch surface takes root and walls from the caller: the `_within` forms, and for applying a batch
-`apply_batch_with_stop(root, walls, canonical, items, stop)`. Its `stop: Option<&dyn StopHook>` is called with
+`apply_batch_with_stop_on(disk, root, walls, canonical, items, stop)`. Its `stop: Option<&dyn StopHook>` is called with
 `after_item(done)` after each written item; files reads no env var and never exits, so a caller that wants a kill point
 for tests (ccxiu's binary) passes its own hook, and every other caller passes `None`.
 

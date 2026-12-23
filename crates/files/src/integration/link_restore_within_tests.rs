@@ -3,7 +3,7 @@
 
 use super::scratch_dir::ScratchDir;
 use crate::hash::link_hash;
-use crate::{apply_batch_with_stop, recover_within, undo_batch_within, BatchItem, Recovered, RecoveryAction};
+use crate::{apply_batch_with_stop_on, recover_within, undo_batch_within, BatchItem, RealDisk, Recovered, RecoveryAction};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -26,17 +26,17 @@ fn link_batch_within_cases() {
             BatchItem::Delete { path: "link".into(), old_hash: hash }
         };
         let items = [item];
-        let outcome = apply_batch_with_stop(root, None, b"link batch", &items, None).unwrap();
+        let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"link batch", &items, None).unwrap();
         assert!(!outcome.already_done, "{name}");
         assert!(fs::symlink_metadata(&source).is_err(), "{name}");
         if name.starts_with("move") {
             assert_link(&dest, &target);
         }
         if name == "move repeat" {
-            let changes = crate::done_changes_within(root, None, &outcome.batch_id).unwrap().unwrap();
+            let changes = crate::done_changes_on(&RealDisk, root, None, &outcome.batch_id).unwrap().unwrap();
             assert_eq!(changes.len(), 2);
             assert_eq!(changes[1].path, Path::new("dest"));
-            assert!(apply_batch_with_stop(root, None, b"link batch", &items, None).unwrap().already_done);
+            assert!(apply_batch_with_stop_on(&RealDisk, root, None, b"link batch", &items, None).unwrap().already_done);
             assert!(fs::symlink_metadata(&source).is_err());
             assert_link(&dest, &target);
         }

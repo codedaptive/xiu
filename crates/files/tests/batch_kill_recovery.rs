@@ -5,7 +5,7 @@ mod support;
 
 mod integration {
     use super::support::{read, records, temp_files, write, ScratchDir};
-    use files::{apply_batch_with_stop, hash_bytes, recover_within, BatchItem, RecoveryAction, StopHook};
+    use files::{apply_batch_with_stop_on, hash_bytes, recover_within, BatchItem, RealDisk, RecoveryAction, StopHook};
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
@@ -34,7 +34,7 @@ mod integration {
             let items: Vec<_> = FILES.iter().map(|(path, old, new)| BatchItem::Write {
                 path: (*path).into(), old_hash: Some(hash_bytes(old)), bytes: new.to_vec(),
             }).collect();
-            apply_batch_with_stop(Path::new(&root), None, CANONICAL, &items, Some(&ExitAfterTwo)).unwrap();
+            apply_batch_with_stop_on(&RealDisk, Path::new(&root), None, CANONICAL, &items, Some(&ExitAfterTwo)).unwrap();
             return;
         }
         let dir = ScratchDir::new();

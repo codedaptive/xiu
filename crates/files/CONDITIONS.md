@@ -4,7 +4,7 @@ Each line names a condition a function of the files crate must meet and the test
 public functions; the crate-internal ones are listed too where their tests carry conditions (FilesError::refuse_folder,
 the matching_done_record rows under finished_batch_within, refuse_target, and the Disk section).
 
-## apply_batch_with_stop
+## apply_batch_with_stop_on
 
 - Windows refuses applying a link delete: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply delete)
 - Applying a link delete leaves files unchanged on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: apply delete)
@@ -147,7 +147,7 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A completed repeat makes no hook calls: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
 - A completed repeat preserves the written bytes: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
 
-## done_changes_within
+## done_changes_on
 
 - A completed batch inside walls reports its write: `src/integration/done_changes_within_tests.rs::done_changes_within_applied_batch`
 - A completed batch inside walls reports both move sides: `src/integration/done_changes_within_tests.rs::done_changes_within_applied_batch`
@@ -189,7 +189,7 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A changed side answers None: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: changed side)
 - A done record whose sides match answers the record: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: done matching)
 
-## plan_batch_within
+## plan_batch_on
 
 - Windows refuses planning a link delete: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan delete)
 - Planning a link delete leaves files unchanged on Windows: `src/integration/apply_batch_within_tests.rs::batch_refuses_link_removal` (row: plan delete)
@@ -219,6 +219,12 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Repeat plans return the caller’s changes: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: link inside the root)
 - Repeat plans create no file: `src/integration/finished_record_within_tests.rs::apply_batch_within_finished_record_leaf_link_cases` (row: link inside the root)
 
+## plan_recovery_on
+
+- With no bookkeeping on the given disk the plan is empty: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
+- A pending write on the given disk is reported as undone: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
+- Planning recovery leaves the given disk's bytes and record unchanged: `src/batch/plan_recovery_on_tests.rs::plan_recovery_on_cases`
+
 ## plan_recovery_within
 
 - A pending write is reported as undone: `src/integration/plan_recovery_within_tests.rs::plan_recovery_within_cases`
@@ -235,6 +241,13 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Planning a move preserves both temps: `src/integration/recover_record_tests.rs::recover_record_cases` (row: dry run)
 - Planning a move preserves the receipt: `src/integration/recover_record_tests.rs::recover_record_cases` (row: dry run)
 
+## plan_undo_on
+
+- Planning an undo on the given disk leaves its bytes unchanged: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
+- Already restored bytes give an empty already-done plan: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
+- A third hash gives Stale naming the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
+- A wall refusal names the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
+
 ## plan_undo_within
 
 - Planning link restoration is refused off Unix: `src/integration/undo_batch_within_tests.rs::undo_refuses_link_restoration` (row: plan)
@@ -250,6 +263,13 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - A mixed plan names every affected path: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
 - A mixed plan leaves the receipt unchanged: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
 - A mixed plan leaves files unchanged: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
+
+## recover_on
+
+- A pending write on the given disk is undone and its record removed: `src/batch/recover_on_tests.rs::recover_on_cases` (row: pending)
+- A done record on the given disk stays with its bytes: `src/batch/recover_on_tests.rs::recover_on_cases` (row: done)
+- A record outside walls is kept with its sides: `src/batch/recover_on_tests.rs::recover_on_cases` (row: pending outside walls)
+- A kept record's bytes and record are unchanged: `src/batch/recover_on_tests.rs::recover_on_cases` (row: pending outside walls)
 
 ## recover_within
 
@@ -315,6 +335,13 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 - Regular deletes have one non-link side: `src/batch/kept_sides_tests.rs::kept_sides_cases` (row: delete)
 - Regular moves have separate non-link source and destination sides: `src/batch/kept_sides_tests.rs::kept_sides_cases` (row: move)
 - Mixed operations retain every side in entry order: `src/batch/kept_sides_tests.rs::kept_sides_cases` (row: mixed record in order)
+
+## undo_batch_on
+
+- An unknown id is refused naming the relative record path: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
+- A wall refusal leaves the given disk's bytes and record unchanged: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
+- Undo restores the old bytes on the given disk: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
+- Undo reports the change with reversed hashes: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 
 ## undo_batch_within
 
@@ -1038,6 +1065,6 @@ the matching_done_record rows under finished_batch_within, refuse_target, and th
 
 ## Totals
 
-Conditions: 891
+Conditions: 906
 
-Tests: 140
+Tests: 144
