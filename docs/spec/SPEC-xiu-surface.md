@@ -504,6 +504,10 @@ error.
 
 For these files path checks on Windows, a rooted path with no drive takes the root's drive before it is judged against the root and walls. In an outside-root reason it is then shown like an absolute path: relative to the root or canonical root when under it, otherwise as the full path with its drive and `\` separators. The `Refused` path field retains the caller's spelling.
 
+`slash_path(path)` gives a repository-relative path as text: its names joined by "/" on every platform, "."
+parts skipped, and "." when nothing is left; a path that climbs or is absolute is returned as given. It is the one
+home of that spelling: cli calls it and keeps no copy.
+
 `FilesError::refused(path, reason)` builds `Refused { path, reason, why: Other }`; `FilesError::refused_as(path, reason, why)` builds it with the given `why`, and files uses it for every refusal it makes. Display is unchanged: `PATH: reason`.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
@@ -548,7 +552,7 @@ Both `edit-file` and `edit` reject `absent` on input with a message that it is o
 
 `Stale` answers with exit 4 and `Refused` with exit 1.
 
-`check_base_hash` treats a hash as opaque text, without checking that it is hex. `current_hash` is `None` when the
+The guard treats a hash as opaque text, without checking that it is hex. `current_hash` is `None` when the
 file is missing. The decisions are:
 
 | `base_hash` | File | Decision |
@@ -603,7 +607,7 @@ parse check, and the notice that files changed. `symbol` is required: every clie
 
 `EmptyOldString`, `NotFound` and `Ambiguous` (with count) display the one-sentence reason of a refused answer (exit 1).
 
-`plan_string_edit` returns the whole new text and the lines of it that changed.
+Planning a string edit gives the whole new text and the lines of it that changed.
 
 It replaces the exact, non-overlapping occurrences of `old_string` in `text`. `text` must be in one line-ending form.
 It does no I/O.
@@ -867,6 +871,7 @@ the language gate below, `Refused` for everything else.
     caller's;
   - an argument naming something the body binds itself (a binding form above, or a nested function body) is refused
     when the argument is substituted inside that form's scope, since the form would capture it;
+    a name after `.` in the argument (a field or method) is not a name it carries;
   - a walrus target binds where the call stands: the body is refused when the target is a parameter, or when the
     calling file names the target anywhere outside the call, since the caller's name would change. The refusal says
     ``the body of `NAME` binds `TARGET` with `:=`, which is a parameter`` or ``the body of `NAME` binds `TARGET` with
@@ -934,7 +939,7 @@ Python writers are reached only through `import_edits`; they are not refactor's 
 - A new line goes after the last unindented import (plain ones included). With none, after the shebang, the coding line, leading `#` comments and the module docstring. An indented import is never the insertion point, and an indented import that touches the item is refused (`an import inside a block`).
 - Refused, with nothing edited:
   - the refusals before anything is read, as above (`an attributed use` is judged by the same `#[` start-of-line test);
-  - a glob from `old_module`, a relative import, a `__future__` import, an import inside a block, a backslash continuation, an import form not read, a moved name that shares its line inside a multi-line parenthesized import;
+  - a glob from `old_module`, a relative import, a `__future__` import, an import inside a block, a backslash continuation, an import form the writer does not read, a moved name that shares its line inside a multi-line parenthesized import;
   - any import binding the name the item is bound by with something else, plain `import x` and `import x as y` included (`a different item of the same name`);
   - a move to or from `__future__`, as `ImportRefusal::UnsafeMove`.
 
@@ -1167,7 +1172,8 @@ in [Writing](#writing), lines 92–94.
   batch is unavailable (3). In the second pass each `edit` item is planned in its place, as `edit` is: its file,
   known from Ting's answer, is checked against the root, then the walls, before it is read, and against kept
   records. Its refusals take the `item <n>: ` prefix, and an ambiguous name lists its `candidates` (1).
-- Planning follows the repeat check. Refusals name the path without the item prefix. A source or `edit_file`
+- Planning follows the repeat check. Files' planning refusals name the path without the item prefix; an
+  `edit_file` item's edits planning refusal takes it (see "Edits refusal kinds"). A source or `edit_file`
   target under a file or at a folder is refused before reading it. No record is made. A move never replaces
   anything. Even a dangling or outward destination link gives `<dest> already exists` in pass two.
   For link sources see lines 107–110. Their default old hash is `link_hash` and `old_chars` is zero.
