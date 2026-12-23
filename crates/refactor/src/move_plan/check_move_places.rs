@@ -1,4 +1,4 @@
-use super::{path_use, top_level, MoveInput, MoveOutcome, MoveRefusal};
+use super::{top_level, MoveInput, MoveOutcome, MoveRefusal};
 use std::collections::HashSet;
 use ting::{PlaceKind, ReferencesAnswer};
 
@@ -7,14 +7,6 @@ pub(crate) fn check_move_places(
     moved: &[&str], start: usize, words: &HashSet<&str>,
 ) -> Result<(), MoveRefusal> {
     let refused = |reason| MoveRefusal { outcome: MoveOutcome::Refused, kind: None, reason };
-    for place in refs.places.iter().filter(|p| p.verified && p.kind == PlaceKind::Use) {
-        let reason = match path_use(&facts.contents[&place.file], place) {
-            Some(false) => continue,
-            Some(true) => "cannot rewrite a qualified use",
-            None => "invalid reference span",
-        };
-        return Err(refused(format!("{}:{}: {reason}", place.file, place.line)));
-    }
     let source = facts.source;
     if let Some(item) = used_symbol(facts, start, words) {
         return Err(refused(format!("{}:{}: moved text uses {}", source.file, item.start_line, item.name)));

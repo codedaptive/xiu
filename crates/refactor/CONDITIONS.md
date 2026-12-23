@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 1788. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 1827. Test functions: 114. Test files: 49 zut, 57 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -304,6 +304,9 @@ Conditions: 1788. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that ho
 - A blank line separating the attribute from f causes refusal at a.rs:1 without a specialized kind: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: parted run)
 - A missing zz in the indicated range causes refusal naming a.rs and lines 2 to 2 without a specialized kind: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: name not in range)
 - A range outside the file causes refusal naming a.rs without a line prefix and reporting lines 9 to 9 in a two-line file: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: outside file)
+- Moving f to b.rs rewrites the call left in a.rs to crate::b::f: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: source path)
+- Moving f to b.rs updates both the import and the qualified call in c.rs: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: import and path)
+- Moving f to b.rs updates the qualified call in c.rs without adding an import: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: path only)
 
 ## place_span
 
@@ -1126,11 +1129,22 @@ Conditions: 1788. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that ho
 
 ## path_use
 
-- A dot immediately before x marks a qualified use: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: m.x)
-- A double colon immediately before x marks a qualified use: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: a::b::x)
-- A bare x in column zero is unqualified: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: x)
-- A non-BMP character counts as two UTF-16 units so x is qualified at column 3: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: 𐐀.x)
-- A space after the dot leaves x unqualified: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: a. x)
+- The crate::a prefix before f spans bytes 7 to 17 including the final separator: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: crate)
+- The nested a::b prefix before f spans bytes 7 to 13 including the final separator: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: nested)
+- The lib::a prefix starts after the opening parenthesis and spans bytes 8 to 16: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: parenthesized)
+- The type annotation colon stays outside the crate::a prefix at bytes 13 to 23: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: type colon)
+- After a non-BMP character the use at UTF-16 column 13 has a crate::a prefix at bytes 12 to 22: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: utf16)
+- The f in m.f is dotted: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: dotted)
+- An isolated f at column zero is bare: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: bare)
+- A space after the dot leaves f bare: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: space after dot)
+- A self-relative path is unreadable: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: self)
+- A super-relative path is unreadable: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: super)
+- A leading double colon makes the path unreadable: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: leading separator)
+- A trait-qualified path is unreadable: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: qualified)
+- A space after the double colon makes the path unreadable: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: space after separator)
+- A space before the double colon makes the path unreadable: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: space before separator)
+- A comment between the separator and f makes the path unreadable: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: comment)
+- A column past the line gives no path form: `src/move_plan/path_use_tests.rs::qualified_at_utf16_column` (row: outside line)
 
 ## place_dependent_name
 
@@ -1182,6 +1196,27 @@ Conditions: 1788. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that ho
 - Python `vars == x` reports vars as its first place-dependent name: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: vars == x)
 - A parameter named dir is not place-dependent: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: dir)
 - With dir bound as a parameter the first place-dependent name is locals: `src/inline/place_dependent_name_tests.rs::place_dependent_name_rows` (row: dir + locals())
+
+## plan_path_uses
+
+- The same-crate call becomes crate::b::f with its generic argument and trailing comment intact in a path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: same crate and generic)
+- A path-only caller in app uses lib::b::f: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: other crate)
+- With a top-level use of crate::a the call a::f becomes crate::b::f in a path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: module use)
+- With a top-level use of super::a the call a::f is refused at c.rs:2 as a path the writer does not read: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: relative module use)
+- Both paths change to crate::b::f in one line replacement in a path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: two on one line)
+- A path inside the moved range yields no edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: moved range)
+- A use already covered by an import line yields no edit or path-only file: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: use on import line)
+- Only the qualified call changes and the bare call keeps the file out of the path-only set: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: path and bare)
+- The qualified call changes and the import keeps the file out of the path-only set: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: path and import)
+- A call through crate::z is refused at c.rs:2 as a path to another module: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: other module)
+- A self-relative call is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: self)
+- A super-relative call is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: super)
+- A leading double colon is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: leading)
+- A trait-qualified call is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: qualified)
+- A space after the separator is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: space after)
+- A space before the separator is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: space before)
+- A comment before the final name is refused at c.rs:2 as unreadable: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: comment)
+- Python m.f is refused at c.rs:2 because a qualified use cannot be rewritten: `src/move_plan/plan_path_uses_tests.rs::plan_path_uses_rows` (row: python)
 
 ## python_blank
 
@@ -2037,6 +2072,16 @@ Conditions: 1788. Test functions: 111. Test files: 47 zut, 57 zit, and 3 that ho
 - `def f():\n    # return\n\n    f() # ;` is classified as a statement: `src/inline/source_statement_tests.rs::source_statement_rows` (row: def f():\n    # return\n\n    f() # ;)
 - `def f(): # return` is refused because of an empty body: `src/inline/source_statement_tests.rs::source_statement_rows` (row: def f(): # return)
 - `/* c */ #[inline] fn f() { x }` is refused because of a decorated definition: `src/inline/source_statement_tests.rs::source_statement_rows` (row: /* c */ #[inline] fn f() { x })
+
+## spelled
+
+- A file in lib keeps crate::a for a module in lib: `src/imports/spelled_tests.rs::spelled_rows` (row: same crate)
+- A file in app spells crate::a from lib as lib::a: `src/imports/spelled_tests.rs::spelled_rows` (row: other crate)
+- A file with no known crate spells crate::a from lib as lib::a: `src/imports/spelled_tests.rs::spelled_rows` (row: unknown file crate)
+- A module with no known crate keeps crate::a: `src/imports/spelled_tests.rs::spelled_rows` (row: unknown module crate)
+- A file in app spells the root of lib as lib: `src/imports/spelled_tests.rs::spelled_rows` (row: crate root)
+- The longer name crates::a stays unchanged across crates: `src/imports/spelled_tests.rs::spelled_rows` (row: longer name)
+- The external path std::fmt stays unchanged across crates: `src/imports/spelled_tests.rs::spelled_rows` (row: external path)
 
 ## substitute
 

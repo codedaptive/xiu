@@ -9,7 +9,7 @@ use super::rust_read_touching::rust_read_touching;
 use super::rust_refuse_clash::rust_refuse_clash;
 use super::rust_use::RustUse;
 use super::sort_edits::sort_edits;
-use super::{ImportEdit, ImportRefusal, ModuleCrates, ModulePath};
+use super::{ImportEdit, ImportRefusal, ModuleCrates, ModulePath, spelled};
 use ting::ImportLine;
 
 pub(crate) fn rust_import_edits(
@@ -43,15 +43,6 @@ pub(crate) fn rust_import_edits(
     }
     sort_edits(&mut edits);
     Ok(edits)
-}
-
-fn spelled(module: &ModulePath, module_crate: Option<&str>, file_crate: Option<&str>) -> String {
-    let path = module.0.as_str();
-    let rest = path.strip_prefix("crate").filter(|rest| rest.is_empty() || rest.starts_with("::"));
-    match (module_crate, rest) {
-        (Some(lib), Some(rest)) if file_crate != Some(lib) => format!("{lib}{rest}"),
-        _ => path.to_string(),
-    }
 }
 
 fn old_entries(uses: &[(usize, RustUse)], item: &str, old: &str) -> Vec<(RustUse, ImportName)> {

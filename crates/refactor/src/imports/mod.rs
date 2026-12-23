@@ -36,6 +36,7 @@ mod rust_refuse_clash;
 mod rust_target_file;
 mod rust_use;
 mod sort_edits;
+mod spelled;
 mod target_facts;
 mod target_file;
 mod target_refusal;
@@ -50,6 +51,7 @@ pub use plan_target_file::plan_target_file;
 pub(crate) use python_import_edits::python_import_edits;
 pub use reference_site::ReferenceSite;
 pub(crate) use rust_import_edits::rust_import_edits;
+pub(crate) use spelled::spelled;
 pub use target_facts::TargetFacts;
 pub use target_file::TargetFile;
 pub use target_refusal::TargetRefusal;
@@ -114,5 +116,7 @@ mod rust_refuse_clash_tests;
 mod rust_target_file_tests;
 #[cfg(test)]
 mod sort_edits_tests;
+#[cfg(test)]
+mod spelled_tests;
 #[cfg(test)]
 mod target_refusal_display_tests;

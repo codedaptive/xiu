@@ -1,6 +1,7 @@
 // codechi:test zit
 use super::move_input_tests::{input, refs, source};
 use crate::{plan_move, MoveOutcome, MoveRefusal, MoveWrite};
+use ting::{ImportLine, PlaceKind, ReferencePlace};
 
 #[test]
 fn plan_move_rows() {
@@ -67,5 +68,55 @@ fn plan_move_rows() {
             facts.separators.insert("lib.rs".into(), "\n".into());
         }
         assert_eq!(plan_move(&facts, &refs()), expected, "{name}");
+    }
+}
+
+#[test]
+fn plan_move_path_use_rows() {
+    let rows = [
+        ("source path", "fn g() { crate::a::f(); }\npub fn f() {}\n", None,
+            "fn g() { crate::b::f(); }\n", None),
+        ("import and path", "fn g() {}\npub fn f() {}\n",
+            Some("use crate::a::f;\ncrate::a::f();\n"), "fn g() {}\n",
+            Some("use crate::b::f;\ncrate::b::f();\n")),
+        ("path only", "fn g() {}\npub fn f() {}\n",
+            Some("\ncrate::a::f();\n"), "fn g() {}\n",
+            Some("\ncrate::b::f();\n")),
+    ];
+    for (name, old, other, expected_source, expected_other) in rows {
+        let symbol = source();
+        let mut facts = input(&symbol);
+        facts.modules.get_mut("b.rs").unwrap().hash = Some("existing".into());
+        facts.contents.insert("a.rs".into(), old.into());
+        facts.contents.insert("b.rs".into(), String::new());
+        let mut answer = refs();
+        let place = |file: &str, line, col, kind| ReferencePlace {
+            file: file.into(), line, col, end_col: col + 1, kind, verified: true,
+        };
+        if let Some(text) = other {
+            let mut module = facts.modules["a.rs"].clone();
+            module.file = "c.rs".into();
+            module.module_path = Some("crate::c".into());
+            facts.modules.insert("c.rs".into(), module);
+            facts.importers.insert("c.rs".into());
+            facts.contents.insert("c.rs".into(), text.into());
+            let imports = if name == "import and path" {
+                answer.places.push(place("c.rs", 1, 14, PlaceKind::Import));
+                vec![ImportLine { line: 1, text: "use crate::a::f;".into(),
+                    names: vec!["f".into()], from: Some("crate::a".into()) }]
+            } else { vec![] };
+            facts.imports.insert("c.rs".into(), imports);
+            answer.places.push(place("c.rs", 2, 10, PlaceKind::Use));
+        } else {
+            answer.places.push(place("a.rs", 1, 19, PlaceKind::Use));
+        }
+        let mut expected = vec![
+            MoveWrite { path: "a.rs".into(), text: expected_source.into() },
+            MoveWrite { path: "b.rs".into(), text: "pub fn f() {}\n".into() },
+        ];
+        if let Some(text) = expected_other {
+            expected.push(MoveWrite { path: "c.rs".into(), text: text.into() });
+        }
+        assert_eq!(plan_move(&facts, &answer), Ok(expected), "{name}");
     }
 }

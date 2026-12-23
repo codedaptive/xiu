@@ -1,6 +1,6 @@
 use super::{
     HeaderFacts, MoveInput, MoveOutcome, MoveRefusal, MoveWrite, apply_line_edits,
-    check_move_places, header_lines, import_changes, target_changes,
+    check_move_places, header_lines, import_changes, plan_path_uses, target_changes,
 };
 use crate::ImportEdit;
 use std::collections::{BTreeMap, HashSet};
@@ -21,6 +21,7 @@ pub fn plan_move(
     let words: HashSet<_> = moved.iter().flat_map(|line| {
         line.split(|c: char| !c.is_alphanumeric() && c != '_')
     }).collect();
+    let paths = plan_path_uses(input, refs, start..=end)?;
     check_move_places(input, refs, moved, start, &words)?;
     let target: Vec<_> = contents.get(input.target).into_iter().flat_map(|s| s.lines()).collect();
     let headers = header_lines(&HeaderFacts {
@@ -35,10 +36,13 @@ pub fn plan_move(
     }, &lines, &target, &words).map_err(refused)?;
     let mut edits: BTreeMap<String, Vec<ImportEdit>> = BTreeMap::new();
     edits.insert(source.clone(), (start..=end).map(|line| ImportEdit::Delete { line }).collect());
-    for file in &input.importers {
+    for file in input.importers.difference(&paths.path_only) {
         let lines: Vec<_> = contents[file].lines().collect();
         let changes = import_changes(input, file, &input.imports[file], &lines)?;
         edits.entry(file.clone()).or_default().extend(changes);
+    }
+    for (file, changes) in paths.edits {
+        edits.entry(file).or_default().extend(changes);
     }
     target_changes(input, &target, headers, moved, &mut edits)?;
     let fallback = input.separators.get(source).map_or("\n", String::as_str);

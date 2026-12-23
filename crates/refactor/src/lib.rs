@@ -55,6 +55,7 @@ pub use delete::{
 };
 pub use file_places::FilePlaces;
 pub use file_rewrite::FileRewrite;
+pub(crate) use imports::spelled;
 pub use imports::{
     ImportEdit, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
     TargetRefusal, import_edits, plan_target_file,

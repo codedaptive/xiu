@@ -9,8 +9,11 @@ mod move_outcome;
 mod move_refusal;
 mod move_refusal_kind;
 mod move_write;
+mod path_form;
 mod path_use;
+mod path_use_edits;
 mod plan_move;
+mod plan_path_uses;
 mod target_changes;
 mod top_level;
 
@@ -25,8 +28,11 @@ pub use move_outcome::MoveOutcome;
 pub use move_refusal::MoveRefusal;
 pub use move_refusal_kind::MoveRefusalKind;
 pub use move_write::MoveWrite;
+pub(crate) use path_form::PathForm;
 pub(crate) use path_use::path_use;
+pub(crate) use path_use_edits::PathUseEdits;
 pub use plan_move::plan_move;
+pub(crate) use plan_path_uses::plan_path_uses;
 pub(crate) use target_changes::target_changes;
 pub(crate) use top_level::top_level;
 
@@ -46,6 +52,8 @@ mod move_input_tests;
 mod path_use_tests;
 #[cfg(test)]
 mod plan_move_tests;
+#[cfg(test)]
+mod plan_path_uses_tests;
 #[cfg(test)]
 mod target_changes_tests;
 #[cfg(test)]
