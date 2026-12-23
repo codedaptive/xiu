@@ -496,8 +496,8 @@ call so a caller never reads the reason text:
 - `Record`: a batch record that is unknown, `pending` where `done` is needed, or does not parse, and a held record
   path that names no record or is a symlink.
 - `OffUnix`: off Unix, a batch that deletes or moves a link, or an undo or recovery that would put back a link.
-- `Other`: any other refusal, such as a batch path that is not UTF-8, a single write or edit-file path (not a batch
-  item) with no file name or that climbs with `..`, a path under a file, or a recovered side at neither of its hashes.
+- `Other`: any other refusal, such as a batch path that is not UTF-8, a single caller path (write, edit-file or
+  `read_current_at`, not a batch item) that is empty, absolute, the root, has no file name or climbs with `..`, a path under a file, or a recovered side at neither of its hashes.
 
 `FilesError::is_outside_root` is true for a `Refused` whose `why` is `OutsideRoot`, and false for every other
 error.
@@ -825,6 +825,14 @@ the language gate below, `Refused` for everything else.
   `mut`, and so does the name before `@`. A path (`A::B`), a literal, a struct or tuple-struct name before `{` or
   `(`, and `None`, `Some`, `Ok` and `Err` do not bind. Any other bare identifier (such as `Red` or `MAX`) may be a
   constant or a unit variant: the body is refused, `a pattern name refactor cannot read`.
+
+  Scopes nest as the language's lexical scopes do: inside any enclosing form that binds a name, the name is that
+  form's own. A walrus inside a lambda binds in the lambda's body and is judged there; a walrus inside a
+  comprehension binds where the comprehension stands, as Python does; only a walrus outside every lambda is judged
+  where the call stands. A closure with no parameters binds nothing. A nested `fn` in a body block binds as under
+  "Shadowing and capture". A Rust let-chain, and an `if let` in a `match` guard, are refused as
+  `a pattern name refactor cannot read`. A bitwise `|` is an operator, not a binding form. Where an arm or a
+  closure body ends follows the language's grammar.
 - **The call's arguments** run from the `(` after the name to its matching `)`, across lines if need be. They split at
   top-level commas, outside brackets and outside string and character literals. A comment, a macro or an unbalanced
   form among them is refused, and so is an argument holding another call of the same function.
