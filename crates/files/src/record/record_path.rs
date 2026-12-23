@@ -1,5 +1,5 @@
 use super::batches_path;
-use crate::FilesError;
+use crate::{FilesError, RefusedWhy};
 use std::path::{Path, PathBuf};
 
 pub(crate) fn record_path(root: &Path, batch_id: &str) -> Result<PathBuf, FilesError> {
@@ -8,6 +8,6 @@ pub(crate) fn record_path(root: &Path, batch_id: &str) -> Result<PathBuf, FilesE
     if well_formed {
         Ok(path)
     } else {
-        Err(FilesError::refused(&path, "no batch record"))
+        Err(FilesError::refused_as(&path, "no batch record", RefusedWhy::Record))
     }
 }

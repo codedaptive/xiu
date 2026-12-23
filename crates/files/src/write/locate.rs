@@ -3,7 +3,7 @@ use super::link_text_location::link_text_location;
 use super::outside_root::outside_root;
 use crate::disk::{Disk, EntryKind};
 use crate::error::slash_path;
-use crate::FilesError;
+use crate::{FilesError, RefusedWhy};
 use std::path::{Component, Path, PathBuf};
 
 pub(crate) fn locate(
@@ -14,7 +14,7 @@ pub(crate) fn locate(
 ) -> Result<PathBuf, FilesError> {
     let full = root.join(path);
     let (Some(parent), Some(name)) = (full.parent(), full.file_name()) else {
-        return Err(FilesError::refused(path, "has no file name"));
+        return Err(FilesError::refused_as(path, "has no file name", RefusedWhy::Other));
     };
     let (mut location, rest, mut spelled) =
         match parent.strip_prefix(root).or_else(|_| parent.strip_prefix(canonical_root)) {
@@ -29,7 +29,11 @@ pub(crate) fn locate(
         match (component, stopped) {
             (Component::CurDir, _) => {}
             (Component::Normal(part), true) => location.push(part),
-            (_, true) => return Err(FilesError::refused(path, "climbs out of its folder with \"..\"")),
+            (_, true) => return Err(FilesError::refused_as(
+                path,
+                "climbs out of its folder with \"..\"",
+                RefusedWhy::Other,
+            )),
             (Component::ParentDir, false) => climb_up(root, canonical_root, path, &mut location)?,
             (Component::Normal(part), false) => {
                 (location, stopped) =
@@ -68,7 +72,7 @@ fn descend(
         Err(_) => {
             link_text_location(disk, root, canonical_root, path, candidate)?;
             let shown = slash_path(spelled.unwrap_or(candidate.strip_prefix(canonical_root).unwrap_or(candidate)));
-            Err(FilesError::refused(path, format!("is under a dangling symlink: {shown}")))
+            Err(FilesError::refused_as(path, format!("is under a dangling symlink: {shown}"), RefusedWhy::Link))
         }
     }
 }

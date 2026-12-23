@@ -1,6 +1,7 @@
 // codechi:test zit
 use crate::{hash_bytes, plan_batch_on, BatchItem, BatchOutcome, Disk, FileChange, FilesError, MemoryDisk, RecordOp};
 use std::io::ErrorKind;
+use crate::RefusedWhy;
 use std::path::Path;
 
 #[test]
@@ -24,7 +25,7 @@ fn plan_batch_on_cases() {
                 already_done: false,
             });
         } else {
-            assert!(matches!(result, Err(FilesError::Refused { path, reason })
+            assert!(matches!(result, Err(FilesError::Refused { path, reason, why: RefusedWhy::OutsideWalls })
                 if path == Path::new("a.txt") && reason == "outside the zone walls: a.txt"));
         }
         assert_eq!(disk.read(&root.join("a.txt")).unwrap(), b"old\n", "{walls:?}");

@@ -52,7 +52,7 @@ fn recover_record_cases() {
         }
         let record_file = dir.path().join(RECORD);
         let outcome = recover_record(&RealDisk, dir.path(), Fence { walls: None }, &record_file, &record, dry_run).map_err(|error| match error {
-            FilesError::Refused { path, reason } => format!("refused {}: {}", path.display(), reason),
+            FilesError::Refused { path, reason, .. } => format!("refused {}: {}", path.display(), reason),
             other => format!("{other:?}"),
         });
         assert_eq!(outcome, expected, "{name}");

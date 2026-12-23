@@ -6,7 +6,7 @@ use super::rekey_error::rekey_error;
 use crate::disk::is_link::is_link;
 use crate::disk::Disk;
 use crate::error::slash_path;
-use crate::{check_walls, FilesError};
+use crate::{check_walls, FilesError, RefusedWhy};
 use std::path::{Path, PathBuf};
 
 pub(crate) fn resolve_target(
@@ -25,7 +25,7 @@ pub(crate) fn resolve_target(
     }
     let Ok(target) = disk.canonicalize(&location) else {
         link_text_location(disk, root, &canonical_root, path, &location)?;
-        return Err(FilesError::refused(path, "is a dangling symlink"));
+        return Err(FilesError::refused_as(path, "is a dangling symlink", RefusedWhy::Link));
     };
     check_inside(&canonical_root, root, walls, path, &target)?;
     Ok(target)
@@ -43,7 +43,11 @@ fn check_inside(
     };
     match (relative.to_str(), walls) {
         (Some(_), _) => check_walls(walls, &[slash_path(relative)]).map_err(|err| rekey_error(path, err)),
-        (None, Some(_)) => Err(FilesError::refused(path, format!("outside the zone walls: {}", slash_path(relative)))),
+        (None, Some(_)) => Err(FilesError::refused_as(
+            path,
+            format!("outside the zone walls: {}", slash_path(relative)),
+            RefusedWhy::OutsideWalls,
+        )),
         (None, None) => Ok(()),
     }
 }

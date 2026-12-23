@@ -1,8 +1,8 @@
 // codechi:test zut
-//! check_batch_path: absolute, `..` anywhere and no file name refused with their reasons; `.` components accepted.
 
 use super::check_batch_path;
 use crate::FilesError;
+use crate::RefusedWhy;
 use std::path::{Path, PathBuf};
 
 #[test]
@@ -23,7 +23,7 @@ fn check_batch_path_cases() {
     ];
     for (path, expected) in cases {
         let outcome = check_batch_path(Path::new(path)).map_err(|error| match error {
-            FilesError::Refused { path, reason } => (path, reason),
+            FilesError::Refused { path, reason, why: RefusedWhy::RecordPath } => (path, reason),
             other => panic!("{path:?}: {other:?}"),
         });
         let expected = expected.map_err(|(path, reason)| (PathBuf::from(path), reason.to_string()));

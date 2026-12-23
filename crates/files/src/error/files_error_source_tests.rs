@@ -1,6 +1,4 @@
 // codechi:test zut
-//! FilesError's source: the io error for Disk, none for the others.
-
 use super::FilesError;
 use std::error::Error;
 use std::io;
@@ -18,7 +16,7 @@ fn files_error_source() {
         ("exists", FilesError::Exists { path: path.clone(), folder: false }, None),
         ("missing", FilesError::Missing { path: path.clone() }, None),
         ("stale", FilesError::Stale { path: path.clone(), expected: Some("aa".to_string()), found: None }, None),
-        ("refused", FilesError::Refused { path, reason: "no batch record".to_string() }, None),
+        ("refused", FilesError::refused_as(&path, "no batch record", crate::RefusedWhy::Record), None),
     ];
     for (name, error, expected) in cases {
         assert_eq!(error.source().map(ToString::to_string).as_deref(), expected, "{name}");

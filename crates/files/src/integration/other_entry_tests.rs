@@ -18,7 +18,7 @@ fn socket() -> (ScratchDir, UnixDatagram) {
 
 fn refused<T: Debug>(result: Result<T, FilesError>, expected: &Path) {
     match result {
-        Err(FilesError::Refused { path, reason }) => {
+        Err(FilesError::Refused { path, reason, .. }) => {
             assert_eq!(path, expected);
             assert_eq!(reason, "is not a regular file");
         }

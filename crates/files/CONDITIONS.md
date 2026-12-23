@@ -2,7 +2,7 @@
 
 Each line names a condition a function of the files crate must meet and the test that checks it. Most sections are
 public functions; the crate-internal ones are listed too where their tests carry conditions (FilesError::refuse_folder,
-matching_done_record, refuse_target, and the Disk section).
+link_unsupported, matching_done_record, refuse_other_entry, refuse_target, and the Disk section).
 
 ## apply_batch_with_stop_on
 
@@ -44,6 +44,12 @@ matching_done_record, refuse_target, and the Disk section).
 - The root itself is invalid: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: .)
 - An internal current directory component is valid: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: sub/./a.txt)
 - An ordinary nested relative path is valid: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: src/lib.rs)
+- An invalid batch path gives RecordPath: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: /etc/passwd)
+- An invalid batch path gives RecordPath: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: ../x)
+- An invalid batch path gives RecordPath: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: a/../b)
+- An invalid batch path gives RecordPath: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: a/..)
+- An invalid batch path gives RecordPath: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: "")
+- An invalid batch path gives RecordPath: `src/record/check_batch_path_tests.rs::check_batch_path_cases` (row: .)
 - Canonical bytes determine the SHA-256 batch id: `src/integration/prepare_batch_tests.rs::prepare_batch_cases` (row: all ops)
 - The pending record preserves item order: `src/integration/prepare_batch_tests.rs::prepare_batch_cases` (row: all ops)
 - The pending record preserves the old bytes of existing files: `src/integration/prepare_batch_tests.rs::prepare_batch_cases` (row: all ops)
@@ -109,6 +115,14 @@ matching_done_record, refuse_target, and the Disk section).
 - A bare dot stays visible: `src/batch/relative_error_tests.rs::relative_error_cases` (row: names no file, dot)
 - Outside absolute paths are not shortened: `src/batch/relative_error_tests.rs::relative_error_cases` (row: outside root)
 - A textual prefix is not a root component: `src/batch/relative_error_tests.rs::relative_error_cases` (row: prefix by string only)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: record)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: already relative)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: relative with a current folder)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: relative that climbs)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: names no file, empty)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: names no file, dot)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: outside root)
+- A refusal keeps its why when made relative: `src/batch/relative_error_tests.rs::relative_error_cases` (row: prefix by string only)
 - Moving an outward link preserves its text: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: move)
 - Moving an outward link preserves target bytes: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: move)
 - Deleting an outward link removes only the link: `src/integration/link_restore_within_tests.rs::link_batch_within_cases` (row: delete undo)
@@ -146,6 +160,7 @@ matching_done_record, refuse_target, and the Disk section).
 - A completed repeat reports already_done as true: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
 - A completed repeat makes no hook calls: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
 - A completed repeat preserves the written bytes: `src/integration/apply_batch_with_stop_tests.rs::apply_batch_with_stop_cases` (row: repeat)
+- A wall refusal gives OutsideWalls: `src/batch/apply_batch_with_stop_on_tests.rs::apply_batch_with_stop_on_cases` (row: refused)
 
 ## done_changes_on
 
@@ -177,6 +192,7 @@ matching_done_record, refuse_target, and the Disk section).
 - A missing receipt is not a disk error: `src/integration/read_record_tests.rs::read_record_cases` (row: no file)
 - Malformed JSON is refused at its path: `src/integration/read_record_tests.rs::read_record_cases` (row: bad json)
 - A directory in place of a record is a disk read error: `src/integration/read_record_tests.rs::read_record_cases` (row: a folder)
+- A wall refusal gives OutsideWalls: `src/batch/done_changes_on_tests.rs::done_changes_on_cases` (row: outside walls)
 
 ## matching_done_record (crate-internal)
 
@@ -184,6 +200,7 @@ matching_done_record, refuse_target, and the Disk section).
 - The side check's refusal answers: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: check refuses)
 - A changed side answers None: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: changed side)
 - A done record whose sides match answers the record: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: done matching)
+- A wall refusal gives OutsideWalls: `src/batch/matching_done_record_tests.rs::matching_done_record_cases` (row: check refuses)
 
 ## plan_batch_on
 
@@ -214,6 +231,7 @@ matching_done_record, refuse_target, and the Disk section).
 - Planning creation requires absence: `src/integration/apply_batch_with_stop_on_real_tests.rs::batch_hash_boundaries` (row: create occupied)
 - Repeat plans return the caller’s changes: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: link inside the root)
 - Repeat plans create no file: `src/integration/finished_record_within_tests.rs::apply_batch_with_stop_on_finished_record_leaf_link_cases` (row: link inside the root)
+- A wall refusal gives OutsideWalls: `src/batch/plan_batch_on_tests.rs::plan_batch_on_cases` (row: Some("in"))
 
 ## plan_recovery_on
 
@@ -240,6 +258,7 @@ matching_done_record, refuse_target, and the Disk section).
 - Already restored bytes give an empty already-done plan: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
 - A third hash gives Stale naming the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
 - A wall refusal names the relative entry: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
+- A wall refusal gives OutsideWalls: `src/batch/plan_undo_on_tests.rs::plan_undo_on_cases`
 - Planning link restoration is refused off Unix: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: plan)
 - Planning link restoration off Unix leaves files unchanged: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: plan)
 - Planning link restoration off Unix leaves the receipt unchanged: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: plan)
@@ -330,6 +349,8 @@ matching_done_record, refuse_target, and the Disk section).
 - A wall refusal leaves the given disk's bytes and record unchanged: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 - Undo restores the old bytes on the given disk: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 - Undo reports the change with reversed hashes: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
+- A wall refusal gives OutsideWalls: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
+- An unknown id gives Record: `src/batch/undo_batch_on_tests.rs::undo_batch_on_cases`
 - Off Unix a required link restoration refuses the whole undo: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: undo)
 - Off Unix undo writes nothing when link restoration is required: `src/integration/undo_batch_on_real_tests.rs::undo_refuses_link_restoration` (row: undo)
 - Undo restores original write bytes: `tests/batch_undo.rs::undo_finished_batch_and_repeat`
@@ -355,6 +376,12 @@ matching_done_record, refuse_target, and the Disk section).
 - 65 digits are invalid: `src/record/record_path_tests.rs::record_path_cases` (row: too long)
 - A lowercase non-hex character is invalid: `src/record/record_path_tests.rs::record_path_cases` (row: non-hex)
 - An empty id is invalid: `src/record/record_path_tests.rs::record_path_cases` (row: empty)
+- An invalid batch id gives Record: `src/record/record_path_tests.rs::record_path_cases` (row: uppercase)
+- An invalid batch id gives Record: `src/record/record_path_tests.rs::record_path_cases` (row: too short)
+- An invalid batch id gives Record: `src/record/record_path_tests.rs::record_path_cases` (row: too long)
+- An invalid batch id gives Record: `src/record/record_path_tests.rs::record_path_cases` (row: non-hex)
+- An invalid batch id gives Record: `src/record/record_path_tests.rs::record_path_cases` (row: path trick)
+- An invalid batch id gives Record: `src/record/record_path_tests.rs::record_path_cases` (row: empty)
 - Empty content decodes to zero bytes: `src/record/from_hex_tests.rs::from_hex_cases` (row: "")
 - Saved text decodes with its newline: `src/record/from_hex_tests.rs::from_hex_cases` (row: 6f6c640a)
 - Binary content preserves zero bytes: `src/record/from_hex_tests.rs::from_hex_cases` (row: 00abff)
@@ -378,6 +405,16 @@ matching_done_record, refuse_target, and the Disk section).
 - Invalid destination paths precede operation checks: `src/record/record_sides_tests.rs::record_sides_cases` (row: write naming an absolute destination)
 - A write cannot have a destination: `src/record/record_sides_tests.rs::record_sides_cases` (row: write naming a destination)
 - A delete cannot have a destination: `src/record/record_sides_tests.rs::record_sides_cases` (row: delete naming a destination)
+- Malformed record contents give Record: `src/record/record_sides_tests.rs::record_sides_cases` (row: write link)
+- Malformed record contents give Record: `src/record/record_sides_tests.rs::record_sides_cases` (row: link with content)
+- Malformed record contents give Record: `src/record/record_sides_tests.rs::record_sides_cases` (row: empty link)
+- Malformed record contents give Record: `src/record/record_sides_tests.rs::record_sides_cases` (row: bad hex)
+- Malformed record contents give Record: `src/record/record_sides_tests.rs::record_sides_cases` (row: move with no destination)
+- Malformed record contents give Record: `src/record/record_sides_tests.rs::record_sides_cases` (row: write naming a destination)
+- Malformed record contents give Record: `src/record/record_sides_tests.rs::record_sides_cases` (row: delete naming a destination)
+- An invalid recorded path gives RecordPath: `src/record/record_sides_tests.rs::record_sides_cases` (row: write outside the repository)
+- An invalid recorded path gives RecordPath: `src/record/record_sides_tests.rs::record_sides_cases` (row: move to an absolute destination)
+- An invalid recorded path gives RecordPath: `src/record/record_sides_tests.rs::record_sides_cases` (row: write naming an absolute destination)
 - Links are restored before removals: `src/record/undo_steps_tests.rs::undo_steps_cases` (row: link restored before delete)
 - Restore writes precede deletes: `src/record/undo_steps_tests.rs::undo_steps_cases` (row: all at new: writes back first, unchanged u dropped)
 - Identical hashes need no change: `src/record/undo_steps_tests.rs::undo_steps_cases` (row: all at new: writes back first, unchanged u dropped)
@@ -489,25 +526,29 @@ matching_done_record, refuse_target, and the Disk section).
 - Preserve the borrowed reason in Refused: `src/error/files_error_refused_tests.rs::files_error_refused` (row: str)
 - Preserve the path in Refused for an owned reason: `src/error/files_error_refused_tests.rs::files_error_refused` (row: string)
 - Preserve the owned reason in Refused: `src/error/files_error_refused_tests.rs::files_error_refused` (row: string)
+- A refusal without an explicit why gives Other: `src/error/files_error_refused_tests.rs::files_error_refused` (row: default)
+
+## FilesError::refused_as
+
+- Preserve the supplied path, reason and why Link: `src/error/files_error_refused_as_tests.rs::files_error_refused_as` (row: a/link)
+- Preserve the supplied path, reason and why Record: `src/error/files_error_refused_as_tests.rs::files_error_refused_as` (row: b/record)
 
 ## FilesError::refuse_folder
 
 - A folder is Refused as is a folder: `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder` (row: folder)
 - A file passes: `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder` (row: file)
 - Nothing there passes: `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder` (row: nothing)
+- A folder refusal gives Other: `src/error/files_error_refuse_folder_tests.rs::files_error_refuse_folder` (row: folder)
 
 ## FilesError::is_outside_root
 
-- Recognise an actual outside-root refusal: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: outside root)
-- Reject a wall refusal: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: other refused)
-- Reject the root phrase without its delimiter: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: no colon)
+- OutsideRoot is true even without the root phrase in the reason: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: outside root)
+- OutsideWalls is false: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: outside walls)
 - Exists is false: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: exists)
 - Missing is false: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: missing)
-- The exact `outside the repository root: ` prefix suffices: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: prefix alone)
-- The space after the colon is required: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: no space)
-- The prefix must begin the reason: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: embedded)
 - Disk is false: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: disk)
 - Stale is false: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: stale)
+- Other is false even when the reason starts with the outside-root prefix: `src/error/files_error_is_outside_root_tests.rs::files_error_is_outside_root` (row: other with root text)
 - Outside-root reasons use forward slashes for relative names: `src/error/slash_path_tests.rs::slash_path_cases` (row: file in a folder)
 - Preserve leading dots in record path components: `src/error/slash_path_tests.rs::slash_path_cases` (row: batch record)
 - An empty relative remainder displays as dot: `src/error/slash_path_tests.rs::slash_path_cases` (row: empty)
@@ -587,6 +628,15 @@ matching_done_record, refuse_target, and the Disk section).
 - Permission denial reports action read: `src/read/classify_tests.rs::classify_outcomes` (row: denied)
 - Permission denial reports the supplied path: `src/read/classify_tests.rs::classify_outcomes` (row: denied)
 - A file whose followed metadata is Other is refused as not a regular file, naming the supplied relative path: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: read refused)
+- Followed metadata of kind Other gives NotRegularFile on read: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: read refused)
+
+## read_current_at_on
+
+- An invalid read path gives Other: `src/read/read_current_at_on_tests.rs::read_current_at_on_cases` (row: absolute)
+- An invalid read path gives Other: `src/read/read_current_at_on_tests.rs::read_current_at_on_cases` (row: parent part)
+- An invalid read path gives Other: `src/read/read_current_at_on_tests.rs::read_current_at_on_cases` (row: empty path)
+- An invalid read path gives Other: `src/read/read_current_at_on_tests.rs::read_current_at_on_cases` (row: root itself)
+- An invalid read path gives Other: `src/read/read_current_at_on_tests.rs::read_current_at_on_cases` (row: root by climbing back)
 
 ## read_within
 
@@ -597,6 +647,9 @@ matching_done_record, refuse_target, and the Disk section).
 - A path climbing out of the root is Refused outside the repository root: `src/read/read_within_tests.rs::read_within_cases` (row: outside root)
 - A path outside the walls is Refused outside the zone walls: `src/read/read_within_tests.rs::read_within_cases` (row: outside walls)
 - A folder at the path is Refused "is a folder": `src/read/read_within_tests.rs::read_within_cases` (row: folder)
+- A root escape gives OutsideRoot: `src/read/read_within_tests.rs::read_within_cases` (row: outside root)
+- A wall refusal gives OutsideWalls: `src/read/read_within_tests.rs::read_within_cases` (row: outside walls)
+- A folder refusal gives Other: `src/read/read_within_tests.rs::read_within_cases` (row: folder)
 
 ## current_hash_within
 
@@ -607,6 +660,9 @@ matching_done_record, refuse_target, and the Disk section).
 - A path climbing out of the root is Refused outside the repository root: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: outside root)
 - A path outside the walls is Refused outside the zone walls: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: outside walls)
 - A folder at the path is Refused "is a folder": `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: folder)
+- A root escape gives OutsideRoot: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: outside root)
+- A wall refusal gives OutsideWalls: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: outside walls)
+- A folder refusal gives Other: `src/read/current_hash_within_tests.rs::current_hash_within_cases` (row: folder)
 
 ## BatchRecord
 
@@ -675,6 +731,7 @@ matching_done_record, refuse_target, and the Disk section).
 - Normalise parent steps within a wall before matching: `src/walls/check_walls_tests.rs::check_walls_cases` (row: wall parent)
 - A wall climbing above the repository covers nothing: `src/walls/check_walls_tests.rs::check_walls_cases` (row: escaping wall)
 - An empty path does not match a named wall: `src/walls/check_walls_tests.rs::check_walls_cases` (row: empty path)
+- A path climbing outside the walls gives OutsideWalls: `src/walls/check_walls_tests.rs::check_walls_cases` (row: climbs out)
 
 ## check_new_folders
 
@@ -761,7 +818,14 @@ matching_done_record, refuse_target, and the Disk section).
 - Refuse a climb above the repository root: `src/integration/check_target_tests.rs::target_resolution_failures` (row: above root)
 - Report Disk against the requested path when parent metadata cannot be read: `src/integration/check_target_tests.rs::target_resolution_failures` (row: unreadable parent)
 - Report Disk against the requested path when final metadata cannot be read: `src/integration/check_target_tests.rs::target_resolution_failures` (row: unreadable leaf)
+- A single-file path with no file name is refused with Other: `src/integration/check_target_tests.rs::target_resolution_failures` (row: no file name)
+- A single-file climb after a missing parent is refused with Other: `src/integration/check_target_tests.rs::target_resolution_failures` (row: missing then climb)
 - Write passes the target check when only the followed metadata of the file says Other: `src/disk/memory_disk_other_at_read_tests.rs::other_at_read_rows` (row: write check passes)
+
+## check_target_on
+
+- Writing through a dangling link gives Link: `src/write/check_target_on_tests.rs::check_target_on_cases` (row: dangling link)
+- A path under a dangling symlink gives Link: `src/write/check_target_on_tests.rs::check_target_on_cases` (row: dangling parent)
 
 ## create_atomic_within
 
@@ -880,12 +944,14 @@ matching_done_record, refuse_target, and the Disk section).
 - Step to the canonical parent when still inside: `src/write/climb_up_tests.rs::climb_up_steps_to_parent_or_refuses_at_root` (row: below the canonical root)
 - Allow an absolute walk to ascend before entering the root: `src/write/climb_up_tests.rs::climb_up_steps_to_parent_or_refuses_at_root` (row: outside the canonical root)
 - Keep the canonical root unchanged on a refused ascent: `src/write/climb_up_tests.rs::climb_up_steps_to_parent_or_refuses_at_root` (row: at the canonical root)
+- Climbing above the canonical root gives OutsideRoot: `src/write/climb_up_tests.rs::climb_up_steps_to_parent_or_refuses_at_root` (row: at the canonical root)
 - Keep a relative spelling in the escape reason: `src/write/outside_root_tests.rs::outside_root_reason` (row: relative)
 - Show an absolute escape relative to the supplied root: `src/write/outside_root_tests.rs::outside_root_reason` (row: absolute under root)
 - Keep unrelated absolute spelling in the reason: `src/write/outside_root_tests.rs::outside_root_reason` (row: absolute elsewhere)
 - Show a rooted driveless escape under the root relative to it on Windows: `src/write/outside_root_tests.rs::outside_root_reason` (row: rooted driveless under root)
 - Show a rooted driveless escape elsewhere with the root's drive on Windows: `src/write/outside_root_tests.rs::outside_root_reason` (row: rooted driveless elsewhere)
 - Show an absolute escape relative to the canonical root when the supplied root is an alias: `src/write/outside_root_tests.rs::outside_root_reason` (row: absolute under canonical root)
+- A relative escape gives OutsideRoot: `src/write/outside_root_tests.rs::outside_root_reason` (row: relative)
 - Reject a destination outside the walls: `src/integration/resolve_path_tests.rs::resolve_destination_boundaries` (row: outside walls)
 - Report an outward parent as a root escape before checking walls: `src/integration/resolve_path_tests.rs::resolve_destination_boundaries` (row: outward parent first)
 - Drop dot components when naming a dangling parent: `src/integration/resolve_path_tests.rs::resolve_destination_boundaries` (row: dangling parent spelling)
@@ -974,12 +1040,17 @@ matching_done_record, refuse_target, and the Disk section).
 - Preserve the disk failure’s action: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: disk)
 - Preserve the disk failure’s cause: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: disk)
 - Keep the refusal reason when reporting the caller’s path: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: refused)
+- A refusal keeps its why when reported at the caller’s path: `src/write/rekey_error_tests.rs::rekey_error_changes_only_non_stale_paths` (row: refused)
 
 ## write_atomic_within_on
 
 - Replace the bytes of an existing file: `src/integration/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: replace existing)
 - Refuse a path through a symlink outside the repository root: `src/integration/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside root)
 - Refuse a path outside the zone walls: `src/integration/write_atomic_within_on_tests.rs::write_atomic_within_on_cases` (row: outside walls)
+
+## link_unsupported (crate-internal)
+
+- An unsupported link keeps its path and gives OffUnix: `src/write/link_unsupported_tests.rs::link_unsupported_keeps_path`
 
 ## refuse_target (crate-internal)
 
@@ -992,6 +1063,12 @@ matching_done_record, refuse_target, and the Disk section).
 - Write onto a folder gives Refused with reason `is a folder`: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: write_folder)
 - Write onto a file passes: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: write_file)
 - Write with nothing there passes: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: write_nothing)
+- A folder refusal gives Other: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: delete_folder)
+- A folder refusal gives Other: `src/write/refuse_target_tests.rs::refuse_target_rows` (row: write_folder)
+
+## refuse_other_entry (crate-internal)
+
+- An entry of kind Other gives NotRegularFile: `src/disk/refuse_other_entry_tests.rs::refuse_other_entry_cases` (row: Other)
 
 ## Disk (crate-internal, MemoryDisk and RealDisk)
 
@@ -1063,6 +1140,6 @@ matching_done_record, refuse_target, and the Disk section).
 
 ## Totals
 
-Conditions: 916
+Conditions: 978
 
-Tests: 149
+Tests: 157

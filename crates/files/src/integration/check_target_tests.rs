@@ -38,9 +38,12 @@ fn target_resolution_failures() {
                 (Err(FilesError::Disk { path: at, action: "resolve", .. }), None) => {
                     assert_eq!(at, if root == absent { root } else { path }, "{name} {index}");
                 }
-                (Err(FilesError::Refused { path: at, reason }), Some(expected)) => {
+                (Err(FilesError::Refused { path: at, reason, why }), Some(expected)) => {
                     assert_eq!(at, path, "{name} {index}");
                     assert_eq!(reason, expected, "{name} {index}");
+                    if matches!(name, "no file name" | "missing then climb") {
+                        assert_eq!(why, crate::RefusedWhy::Other, "{name} {index}");
+                    }
                 }
                 (actual, _) => panic!("{name} {index}: {actual:?}"),
             }

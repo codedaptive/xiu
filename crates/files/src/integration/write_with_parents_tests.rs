@@ -44,7 +44,7 @@ fn write_with_parents_outcomes() {
                 assert_eq!(fs::read(root.join(path)).unwrap(), b"new", "{name}");
             }
             "parent is a file" => {
-                assert!(matches!(result, Err(FilesError::Refused { path: ref actual, ref reason }) if actual == path && reason == "is under a file, not a folder"), "{name}: {result:?}");
+                assert!(matches!(result, Err(FilesError::Refused { path: ref actual, ref reason, .. }) if actual == path && reason == "is under a file, not a folder"), "{name}: {result:?}");
                 assert!(!called, "{name}: write called");
                 assert_eq!(fs::read(&a).unwrap(), b"old", "{name}");
                 assert!(!b.exists(), "{name}: folder made");

@@ -18,7 +18,7 @@ fn other_at_read_rows() {
     crate::check_target_on(&disk, root, None, relative, crate::TargetOp::Write).expect("write check passes");
     assert!(matches!(
         crate::read_current_at_on(&disk, root, relative),
-        Err(crate::FilesError::Refused { path, reason }) if path == relative && reason == "is not a regular file"
+        Err(crate::FilesError::Refused { path, reason, why: crate::RefusedWhy::NotRegularFile }) if path == relative && reason == "is not a regular file"
     ), "read refused");
     assert_eq!(
         crate::read_current_at_on(&disk, root, Path::new("b.txt")).expect("other path"),

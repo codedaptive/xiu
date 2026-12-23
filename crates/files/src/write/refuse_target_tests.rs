@@ -26,7 +26,7 @@ fn refuse_target_rows() {
             (Allowed, Ok(())) => true,
             (Exists(flag), Err(FilesError::Exists { path, folder })) => path == target && *folder == flag,
             (Missing, Err(FilesError::Missing { path })) => path == target,
-            (Refused, Err(FilesError::Refused { path, reason })) => path == target && reason == "is a folder",
+            (Refused, Err(FilesError::Refused { path, reason, why: crate::RefusedWhy::Other })) => path == target && reason == "is a folder",
             _ => false,
         };
         assert!(correct, "{name}: {result:?}");

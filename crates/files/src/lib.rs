@@ -20,7 +20,7 @@ pub use eol::{detect_eol, to_eol, Eol};
 pub use disk::{Disk, DiskEntry, EntryKind, RealDisk};
 #[cfg(any(test, feature = "test-support"))]
 pub use disk::MemoryDisk;
-pub use error::FilesError;
+pub use error::{FilesError, RefusedWhy};
 pub use hash::{hash_bytes, hash_file, link_hash, link_text_on};
 pub use read::{current_hash_within, read_current_at, read_current_at_on, read_within, CurrentFile};
 pub(crate) use read::read_current;

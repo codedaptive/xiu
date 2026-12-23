@@ -19,7 +19,7 @@ fn check_new_folders_on_cases() {
         let result = check_new_folders_on(&disk, root, Some(walls), Path::new(path));
         match (result, refusal) {
             (Ok(()), None) => {}
-            (Err(FilesError::Refused { path: at, reason }), Some(expected)) => {
+            (Err(FilesError::Refused { path: at, reason, why: crate::RefusedWhy::OutsideWalls }), Some(expected)) => {
                 assert_eq!(at, Path::new(path), "{name}: refusal path");
                 assert_eq!(reason, expected, "{name}: refusal reason");
             }

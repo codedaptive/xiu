@@ -25,7 +25,7 @@ fn climb_up_steps_to_parent_or_refuses_at_root() {
             }
             None => {
                 assert!(
-                    matches!(&result, Err(FilesError::Refused { path, reason })
+                    matches!(&result, Err(FilesError::Refused { path, reason, why: crate::RefusedWhy::OutsideRoot })
                         if path == Path::new("../x") && reason == "outside the repository root: ../x"),
                     "{name}: {result:?}"
                 );

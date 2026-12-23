@@ -45,7 +45,7 @@ fn resolve_destination_boundaries() {
             }
             Err(reason) => {
                 for answer in [location.map(drop), folders] {
-                    assert!(matches!(answer, Err(FilesError::Refused { path: at, reason: why })
+                    assert!(matches!(answer, Err(FilesError::Refused { path: at, reason: why, .. })
                         if at == path && why == reason), "{name}");
                 }
             }
@@ -59,7 +59,7 @@ fn resolve_destination_boundaries() {
         ("in/across", "outside the zone walls: other"),
     ] {
         let answer = resolve_path(&root, Some("in"), Path::new(given), true);
-        assert!(matches!(answer, Err(FilesError::Refused { path, reason })
+        assert!(matches!(answer, Err(FilesError::Refused { path, reason, .. })
             if path == Path::new(given) && reason == expected), "{given}");
     }
     let path = root.join("in/missing/deep/new");
@@ -91,13 +91,13 @@ fn resolve_path_outcomes() {
         if let Some(expected) = expected {
             assert_eq!(result.unwrap(), fs::canonicalize(root).unwrap().join(expected), "{name}");
         } else {
-            let Err(FilesError::Refused { path: checked_path, reason: checked_reason }) =
+            let Err(FilesError::Refused { path: checked_path, reason: checked_reason, .. }) =
                 check_target(root, None, path, TargetOp::Delete)
             else {
                 panic!("{name}: check_target did not refuse the path");
             };
             assert!(checked_reason.starts_with("is under a dangling symlink"), "{name}: {checked_reason}");
-            let Err(FilesError::Refused { path: resolved_path, reason: resolved_reason }) = result else {
+            let Err(FilesError::Refused { path: resolved_path, reason: resolved_reason, .. }) = result else {
                 panic!("{name}: resolve_path did not refuse the path");
             };
             assert_eq!((resolved_path, resolved_reason), (checked_path, checked_reason), "{name}");
@@ -116,9 +116,9 @@ fn resolve_path_canonical_spelling_under_alias_root() {
     symlink(real.join("in/nowhere"), real.join("in/gone")).unwrap();
     let path = real.join("in/gone/new");
 
-    let Err(FilesError::Refused { path: resolved_path, reason: resolved_reason }) =
+    let Err(FilesError::Refused { path: resolved_path, reason: resolved_reason, .. }) =
         resolve_path(&alias, None, &path, false) else { panic!("resolve_path did not refuse the path") };
-    let Err(FilesError::Refused { path: checked_path, reason: checked_reason }) =
+    let Err(FilesError::Refused { path: checked_path, reason: checked_reason, .. }) =
         check_target(&alias, None, &path, TargetOp::Delete) else { panic!("check_target did not refuse the path") };
     assert_eq!(
         (resolved_path, resolved_reason.as_str(), checked_path, checked_reason.as_str()),
@@ -144,7 +144,7 @@ fn resolve_path_climbs_out_of_root() {
             ("check_target", check_target(&root, None, &path, TargetOp::Write).unwrap_err()),
         ] {
             assert!(error.is_outside_root(), "{row}: {name}: not outside root: {error:?}");
-            let FilesError::Refused { path: actual, reason } = error else {
+            let FilesError::Refused { path: actual, reason, .. } = error else {
                 panic!("{row}: {name}: did not refuse the path");
             };
             assert_eq!(actual, path, "{row}: {name}: refusal path");
@@ -176,7 +176,7 @@ fn resolve_path_rooted_driveless() {
     ] {
         let answer = resolve_path(root, Some("in"), given, false);
         assert!(
-            matches!(&answer, Err(FilesError::Refused { path, reason }) if path == given && *reason == expected),
+            matches!(&answer, Err(FilesError::Refused { path, reason, .. }) if path == given && *reason == expected),
             "{name}: {answer:?}"
         );
     }

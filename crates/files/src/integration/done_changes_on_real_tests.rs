@@ -144,6 +144,7 @@ fn done_changes_on_real_side_cases() {
             fs::write(root.join("a.txt"), b"old\n").unwrap();
             let items = [BatchItem::Write { path: "a.txt".into(), old_hash: Some(OLD.into()), bytes: b"new\n".to_vec() }];
             let outcome = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &items, None).unwrap();
+            #[cfg(unix)]
             let record = format!(".xiu/batches/{}.json", outcome.batch_id);
             match name {
                 #[cfg(unix)]
@@ -162,7 +163,7 @@ fn done_changes_on_real_side_cases() {
             let result = done_changes_on(&RealDisk, root, None, &outcome.batch_id);
             match (name, result) {
                 #[cfg(unix)]
-                ("record symlink", Err(FilesError::Refused { path, reason })) => {
+                ("record symlink", Err(FilesError::Refused { path, reason, .. })) => {
                     assert_eq!(path, Path::new(&record), "{name}");
                     assert_eq!(reason, "is a symlink; a batch record is never followed", "{name}");
                 }

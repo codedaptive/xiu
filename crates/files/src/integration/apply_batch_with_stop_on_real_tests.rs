@@ -156,11 +156,11 @@ fn apply_batch_with_stop_on_real_cases() {
             }
             if let Some((expected_path, expected_reason)) = plan_first {
                 let (plan_path, plan_reason) = match planned.unwrap() {
-                    Err(FilesError::Refused { path, reason }) => (path, reason),
+                    Err(FilesError::Refused { path, reason, .. }) => (path, reason),
                     other => panic!("{name}: expected plan Refused, got {other:?}"),
                 };
                 let (apply_path, apply_reason) = match &outcome {
-                    Err(FilesError::Refused { path, reason }) => (path, reason),
+                    Err(FilesError::Refused { path, reason, .. }) => (path, reason),
                     other => panic!("{name}: expected apply Refused, got {other:?}"),
                 };
                 assert_eq!(plan_path, PathBuf::from(expected_path), "{name}");
@@ -189,7 +189,7 @@ fn apply_batch_with_stop_on_real_cases() {
             }
             match name {
                 "two writes across walls" | "move destination outside walls" => match outcome {
-                    Err(FilesError::Refused { path, reason }) => {
+                    Err(FilesError::Refused { path, reason, .. }) => {
                         assert_eq!(path, PathBuf::from("out/x"), "{name}");
                         assert_eq!(reason, "outside the zone walls: out/x", "{name}");
                     }
@@ -390,7 +390,7 @@ fn batch_refuses_socket_through_link() {
     symlink("t", root.join("link")).unwrap();
     let item = BatchItem::Write { path: "link".into(), old_hash: Some(OLD.into()), bytes: vec![] };
     let result = apply_batch_with_stop_on(&RealDisk, root, None, b"batch", &[item], None);
-    assert!(matches!(result, Err(FilesError::Refused { path, reason }) if path == std::path::Path::new("link") && reason == "is not a regular file"));
+    assert!(matches!(result, Err(FilesError::Refused { path, reason, .. }) if path == std::path::Path::new("link") && reason == "is not a regular file"));
     assert!(!root.join(".xiu").exists());
 }
 

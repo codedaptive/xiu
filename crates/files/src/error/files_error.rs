@@ -1,5 +1,4 @@
-//! FilesError: what went wrong reading, writing or deleting a file, and its one-sentence message.
-
+use super::RefusedWhy;
 use std::fmt;
 use std::path::PathBuf;
 
@@ -14,7 +13,7 @@ pub enum FilesError {
     Missing { path: PathBuf },
     /// A file's hash is not the one given (cli exit 4). `None` means the file is absent.
     Stale { path: PathBuf, expected: Option<String>, found: Option<String> },
-    Refused { path: PathBuf, reason: String },
+    Refused { path: PathBuf, reason: String, why: RefusedWhy },
 }
 
 impl fmt::Display for FilesError {
@@ -33,7 +32,7 @@ impl fmt::Display for FilesError {
                 expected.as_deref().unwrap_or("absent"),
                 found.as_deref().unwrap_or("absent"),
             ),
-            Self::Refused { path, reason } => write!(f, "{}: {reason}", path.display()),
+            Self::Refused { path, reason, .. } => write!(f, "{}: {reason}", path.display()),
         }
     }
 }

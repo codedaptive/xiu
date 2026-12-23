@@ -43,7 +43,7 @@ fn restore_record_preflights_every_side() {
         }
         assert_eq!(fs::read_dir(root.join("in")).unwrap().count(), if parent_file { 2 } else { 1 }, "{name}");
         match outcome {
-            Err(FilesError::Refused { path, reason }) => {
+            Err(FilesError::Refused { path, reason, .. }) => {
                 assert_eq!(path, PathBuf::from(second), "{name}");
                 assert_eq!(reason, expected_reason, "{name}");
             }

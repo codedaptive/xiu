@@ -5,6 +5,7 @@ use crate::{
 };
 use std::cell::RefCell;
 use std::io::ErrorKind;
+use crate::RefusedWhy;
 use std::path::Path;
 
 struct Recorder<'a> {
@@ -35,7 +36,7 @@ fn apply_batch_with_stop_on_cases() {
         let stop: Option<&dyn StopHook> = if hook { Some(&recorder) } else { None };
         let result = apply_batch_with_stop_on(&disk, root, walls, b"batch", &items, stop);
         if walls.is_some() {
-            assert!(matches!(result, Err(FilesError::Refused { path, reason })
+            assert!(matches!(result, Err(FilesError::Refused { path, reason, why: RefusedWhy::OutsideWalls })
                 if path == Path::new("out/x") && reason == "outside the zone walls: out/x"), "{name}");
             for path in ["in/x", "out/x", ".xiu"] {
                 assert_eq!(disk.symlink_metadata(&root.join(path)).unwrap_err().kind(), ErrorKind::NotFound, "{path}");

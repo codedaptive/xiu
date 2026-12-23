@@ -1,20 +1,20 @@
 // codechi:test zut
-//! relative_error: paths under the root lose the root prefix and take "/" separators, the root becomes ".", other
-//! relative paths take "/" unless they climb or name no file; absolute paths outside the root and the other fields
-//! are kept.
 
 use super::relative_error;
 use crate::FilesError;
+use crate::RefusedWhy;
 use std::path::{Path, PathBuf};
 
-/// Variant name, path, and the other fields as text, since FilesError is not PartialEq.
 fn project(error: &FilesError) -> (&'static str, String, String) {
     match error {
         FilesError::Disk { path, action, source } => ("Disk", show(path), format!("{action}; {source}")),
         FilesError::Exists { path, folder } => ("Exists", show(path), if *folder { "folder" } else { "" }.to_string()),
         FilesError::Missing { path } => ("Missing", show(path), String::new()),
         FilesError::Stale { path, expected, found } => ("Stale", show(path), format!("{expected:?} {found:?}")),
-        FilesError::Refused { path, reason } => ("Refused", show(path), reason.clone()),
+        FilesError::Refused { path, reason, why } => {
+            assert_eq!(*why, RefusedWhy::Record, "{path:?}");
+            ("Refused", show(path), reason.clone())
+        }
     }
 }
 
@@ -27,7 +27,7 @@ fn disk(path: &str) -> FilesError {
 }
 
 fn refused(path: &str) -> FilesError {
-    FilesError::Refused { path: PathBuf::from(path), reason: "blocked".to_string() }
+    FilesError::refused_as(Path::new(path), "blocked", RefusedWhy::Record)
 }
 
 #[test]

@@ -2,7 +2,7 @@ use super::remove_made_folders::remove_made_folders;
 use super::resolve_target::resolve_target;
 use super::under_a_file::UNDER_A_FILE;
 use crate::disk::{Disk, EntryKind};
-use crate::FilesError;
+use crate::{FilesError, RefusedWhy};
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
@@ -32,7 +32,7 @@ fn make_parents(disk: &dyn Disk, path: &Path, missing: &[PathBuf], made: &mut Ve
             Ok(()) => made.push(folder.clone()),
             Err(source) if source.kind() == ErrorKind::AlreadyExists => match disk.symlink_metadata(folder) {
                 Ok(entry) if entry.kind == EntryKind::Dir => {}
-                Ok(_) => return Err(FilesError::refused(path, UNDER_A_FILE)),
+                Ok(_) => return Err(FilesError::refused_as(path, UNDER_A_FILE, RefusedWhy::Other)),
                 Err(source) => return Err(folder_error(path, source)),
             },
             Err(source) => return Err(folder_error(path, source)),

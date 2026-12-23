@@ -2,6 +2,7 @@
 
 use super::record_path;
 use crate::FilesError;
+use crate::RefusedWhy;
 use std::path::{Path, PathBuf};
 
 #[test]
@@ -19,7 +20,7 @@ fn record_path_cases() {
     for (name, id, expected) in cases {
         let outcome = match record_path(Path::new("/r"), &id) {
             Ok(path) => Ok(path),
-            Err(FilesError::Refused { path, reason }) if reason == "no batch record" => Err(path),
+            Err(FilesError::Refused { path, reason, why: RefusedWhy::Record }) if reason == "no batch record" => Err(path),
             Err(other) => panic!("{name}: {other:?}"),
         };
         assert_eq!(outcome, expected.map(PathBuf::from).map_err(PathBuf::from), "{name}");

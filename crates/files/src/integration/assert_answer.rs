@@ -13,8 +13,9 @@ pub(super) fn assert_answer(
         let shape = match result {
             Ok(()) => Shape::Ok,
             Err(error) => match &error {
-                FilesError::Refused { path: actual, reason } => {
+                FilesError::Refused { path: actual, reason, .. } => {
                     assert_eq!(actual, path, "{name} {op:?}: refusal path");
+                    #[cfg(unix)]
                     if matches!(answer, Answer::LeadsOut(_)) {
                         assert!(error.is_outside_root(), "{name} {op:?}: not outside root");
                     }
@@ -37,7 +38,9 @@ pub(super) fn assert_answer(
             (Answer::Ok, Shape::Ok) | (Answer::Missing, Shape::Missing) => true,
             (Answer::Exists(expected), Shape::Exists(display)) => display == expected,
             (Answer::RefusedPrefix(prefix), Shape::Refused(reason)) => reason.starts_with(prefix),
-            (Answer::RefusedExact(expected) | Answer::LeadsOut(expected), Shape::Refused(reason)) => reason == expected,
+            (Answer::RefusedExact(expected), Shape::Refused(reason)) => reason == expected,
+            #[cfg(unix)]
+            (Answer::LeadsOut(expected), Shape::Refused(reason)) => reason == expected,
             _ => false,
         };
         assert!(matches, "{name} {op:?}: expected {answer:?}, got {shape:?}");

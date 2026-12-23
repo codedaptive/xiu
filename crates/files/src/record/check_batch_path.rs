@@ -1,6 +1,4 @@
-//! check_batch_path: refuse a batch path that is absolute, climbs with `..`, or names no file; lexical, reads no disk.
-
-use crate::FilesError;
+use crate::{FilesError, RefusedWhy};
 use std::path::{Component, Path};
 
 pub(crate) fn check_batch_path(path: &Path) -> Result<(), FilesError> {
@@ -14,5 +12,5 @@ pub(crate) fn check_batch_path(path: &Path) -> Result<(), FilesError> {
     } else {
         return Ok(());
     };
-    Err(FilesError::refused(path, reason))
+    Err(FilesError::refused_as(path, reason, RefusedWhy::RecordPath))
 }

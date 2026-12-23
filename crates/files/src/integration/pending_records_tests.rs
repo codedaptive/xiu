@@ -30,7 +30,7 @@ fn pending_records_cases() {
             }
         }
         let found = pending_records(&RealDisk, dir.path()).map_err(|error| match error {
-            FilesError::Refused { path, reason } => {
+            FilesError::Refused { path, reason, .. } => {
                 format!("refused {}: {reason}", path.strip_prefix(&folder).unwrap().display())
             }
             other => format!("{other:?}"),

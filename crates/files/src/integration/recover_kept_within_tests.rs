@@ -101,7 +101,7 @@ fn recover_on_root_refusals_before_walls() {
         };
         let report = recover_on(&RealDisk, root, Some("inside"));
         match report.stopped {
-            Some(FilesError::Refused { path, reason }) => {
+            Some(FilesError::Refused { path, reason, .. }) => {
                 if name == "outside root link" {
                     assert_eq!(path, Path::new("outside/lnk"), "{name}");
                 } else {

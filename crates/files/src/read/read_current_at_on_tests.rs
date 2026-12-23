@@ -1,5 +1,6 @@
 // codechi:test zit
 use crate::{read_current_at_on, Disk, FilesError, MemoryDisk};
+use crate::RefusedWhy;
 use std::path::Path;
 
 #[test]
@@ -33,7 +34,7 @@ fn read_current_at_on_cases() {
                 assert_eq!(at, path, "{name}");
                 action
             }
-            FilesError::Refused { path: at, .. } => {
+            FilesError::Refused { path: at, why: RefusedWhy::Other, .. } => {
                 assert_eq!(at, path, "{name}");
                 "refused"
             }

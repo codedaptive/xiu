@@ -179,7 +179,7 @@ fn recover_on_refuses_xiu_link_outside_root() {
     let report = recover_on(&RealDisk, root, None);
     assert!(report.recovered.is_empty(), "recovered: {:?}", report.recovered);
     match report.stopped {
-        Some(FilesError::Refused { path, reason }) => {
+        Some(FilesError::Refused { path, reason, .. }) => {
             assert_eq!(path.to_str(), Some(".xiu/batches"));
             assert_eq!(reason, "outside the repository root: .xiu/batches");
         }

@@ -1,5 +1,6 @@
 // codechi:test zit
 use crate::{plan_undo_on, BatchOutcome, Disk, FileChange, FilesError, MemoryDisk, RecordOp};
+use crate::RefusedWhy;
 use std::path::Path;
 
 pub(super) const ID: &str = "4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae";
@@ -39,6 +40,6 @@ fn plan_undo_on_cases() {
     assert!(matches!(plan_undo_on(&disk, root, None, ID),
         Err(FilesError::Stale { path, .. }) if path == Path::new("a.txt")));
     assert!(matches!(plan_undo_on(&disk, root, Some("inside"), ID),
-        Err(FilesError::Refused { path, .. }) if path == Path::new("a.txt")));
+        Err(FilesError::Refused { path, why: RefusedWhy::OutsideWalls, .. }) if path == Path::new("a.txt")));
     assert_eq!(disk.read(&file).unwrap(), b"old\nother");
 }

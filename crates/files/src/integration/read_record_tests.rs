@@ -25,7 +25,7 @@ fn read_record_cases() {
             None => {}
         }
         let outcome = read_record(&RealDisk, &path).map_err(|error| match error {
-            FilesError::Refused { path: at, reason } if at == path => format!("refused {reason}"),
+            FilesError::Refused { path: at, reason, .. } if at == path => format!("refused {reason}"),
             FilesError::Disk { path: at, action, .. } if at == path => format!("disk {action}"),
             other => format!("{other:?}"),
         });

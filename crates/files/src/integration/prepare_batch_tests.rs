@@ -93,7 +93,7 @@ fn prepare_batch_cases() {
             fs::write(dir.path().join(format!(".xiu/batches/{ID}.json")), serde_json::to_vec(saved).unwrap()).unwrap();
         }
         let prepared = prepare_batch(&RealDisk, dir.path(), Fence { walls: None }, b"batch", &items).map_err(|error| match error {
-            FilesError::Refused { path, reason } => format!("refused {}: {reason}", path.display()),
+            FilesError::Refused { path, reason, .. } => format!("refused {}: {reason}", path.display()),
             FilesError::Missing { path } => format!("missing {}", path.display()),
             FilesError::Exists { path, folder } => format!("exists {}{}", if folder { "folder " } else { "" }, path.display()),
             FilesError::Disk { path, action, .. } => format!("disk {action} {}", path.display()),

@@ -33,7 +33,7 @@ fn outside_root_reason() {
     for &(name, given, expected) in cases.iter().chain(rooted_driveless) {
         let error = outside_root(Path::new(root), Path::new(canonical), Path::new(given));
         assert!(
-            matches!(&error, FilesError::Refused { path, reason } if path == Path::new(given) && reason == expected),
+            matches!(&error, FilesError::Refused { path, reason, why: crate::RefusedWhy::OutsideRoot } if path == Path::new(given) && reason == expected),
             "{name}: {error:?}"
         );
     }
