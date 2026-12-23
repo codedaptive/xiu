@@ -1233,12 +1233,14 @@ Ting is told of each path (A4).
   - C2 for the imports of the source file, each importing file and an existing target.
 - **Completeness** is judged as for `rename` (see "Rename and delete"). Unverified places are listed in `unverified`
   and left untouched.
-- **The moved text** is the symbol's lines (see "A symbol's lines" under "Rename and delete"), kept as written. The
+- **The moved text** is the symbol's lines (see "A symbol's lines" under "Rename and delete"), kept as written
+  except for its own path uses (see "Path uses"). The
   source loses the same lines, as `remove_symbol_lines` removes lines.
 - **Header lines** are the source file's C2 imports whose names the moved text uses as a whole word. Each keeps its own
   lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
   the Rust import writer spells it.
-- **Each importing file** gets `import_edits`, from the source's module to the target's.
+- **Each importing file** with a C2 import that touches the item gets `import_edits`, from the source's module to
+  the target's. A file whose only uses are path uses gets their rewrite and no import edits.
 - **Path uses.** A verified Rust place outside a `use` line whose name is preceded by a path, such as
   `crate::old::name` or `old::name`, is rewritten in its file. The path is read backwards from the place's start
   column over `ident::` segments on the same line, with no space or comment inside it.
@@ -1247,12 +1249,16 @@ Ting is told of each path (A4).
   - When its first segment is a name the file binds by a top-level `use` to a module, the path is read with that
     module in place of the first segment, then judged the same way; a match is replaced by the target's full module
     path as the file spells it, so the use line itself is left as it is.
+  - A first segment that no top-level `use` binds, such as a module declared with `mod a` in the file, is read as
+    relative to the file's module and refused as a relative path.
   - The rest of the line is kept byte for byte; the name and any generic arguments after it are not touched.
   - Refused (exit 1, naming the place): a path that names another module (`a path to another module`), a relative
     path (`self::`, `super::` or a leading `::`), a qualified path such as `<T as Trait>::name`, and a path with a
     space or comment inside it (`a path the writer does not read`).
   - Places in the source file and in importing files are both rewritten; a file with path uses and imports gets both
     changes.
+  - Path uses inside the moved text that name the source's module, such as a recursive `crate::old::f`, are
+    rewritten the same way, as the target file spells modules.
 - **A target that does not exist** is planned by `plan_target_file`, with the header lines as its `lines`. Its file is
   the header lines, one blank line and the moved text. For Python, cli reads whether the target folder and its sibling
   folders hold `__init__.py` from the disk, inside the root.
