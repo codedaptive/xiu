@@ -7,7 +7,9 @@
 ## What changed in the spec
 `SPEC-xiu-surface.md`, "Zone promises: files":
 - "Errors": `FilesError::Refused` gains `why: RefusedWhy` (`OutsideRoot`, `OutsideWalls`, `Link`,
-  `NotRegularFile`, `RecordPath`, `Record`, `OffUnix`, `Other`). `FilesError::refused` takes it.
+  `NotRegularFile`, `RecordPath`, `Record`, `OffUnix`, `Other`). `FilesError::refused(path, reason)` keeps its
+  two arguments and gives `Other`; `refused_as(path, reason, why)` names one (Orc-Xiu #5999), so edits and cli
+  callers keep building until they switch.
   `is_outside_root` reads `why`, not the reason text. Display is unchanged.
 - "Test disk": `MemoryDisk::other_at_read(path)`; its fault is never cleared by `remove_file`, `rename` or
   `write_new` (qlkoltvr#1).

@@ -489,19 +489,22 @@ call so a caller never reads the reason text:
   given; either way with "/" separators and "." parts dropped unless the path climbs or is absolute (on Windows an
   absolute path outside the root keeps its "\" separators).
 - `OutsideWalls`: a path inside the root but outside the walls.
-- `Link`: a dangling symlink, or a link out of the root or walls.
+  A path that escapes through a link is `OutsideRoot` or `OutsideWalls`, by where it lands.
+- `Link`: a dangling symlink, final or on the way.
 - `NotRegularFile`: an `Other` entry where a regular file is needed (`is not a regular file`).
 - `RecordPath`: a batch path or recorded path that is absolute, has `..` or names no file.
-- `Record`: a batch record that is unknown, `pending` where `done` is needed, or does not parse.
+- `Record`: a batch record that is unknown, `pending` where `done` is needed, or does not parse, and a held record
+  path that names no record or is a symlink.
 - `OffUnix`: off Unix, a batch that deletes or moves a link, or an undo or recovery that would put back a link.
-- `Other`: any other refusal.
+- `Other`: any other refusal, such as a batch path that is not UTF-8, a write path with no file name or that climbs
+  with `..`, a path under a file, or a recovered side at neither of its hashes.
 
 `FilesError::is_outside_root` is true for a `Refused` whose `why` is `OutsideRoot`, and false for every other
 error.
 
 For these files path checks on Windows, a rooted path with no drive takes the root's drive before it is judged against the root and walls. In an outside-root reason it is then shown like an absolute path: relative to the root or canonical root when under it, otherwise as the full path with its drive and `\` separators. The `Refused` path field retains the caller's spelling.
 
-`FilesError::refused(path, reason, why)` builds `Refused { path, reason, why }`. Display is unchanged: `PATH: reason`.
+`FilesError::refused(path, reason)` builds `Refused { path, reason, why: Other }`; `FilesError::refused_as(path, reason, why)` builds it with the given `why`, and files uses it for every refusal it makes. Display is unchanged: `PATH: reason`.
 
 `Disk` means the disk or file system failed (cli exit 5). `Exists` maps to exit 1. `Missing` is exit 1, refused, with
 the path in the reason (its Display names the path). `Stale` is a file whose hash is not the one given (exit 4); `None`
