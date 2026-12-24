@@ -349,6 +349,12 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 - A stale hash suffices for Stale and is retained: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: stale)
 - Stale takes precedence over incomplete candidates without requiring lines: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: stale with extra keys and no lines)
 - A stale symbol without a hash gives Unreadable: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: stale without hash)
+- not_indexed true gives NotIndexed with the id, file and hash: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed true)
+- A not_indexed string gives NotIndexed with the id, file and hash despite indexState: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed string)
+- not_indexed false leaves a complete symbol Found: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed false)
+- A not_indexed answer without a hash gives Unreadable: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without hash)
+- A not_indexed answer without an id gives Unreadable: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without id)
+- A not_indexed answer without a file gives Unreadable: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without file)
 - An otherwise complete symbol without source gives Unreadable: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: found missing source)
 - Truncated symbol JSON gives Unreadable: `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: malformed)
 
@@ -798,7 +804,7 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## Totals
 
-Conditions: 603
+Conditions: 609
 
 Tests: 60 (before this order: 59)
 
@@ -808,7 +814,7 @@ Tests added (1):
 
 - `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths`
 
-Table rows added (24):
+Table rows added (30):
 
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: table ends at blank line)
 - `src/client/listed_commands_tests.rs::listed_commands_rows` (row: short indentation)
@@ -834,3 +840,9 @@ Table rows added (24):
 - `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: no calls)
 - `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: two calls in order)
 - `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: error answer)
+- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed true)
+- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed string)
+- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed false)
+- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without hash)
+- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without id)
+- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without file)

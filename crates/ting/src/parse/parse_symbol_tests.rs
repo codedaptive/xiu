@@ -27,7 +27,41 @@ fn parse_symbol_rows() {
         place: place("src/lib.rs::check", "src/lib.rs", 3, 5, 20, 61),
         source: "fn check() {}".to_string(),
     });
-    let rows: [(&str, String, Option<SymbolAnswer>); 9] = [
+    let rows: [(&str, String, Option<SymbolAnswer>); 15] = [
+        (
+            "not indexed true",
+            format!(r#"{{"id":"api.pyi::check","file":"api.pyi","hash":"{H}","not_indexed":true}}"#),
+            Some(SymbolAnswer::NotIndexed { id: "api.pyi::check".into(), file: "api.pyi".into(), hash: H.into() }),
+        ),
+        (
+            "not indexed string",
+            r#"{"id":"crates/ting/Cargo.toml::name","file":"crates/ting/Cargo.toml","hash":"5df6dc3f0d23f2e248f003c5d8724b1f438151dababe5cf8bd6f4d2815228860","not_indexed":"Ting does not index this file: it is ignored, excluded, or not in a language Ting parses.","indexState":[{"root":"."}]}"#.to_string(),
+            Some(SymbolAnswer::NotIndexed {
+                id: "crates/ting/Cargo.toml::name".into(),
+                file: "crates/ting/Cargo.toml".into(),
+                hash: "5df6dc3f0d23f2e248f003c5d8724b1f438151dababe5cf8bd6f4d2815228860".into(),
+            }),
+        ),
+        (
+            "not indexed false",
+            format!(r#"{{"id":"src/lib.rs::check","name":"check","kind":"function","file":"src/lib.rs","start_line":3,"end_line":5,"start_byte":20,"end_byte":61,"hash":"{H}","source":"fn check() {{}}","not_indexed":false}}"#),
+            Some(found.clone()),
+        ),
+        (
+            "not indexed without hash",
+            r#"{"id":"api.pyi::check","file":"api.pyi","not_indexed":true}"#.to_string(),
+            None,
+        ),
+        (
+            "not indexed without id",
+            format!(r#"{{"file":"api.pyi","hash":"{H}","not_indexed":true}}"#),
+            None,
+        ),
+        (
+            "not indexed without file",
+            format!(r#"{{"id":"api.pyi::check","hash":"{H}","not_indexed":true}}"#),
+            None,
+        ),
         (
             "found",
             format!(r#"{{"id":"src/lib.rs::check","name":"check","kind":"function","file":"src/lib.rs","start_line":3,"end_line":5,"start_byte":20,"end_byte":61,"hash":"{H}","source":"fn check() {{}}","indexState":[{{"root":"."}}]}}"#),
