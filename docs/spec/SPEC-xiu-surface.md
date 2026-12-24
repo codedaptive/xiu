@@ -1180,11 +1180,14 @@ in [Writing](#writing), lines 92–94.
 
 No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan_target_file`, `symbol_lines` and C1
 each take one.
-cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py` and `.pyi` are
-`python`. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
+cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py`, `.pyw` and `.pyi` are
+`python` (`.pyw` because Ting's table maps it to Python; `.pyi` is kept, since Xiu already reads it). For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
 asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust and
-Python runs and takes none in any other. `<language>` is the name Ting's language table gives that extension (`go`, `typescript`),
-or the extension itself when the table has none. For a file without an extension, the refusal reads `not supported for files without an extension yet`. The table serves this text only.
+Python runs and takes none in any other. `<language>` is the name Ting's full language table gives that extension, in lower case: the table is Ting's
+`crates/shared/src/language.rs` and `crates/source-files/src/language/extension_map.rs` (at Ting 7917904d25: 41
+languages). So `.ts`, `.mts` and `.cts` are `typescript`, `.tsx` is `tsx`, `.js`, `.mjs`, `.cjs`, `.xsjs` and
+`.xsjslib` are `javascript`, `.jsx` is `jsx`, and `.hxx`, `.metal`, `.cu` and `.cuh` are `cpp`. An extension the table
+does not have gives the extension itself. For a file without an extension, the refusal reads `not supported for files without an extension yet`. The table serves this text only.
 
 ### Rename and delete
 
