@@ -49,28 +49,57 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 
 ## Proposed: package boundaries and imports for Go, Swift and TypeScript (not contracted)
 
-This section is a proposal to team Tessera, reviewed within Xiu's M3 (creator #8058, #8059). It is not part of the
-contract above until Tessera accepts it. Xiu builds nothing on it before then. Each ask stands on its own.
+This section is a proposal to team Tessera, reviewed within Xiu's M3 (creator #8058, #8059). Ting has given design
+verdicts on it (creator #8193, `team-xiu/creator/ting-verdicts-20261224.md`), and the text below follows them. It is
+not part of the contract above until Bob approves Ting's spec change, which comes after Ting's recursive graph proof.
+Xiu builds nothing on it before then. Each ask stands on its own.
 
 1. **Package boundaries (B1, B2).**
-   - A Go module (the folder holding `go.mod`) and a SwiftPM target (declared in `Package.swift`) are workspace
-     boundaries.
-   - `from_outside` is true when a caller is in another module or target.
-   - Inside a Go module, B1 reports whether it is complete, with its `complete` flag, covering uses in other files of
-     the same package and in other packages of the module. There is no guarantee of completeness; Xiu acts on the
-     flag as it does for every B1 answer.
+   - A Go module's unit is the folder holding its `go.mod`; a nested `go.mod` makes its own unit. A SwiftPM target's
+     unit is its source folder as `Package.swift` declares it (`Sources/<name>`, `Tests/<name>`, or its `path:`).
+     A file's unit is the deepest unit folder holding it.
+   - Ting reads `Package.swift` without running it, taking only literal `name:` and `path:` arguments. A target it
+     cannot read that way gives no unit, so no crossing is claimed there. A file outside every SwiftPM target is in
+     no unit.
+   - `from_outside` is true when a caller is in another unit.
+   - Inside a Go module, a package-level function, type, var or const named directly (`F()` in its own package,
+     `pkg.F()` from another package of the module) binds by Go's package scope and import path and comes back
+     verified. A method called through a value or an interface may still bind by name only and comes back
+     `verified: false`. B1 reports completeness with its `complete` flag; nothing is promised beyond it.
 2. **C1 module path.**
-   - `go`: the package import path, the module path from `go.mod` followed by the folder (`example.com/m/pkg`).
-   - `swift`: the target's module name.
-   - `typescript` and `tsx`: the file's path without its extension, given relative to the asking file
-     (`./a/b`, `../c`).
-3. **C2 imports.** The same `{line, text, names[], from}` for:
-   - `go`: each `import "p"` and each line of a grouped `import ( ... )`. `from` is the path; `names` holds the alias,
-     `_` or `.` when one is given, and is empty otherwise, since a Go import binds the package.
-   - `swift`: `import M` and `import <kind> M.X`, with any attribute such as `@testable` kept in `text`.
-   - `typescript` and `tsx`: `import {a, b as c} from "x"`, default imports, `import * as n from "x"`,
-     `import type`, and `export ... from "x"`, over one line or several. `line` is the first line.
-4. **C3 inline verdict** for `go`, `swift`, `typescript` and `tsx`, with the same fields and reasons as above.
+   - `go`: the package import path, the `module` line of the nearest `go.mod` joined with the file's folder relative
+     to it (`example.com/m/pkg`), with the package clause's name beside it. Every file in a folder answers the same
+     path. A `main` package, an external `_test` package, or a file in no module answers `null` with `not_found`.
+   - `swift`: the module name of the SwiftPM target holding the file; a file in no target answers `null` with
+     `not_found`.
+   - `typescript` and `tsx`: the file's path relative to the index root, without its extension. An `index` file names
+     its folder. C1 takes no asking file: Xiu writes the `./` or `../` specifier from each importer itself. Xiu copies
+     the extension style of the importer's other relative imports (for example `.js` under `node16` or `nodenext`);
+     with none, it writes no extension. tsconfig `paths` and `baseUrl` aliases and package `exports` are not C1's.
+3. **C2 imports.** Each import statement as written and unresolved, in the shape `{line, text, names[], from}`;
+   `line` is the first line of a statement over several lines:
+   - `go`: single and grouped `import`. `from` is the path; `names` holds the alias, `_` or `.` when one is given, and
+     is empty otherwise, since a Go import binds the package.
+   - `swift`: `import M` gives `from: null, names: [M]`; `import <kind> M.X` gives `from: M, names: [X]`. The kind and
+     any attribute (`@testable`, `@_exported`) stay in `text`.
+   - `typescript` and `tsx`: default, named with `as`, namespace, `import type`, side-effect `import "x"`
+     (`names: []`), re-exports (`export ... from "x"`) and `import x = require("x")`. `names` gives each binding as
+     written: `d`, `b as c`, `* as n`, `type A`. A `require()` call or a dynamic `import()` is not a statement and is
+     not listed.
+4. **C3 inline verdict** for `go`, `swift`, `typescript` and `tsx`, with the fields above. Each language's triggers,
+   under the six reasons and six new reason words:
+   - `defer`: Go `defer`; Swift `defer`.
+   - `spawn`: Go a `go` statement.
+   - `captures`: a closure capturing a local, in each language.
+   - `multi-return`: Go more than one result or named results; a return from more than one place, in each language.
+   - `side-effect-arg`: an argument with side effects, in each language.
+   - `not-single-statement`: a body that is not one statement or expression, including Go `goto` or labels.
+   - `recover` (new): Go `recover`.
+   - `async` (new): Swift `async`; TypeScript `async`.
+   - `throws` (new): Swift `throws` or `rethrows`.
+   - `inout` (new): Swift `inout` parameters.
+   - `generator` (new): TypeScript generator functions (`function*`).
+   - `receiver` (new): TypeScript `this`, `arguments` or `super` in a function.
 
 ## Xiu's Ting interface
 
