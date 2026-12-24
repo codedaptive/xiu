@@ -1,4 +1,4 @@
-use super::ScratchState;
+use super::{isolate_home, ScratchState};
 #[cfg(unix)]
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -20,6 +20,7 @@ impl ScratchState {
         ));
         std::fs::create_dir(&path).unwrap();
         std::env::set_var("CCTING_STATE_DIR", &path);
-        Self { path, torn_down: false, _lock: lock }
+        let saved_env = isolate_home(&path.join("home"));
+        Self { path, saved_env, torn_down: false, _lock: lock }
     }
 }
