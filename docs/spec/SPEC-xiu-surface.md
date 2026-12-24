@@ -1103,8 +1103,8 @@ Known reasons are `NotIndexed`, `Unresolved`, `NameOnly`, `Dynamic` and `Stale`.
 
 C1 accepts `rust` and `python`. Other languages give `Unsupported`. `NotFound` means no module path;
 there is no hash for a file not on disk. In a found answer only file and language are required.
-C1 and C2 leave `files` absent until Ting sends it. Proposed package-boundary and import answers for Go, Swift,
-TypeScript and TSX are described in [SPEC-ting-xiu](SPEC-ting-xiu.md#proposed-package-boundaries-and-imports-for-go-swift-and-typescript-not-contracted); they are not yet contracted.
+C1 and C2 leave `files` absent until Ting sends it. Proposed package-boundary, import and inline-verdict answers for
+Go, Swift, TypeScript and TSX, updated with Ting's design verdicts, are described in [SPEC-ting-xiu](SPEC-ting-xiu.md#proposed-package-boundaries-and-imports-for-go-swift-and-typescript-not-contracted). They are not yet contracted; implementation awaits approval after Ting's recursive graph proof.
 
 C2 reports stale separately, never as a field of found imports. Past the time bound it returns only file
 and disk hash (caller answers stale, exit 4). `NotFound` means outside the repo or no readable regular file.
