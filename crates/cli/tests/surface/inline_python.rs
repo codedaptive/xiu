@@ -56,21 +56,21 @@ fn inline(case: Case, exit: i32, outcome: &str) {
 }
 
 #[test]
-fn gap_python_inline_calls() {
+fn python_inline_calls() {
     inline(Case::Keep, 0, "written");
 }
 
 #[test]
-fn gap_python_inline_delete() {
+fn python_inline_delete() {
     inline(Case::Delete, 0, "written");
 }
 
 #[test]
-fn gap_python_inline_decorated() {
+fn python_inline_decorated() {
     inline(Case::Decorated, 1, "refused");
 }
 
 #[test]
-fn gap_python_inline_stale() {
+fn python_inline_stale() {
     inline(Case::Stale, 4, "stale");
 }

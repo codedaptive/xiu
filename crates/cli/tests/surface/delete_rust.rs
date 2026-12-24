@@ -11,10 +11,7 @@ const LAST: &str = "pub fn leaf() {}\n";
 
 pub(super) fn delete(s: &Scratch, prefix: &str, reached: bool, apply: bool, code: i32) -> Value {
     let mut command = s.command();
-    s.fake_ting(&mut command, r#"{"parses":true}"#);
-    let answers = s.repo.join("answers");
-    fs::create_dir(&answers).unwrap();
-    command.env("TING_DIR", &answers);
+    let answers = super::delete::setup_answers(s, &mut command, ROOT, json!([]));
     let mut orphaned = Vec::new();
     for (file, name, id, before, source, after) in [
         ("lib.rs", "root", ROOT, prefix, "fn root() { mid::middle(); }\n", "fn keep() {}\n"),
@@ -51,7 +48,7 @@ pub(super) fn delete(s: &Scratch, prefix: &str, reached: bool, apply: bool, code
 }
 
 #[test]
-fn gap_rust_delete_off() {
+fn rust_delete_off() {
     let s = Scratch::new();
     let answer = delete(&s, "mod mid;\nmod leaf;\n", false, false, 0);
     assert_eq!(answer["removed"], json!([ROOT]));
@@ -59,7 +56,7 @@ fn gap_rust_delete_off() {
 }
 
 #[test]
-fn gap_rust_delete_reached() {
+fn rust_delete_reached() {
     let s = Scratch::new();
     let answer = delete(&s, "", true, false, 1);
     assert!(answer["reason"].as_str().unwrap().contains("it is still reached by caller.rs::caller at caller.rs:7"), "{answer}");
@@ -67,7 +64,7 @@ fn gap_rust_delete_reached() {
 }
 
 #[test]
-fn gap_rust_delete_cascade() {
+fn rust_delete_cascade() {
     let s = Scratch::new();
     let answer = delete(&s, "mod mid;\nmod leaf;\n", false, true, 0);
     assert_eq!(answer["removed"], json!([ROOT, MID, LEAF]));

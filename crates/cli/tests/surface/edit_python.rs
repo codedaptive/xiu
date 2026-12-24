@@ -25,7 +25,7 @@ fn edit(s: &Scratch, name: &str, replacement: &str, symbol: Value, parse: &str, 
 }
 
 #[test]
-fn gap_python_edit_write() {
+fn python_edit_write() {
     let s = Scratch::new();
     let answer = edit(&s, "game.py::score", NEW, score("game.py"), r#"{"parses":true}"#, 0);
     assert_eq!(answer["outcome"], "written");
@@ -35,7 +35,7 @@ fn gap_python_edit_write() {
 }
 
 #[test]
-fn gap_python_edit_parse_failure() {
+fn python_edit_parse_failure() {
     let s = Scratch::new();
     let answer = edit(&s, "game.py::score", "def score():\n    = 1", score("game.py"),
         r#"{"parses":false,"errors":[{"line":4,"col":4,"message":"syntax error"}]}"#, 1);
@@ -45,7 +45,7 @@ fn gap_python_edit_parse_failure() {
 }
 
 #[test]
-fn gap_python_edit_ambiguous() {
+fn python_edit_ambiguous() {
     let s = Scratch::new();
     fs::write(s.repo.join("other.py"), BEFORE).unwrap();
     let symbols = json!({"candidates":[score("game.py"), score("other.py")]});

@@ -44,23 +44,23 @@ fn rename(row: &str, code: i32, outcome: &str) -> Value {
 }
 
 #[test]
-fn gap_rust_rename_unverified() {
+fn rust_rename_unverified() {
     let answer = rename("unverified", 0, "written");
     assert_eq!(answer["unverified"], json!([{"file":"caller.rs","line":3,"column":11}]));
 }
 
 #[test]
-fn gap_rust_rename_stale() {
+fn rust_rename_stale() {
     rename("stale", 4, "stale");
 }
 
 #[test]
-fn gap_rust_rename_hash() {
+fn rust_rename_hash() {
     rename("hash", 4, "stale");
 }
 
 #[test]
-fn gap_rust_rename_walls() {
+fn rust_rename_walls() {
     let answer = rename("walls", 1, "refused");
     assert!(answer["reason"].as_str().unwrap().contains("walls"), "{answer}");
 }

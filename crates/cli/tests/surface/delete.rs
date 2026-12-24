@@ -21,12 +21,11 @@ fn prefix(row: &str, name: &str) -> (&'static str, usize) {
     }
 }
 
-fn setup_answers(s: &Scratch, command: &mut std::process::Command, root: &str, orphaned: Value) -> std::path::PathBuf {
-    fs::create_dir_all(s.repo.join("inside")).unwrap();
+pub(super) fn setup_answers(s: &Scratch, command: &mut std::process::Command, root: &str, orphaned: Value) -> std::path::PathBuf {
     let answers = s.repo.join("answers");
     fs::create_dir_all(&answers).unwrap();
     s.fake_ting(command, r#"{"parses":true}"#);
-    command.env("TING_DIR", &answers).env("TING_CHANGED", s.repo.join("changed.log"));
+    command.env("TING_DIR", &answers);
     command.env("TING_REACHABLE", json!({"id":root,"reached":false,"by":[],"from_outside":false,"files":[],"completeness":{"complete":true}}).to_string());
     command.env("TING_ORPHANED_BY", json!({"ids":[root],"orphaned":orphaned,"files":[],"completeness":{"complete":true}}).to_string());
     answers
@@ -39,9 +38,11 @@ fn setup_row(s: &Scratch, command: &mut std::process::Command, row: &str) {
         "run_shared" => (SHARED_MID, "inside/root.py", 4),
         _ => (MID, "inside/mid.py", prefix(row, "mid").1),
     };
+    fs::create_dir_all(s.repo.join("inside")).unwrap();
     let answers = setup_answers(s, command, ROOT, json!([
         {"id":id,"name":"mid","kind":"function","file":file,"start_line":mid,"end_line":mid+1},
         {"id":LEAF,"name":"leaf","kind":"function","file":"outside/leaf.py","start_line":1,"end_line":2}]));
+    command.env("TING_CHANGED", s.repo.join("changed.log"));
     for (file, name, id) in [("inside/root.py", "root", ROOT), ("inside/mid.py", "mid", MID), ("outside/leaf.py", "leaf", LEAF)] {
         let source = format!("def {name}():\n    pass\n");
         let (before, start) = prefix(row, name);
@@ -75,7 +76,9 @@ fn delete_other_language() {
     ] {
         let s = Scratch::new();
         let mut command = s.command();
+        fs::create_dir_all(s.repo.join("inside")).unwrap();
         let answers = setup_answers(&s, &mut command, ID, json!([]));
+        command.env("TING_CHANGED", s.repo.join("changed.log"));
         let content = format!("{before}{SOURCE}");
         fs::write(s.repo.join(FILE), &content).unwrap();
         let symbol = json!({"id":ID,"name":"root","kind":"function","file":FILE,"start_line":2,"end_line":2,

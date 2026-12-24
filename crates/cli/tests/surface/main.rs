@@ -23,6 +23,10 @@ mod delete_rust_run;
 #[cfg(unix)]
 mod delete_shared_line;
 #[cfg(unix)]
+mod delete_leading_comment;
+#[cfg(unix)]
+mod inline_invalid_utf8;
+#[cfg(unix)]
 mod rename_rust;
 #[cfg(unix)]
 mod crlf_symbol;
