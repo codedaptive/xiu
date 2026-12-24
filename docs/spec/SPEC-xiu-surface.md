@@ -739,6 +739,7 @@ refuses a symbol right under a string over several lines; that cost is accepted.
 - `BlockComment`: in Rust, a doc block or a block comment over several lines;
 - `Unreadable`: a literal that does not close on the line;
 - `Annotation`: in any other language, a line starting with `@`, `#[` or `[`;
+- `OtherCode`: other code shares the symbol's line; the refusal names that line;
 - `OutsideFile`: A1's lines are not in the text (`start_line` 0, `end_line` before `start_line` or past the last
   line). It carries `start_line`, `end_line` and the text's `line_count`.
 
@@ -761,6 +762,11 @@ hashes, character counts and the batch. What it refuses and writes is as in "Mov
 
 ### Place span
 
+`byte_column(content, line, byte)` gives the raw-byte offset within a 1-based line for an absolute byte offset.
+Lines are split after `\n`; line 0 is treated as line 1, and a line beyond the content starts at the content's
+length. The subtraction saturates at zero, and an absolute offset that cannot fit in `usize` is treated as
+`usize::MAX`. `plan_move` uses this for A1's start and end columns.
+
 `place_span(content, line, col, end_col)` gives the byte span, from the start of `content`, of a Ting place (B1):
 columns `col` to `end_col` on the 1-based `line`, counted from 0 in UTF-16 code units. It gives `None` for line 0,
 a line past the end, `col` greater than `end_col`, or a column inside a character or past the line's end. A
@@ -773,8 +779,9 @@ trailing carriage return is not part of the line.
 back without one. The range is the one `symbol_lines` gives (see "Symbol lines"). A `start_line` of 0 reads as
 line 1. An `end_line` past the last line gives the lines that exist.
 
-`cut_symbol(content, start_line, end_line, name, language)` reads `content` as UTF-8, with invalid bytes replaced,
-widens Ting's range over the attribute, doc or decorator run as "Symbol lines" does, and removes the lines from the
+`cut_symbol(content, start_line, end_line, start_col, end_col, name, language)` takes line-relative raw-byte
+columns, with the end exclusive. It reads `content` as UTF-8, with invalid bytes replaced, maps those columns to
+the decoded text, widens Ting's range over the attribute, doc or decorator run as "Symbol lines" does, and removes the lines from the
 widened start to `end_line`. It refuses when `name` is not a whole identifier in those lines. It returns a
 `SymbolCut`:
 - `symbol`: the widened range;
