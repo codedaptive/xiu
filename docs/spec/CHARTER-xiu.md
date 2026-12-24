@@ -27,7 +27,7 @@
 3. Before anything is written, every target line is checked against the file on disk, and every changed file must still parse.
 4. A change Xiu cannot make safely is refused, with the reason, and changes nothing. For an inline, that means a body that defers, starts concurrent work, captures surrounding variables, returns several values, or has an argument with side effects. For a delete, it means a symbol that something still reaches, or that only tests reach, unless asked.
 5. Every write tells Code Chi Ting which files changed, so its next answer includes them.
-6. It works the same on macOS, Linux and Windows.
+6. It works the same on macOS (Apple Silicon only), Linux and Windows.
 
 **With the others.** Code Chi Ting gives every symbol's place, references and hash; without Ting, the symbol commands report "not available", while `edit-file` and `write` still work. Code Chi Dan's zone guard checks the paths of Xiu's calls before they run, the same way it checks the agent's own Edit and Write.
 
