@@ -1,4 +1,5 @@
 // codechi:test zit
+use super::support::Scratch;
 use cli::{commit_planned, Outcome, Verb};
 use edits::{FileEntry, LinesChanged, PlannedWrite};
 use files::Eol;
@@ -148,12 +149,11 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
             want_disk: None,
         },
     ];
-    let root = std::env::temp_dir().join(format!("ccxiu-commit-planned-{}", std::process::id()));
-    for (index, row) in rows.into_iter().enumerate() {
-        let repo = root.join(index.to_string());
-        fs::create_dir_all(&repo).unwrap();
+    for row in rows {
+        let scratch = Scratch::new();
+        let repo = scratch.repo.clone();
         let target = match row.target.strip_prefix("../") {
-            Some(sibling) => root.join(sibling),
+            Some(sibling) => repo.parent().unwrap().join(sibling),
             None => repo.join(row.target),
         };
         if let Some(bytes) = row.on_disk {
@@ -179,7 +179,6 @@ fn commit_planned_answers_dry_runs_writes_and_failed_writes() {
         let answer = commit_planned(&files::RealDisk, Verb::Write, plan, row.dry_run, &repo, row.walls, &ting);
         let files: Vec<&str> = answer.files.iter().map(|file| file.path.as_str()).collect();
         let disk = fs::read(&target).ok();
-        fs::remove_dir_all(&root).unwrap();
         assert_eq!(answer.outcome, row.want_outcome, "{}", row.name);
         assert_eq!(files, row.want_files, "{}", row.name);
         assert_eq!(answer.reason.unwrap_or_default(), row.want_reason, "{}", row.name);
