@@ -1,5 +1,5 @@
 use super::TingReachAnswers;
-use crate::answer::{file_answer, Answer, Outcome};
+use crate::answer::{file_answer, not_indexed_answer, Answer, Outcome};
 use crate::args::Verb;
 use crate::symbol_verbs::lookup_refusal;
 use refactor::byte_column;
@@ -20,6 +20,9 @@ pub(super) fn member_columns(
                 Ok(SymbolAnswer::Found(found)) => Lookup::Answered(found.place),
                 Ok(SymbolAnswer::Ambiguous(places)) => Lookup::Ambiguous(places),
                 Ok(SymbolAnswer::NotFound { message }) => Lookup::NotFound { message },
+                Ok(SymbolAnswer::NotIndexed { .. }) => {
+                    return Err(Box::new(not_indexed_answer(Verb::Delete, &member.file)));
+                }
                 Ok(SymbolAnswer::Stale { .. }) => return Err(stale()),
                 Err(error) => return lookup_refusal(Verb::Delete, &member.id, Err(error)),
             };

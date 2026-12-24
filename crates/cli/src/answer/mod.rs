@@ -26,6 +26,9 @@ mod kept;
 mod next_step;
 #[cfg(test)]
 mod next_step_tests;
+mod not_indexed_answer;
+#[cfg(test)]
+mod not_indexed_answer_tests;
 mod outcome;
 mod outcome_from_edits;
 #[cfg(test)]
@@ -41,6 +44,9 @@ mod refusal_kind_from_cause_tests;
 mod refusal_kind_name;
 #[cfg(test)]
 mod refusal_kind_name_tests;
+mod symbol_edit_refusal_answer;
+#[cfg(test)]
+mod symbol_edit_refusal_answer_tests;
 mod unverified;
 mod ting_catch_up;
 #[cfg(test)]
@@ -59,10 +65,12 @@ pub use file_change_from_entry::file_change_from_entry;
 pub use files_error_answer::files_error_answer;
 pub use kept::Kept;
 pub use next_step::next_step;
+pub use not_indexed_answer::not_indexed_answer;
 pub use outcome::Outcome;
 pub use recovered::Recovered;
 pub use refusal_kind::RefusalKind;
 pub use refusal_kind_from_cause::refusal_kind_from_cause;
+pub use symbol_edit_refusal_answer::symbol_edit_refusal_answer;
 pub use ting_catch_up::ting_catch_up;
 pub use ting_unavailable::ting_unavailable;
 pub use unverified::Unverified;

@@ -17,6 +17,7 @@ fn refusal_kind_names() {
         (RefusalKind::ParseError, "parse_error"),
         (RefusalKind::OtherFolderIndex, "other_folder_index"),
         (RefusalKind::TingUnavailable, "ting_unavailable"),
+        (RefusalKind::NotIndexed, "not_indexed"),
         (RefusalKind::PathExists, "path_exists"),
         (RefusalKind::PathMissing, "path_missing"),
         (RefusalKind::PathRefused, "path_refused"),

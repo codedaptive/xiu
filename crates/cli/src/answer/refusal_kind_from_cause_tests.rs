@@ -20,6 +20,7 @@ fn refusal_kind_from_each_cause() {
         (RefusalCause::ParseError, RefusalKind::ParseError),
         (RefusalCause::OtherFolderIndex, RefusalKind::OtherFolderIndex),
         (RefusalCause::TingUnavailable, RefusalKind::TingUnavailable),
+        (RefusalCause::NotIndexed, RefusalKind::NotIndexed),
         (RefusalCause::PathRefused, RefusalKind::PathRefused),
     ] {
         assert_eq!(refusal_kind_from_cause(cause), expected, "{cause:?}");

@@ -36,6 +36,8 @@ mod crlf_symbol;
 mod crlf_write;
 #[cfg(unix)]
 mod move_mixed_language;
+#[cfg(unix)]
+mod not_indexed;
 mod kept_records;
 mod layer_check;
 mod missing_hash;

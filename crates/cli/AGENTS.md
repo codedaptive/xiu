@@ -47,7 +47,8 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
     - `parity_tsx.rs`: TSX (`tsx`) edit, delete and same-file rename with the real Ting.
     - `parity_crlf.rs`: rename and delete keep CRLF on every line.
   - `gap_`: Python symbol edit and Rust delete (`gap_edit_python.rs`, `gap_delete_rust.rs`).
-  - `pyi_`: every verb on a `.pyi` file (`pyi_fixture.rs`). These assert what Ting 1.1.8 does: it does not index `.pyi`.
+  - `pyi_`: every verb on a `.pyi` file (`pyi_fixture.rs`). These assert that Ting does not index `.pyi`: by name the symbol is
+    not found; by id every verb is unavailable and the next step is edit-file.
 
   Every test is `#[ignore]`d. `make accept` at the root runs them. Set `ACCEPT_REPORT` to prove a row ran: with no
   `ccting` on `PATH` a row reports "not run" and cargo still says ok.
