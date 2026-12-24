@@ -4040,6 +4040,12 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The outcome is Refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2)
 - The reason reads “item.py: `other` is not on lines 1 to 2”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2)
 - The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2)
+- When the member spans lines 3 to 4 in a 2-line file, removal gives Refused (exit 1): `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, current, "member", 3, 4)
+- The reason reads “item.py: lines 3 to 4 are outside the file of 2 lines”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, current, "member", 3, 4)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, current, "member", 3, 4)
+- When the member covers only line 1 but its place spans lines 1 to 2, removal gives Stale (exit 4): `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, current, "member", 1, 1)
+- The reason reads “item.py: stale hash”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, current, "member", 1, 1)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, current, "member", 1, 1)
 
 ## rewrite_refusal
 

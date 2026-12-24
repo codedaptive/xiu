@@ -85,18 +85,18 @@ fn member_text_matches(
     let original = seen.get(&place.hash)?;
     let first = usize::try_from(place.start_line).ok()?;
     let last = usize::try_from(place.end_line).ok()?;
-    let mut expected = raw_lines(original).skip(first.checked_sub(1)?);
-    let mut shifted = raw_lines(bytes).skip(start.checked_sub(1)?);
-    let mut matches = true;
-    for _ in start..=end {
-        let Some(line) = shifted.next() else {
-            return Some(matches);
-        };
-        matches &= expected.next() == Some(line);
+    if first == 0 || start == 0 {
+        return None;
     }
-    Some(matches && end.checked_sub(start) == last.checked_sub(first))
-}
-
-fn raw_lines(bytes: &[u8]) -> impl Iterator<Item = &[u8]> {
-    bytes.split_inclusive(|&byte| byte == b'\n').map(|line| line.strip_suffix(b"\n").unwrap_or(line))
+    let lines = bytes.split_inclusive(|&byte| byte == b'\n').count();
+    if end < start {
+        return Some(last < first);
+    }
+    if end <= lines {
+        return Some(refactor::same_lines(original, first, last, bytes, start, end));
+    }
+    if start > lines {
+        return Some(true);
+    }
+    Some(refactor::same_lines(original, first, first.checked_add(lines - start)?, bytes, start, lines))
 }

@@ -81,14 +81,16 @@ fn remove_member_planned_lines_and_read_refusals() {
 #[test]
 fn remove_member_refuses_unknown_or_stale_members() {
     let current = "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3";
-    for (id, exists, hash, member_name, end_line, outcome, reason) in [
-        ("missing", true, current, "member", 2, Outcome::Refused, "item.py: absent"),
-        ("stale", true, current, "member", 2, Outcome::Stale, "item.py: stale hash"),
-        ("unknown", true, "wrong", "member", 2, Outcome::Refused, "unknown cascade member: unknown"),
-        ("member", false, "wrong", "member", 2, Outcome::Stale, "item.py: stale hash"),
-        ("member", true, "wrong", "member", 2, Outcome::Stale, "item.py: stale hash"),
-        ("member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9, Outcome::Refused, "item.py: lines 1 to 9 are outside the file of 2 lines"),
-        ("member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2, Outcome::Refused, "item.py: `other` is not on lines 1 to 2"),
+    for (id, exists, hash, member_name, start_line, end_line, outcome, reason) in [
+        ("missing", true, current, "member", 1, 2, Outcome::Refused, "item.py: absent"),
+        ("stale", true, current, "member", 1, 2, Outcome::Stale, "item.py: stale hash"),
+        ("unknown", true, "wrong", "member", 1, 2, Outcome::Refused, "unknown cascade member: unknown"),
+        ("member", false, "wrong", "member", 1, 2, Outcome::Stale, "item.py: stale hash"),
+        ("member", true, "wrong", "member", 1, 2, Outcome::Stale, "item.py: stale hash"),
+        ("member", true, current, "member", 1, 9, Outcome::Refused, "item.py: lines 1 to 9 are outside the file of 2 lines"),
+        ("member", true, current, "other", 1, 2, Outcome::Refused, "item.py: `other` is not on lines 1 to 2"),
+        ("member", true, current, "member", 3, 4, Outcome::Refused, "item.py: lines 3 to 4 are outside the file of 2 lines"),
+        ("member", true, current, "member", 1, 1, Outcome::Stale, "item.py: stale hash"),
     ] {
         let disk = MemoryDisk::new();
         let repo = Path::new("/repo");
@@ -108,7 +110,7 @@ fn remove_member_refuses_unknown_or_stale_members() {
             repo, ting: &ting,
             members: vec![Orphan {
                 id: if id == "unknown" { "member" } else { id }.into(), name: member_name.into(), kind: "function".into(),
-                file: "item.py".into(), start_line: 1, end_line,
+                file: "item.py".into(), start_line, end_line,
             }].into(),
             files: vec![FileHash { file: "item.py".into(), hash: Some(hash.into()), stale: false }].into(),
             unverified: Default::default(), problem: Default::default(),
