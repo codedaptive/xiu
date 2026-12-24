@@ -3,8 +3,8 @@
 The cli zone: the binary `ccxiu`. It reads the command line, runs the command, and prints the answer as text or JSON
 with a fixed exit code. It also serves `ccxiu serve --mcp`, counts and records the tokens-saved estimate, answers `ccxiu stats`, runs `batch` and `undo` on the files crate's batch writer, and recovers every pending batch before each command, stopping the command when a record cannot be recovered.
 
-It depends on `files`, `edits`, `ting` and `serde_json`. It does not depend on `refactor`, and the symbol
-commands (`edit`, `rename`, `move`, `inline`, `delete`) do not run yet. The rules are in `docs/spec/SPEC-xiu-surface.md`
+It depends on `files`, `edits`, `refactor`, `ting` and `serde_json`. The symbol commands (`edit`, `rename`, `move`,
+`inline`, `delete`) run through the refactor crate and Ting. The rules are in `docs/spec/SPEC-xiu-surface.md`
 and `docs/spec/CLI-SPEC-codechi.md`. See [Zone promises: cli](../../docs/spec/SPEC-xiu-surface.md#zone-promises-cli).
 
 Every product file in `src/` holds one public symbol, and has a sibling `<name>_tests.rs` where it has pure behaviour.
@@ -27,8 +27,15 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
 - Unit tests are the sibling `*_tests.rs` files in `src/`. `ccjin` check `cli-unit`, level unit.
 - `tests/surface` runs the built `ccxiu` in throwaway repositories it makes and removes. They are ZITs. `ccjin` check
   `cli-zone`, level zone, run by the coordinator.
-- `tests/accept` is the acceptance drive for `docs/spec/ACCEPT-xiu.md`, items A1 to A23, A25 and A26. Every test is `#[ignore]`d.
-  `make accept` at the root runs them.
+- `tests/accept` is the acceptance drive for `docs/spec/ACCEPT-xiu.md`, items A1 to A23, A25 and A26, plus three
+  groups of rows with no ACCEPT item, each run alone with `CARGO_TEST_ARGS='-- --ignored --test-threads=1 <filter>'`:
+  - `parity_`: edit, rename and delete on Swift, TypeScript and Go (`parity_edit.rs`, `parity_rename.rs`,
+    `parity_delete.rs`, `parity_delete_attributes.rs`; ids `PARITY-<verb>-<language>[-<case>]`).
+  - `gap_`: Python symbol edit and Rust delete (`gap_edit_python.rs`, `gap_delete_rust.rs`).
+  - `pyi_`: every verb on a `.pyi` file (`pyi_fixture.rs`). These assert what Ting 1.1.8 does: it does not index `.pyi`.
+
+  Every test is `#[ignore]`d. `make accept` at the root runs them. Set `ACCEPT_REPORT` to prove a row ran: with no
+  `ccting` on `PATH` a row reports "not run" and cargo still says ok.
 
 The checks are declared in `crates/cli/jin.toml`. Build and test through `make zone-test-one` or `ccjin`.
 

@@ -12,6 +12,22 @@ mod move_tests;
 mod delete;
 #[cfg(unix)]
 mod inline;
+#[cfg(unix)]
+mod edit_python;
+#[cfg(unix)]
+mod inline_python;
+#[cfg(unix)]
+mod delete_rust;
+#[cfg(unix)]
+mod delete_rust_run;
+#[cfg(unix)]
+mod rename_rust;
+#[cfg(unix)]
+mod crlf_symbol;
+#[cfg(unix)]
+mod crlf_write;
+#[cfg(unix)]
+mod move_mixed_language;
 mod kept_records;
 mod layer_check;
 mod missing_hash;

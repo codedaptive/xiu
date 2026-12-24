@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
+Conditions: 3644. Test functions: 543. Test files: 113 zut, 24 zit.
 
 ## Answer::ok
 
@@ -1476,6 +1476,8 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - The output includes the line “reason: item 0: `a/../b.rs` has a `..` part; give the path from the repository root without one.”: `tests/surface/batch.rs::batch_dotdot_move_text`
 - b.rs retains “old” followed by a newline: `tests/surface/batch.rs::batch_dotdot_move_text`
 - Directory a stays empty: `tests/surface/batch.rs::batch_dotdot_move_text`
+- A batch edit symbol item keeps an LF file LF: `tests/surface/crlf_symbol.rs::batch_lf`
+- A batch edit symbol item keeps a CRLF file CRLF: `tests/surface/crlf_symbol.rs::batch_crlf`
 
 ## run_recovery
 
@@ -1915,6 +1917,7 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - The single savings record gives baseline_tokens as 3: `tests/surface/file_verbs.rs::savings_grow`
 - The record lists only the absolute path of a.txt: `tests/surface/file_verbs.rs::savings_grow`
 - A refused read after the target checks out (the entry turns into a non-regular file between the check and the read) answers refused, kind path_refused, exit 1, naming the path: `src/file_verbs/run_write_tests.rs::run_write_refused_read`
+- A write of new\n over a CRLF file gives exactly new\r\n: `tests/surface/crlf_write.rs::write_preserves_existing_crlf_endings`
 
 ## slashed_path
 
@@ -2994,6 +2997,11 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - An edit of unreadable lib.rs outside the walls exits 1 with outcome refused: `tests/surface/edit.rs::edit_outside_walls_unreadable_write`
 - The reason is “lib.rs: outside the zone walls: lib.rs”: `tests/surface/edit.rs::edit_outside_walls_unreadable_write`
 - The contents of lib.rs stay unchanged: `tests/surface/edit.rs::edit_outside_walls_unreadable_write`
+- A Python symbol edit writes exactly the new symbol text and new hash: `tests/surface/edit_python.rs::gap_python_edit_write`
+- A Python symbol edit that would not parse is refused (exit 1) naming line and column, file unchanged: `tests/surface/edit_python.rs::gap_python_edit_parse_failure`
+- A Python name naming two symbols is refused (exit 1) with both candidates, files unchanged: `tests/surface/edit_python.rs::gap_python_edit_ambiguous`
+- A symbol edit keeps an LF file LF, other bytes exact: `tests/surface/crlf_symbol.rs::edit_lf`
+- A symbol edit keeps a CRLF file CRLF, other bytes exact: `tests/surface/crlf_symbol.rs::edit_crlf`
 
 ## incomplete_reason
 
@@ -3248,6 +3256,15 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - Cascade preview exits 0 with outcome planned: `tests/surface/delete.rs::delete_preview`
 - The chain lists root, mid and leaf in order: `tests/surface/delete.rs::delete_preview`
 - All three files stay unchanged: `tests/surface/delete.rs::delete_preview`
+- A Rust delete without --cascade removes only the root, other bytes unchanged: `tests/surface/delete_rust.rs::gap_rust_delete_off`
+- A reached Rust symbol is refused (exit 1) naming the caller, nothing written: `tests/surface/delete_rust.rs::gap_rust_delete_reached`
+- A Rust cascade removes the three-member chain in order, exact bytes left: `tests/surface/delete_rust.rs::gap_rust_delete_cascade`
+- The /// and #[inline] lines above a Rust function go with it: `tests/surface/delete_rust_run.rs::gap_rust_delete_run`
+- An attribute parted by a blank line is refused at its line (exit 1): `tests/surface/delete_rust_run.rs::gap_rust_delete_parted`
+- An attribute over several lines is refused at its )] line (exit 1): `tests/surface/delete_rust_run.rs::gap_rust_delete_multiline_attribute`
+- A /** */ block over several lines is refused at its */ line (exit 1): `tests/surface/delete_rust_run.rs::gap_rust_delete_doc_block`
+- A delete keeps an LF file LF, other bytes exact: `tests/surface/crlf_symbol.rs::delete_lf`
+- A delete keeps a CRLF file CRLF, other bytes exact: `tests/surface/crlf_symbol.rs::delete_crlf`
 
 ## run_inline
 
@@ -3334,6 +3351,10 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - The only unverified site is other.rs:1:24: `tests/surface/inline.rs::inline_unverified_outside_walls`
 - The verified call in caller.rs becomes ((2 + 3) + 1): `tests/surface/inline.rs::inline_unverified_outside_walls`
 - The contents of other.rs stay unchanged: `tests/surface/inline.rs::inline_unverified_outside_walls`
+- Python inline puts positional and keyword arguments in exactly and keeps the definition: `tests/surface/inline_python.rs::gap_python_inline_calls`
+- Python inline with --delete also removes the definition: `tests/surface/inline_python.rs::gap_python_inline_delete`
+- A decorated Python definition is refused (exit 1, a decorated definition), nothing written: `tests/surface/inline_python.rs::gap_python_inline_decorated`
+- A stale Python inline answer exits 4, nothing written: `tests/surface/inline_python.rs::gap_python_inline_stale`
 
 ## run_move
 
@@ -3470,6 +3491,7 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - The reason includes “not supported for go yet”: `tests/surface/move.rs::move_go_unsupported`
 - The source stays unchanged and target.go is not created: `tests/surface/move.rs::move_go_unsupported`
 - Ting receives no change notification: `tests/surface/move.rs::move_go_unsupported`
+- A move from a Python file to a Rust target is refused (exit 1), both files unchanged: `tests/surface/move_mixed_language.rs::python_to_rust_is_refused_without_writes`
 
 ## run_rename
 
@@ -3540,6 +3562,12 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - The first two calls become Fetch() and the test becomes test_Fetch while the last Get() stays unchanged: `tests/surface/rename.rs::rename_write`
 - One Ting change notification covers inside/def.py and uses.py: `tests/surface/rename.rs::rename_write`
 - The answer lists two files: `tests/surface/rename.rs::rename_write`
+- A Rust rename writes verified places and lists the unverified place untouched: `tests/surface/rename_rust.rs::gap_rust_rename_unverified`
+- A stale Rust rename answer exits 4, nothing written: `tests/surface/rename_rust.rs::gap_rust_rename_stale`
+- A Rust reference file changed on disk answers stale, nothing written: `tests/surface/rename_rust.rs::gap_rust_rename_hash`
+- A Rust reference outside the walls is refused, nothing written: `tests/surface/rename_rust.rs::gap_rust_rename_walls`
+- A rename keeps an LF file LF, other bytes exact: `tests/surface/crlf_symbol.rs::rename_lf`
+- A rename keeps a CRLF file CRLF, other bytes exact: `tests/surface/crlf_symbol.rs::rename_crlf`
 
 ## source_language
 
@@ -3547,12 +3575,23 @@ Conditions: 3605. Test functions: 515. Test files: 113 zut, 16 zit.
 - The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.py)
 - The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.pyi)
 - The unsupported language error returns “go”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.go)
-- The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.tsx)
+- The unsupported language error returns “tsx”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.tsx)
 - The unsupported language error returns “javascript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.mjs)
 - The unsupported language error returns “xyz”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.xyz)
 - The unsupported language error returns “cpp”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.hpp)
 - The unsupported language error returns “csharp”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.cs)
 - The unsupported language error returns “files without an extension”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: Makefile)
+- The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.pyw)
+- The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.PY)
+- The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.ts)
+- The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.mts)
+- The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.cts)
+- The unsupported language error returns “swift”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.swift)
+- The unsupported language error returns “jsx”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.jsx)
+- The unsupported language error returns “javascript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.xsjs)
+- The unsupported language error returns “cpp”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.hxx)
+- The unsupported language error returns “objc”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.m)
+- The unsupported language error returns “tsx”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.TSX)
 
 ## append_savings_log
 
