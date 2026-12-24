@@ -9,6 +9,10 @@ fn target_refusal_display_rows() {
             "not supported for go yet",
         ),
         (
+            TargetRefusal::UnsupportedLanguage { language: "typescript".into() },
+            "not supported for typescript yet",
+        ),
+        (
             TargetRefusal::ModClash { line: 14, name: "receipt".into() },
             "line 14: the parent module already declares mod receipt; nothing was changed",
         ),

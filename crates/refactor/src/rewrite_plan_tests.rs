@@ -23,10 +23,10 @@ fn rewrite_plan_rows() {
     let import = Place { start_byte: 7, end_byte: 10, kind: Import, verified: true };
     let good = [file("a.rs", "Get();\n", call), file("b.rs", "use m::Get;\n", import)];
     let refusing = [file("a.rs", "Get();\n", call), file("b.rs", "Got();\n", call)];
-    let languages = [file("Sources/Get.swift", "Get();\n", call), file("src/get.ts", "Get();\n", call), file("pkg/get.go", "Get();\n", call)];
+    let languages = [file("Sources/Get.swift", "Get(1);\n", call), file("src/get.ts", "Get(2);\n", call), file("pkg/get.go", "Get(3);\n", call)];
     let language_refusal = [file("Sources/Get.swift", "Get();\n", call), file("src/get.ts", "Get();\n", call), file("pkg/get.go", "Got();\n", call)];
     let rows: [Row; 4] = [
-        ("Swift TypeScript Go ordered", &languages, Ok(vec![rewritten("Fetch();\n"), rewritten("Fetch();\n"), rewritten("Fetch();\n")])),
+        ("Swift TypeScript Go ordered", &languages, Ok(vec![rewritten("Fetch(1);\n"), rewritten("Fetch(2);\n"), rewritten("Fetch(3);\n")])),
         ("Go refusal names path", &language_refusal, Err(PlanRefusal { path: "pkg/get.go".to_string(), refusal: Refusal { place: call, line: 1, reason: "the target text at line 1 is not `Get`".to_string() } })),
         ("all planned in order", &good, Ok(vec![rewritten("Fetch();\n"), rewritten("use m::Fetch;\n")])),
         (

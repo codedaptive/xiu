@@ -12,9 +12,9 @@ fn answer(reached: bool, by: Vec<Caller>, from_outside: bool) -> Reachability {
 #[test]
 fn decide_delete_rows() {
     let rows: Vec<(&str, Reachability, bool, bool, &[&str])> = vec![
-        ("Swift caller", answer(true, vec![caller("App.run", "Sources/App/Get.swift", 12, CallerKind::Call)], false), false, false, &["App.run", "Sources/App/Get.swift:12"]),
-        ("TypeScript caller", answer(true, vec![caller("app.run", "src/get.ts", 7, CallerKind::Reference)], false), false, false, &["app.run", "src/get.ts:7"]),
-        ("Go caller", answer(true, vec![caller("pkg.Run", "pkg/get.go", 9, CallerKind::Call)], false), false, false, &["pkg.Run", "pkg/get.go:9"]),
+        ("Swift caller", answer(true, vec![caller("App.run", "Sources/App/Get.swift", 12, CallerKind::Call)], false), false, false, &["still reached by", "App.run", "Sources/App/Get.swift:12"]),
+        ("TypeScript caller", answer(true, vec![caller("app.run", "src/get.ts", 7, CallerKind::Reference)], false), false, false, &["still reached by", "app.run", "src/get.ts:7"]),
+        ("Go caller", answer(true, vec![caller("pkg.Run", "pkg/get.go", 9, CallerKind::Call)], false), false, false, &["still reached by", "pkg.Run", "pkg/get.go:9"]),
         (
             "from_outside refuses even with test callers allowed",
             answer(true, vec![caller("t::a", "tests/a.rs", 3, CallerKind::Test)], true),
@@ -36,14 +36,14 @@ fn decide_delete_rows() {
             answer(true, vec![caller("app::run", "src/a.rs", 12, CallerKind::Call)], false),
             true,
             false,
-            &["app::run", "src/a.rs:12"],
+            &["still reached by", "app::run", "src/a.rs:12"],
         ),
         (
             "reached by a reference",
             answer(true, vec![caller("app::table", "src/b.rs", 7, CallerKind::Reference)], false),
             false,
             false,
-            &["app::table", "src/b.rs:7"],
+            &["still reached by", "app::table", "src/b.rs:7"],
         ),
         (
             "test caller listed before a call: the call is named",
@@ -57,7 +57,7 @@ fn decide_delete_rows() {
             ),
             true,
             false,
-            &["app::main", "src/main.rs:30"],
+            &["still reached by", "app::main", "src/main.rs:30"],
         ),
         (
             "only tests, not allowed",

@@ -5,13 +5,18 @@ use crate::ImportRefusal;
 
 #[test]
 fn import_refusal_display_rows() {
-    // Each row: the refusal, then its exact text.
-    let rows: [(ImportRefusal, &str); 3] = [
+    let rows: [(ImportRefusal, &str); 4] = [
         (
             ImportRefusal::UnsupportedLanguage {
                 language: "go".to_string(),
             },
             "not supported for go yet",
+        ),
+        (
+            ImportRefusal::UnsupportedLanguage {
+                language: "typescript".to_string(),
+            },
+            "not supported for typescript yet",
         ),
         (
             ImportRefusal::UnsafeForm {

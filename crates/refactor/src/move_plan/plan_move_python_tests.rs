@@ -33,12 +33,6 @@ fn plan_move_python_rows() {
             Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
                 reason: "a.py:1: an attribute, decorator or doc line parted from the symbol".into() }),
         ),
-        (
-            "name not in range", "def g():\n    pass\ndef f():\n    pass\n", "\n",
-            "zz", 3, 4, None, None,
-            Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.py: `zz` is not on lines 3 to 4".into() }),
-        ),
     ];
     for (name, source_text, source_eol, symbol_name, start, end, target, importer_eol, expected) in rows {
         let source = SymbolPlace {

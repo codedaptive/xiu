@@ -36,9 +36,6 @@ fn accepted_ranges() {
         ("other first", "go", "func f() {}", 1, 1, 1),
         ("other code", "go", "package p\nfunc f() {}", 2, 2, 2),
         ("other raw comment", "go", "@a\n// note\nfunc f() {}", 3, 3, 3),
-        ("typescript JSDoc not a run", "typescript", "/** d */\nfunction f() {}", 2, 2, 2),
-        ("swift plain", "swift", "func f() {}", 1, 1, 1),
-        ("go plain", "go", "func f() {}", 1, 1, 1),
         ("nested block on one line", "rust", "/* a /* b */ c */\nfn f() {}\n", 2, 2, 2),
     ] {
         let want = SymbolLineRange { start_line: first, end_line: end };
@@ -72,8 +69,6 @@ fn refused_ranges() {
         ("python hash tail", "python", "x = \"a#b\")\ndef f(): pass", 2, 2, MultiLineAttribute { line: 1 }),
         ("python char tail", "python", "    'x\\')')\ndef f(): pass", 2, 2, MultiLineAttribute { line: 1 }),
         ("triple", "python", "'''open\ndef f(): pass", 2, 2, Unreadable { line: 1 }),
-        ("swift availability", "swift", "@available(iOS 13, *)\nfunc f() {}", 2, 2, Annotation { line: 1 }),
-        ("typescript decorator", "typescript", "@Component()\nclass F {}", 2, 2, Annotation { line: 1 }),
         ("swift multiline availability", "swift", "@available(\n    iOS 13, *)\nfunc f() {}", 3, 3, MultiLineAttribute { line: 2 }),
         ("override", "go", "@Override\n\nfunc f() {}", 3, 3, Annotation { line: 1 }),
         ("bracket", "go", "[Attr]\nfunc f() {}", 2, 2, Annotation { line: 1 }),

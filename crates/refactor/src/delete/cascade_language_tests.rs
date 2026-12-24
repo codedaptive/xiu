@@ -33,6 +33,7 @@ fn delete_cascade_language_rows() {
                 CascadeOutcome::Stopped { removed, at, reason } => {
                     assert_eq!(removed, vec![swift, ts], "{case}");
                     assert_eq!(at, go, "{case}");
+                    assert!(reason.contains("still reached by"), "{case}");
                     assert!(reason.contains("src/get.ts::keep"), "{case}");
                     assert!(reason.contains("src/get.ts:8"), "{case}");
                 }

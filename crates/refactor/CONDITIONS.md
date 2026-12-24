@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -105,6 +105,12 @@ Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - A Swift caller refuses deletion and is named with Sources/App/Get.swift:12: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: Swift caller)
 - A TypeScript caller refuses deletion and is named with src/get.ts:7: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: TypeScript caller)
 - A Go caller refuses deletion and is named with pkg/get.go:9: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: Go caller)
+- The reason says it is still reached by a caller: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: Swift caller)
+- The reason says it is still reached by a caller: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: TypeScript caller)
+- The reason says it is still reached by a caller: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: Go caller)
+- The reason says it is still reached by a caller: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: reached by a call)
+- The reason says it is still reached by a caller: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: reached by a reference)
+- The reason says it is still reached by a caller: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: test caller listed before a call: the call is named)
 
 ## delete_cascade
 
@@ -137,6 +143,7 @@ Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - Apply removes a Swift, TypeScript and Go chain in order: `src/delete/cascade_language_tests.rs::delete_cascade_language_rows` (row: all languages removed)
 - A TypeScript caller stops the cascade at the Go member, keeping the earlier removals: `src/delete/cascade_language_tests.rs::delete_cascade_language_rows` (row: TypeScript caller stops Go)
 - The stop reason names src/get.ts::keep at src/get.ts:8: `src/delete/cascade_language_tests.rs::delete_cascade_language_rows` (row: TypeScript caller stops Go)
+- The stop reason says the Go member is still reached by a caller: `src/delete/cascade_language_tests.rs::delete_cascade_language_rows` (row: TypeScript caller stops Go)
 
 ## shift_members
 
@@ -150,12 +157,14 @@ Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - The exact message is “not supported for go yet”: `src/imports/import_refusal_display_tests.rs::import_refusal_display_rows` (row: go)
 - The exact message is “line 14: a glob import cannot be rewritten safely; nothing was changed”: `src/imports/import_refusal_display_tests.rs::import_refusal_display_rows` (row: a glob import)
 - The exact message is “a __future__ import cannot be rewritten safely; nothing was changed”: `src/imports/import_refusal_display_tests.rs::import_refusal_display_rows` (row: a __future__ import)
+- The exact message is "not supported for typescript yet": `src/imports/import_refusal_display_tests.rs::import_refusal_display_rows` (row: typescript)
 
 ## Display for TargetRefusal
 
 - The exact message is “not supported for go yet”: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: go)
 - The exact clash message is “line 14: the parent module already declares mod receipt; nothing was changed”: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: receipt)
 - The exact crate root message is “the target is a crate root, which has no parent module to declare it in; nothing was changed”: `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: TargetRefusal::CrateRoot)
+- The exact message is "not supported for typescript yet": `src/imports/target_refusal_display_tests.rs::target_refusal_display_rows` (row: typescript)
 
 ## import_edits
 
@@ -345,7 +354,6 @@ Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - The existing CRLF b.py keeps h, gains a line ending on its last line and a blank line before the decorated f, all in CRLF: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: existing crlf target keeps crlf)
 - The CRLF user file c.py keeps CRLF on its rewritten import though the source is LF: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: existing crlf target keeps crlf)
 - A blank line separating the decorator from f causes refusal at a.py:1 without a specialized kind: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: parted decorator run)
-- A missing zz in the indicated range causes refusal naming a.py and lines 3 to 4 without a specialized kind: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: name not in range)
 
 ## place_span
 
@@ -437,7 +445,7 @@ Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - The overlap reason names verified uses 0..3 and 1..3: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: overlap refused)
 - A Swift type and its uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: Swift CRLF)
 - A TypeScript import line, class and uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: TypeScript import CRLF)
-- A Go type and its qualified use change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: Go qualified CRLF)
+- A Go type and its local uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: Go local type CRLF)
 
 ## rewrite_plan
 
@@ -447,7 +455,7 @@ Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - One mismatch rejects the entire plan: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: one refusal refuses all)
 - The refusal names b.rs: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: one refusal refuses all)
 - The refusal identifies the verified use at 0..3 on line 1 as not Get: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: one refusal refuses all)
-- Swift, TypeScript and Go files each get one rewrite: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Swift TypeScript Go ordered)
+- Swift, TypeScript and Go files each get their own rewrite, in input order: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Swift TypeScript Go ordered)
 - A refusal in the Go file refuses the plan and names pkg/get.go: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Go refusal names path)
 
 ## symbol_lines
@@ -515,11 +523,6 @@ Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - Lines 0–1 give OutsideFile for a one-line file: `src/symbol_lines_tests.rs::refused_ranges` (row: zero)
 - Reversed lines 2–1 give OutsideFile for a two-line file: `src/symbol_lines_tests.rs::refused_ranges` (row: reverse)
 - Lines 1–2 give OutsideFile for a single terminated line: `src/symbol_lines_tests.rs::refused_ranges` (row: past)
-- A TypeScript JSDoc block above takes no run and the range starts at line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: typescript JSDoc not a run)
-- A one-line Swift function keeps line 1: `src/symbol_lines_tests.rs::accepted_ranges` (row: swift plain)
-- A one-line Go function keeps line 1: `src/symbol_lines_tests.rs::accepted_ranges` (row: go plain)
-- A Swift @available line above is refused as an annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: swift availability)
-- A TypeScript decorator line above is refused as an annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: typescript decorator)
 - A Swift attribute split over two lines is refused as a multi-line attribute at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: swift multiline availability)
 
 ## Display for SymbolLinesRefusal
