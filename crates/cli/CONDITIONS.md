@@ -3591,8 +3591,30 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - A stale Rust rename answer exits 4, nothing written: `tests/surface/rename_rust.rs::rust_rename_stale`
 - A Rust reference file changed on disk answers stale, nothing written: `tests/surface/rename_rust.rs::rust_rename_hash`
 - A Rust reference outside the walls is refused, nothing written: `tests/surface/rename_rust.rs::rust_rename_walls`
+- Renaming x to y in TypeScript exits 0: `tests/surface/rename_typescript.rs::typescript_rename_bare_x_places`
+- The outcome is written: `tests/surface/rename_typescript.rs::typescript_rename_bare_x_places`
+- In src/a.ts the definition of x becomes y while $x stays unchanged: `tests/surface/rename_typescript.rs::typescript_rename_bare_x_places`
+- In src/b.ts the import and call of x become y while the import and call of $x stay unchanged: `tests/surface/rename_typescript.rs::typescript_rename_bare_x_places`
+- Renaming $x to $y in TypeScript exits 0: `tests/surface/rename_typescript.rs::typescript_rename_dollar_name`
+- The outcome is written: `tests/surface/rename_typescript.rs::typescript_rename_dollar_name`
+- In src/a.ts the definition of $x becomes $y while x stays unchanged: `tests/surface/rename_typescript.rs::typescript_rename_dollar_name`
+- In src/b.ts the import and call of $x become $y while the import and call of x stay unchanged: `tests/surface/rename_typescript.rs::typescript_rename_dollar_name`
+- Renaming x to y with a verified use of x inside $x exits 1: `tests/surface/rename_typescript.rs::typescript_rename_refuses_x_inside_dollar`
+- The outcome is refused: `tests/surface/rename_typescript.rs::typescript_rename_refuses_x_inside_dollar`
+- The reason names src/b.ts: `tests/surface/rename_typescript.rs::typescript_rename_refuses_x_inside_dollar`
+- The definitions in src/a.ts stay unchanged: `tests/surface/rename_typescript.rs::typescript_rename_refuses_x_inside_dollar`
+- The imports and calls in src/b.ts stay unchanged: `tests/surface/rename_typescript.rs::typescript_rename_refuses_x_inside_dollar`
 - A rename keeps an LF file LF, other bytes exact: `tests/surface/crlf_symbol.rs::rename_lf`
 - A rename keeps a CRLF file CRLF, other bytes exact: `tests/surface/crlf_symbol.rs::rename_crlf`
+
+## language_name
+
+- The language name is rust: `src/symbol_verbs/language_name_tests.rs::language_name_rows` (row: src/a.rs)
+- The language name is python: `src/symbol_verbs/language_name_tests.rs::language_name_rows` (row: a.py)
+- The language name is typescript: `src/symbol_verbs/language_name_tests.rs::language_name_rows` (row: src/b.ts)
+- The language name is tsx: `src/symbol_verbs/language_name_tests.rs::language_name_rows` (row: c.TSX)
+- The language name is xyz: `src/symbol_verbs/language_name_tests.rs::language_name_rows` (row: d.xyz)
+- The language name is “files without an extension”: `src/symbol_verbs/language_name_tests.rs::language_name_rows` (row: Makefile)
 
 ## source_language
 
@@ -3918,6 +3940,7 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The outcome is Refused: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: invalid span)
 - The reason reads “a.rs:1: invalid reference span”: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: invalid span)
 - Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
+- The file language is rust: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
 - The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
 - The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
 - The place kind is Definition: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
@@ -3925,6 +3948,7 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
 - The character count is three: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: definition)
 - Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
+- The file language is rust: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
 - The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
 - The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
 - The place kind is Use: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
@@ -3932,6 +3956,7 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
 - The character count is three: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: use)
 - Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
+- The file language is rust: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
 - The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
 - The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
 - The place kind is Import: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
@@ -3939,6 +3964,7 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The hash is ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
 - The character count is three: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: import)
 - Only a.rs is returned: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
+- The file language is rust: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
 - The content is abc: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
 - The sole place spans bytes 0 to 2: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)
 - The place kind is TestName: `src/symbol_verbs/rename/read_rename_files_tests.rs::read_rename_files_rows` (row: test name)

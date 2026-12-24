@@ -55,6 +55,38 @@ fn parity_rename_typescript() {
     assert_eq!(s.read("src/c.ts"), other, "{}", run.describe());
 }
 
+fn rename_typescript_dollar(id: &'static str, name: &str, new_name: &str, definition: &[u8], caller: &[u8]) {
+    let item = Item::with_ting(id, "rename distinguishes TypeScript dollar identifiers");
+    if !item.runs() {
+        return;
+    }
+    let s = Scratch::new(id);
+    s.write("src/a.ts", b"export function x() {}\nexport function $x() {}\n");
+    s.write("src/b.ts", b"import { x, $x } from \"./a\";\nx();\n$x();\n");
+    let s = TingIndex::init(s);
+    let run = ccxiu(&s, "rename").positional(name).positional(new_name).run();
+    assert_eq!(run.code, 0, "{}", run.describe());
+    assert_eq!(run.outcome(), "written", "{}", run.describe());
+    assert_eq!(s.read("src/a.ts"), definition, "{}", run.describe());
+    assert_eq!(s.read("src/b.ts"), caller, "{}", run.describe());
+}
+
+#[test]
+#[ignore]
+fn parity_rename_typescript_dollar_leaves() {
+    rename_typescript_dollar("PARITY-rename-typescript-dollar", "x", "y",
+        b"export function y() {}\nexport function $x() {}\n",
+        b"import { y, $x } from \"./a\";\ny();\n$x();\n");
+}
+
+#[test]
+#[ignore]
+fn parity_rename_typescript_dollar_name() {
+    rename_typescript_dollar("PARITY-rename-typescript-dollar-name", "$x", "$y",
+        b"export function x() {}\nexport function $y() {}\n",
+        b"import { x, $y } from \"./a\";\nx();\n$y();\n");
+}
+
 #[test]
 #[ignore]
 fn parity_rename_go() {
