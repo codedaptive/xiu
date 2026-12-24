@@ -1299,10 +1299,8 @@ Ting's. A file named exactly `.py` is `python` by the same rule; whether it can 
 move's own target checks. For a file without an extension, the refusal reads `not supported for files
 without an extension yet`. The table serves this text only.
 
-A not-indexed `delete --cascade` member gives the unavailable answer for the member file, with the same reason and
-next step as a not-indexed root; no separate member-path prefix is added to the reason. For `edit` and a batch
-symbol edit, the file in the next step comes from the target id before `::` (or the whole target if `::` is absent),
-not from the reason text.
+For `edit` and a batch symbol edit, the file in the not-indexed next step comes from the target id before `::` (or
+the whole target if `::` is absent), not from the reason text.
 
 ### Rename and delete
 
