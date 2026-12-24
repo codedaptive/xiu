@@ -65,6 +65,7 @@ The CLI acceptance target also contains separately run `parity_` rows using real
 - Move and inline on Swift and TypeScript return unavailable with exit 3 and leave the files unchanged.
 - A batch combining a symbol edit and a text-file edit writes both or neither in Python, Swift, TypeScript and Go; a stale hash leaves both unchanged.
 - TSX has its own edit, delete and same-file rename fixtures. CRLF fixtures cover Python rename and Python and TypeScript delete, retaining CRLF in the resulting files.
+- The `.pyi` fixtures use real Ting for edit, rename, delete, move and inline. A name is not found; an id is unavailable with exit 3, the not-indexed reason and the `edit-file` next step. Neither case writes a file.
 
 ## Install (added 2026-12-11, ADR 0005)
 
