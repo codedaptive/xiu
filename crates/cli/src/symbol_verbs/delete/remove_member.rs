@@ -45,7 +45,7 @@ pub(super) fn remove_member(
     let chars = edits::char_count(Some(text.as_bytes()));
     let changed = {
         let kept = String::from_utf8_lossy(&removed.content);
-        let before = String::from_utf8_lossy(&removed.content[..removed.offset]).len();
+        let before = refactor::lossy_column(&removed.content, removed.offset);
         edits::line_span(&kept, before, before)
     };
     let first = u32::try_from(first).map_err(|_| stale())?;

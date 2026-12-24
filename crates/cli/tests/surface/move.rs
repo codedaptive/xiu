@@ -304,7 +304,7 @@ fn move_rust_row(row: &str) {
         answer(&s, &mut command, "symbols-in", "src_target.rs", json!({"file":"src/target.rs","hash":hash,"symbols":[]}));
     }
     let out = command.args(["--json", "move", id, "src/target.rs"]).output().unwrap();
-    let written = matches!(row, "new" | "group");
+    let written = matches!(row, "new" | "group" | "comment");
     assert_eq!(out.status.code(), Some(if written { 0 } else { 1 }), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let result: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(result["outcome"], if written { "written" } else { "refused" }, "{result}");
@@ -315,14 +315,13 @@ fn move_rust_row(row: &str) {
         assert!(reason.contains("src/consumer.rs") && reason.contains("move would hide get"), "{result}");
     }
     if row == "relative" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("src/source.rs:1") && reason.contains("relative import"), "{result}"); }
-    if row == "comment" { assert_eq!(result["reason"], "src/source.rs:3: other code shares the symbol's line", "{result}"); }
     if written {
         let target = fs::read_to_string(s.repo.join("src/target.rs")).unwrap();
         if row == "group" {
             assert_eq!(target, "use std::cmp::{max, min};\n\npub fn get() -> i32 { max(1, 2) }\n");
             assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), parent);
         } else {
-            assert_eq!(target, "use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n");
+            assert_eq!(target, if row == "comment" { "use std::cmp::max;\n\n#[a] /* c */ pub fn f() -> i32 { max(1, 2) }\n" } else { "use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n" });
             assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), "pub mod source;\npub mod consumer;\npub(crate) mod target;\n");
         }
         assert_eq!(fs::read_to_string(s.repo.join("src/consumer.rs")).unwrap(), format!("use crate::target::{name};\n\npub fn value() -> i32 {{ {name}() }}\n"));
@@ -337,12 +336,12 @@ fn move_rust_row(row: &str) {
     assert_eq!(changed.len(), usize::from(written), "{calls}");
     if written {
         for path in ["src/source.rs", "src/consumer.rs", "src/target.rs"] { assert!(changed[0].contains(path), "{calls}"); }
-        assert_eq!(changed[0].contains("src/lib.rs"), row == "new", "{calls}");
+        assert_eq!(changed[0].contains("src/lib.rs"), matches!(row, "new" | "comment"), "{calls}");
     }
 }
 
 macro_rules! move_rust_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { move_rust_row($row); })* }; }
-move_rust_rows! { move_rust_comment_before_start_refused => "comment", move_existing_group_import => "group", move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
+move_rust_rows! { move_rust_comment_before_start => "comment", move_existing_group_import => "group", move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
 
 #[test]
 fn move_go_unsupported() {

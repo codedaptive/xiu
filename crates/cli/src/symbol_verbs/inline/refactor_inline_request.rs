@@ -15,7 +15,7 @@ pub(super) fn refactor_inline_request(
     let start_line = usize::try_from(place.start_line).unwrap_or(usize::MAX);
     let end_line = usize::try_from(place.end_line).unwrap_or(usize::MAX);
     let range = refactor::symbol_lines(
-        &text, start_line, end_line,
+        definition, start_line, end_line,
         byte_column(definition, start_line, place.start_byte),
         byte_column(definition, end_line, place.end_byte),
         language,

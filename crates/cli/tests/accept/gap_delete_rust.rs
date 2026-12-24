@@ -3,8 +3,8 @@ use serde_json::json;
 
 const LIB: &str = "src/lib.rs";
 
-fn remove_target(title: &'static str, original: &[u8]) {
-    let item = Item::with_ting("A17", title);
+fn remove_target(id: &'static str, title: &'static str, original: &[u8]) {
+    let item = Item::with_ting(id, title);
     if !item.runs() { return; }
     let s = Scratch::new("rust-target");
     s.write(LIB, original);
@@ -19,14 +19,14 @@ fn remove_target(title: &'static str, original: &[u8]) {
 #[test]
 #[ignore]
 fn gap_rust_delete_off() {
-    remove_target("delete removes only the unreached Rust function",
+    remove_target("GAP-delete-rust-off", "delete removes only the unreached Rust function",
         b"fn before() {}\n\nfn target() {}\nfn keep() {}\n");
 }
 
 #[test]
 #[ignore]
 fn gap_rust_delete_run() {
-    remove_target("delete takes the Rust doc and attribute run",
+    remove_target("GAP-delete-rust-run", "delete takes the Rust doc and attribute run",
         b"fn before() {}\n\n/// Target.\n#[inline]\nfn target() {}\nfn keep() {}\n");
 }
 

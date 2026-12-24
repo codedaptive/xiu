@@ -23,6 +23,7 @@ fn python_to_rust_is_refused_without_writes() {
     assert_eq!(out.status.code(), Some(1), "{out:?}");
     let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(answer["outcome"], "refused", "{answer}");
+    assert_eq!(answer["reason"], "target.rs: expected a python file", "{answer}");
     assert_eq!(fs::read(s.repo.join("source.py")).unwrap(), SOURCE.as_bytes());
     assert_eq!(fs::read(s.repo.join("target.rs")).unwrap(), TARGET.as_bytes());
     assert!(!s.repo.join("changed.log").exists());
