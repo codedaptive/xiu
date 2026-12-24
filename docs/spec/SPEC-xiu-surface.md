@@ -653,7 +653,7 @@ Line numbers are 1-based and inclusive.
 The caller maps Ting's B1 file, line and column to `[start_byte, end_byte)` in the exact file bytes.
 `TestName` is a test function's name carrying the symbol's name as a word. A word in a test name is bounded by `_` or by the name's start or end, whatever the language: `get` is a word in `test_get_works` but not in `test_getter`, and `Get` is not a word in `test_GetUser`.
 
-`rewrite_file` renames `old_name` to `new_name` at every verified place and at every `TestName` place, verified or not. Unverified places of any other kind are left untouched and returned in `unverified`. It refuses, changing nothing, the first place that is empty, outside the file or overlapping another; a verified definition, use or import whose text is not `old_name` as a whole identifier; and a test name without `old_name` as a whole word. Exact duplicate places count once. Two places on the same span that differ in kind or verified overlap and are refused, the reason naming the span and both places' kind and verified. Spans that only touch do not overlap.
+`rewrite_file` renames `old_name` to `new_name` at every verified place and at every `TestName` place, verified or not. Unverified places of any other kind are left untouched and returned in `unverified`, each as Ting gives it: Xiu does not check that its span holds the name, so a place Ting puts at the enclosing symbol's start is listed there. It refuses, changing nothing, the first place that is empty, outside the file or overlapping another; a verified definition, use or import whose text is not `old_name` as a whole identifier; and a test name without `old_name` as a whole word. Exact duplicate places count once. Two places on the same span that differ in kind or verified overlap and are refused, the reason naming the span and both places' kind and verified. Spans that only touch do not overlap.
 
 Every byte outside the changed spans stays as it was, line endings included. Changed input lines are unique and
 ascending. Untouched places are ordered by start byte. A refusal gives the place, its starting line and why.
@@ -1294,14 +1294,14 @@ Windows acceptance case has run yet.
 | edit (symbol) | tested: a10-a13 | tested: gap_python_edit_* | tested: parity_edit_swift | tested: parity_edit_typescript, parity_tsx_edit | tested: parity_edit_go |
 | edit-file, write | tested: a1, a2, a4 | tested: parity_file_verbs_{edit_file,write}_py_{written,refused} | tested: parity_file_verbs_{edit_file,write}_swift_{written,refused}; a broken file names no line (Ting gives none) | tested: parity_file_verbs_{edit_file,write}_ts_{written,refused} | tested: parity_file_verbs_{edit_file,write}_go_{written,refused} |
 | rename, same file | tested: a14 rust | tested: a14 python | tested: parity_rename_swift | tested: parity_rename_typescript (and `$` rows), parity_tsx_rename | tested: parity_rename_go |
-| rename, across files | tested: a14 rust | tested: a14 python | waits on Ting: verified cross-file uses (task 239) | TypeScript tested (parity_rename_typescript); TSX gap: no cross-file row | waits on Ting: verified cross-file uses and `go.mod` (task 239) |
+| rename, across files | tested: a14 rust | tested: a14 python | waits on Ting: verified cross-file uses (task 239) | TypeScript tested (parity_rename_typescript); TSX waits on Ting: JSX element tag uses (B1) | waits on Ting: verified cross-file uses and `go.mod` (task 239) |
 | delete | tested: gap_rust_delete_* | tested: a17, parity_crlf_delete_python | tested: parity_delete_swift*, parity_delete_attr_swift_* | tested: parity_delete_typescript*, parity_tsx_delete | tested: parity_delete_go* |
 | delete --cascade | tested: gap_rust_delete_cascade | tested: a18 | tested: parity_cascade_swift* | tested: parity_cascade_typescript* | tested: parity_cascade_go* |
 | move | tested: a19, a20 rust | tested: a19, a20 python | waits on Ting: C1, C2 (refusal pinned: parity_unsupported_move_swift) | waits on Ting: C1, C2 (refusal pinned) | waits on Ting: C1, C2, boundaries (refusal pinned: a23) |
 | inline | tested: a21, a22 rust | tested: a21, a22 python | waits on Ting: C3 (refusal pinned) | waits on Ting: C3 (refusal pinned) | waits on Ting: C3 (refusal pinned: a23) |
 | batch | tested: a6, a7 | tested: parity_batch_python | tested: parity_batch_swift | tested: parity_batch_typescript | tested: parity_batch_go |
 
-The gaps are Xiu's own parity work and do not wait on Ting. `.pyi` files are refused by every symbol verb until Ting
+No cell is a gap today; a gap would be Xiu's own parity work, not waiting on Ting. `.pyi` files are refused by every symbol verb until Ting
 indexes them ("A file's language").
 
 ### A file's language
