@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3684. Test functions: 548 (124 unit, 424 surface). Test files: 115 zut, 27 zit.
+Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 zut, 27 zit.
 
 ## Answer::ok
 
@@ -3217,6 +3217,12 @@ Conditions: 3684. Test functions: 548 (124 unit, 424 surface). Test files: 115 z
 - The reason names inside/mid.py: `tests/surface/delete.rs::delete_dry_stale`
 - Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_dry_stale`
 - The dry run leaves all three files unchanged: `tests/surface/delete.rs::delete_dry_stale`
+- When the shifted mid lines differ from A1’s lines, applying the cascade exits 4 with outcome stale: `tests/surface/delete.rs::delete_member_text_stale`
+- The reason reads “inside/root.py: stale hash”: `tests/surface/delete.rs::delete_member_text_stale`
+- Only root is removed; both mid definitions remain: `tests/surface/delete.rs::delete_member_text_stale`
+- When the shifted mid lines differ from A1’s lines, the dry cascade exits 4 with outcome stale: `tests/surface/delete.rs::delete_member_text_dry_stale`
+- The reason reads “inside/root.py: stale hash”: `tests/surface/delete.rs::delete_member_text_dry_stale`
+- The dry run leaves inside/root.py unchanged: `tests/surface/delete.rs::delete_member_text_dry_stale`
 - With --allow-test-callers and only a test caller, deletion exits 0 with outcome written: `tests/surface/delete.rs::delete_allow_test_callers`
 - Only inside/root.py::root appears in removed: `tests/surface/delete.rs::delete_allow_test_callers`
 - The root file is empty while mid and leaf remain intact: `tests/surface/delete.rs::delete_allow_test_callers`
@@ -3317,6 +3323,10 @@ Conditions: 3684. Test functions: 548 (124 unit, 424 surface). Test files: 115 z
 - A definition hash mismatch exits 4 with outcome stale: `tests/surface/inline.rs::inline_definition_stale`
 - Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_definition_stale`
 - Ting receives no change notification: `tests/surface/inline.rs::inline_definition_stale`
+- A definition that matches C3’s hash but not A1’s place.hash exits 4 with outcome stale: `tests/surface/inline.rs::inline_definition_place_hash_stale`
+- The reason mentions “definition.rs: stale hash”: `tests/surface/inline.rs::inline_definition_place_hash_stale`
+- Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_definition_place_hash_stale`
+- Ting receives no change notification: `tests/surface/inline.rs::inline_definition_place_hash_stale`
 - A caller marked stale exits 4 with outcome stale: `tests/surface/inline.rs::inline_file_stale`
 - Both caller.rs and definition.rs stay unchanged: `tests/surface/inline.rs::inline_file_stale`
 - Ting receives no change notification: `tests/surface/inline.rs::inline_file_stale`
@@ -3587,6 +3597,7 @@ Conditions: 3684. Test functions: 548 (124 unit, 424 surface). Test files: 115 z
 ## source_language
 
 - The source language is rust: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: src/a.rs)
+- Matching ignores ASCII case, so the source language is rust: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.RS)
 - The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.py)
 - The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.pyi)
 - The unsupported language error returns “go”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.go)
@@ -3877,6 +3888,8 @@ Conditions: 3684. Test functions: 548 (124 unit, 424 surface). Test files: 115 z
 
 ## read_inline_files
 
+- When the definition bytes match C3’s hash but not A1’s place.hash, inline gives Stale (exit 4): `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: place hash stale)
+- The reason reads “b.rs: stale hash”: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: place hash stale)
 - A call site a/../b.rs, with folder a present, is read as b.rs: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: existing folder)
 - A call site a/../b.rs that resolves to kept b.rs is refused: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
 - That refusal's kind is KeptRecord: `src/symbol_verbs/inline/read_inline_files_tests.rs::read_inline_files_path_rows` (row: kept root file)
@@ -3962,6 +3975,12 @@ Conditions: 3684. Test functions: 548 (124 unit, 424 surface). Test files: 115 z
 
 ## remove_member
 
+- If any line in the member’s shifted range differs from the corresponding A1 line, removal gives Stale (exit 4): `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: member text stale)
+- The reason names the member’s file: “item.py: stale hash”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: member text stale)
+- A mismatch on a line inside the file gives Stale (exit 4) even when the range extends past the end: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: member text stale past end)
+- The reason names the member’s file: “item.py: stale hash”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: member text stale past end)
+- When removing root only shifts mid’s lines, the dry run plans to remove mid: `tests/surface/delete.rs::delete_dry`
+- When removing root only shifts mid’s lines, applying the cascade removes mid: `tests/surface/delete.rs::delete_run_shared`
 - The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: middle)
 - The first file reports changed lines 2–2: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: middle)
 - The removal is Planned: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: last)
@@ -3989,7 +4008,7 @@ Conditions: 3684. Test functions: 548 (124 unit, 424 surface). Test files: 115 z
 - The outcome is Stale: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "wrong", "member", 2)
 - The reason reads “item.py: stale hash”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "wrong", "member", 2)
 - The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "wrong", "member", 2)
-- The outcome is Refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9)
+- When every line inside the file matches A1 but the range extends past the end, removal gives Refused (exit 1): `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9)
 - The reason reads “item.py: lines 1 to 9 are outside the file of 2 lines”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9)
 - The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "member", 9)
 - The outcome is Refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "member", true, "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3", "other", 2)

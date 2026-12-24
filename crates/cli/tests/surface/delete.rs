@@ -317,6 +317,44 @@ fn delete_dry_row(row: &str) {
     }
 }
 
+fn delete_member_text_row(dry: bool) {
+    let s = Scratch::new();
+    let mut command = s.command();
+    fs::create_dir_all(s.repo.join("inside")).unwrap();
+    let content = "def root():\n    pass\ndef mid():\n    pass\ndef mid():\n    fail\n";
+    let root = "def root():\n    pass\n";
+    let second = "def mid():\n    pass\n";
+    let answers = setup_answers(&s, &mut command, ROOT, json!([
+        {"id":SHARED_MID,"name":"mid","kind":"function","file":"inside/root.py","start_line":3,"end_line":4}
+    ]));
+    fs::write(s.repo.join("inside/root.py"), content).unwrap();
+    let hash = files::hash_bytes(content.as_bytes());
+    let root_symbol = json!({"id":ROOT,"name":"root","kind":"function","file":"inside/root.py",
+        "start_line":1,"end_line":2,"start_byte":0,"end_byte":root.trim_end().len(),"hash":hash,"source":root});
+    let start = root.len() + second.len();
+    let line = 5;
+    let mid_symbol = json!({"id":SHARED_MID,"name":"mid","kind":"function","file":"inside/root.py",
+        "start_line":line,"end_line":line+1,"start_byte":start,"end_byte":start+second.trim_end().len(),
+        "hash":hash,"source":second});
+    fs::write(answers.join("symbol-inside_root.py__root"), root_symbol.to_string()).unwrap();
+    fs::write(answers.join("symbol-inside_root.py__mid"), mid_symbol.to_string()).unwrap();
+    command.args(["--json", "delete", ROOT, "--cascade", "apply"]);
+    if dry { command.arg("--dry-run"); }
+    let out = command.output().unwrap();
+    assert_eq!(out.status.code(), Some(4), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(answer["outcome"], "stale");
+    assert_eq!(answer["reason"], "inside/root.py: stale hash");
+    let expected = if dry { content } else { &content[root.len()..] };
+    assert_eq!(fs::read_to_string(s.repo.join("inside/root.py")).unwrap(), expected);
+}
+
+#[test]
+fn delete_member_text_stale() { delete_member_text_row(false); }
+
+#[test]
+fn delete_member_text_dry_stale() { delete_member_text_row(true); }
+
 macro_rules! delete_dry_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { delete_dry_row($row); })* }; }
 delete_dry_rows! {
     delete_dry_parted => "dry_parted",

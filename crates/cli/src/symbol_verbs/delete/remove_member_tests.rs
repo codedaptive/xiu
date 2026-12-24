@@ -13,12 +13,14 @@ fn remove_member_planned_lines_and_read_refusals() {
     let ting = FakeTing::default();
     let call = VerbCall { verb: Verb::Delete, dry_run: true, args: Default::default() };
     for (case, walls, expected) in [
+        ("member text stale", None, Err("item.py: stale hash")),
         ("middle", None, Ok((2, 2))),
         ("invalid utf8", None, Ok((2, 2))),
         ("last", None, Ok((1, 1))),
         ("wall", Some("allowed"), Err("outside the zone walls")),
         ("folder", None, Err("is a folder")),
         ("link", None, Err("outside the repository")),
+        ("member text stale past end", None, Err("item.py: stale hash")),
     ] {
         let disk = MemoryDisk::new();
         disk.create_dir_all(repo).unwrap();
@@ -47,15 +49,19 @@ fn remove_member_planned_lines_and_read_refusals() {
             repo, ting: &ting,
             members: vec![Orphan {
                 id: "member".into(), name: "member".into(), kind: "function".into(),
-                file: "item.py".into(), start_line: 2, end_line: 3,
+                file: "item.py".into(), start_line: 2, end_line: if case == "member text stale past end" { 9 } else { 3 },
             }].into(),
             files: vec![FileHash {
-                file: "item.py".into(), hash: Some(files::hash_bytes(content)), stale: expected.is_err(),
+                file: "item.py".into(), hash: Some(files::hash_bytes(content)), stale: expected.is_err() && !case.starts_with("member text stale"),
             }].into(),
             unverified: Default::default(), problem: Default::default(),
         };
         let scope = WriteScope { disk: &disk, repo, walls, stop: None };
-        let result = remove_member(&answers, "member", &call, Some(&mut Default::default()), scope, &ting);
+        let mut planned = std::collections::HashMap::new();
+        if case.starts_with("member text stale") {
+            planned.insert("item.py".into(), "x = 'é'\ndef member():\n    fail\n".as_bytes().to_vec());
+        }
+        let result = remove_member(&answers, "member", &call, Some(&mut planned), scope, &ting);
         match expected {
             Ok(lines) => {
                 let answer = result.unwrap();
@@ -63,8 +69,9 @@ fn remove_member_planned_lines_and_read_refusals() {
                 assert_eq!(answer.files[0].lines_changed, edits::LinesChanged(Some(lines)), "{case}");
             }
             Err(token) => {
+                assert!(result.is_err(), "{case}: expected an error");
                 let answer = result.unwrap_err();
-                assert_eq!(answer.outcome, Outcome::Refused, "{case}");
+                assert_eq!(answer.outcome, if case.starts_with("member text stale") { Outcome::Stale } else { Outcome::Refused }, "{case}");
                 assert!(answer.reason.as_deref().unwrap().contains(token), "{case}: {:?}", answer.reason);
             }
         }

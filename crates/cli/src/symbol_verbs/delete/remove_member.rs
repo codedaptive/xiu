@@ -37,6 +37,9 @@ pub(super) fn remove_member(
     let text = String::from_utf8_lossy(bytes);
     let language = source_language(path).map_or_else(|other| other, String::from);
     let (start_col, end_col) = member_columns(answers, &member)?;
+    if !member_text_matches(answers, id, bytes, start, end).unwrap_or(false) {
+        return Err(stale());
+    }
     let cut = refactor::cut_symbol(bytes, start, end, start_col, end_col, &member.name, &language).map_err(|refusal| {
         Box::new(file_answer(verb, Outcome::Refused, vec![], Some(refusal.placed(path))))
     })?;
@@ -71,4 +74,29 @@ pub(super) fn remove_member(
     }
     refactor::shift_members(&mut members, &member, first);
     Ok(answer)
+}
+
+fn member_text_matches(
+    answers: &TingReachAnswers<'_>, id: &str, bytes: &[u8], start: usize, end: usize,
+) -> Option<bool> {
+    let places = answers.places.borrow();
+    let place = places.get(id)?;
+    let seen = answers.seen.borrow();
+    let original = seen.get(&place.hash)?;
+    let first = usize::try_from(place.start_line).ok()?;
+    let last = usize::try_from(place.end_line).ok()?;
+    let mut expected = raw_lines(original).skip(first.checked_sub(1)?);
+    let mut shifted = raw_lines(bytes).skip(start.checked_sub(1)?);
+    let mut matches = true;
+    for _ in start..=end {
+        let Some(line) = shifted.next() else {
+            return Some(matches);
+        };
+        matches &= expected.next() == Some(line);
+    }
+    Some(matches && end.checked_sub(start) == last.checked_sub(first))
+}
+
+fn raw_lines(bytes: &[u8]) -> impl Iterator<Item = &[u8]> {
+    bytes.split_inclusive(|&byte| byte == b'\n').map(|line| line.strip_suffix(b"\n").unwrap_or(line))
 }

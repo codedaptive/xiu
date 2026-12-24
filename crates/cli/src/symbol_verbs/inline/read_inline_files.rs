@@ -36,7 +36,7 @@ pub(super) fn read_inline_files(
         let hash = expected.get(path).copied().flatten().ok_or_else(stale)?;
         let current = files::read_within(disk, repo, walls, Path::new(path))
             .map_err(|e| Box::new(files_error_answer(Verb::Inline, e)))?.ok_or_else(stale)?;
-        if current.hash != *hash {
+        if current.hash != *hash || (path == place.file && current.hash != place.hash) {
             return Err(stale());
         }
         Ok(current)

@@ -4,7 +4,7 @@ use super::source_language;
 #[test]
 fn language_from_source_extension() {
     for (file, expected) in [
-        ("src/a.rs", Ok("rust")), ("a.py", Ok("python")), ("a.pyi", Ok("python")),
+        ("src/a.rs", Ok("rust")), ("a.RS", Ok("rust")), ("a.py", Ok("python")), ("a.pyi", Ok("python")),
         ("a.go", Err("go".into())), ("a.tsx", Err("tsx".into())),
         ("a.ts", Err("typescript".into())), ("a.swift", Err("swift".into())),
         ("a.mjs", Err("javascript".into())), ("a.xyz", Err("xyz".into())),

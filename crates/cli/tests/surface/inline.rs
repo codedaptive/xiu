@@ -43,6 +43,7 @@ fn inline_row(row: &str) {
         "stale" => answer = json!({"id":ID,"stale":true,"hash":files::hash_bytes(DEFINITION.as_bytes())}),
         "file_stale" => answer["files"][1]["stale"] = json!(true),
         "definition_stale" => answer["files"][0]["hash"] = json!(files::hash_bytes(b"old")),
+        "definition_place_hash_stale" => { command.env("TING_SYMBOL", json!({"id":ID,"name":"plus_one","kind":"function","file":"definition.rs","start_line":1,"end_line":1,"start_byte":0,"end_byte":DEFINITION.trim_end().len(),"hash":files::hash_bytes(b"old"),"source":DEFINITION.trim_end()}).to_string()); }
         "hash" => answer["files"][1]["hash"] = json!(files::hash_bytes(b"old")),
         "not_caught_up" => answer = json!({"message":"index catching up","completeness":{"complete":false,"reasons":[]}}),
         "not_found" => answer = json!({"candidates":[],"not_found":"symbol disappeared"}),
@@ -75,7 +76,7 @@ fn inline_row(row: &str) {
     let code = match row {
         "success" | "delete" | "dry" | "unverified" | "unverified_outside_walls" => 0,
         "language" | "unsupported_language" | "not_caught_up" => 3,
-        "stale" | "file_stale" | "definition_stale" | "hash" => 4,
+        "stale" | "file_stale" | "definition_stale" | "definition_place_hash_stale" | "hash" => 4,
         _ => 1,
     };
     assert_eq!(out.status.code(), Some(code), "{row}: {} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
@@ -87,7 +88,8 @@ fn inline_row(row: &str) {
         "language" | "unsupported_language" => & ["not supported for go yet"][..],
         "unsupported_symbol" => &["not a function"], "refused" => &["defer"],
         "side_effects" => &["caller.rs line 1 has side effects"], "not_found" => &["symbol disappeared"],
-        "incomplete" => &["unresolved"], "walls" => &["caller.rs", "walls"], _ => &[],
+        "incomplete" => &["unresolved"], "walls" => &["caller.rs", "walls"],
+        "definition_place_hash_stale" => &["definition.rs: stale hash"], _ => &[],
     } { assert!(reason.contains(token), "{row}: {result}"); }
     if row == "ambiguous" {
         let candidates = result["candidates"].to_string();
@@ -125,7 +127,7 @@ inline_rows! {
     inline_language => "language", inline_unsupported_language => "unsupported_language",
     inline_unsupported_symbol => "unsupported_symbol", inline_refused => "refused",
     inline_side_effects => "side_effects", inline_stale => "stale", inline_file_stale => "file_stale",
-    inline_definition_stale => "definition_stale",
+    inline_definition_stale => "definition_stale", inline_definition_place_hash_stale => "definition_place_hash_stale",
     inline_hash => "hash", inline_not_caught_up => "not_caught_up", inline_not_found => "not_found", inline_ambiguous => "ambiguous",
     inline_incomplete => "incomplete", inline_unverified => "unverified",
     inline_unverified_outside_walls => "unverified_outside_walls",
