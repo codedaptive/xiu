@@ -1,15 +1,9 @@
+use super::BlockEnd;
 use crate::comment_end::comment_end;
 use crate::language::Language;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum BlockEnd {
-    Doc { first: usize },
-    DocAfterCode,
-    Several,
-}
 
 pub(crate) fn typescript_block_end(lines: &[&str], line: usize) -> Option<BlockEnd> {
     let text = lines[line - 1].trim().as_bytes();

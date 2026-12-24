@@ -1,3 +1,5 @@
+use crate::raw_lines::raw_lines;
+
 pub fn same_lines(
     original: &[u8], first: usize, last: usize,
     shifted: &[u8], start: usize, end: usize,
@@ -13,8 +15,4 @@ pub fn same_lines(
         };
         actual.next() == Some(line)
     })
-}
-
-fn raw_lines(bytes: &[u8]) -> impl Iterator<Item = &[u8]> {
-    bytes.split_inclusive(|&byte| byte == b'\n').map(|line| line.strip_suffix(b"\n").unwrap_or(line))
 }

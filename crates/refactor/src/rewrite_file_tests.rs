@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::file_rewrite::FileRewrite;
 use crate::place::Place;
 use ting::PlaceKind::{self, Definition, Import, TestName, Use};

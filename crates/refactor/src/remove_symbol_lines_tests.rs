@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::{remove_symbol_lines, RemoveRefusal, RemovedSymbol};
 
 type Row<'a, T> = (&'a str, &'a [u8], usize, usize, &'a str, T);

@@ -1,3 +1,4 @@
+mod block_end;
 mod classify_line;
 mod decorator_line;
 mod closes_unopened;
@@ -7,7 +8,7 @@ mod odd_count;
 mod run_range;
 mod typescript_block_end;
 
-pub(crate) use typescript_block_end::BlockEnd;
+pub(crate) use block_end::BlockEnd;
 use decorator_line::decorator_line;
 use typescript_block_end::typescript_block_end;
 

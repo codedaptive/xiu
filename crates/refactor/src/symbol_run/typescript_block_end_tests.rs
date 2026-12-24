@@ -1,5 +1,6 @@
 // codechi:test zut
-use super::typescript_block_end::{typescript_block_end, BlockEnd};
+use super::BlockEnd;
+use super::typescript_block_end::typescript_block_end;
 
 #[test]
 fn typescript_block_end_rows() {

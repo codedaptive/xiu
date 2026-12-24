@@ -41,8 +41,7 @@ fn swift_kind(line: &str) -> LineKind {
 }
 
 fn go_kind(line: &str) -> LineKind {
-    let kind = if line.starts_with("//") { LineKind::Run } else { code_kind(line, Language::Go) };
-    check_string_tail(line, kind, "`")
+    if line.starts_with("//") { LineKind::Run } else { code_kind(line, Language::Go) }
 }
 
 fn check_string_tail(line: &str, kind: LineKind, delimiter: &str) -> LineKind {

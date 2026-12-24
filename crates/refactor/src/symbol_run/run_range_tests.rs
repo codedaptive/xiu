@@ -23,6 +23,14 @@ fn run_range_rows() {
             Err(Unreadable { line: 2 })),
         ("TypeScript decorator odd backticks", &["@a // `", "class C {}"], 2, 2, Some(TypeScript),
             Err(Unreadable { line: 1 })),
+        ("Go comment odd backticks", &["  // x `", "func F() {}"], 2, 2, Some(Go),
+            Err(Unreadable { line: 1 })),
+        ("Go closed block odd backticks", &["/* x ` */", "func F() {}"], 2, 2, Some(Go),
+            Err(Unreadable { line: 1 })),
+        ("Go comment even backticks", &["  // use `a`", "func F() {}"], 2, 2, Some(Go),
+            Ok(SymbolLineRange { start_line: 1, end_line: 2 })),
+        ("TypeScript comment odd backticks", &["// x `", "class C {}"], 2, 2, Some(TypeScript),
+            Err(Unreadable { line: 1 })),
     ];
     let failures: Vec<_> = rows.into_iter()
         .filter_map(|(name, lines, start, end, language, expected)| {

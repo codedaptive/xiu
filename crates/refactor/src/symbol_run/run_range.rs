@@ -39,16 +39,17 @@ fn read_step(
     language: Option<Language>,
 ) -> Result<(LineKind, usize), SymbolLinesRefusal> {
     let text = lines[line - 1];
-    if language != Some(Language::TypeScript) {
-        return Ok((classify_line(text, language), line));
-    }
-    let (kind, top) = match typescript_block_end(lines, line) {
+    let (kind, top) = match (language == Some(Language::TypeScript))
+        .then(|| typescript_block_end(lines, line)).flatten()
+    {
         Some(BlockEnd::Doc { first: top }) if line + 1 == first => (LineKind::Run, top),
         Some(BlockEnd::Several) => return Err(SymbolLinesRefusal::BlockComment { line }),
         Some(_) => return Err(SymbolLinesRefusal::PartedRun { line }),
         None => (classify_line(text, language), line),
     };
-    if matches!(kind, LineKind::Run | LineKind::Comment) {
+    if matches!(language, Some(Language::Go | Language::TypeScript))
+        && matches!(kind, LineKind::Run | LineKind::Comment)
+    {
         for line in (top..=line).rev() {
             if odd_count(lines[line - 1], "`") {
                 return Err(SymbolLinesRefusal::Unreadable { line });

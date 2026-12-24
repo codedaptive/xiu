@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2436. Test functions: 148. Test files: 82 zut, 56 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2444. Test functions: 148. Test files: 86 zut, 53 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -509,6 +509,16 @@ Conditions: 2436. Test functions: 148. Test files: 82 zut, 56 zit, and 3 that ho
 - A reversed original range does not match: `src/same_lines_tests.rs::same_lines_rows` (row: reversed original)
 - A final newline on only one side does not prevent a match: `src/same_lines_tests.rs::same_lines_rows` (row: final newline)
 
+## line_count
+
+- Empty input has no lines: `src/line_count_tests.rs::line_count_rows` (row: empty input)
+- Text without a newline counts as one line: `src/line_count_tests.rs::line_count_rows` (row: no newline)
+- A final newline does not add a second line: `src/line_count_tests.rs::line_count_rows` (row: final newline)
+- An unterminated second line counts toward the two lines: `src/line_count_tests.rs::line_count_rows` (row: unterminated second line)
+- A lone newline counts as one empty line: `src/line_count_tests.rs::line_count_rows` (row: empty line)
+- An empty second line brings the count to two: `src/line_count_tests.rs::line_count_rows` (row: empty second line)
+- Two CRLF-terminated lines count as two lines: `src/line_count_tests.rs::line_count_rows` (row: CRLF)
+
 ## symbol_lines
 
 - A Rust function starting on line 1 keeps lines 1–2: `src/symbol_lines_tests.rs::accepted_ranges` (row: line one)
@@ -916,9 +926,6 @@ Conditions: 2436. Test functions: 148. Test files: 82 zut, 56 zit, and 3 that ho
 - A tab without a known language is blank: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: other blank)
 - An indented marker without a known language becomes trimmed code @a: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: other marker)
 - A Go //go:noinline directive belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go directive)
-- A Go comment with an odd number of backticks is unreadable: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go comment odd backticks)
-- A Go closed block comment line with an odd number of backticks is unreadable: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go closed block odd backticks)
-- A Go comment with an even number of backticks belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go comment even backticks)
 - An indented Swift doc line belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift doc)
 - Four leading slashes start a Swift comment rather than a doc line: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift four slashes)
 - Two Swift attributes form a run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift attributes)
@@ -1271,25 +1278,25 @@ Conditions: 2436. Test functions: 148. Test files: 82 zut, 56 zit, and 3 that ho
 - Removing a TypeScript block comment leaves `a  b`: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a /* c */ b)
 - A TypeScript block comment tail before code gives None: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row:  */ x)
 - An open TypeScript block comment gives None: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: /* a)
-- A raw string ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: raw string ending in backslash)
-- A raw doc attribute ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: raw doc attribute)
-- Slashes inside a hashed raw string remain literal: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: comment inside hashed raw string)
-- A raw byte string ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: raw byte string ending in backslash)
-- An unterminated string retains the apparent comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: unterminated string)
-- A trailing line comment and preceding space are stripped: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a trailing line comment)
-- The URL in a doc attribute stays intact: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a `//` inside a string)
-- A trailing block comment is stripped from cfg: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a trailing block comment)
-- An open block gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a block comment left open)
-- A comment alone gives an empty string: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: only a comment)
-- A bracket at the end of a comment is discarded with the comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a comment ending in ']')
-- An intervening comment is removed with both surrounding spaces preserved: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a block comment between code)
-- An unmatched block close gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: the close of a block comment opened above)
-- An escaped quote keeps inner slashes literal while the trailing comment is removed: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: an escaped quote in a string)
-- A double quote character survives comment removal: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a quote char literal)
-- An escaped double quote character survives comment removal: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: an escaped quote char literal)
-- A nested block is removed before the attribute: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: nested block)
-- An unclosed outer block gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: outer block left open)
-- An extra block close gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: extra close)
+- A raw string ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: raw string ending in backslash)
+- A raw doc attribute ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: raw doc attribute)
+- Slashes inside a hashed raw string remain literal: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: comment inside hashed raw string)
+- A raw byte string ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: raw byte string ending in backslash)
+- An unterminated string retains the apparent comment: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: unterminated string)
+- A trailing line comment and preceding space are stripped: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a trailing line comment)
+- The URL in a doc attribute stays intact: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a `//` inside a string)
+- A trailing block comment is stripped from cfg: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a trailing block comment)
+- An open block gives no code: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a block comment left open)
+- A comment alone gives an empty string: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: only a comment)
+- A bracket at the end of a comment is discarded with the comment: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a comment ending in ']')
+- An intervening comment is removed with both surrounding spaces preserved: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a block comment between code)
+- An unmatched block close gives no code: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: the close of a block comment opened above)
+- An escaped quote keeps inner slashes literal while the trailing comment is removed: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: an escaped quote in a string)
+- A double quote character survives comment removal: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a quote char literal)
+- An escaped double quote character survives comment removal: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: an escaped quote char literal)
+- A nested block is removed before the attribute: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: nested block)
+- An unclosed outer block gives no code: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: outer block left open)
+- An extra block close gives no code: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: extra close)
 
 ## line_code
 
@@ -2139,6 +2146,10 @@ Conditions: 2436. Test functions: 148. Test files: 82 zut, 56 zit, and 3 that ho
 - A blank after a Rust doc line gives PartedRun at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Rust parted doc)
 - Odd backtick counts on separate TypeScript doc lines give Unreadable at line 2: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: TypeScript doc block odd backticks)
 - An odd backtick count on a TypeScript decorator line gives Unreadable at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: TypeScript decorator odd backticks)
+- An odd backtick count on a Go comment line gives Unreadable at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Go comment odd backticks)
+- An odd backtick count in a closed Go block comment gives Unreadable at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Go closed block odd backticks)
+- A Go comment with an even number of backticks extends the range to lines 1 to 2: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Go comment even backticks)
+- An odd backtick count on a TypeScript comment line gives Unreadable at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: TypeScript comment odd backticks)
 
 ## rust_bound_names
 

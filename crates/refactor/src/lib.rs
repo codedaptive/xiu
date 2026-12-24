@@ -21,6 +21,7 @@ mod lexeme;
 mod lexeme_at;
 mod lexeme_line_code;
 mod line_comment_start;
+mod line_count;
 mod line_of;
 mod lossy_column;
 mod matches_whole_name;
@@ -31,6 +32,7 @@ mod outer_attribute_line;
 mod place;
 mod place_span;
 mod plan_refusal;
+mod raw_lines;
 mod refusal;
 mod remove_refusal;
 mod remove_refusal_display;
@@ -56,7 +58,8 @@ mod unclosed;
 pub use {
     after_outer_attributes::after_outer_attributes, byte_column::byte_column,
     cut_symbol::cut_symbol, cut_symbol_refusal::CutSymbolRefusal, file_places::FilePlaces,
-    file_rewrite::FileRewrite, lossy_column::lossy_column, place::Place, place_span::place_span,
+    file_rewrite::FileRewrite, line_count::line_count, lossy_column::lossy_column,
+    place::Place, place_span::place_span,
     plan_refusal::PlanRefusal, refusal::Refusal, remove_refusal::RemoveRefusal,
     remove_symbol_lines::remove_symbol_lines, removed_symbol::RemovedSymbol,
     rewrite_file::rewrite_file, rewrite_plan::rewrite_plan, same_lines::same_lines,
@@ -79,71 +82,38 @@ pub use inline::{
 };
 pub use move_plan::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move};
 
-#[cfg(test)]
-mod after_outer_attributes_tests;
-#[cfg(test)]
-mod after_swift_attributes_tests;
-#[cfg(test)]
-mod attribute_close_tests;
-#[cfg(test)]
-mod block_comment_close_tests;
-#[cfg(test)]
-mod byte_column_tests;
-#[cfg(test)]
-mod comment_end_tests;
-#[cfg(test)]
-mod cut_symbol_refusal_placed_tests;
-#[cfg(test)]
-mod cut_symbol_tests;
-#[cfg(test)]
-mod dollar_language_tests;
-#[cfg(test)]
-mod has_whole_name_tests;
-#[cfg(test)]
-mod identifier_byte_tests;
-#[cfg(test)]
-mod lexeme_at_tests;
-#[cfg(test)]
-mod lexeme_line_code_tests;
-#[cfg(test)]
-mod line_comment_start_tests;
-#[cfg(test)]
-mod line_of_tests;
-#[cfg(test)]
-mod lossy_column_tests;
-#[cfg(test)]
-mod matches_whole_name_tests;
-#[cfg(test)]
-mod name_byte_tests;
-#[cfg(test)]
-mod order_places_tests;
-#[cfg(test)]
-mod outer_attribute_line_tests;
-#[cfg(test)]
-mod place_span_tests;
-#[cfg(test)]
-mod remove_refusal_display_tests;
-#[cfg(test)]
-mod remove_symbol_lines_tests;
-#[cfg(test)]
-mod rename_test_name_tests;
-#[cfg(test)]
-mod rewrite_file_tests;
-#[cfg(test)]
-mod rewrite_plan_tests;
-#[cfg(test)]
-mod same_lines_tests;
-#[cfg(test)]
-mod skip_literal_tests;
-#[cfg(test)]
-mod symbol_lines_refusal_display_tests;
-#[cfg(test)]
-mod symbol_lines_refusal_line_tests;
-#[cfg(test)]
-mod symbol_lines_refusal_placed_tests;
-#[cfg(test)]
-mod symbol_lines_refusal_reason_tests;
-#[cfg(test)]
-mod symbol_lines_tests;
-#[cfg(test)]
-mod symbol_text_tests;
+#[cfg(test)] mod after_outer_attributes_tests;
+#[cfg(test)] mod after_swift_attributes_tests;
+#[cfg(test)] mod attribute_close_tests;
+#[cfg(test)] mod block_comment_close_tests;
+#[cfg(test)] mod byte_column_tests;
+#[cfg(test)] mod comment_end_tests;
+#[cfg(test)] mod cut_symbol_refusal_placed_tests;
+#[cfg(test)] mod cut_symbol_tests;
+#[cfg(test)] mod dollar_language_tests;
+#[cfg(test)] mod has_whole_name_tests;
+#[cfg(test)] mod identifier_byte_tests;
+#[cfg(test)] mod lexeme_at_tests;
+#[cfg(test)] mod lexeme_line_code_tests;
+#[cfg(test)] mod line_comment_start_tests;
+#[cfg(test)] mod line_count_tests;
+#[cfg(test)] mod line_of_tests;
+#[cfg(test)] mod lossy_column_tests;
+#[cfg(test)] mod matches_whole_name_tests;
+#[cfg(test)] mod name_byte_tests;
+#[cfg(test)] mod order_places_tests;
+#[cfg(test)] mod outer_attribute_line_tests;
+#[cfg(test)] mod place_span_tests;
+#[cfg(test)] mod remove_refusal_display_tests;
+#[cfg(test)] mod remove_symbol_lines_tests;
+#[cfg(test)] mod rename_test_name_tests;
+#[cfg(test)] mod rewrite_file_tests;
+#[cfg(test)] mod rewrite_plan_tests;
+#[cfg(test)] mod same_lines_tests;
+#[cfg(test)] mod skip_literal_tests;
+#[cfg(test)] mod symbol_lines_refusal_display_tests;
+#[cfg(test)] mod symbol_lines_refusal_line_tests;
+#[cfg(test)] mod symbol_lines_refusal_placed_tests;
+#[cfg(test)] mod symbol_lines_refusal_reason_tests;
+#[cfg(test)] mod symbol_lines_tests;
+#[cfg(test)] mod symbol_text_tests;
