@@ -72,13 +72,18 @@ Xiu builds nothing on it before then. Each ask stands on its own.
      path. A `main` package, an external `_test` package, or a file in no module answers `null` with `not_found`.
    - `swift`: the module name of the SwiftPM target holding the file; a file in no target answers `null` with
      `not_found`.
-   - `typescript` and `tsx`: the file's path relative to the index root, without its extension. An `index` file names
-     its folder. C1 takes no asking file: Xiu writes the `./` or `../` specifier from each importer itself. Xiu copies
-     the extension style of the importer's other relative imports. With none, Xiu reads `moduleResolution` (else
-     `module`) from the nearest `tsconfig.json` above the importer, following local `extends` files: under `node16`
-     or `nodenext` it writes the emitted extension (`.js` for a `.ts` or `.tsx` target, `.mjs` for `.mts`, `.cjs` for
-     `.cts`); otherwise, or with no `tsconfig.json`, it writes no extension. A `tsconfig.json` it cannot read refuses
-     the move, naming the file. tsconfig `paths` and `baseUrl` aliases and package `exports` are not C1's.
+   - `typescript` and `tsx`: the file's path relative to the index root, without its extension. An `index` file is
+     answered as it stands (`a/b/index`). C1 takes no asking file: Xiu writes the `./` or `../` specifier from each
+     importer itself.
+     - Xiu reads the importer's resolution mode: `moduleResolution` (else `module`) from the nearest `tsconfig.json`
+       above it, following `extends` files by path. An `extends` that names a package, or a `tsconfig.json` Xiu cannot
+       read, refuses the move, naming the file.
+     - Under `node16`, `node18`, `node20` or `nodenext` Xiu writes the emitted extension (`.js` for a `.ts` or `.tsx`
+       target, `.mjs` for `.mts`, `.cjs` for `.cts`) and keeps `/index`.
+     - Under any other mode, or with no `tsconfig.json`, Xiu copies the extension style of the importer's other
+       relative imports, and with none writes no extension. Under `node10` or `bundler`, which resolve a folder, it
+       drops `/index` only where its other relative imports name a folder; under any other mode it keeps `/index`.
+     - tsconfig `paths` and `baseUrl` aliases and package `exports` are not C1's.
 3. **C2 imports.** Each import statement as written and unresolved, in the shape `{line, text, names[], from}`;
    `line` is the first line of a statement over several lines:
    - `go`: single and grouped `import`. `from` is the path; `names` holds the alias, `_` or `.` when one is given, and
@@ -89,20 +94,30 @@ Xiu builds nothing on it before then. Each ask stands on its own.
      (`names: []`), re-exports (`export ... from "x"`) and `import x = require("x")`. `names` gives each binding as
      written: `d`, `b as c`, `* as n`, `type A`. A `require()` call or a dynamic `import()` is not a statement and is
      not listed.
-4. **C3 inline verdict** for `go`, `swift`, `typescript` and `tsx`, with the fields above. Each language's triggers,
-   under the six reasons and six new reason words:
-   - `defer`: Go `defer`; Swift `defer`.
+4. **C3 inline verdict** for `go`, `swift`, `typescript` and `tsx`, with the fields above. A method's implicit receiver
+   (TypeScript `this`, Swift `self`, Go's receiver) leads `params` as `{name, text: null}`, as for Rust and Python
+   `self`, and Xiu substitutes the call's receiver. Each language's triggers, under the six reasons and two new words:
+   - `defer`: Go `defer` and `recover`; Swift `defer`; `async` functions in Swift and TypeScript; TypeScript
+     generators (`function*`).
    - `spawn`: Go a `go` statement.
    - `captures`: a closure capturing a local, in each language.
-   - `multi-return`: Go more than one result or named results; a return from more than one place, in each language.
-   - `side-effect-arg`: an argument with side effects, in each language.
-   - `not-single-statement`: a body that is not one statement or expression, including Go `goto` or labels.
-   - `recover` (new): Go `recover`.
-   - `async` (new): Swift `async`; TypeScript `async`.
-   - `throws` (new): Swift `throws` or `rethrows`.
-   - `inout` (new): Swift `inout` parameters.
-   - `generator` (new): TypeScript generator functions (`function*`).
-   - `receiver` (new): TypeScript `this`, `arguments` or `super` in a function.
+   - `multi-return`: Go more than one result or named results; a return from more than one place; a propagating Swift
+     `try` (not `try?` or `try!`) in the body.
+   - `side-effect-arg`: an argument that is not one of these forms:
+     - Go: a literal, `nil`, `true`, `false`, a name, `&x`;
+     - Swift: a literal, `nil`, `true`, `false`, a name, `&x`;
+     - TypeScript: a literal, `null`, `undefined`, `true`, `false`, a name, `x!`, `x as T`.
+   - `not-single-statement`: a body that is not one statement or expression:
+     - Go: `var`, `:=`, an assignment, `if`, `for`, `switch`, `goto` or a label;
+     - Swift: `let` or `var`, `guard`, `if` or `switch` used as a statement, `throw`;
+     - TypeScript: a declaration, `if`, `for`, `throw`.
+   - `inout` (new): Swift `inout` parameters, and `mutating` methods with them.
+   - `receiver` (new): the call's or the module's context: TypeScript `arguments`, `super`, `this` in a function that
+     is not a method, `import.meta` and `new.target`; Swift `#function`, `#line`, `#file` and `#fileID`.
+
+   Open for Bob, as a Ting rule 64 question for every language, Rust and Python included: a body that names the
+   function's own type parameters, or a name private to its own module. Xiu's pick: C3 refuses both, with reason
+   words `generic` and `private-name`, rather than Xiu checking each name at each call site.
 
 ## Xiu's Ting interface
 
