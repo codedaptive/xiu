@@ -32,21 +32,11 @@ impl Deref for TingIndex {
 impl Drop for TingIndex {
     fn drop(&mut self) {
         let Some(scratch) = self.scratch.take() else { return };
+        let mut problems = match scratch.teardown() {
+            Ok(problems) => problems,
+            Err(reason) => return refuse(scratch, reason),
+        };
         let repo = scratch.repo();
-        let mut problems = Vec::new();
-        let mut command = Command::new("ccting");
-        super::scratch_env::scratch_env(&mut command, scratch.home());
-        match command.args(["uninit", "-f"]).arg(repo).output() {
-            Err(e) => problems.push(format!("run ccting uninit: {e}")),
-            Ok(out) if !out.status.success() => {
-                problems.push(format!("ccting uninit {}: {}", out.status, String::from_utf8_lossy(&out.stderr)));
-            }
-            Ok(_) => {}
-        }
-        check_folders(repo, "after uninit", &mut problems);
-        check_registration(repo, scratch.home(), &mut problems);
-        check_folders(repo, "after project list", &mut problems);
-        problems.extend(super::teardown_problems::teardown_problems(scratch.home()));
         let lsof = check_handles(repo, &mut problems);
         if problems.is_empty() {
             return;
@@ -70,11 +60,15 @@ impl Drop for TingIndex {
     }
 }
 
-fn check_folders(repo: &Path, when: &str, problems: &mut Vec<String>) {
-    for folder in FOLDERS {
-        if repo.join(folder).exists() {
-            problems.push(format!("{folder} exists {when}"));
-        }
+fn refuse(scratch: Scratch, reason: String) {
+    let mut problems = vec![reason];
+    let lsof = check_handles(scratch.repo(), &mut problems);
+    let kept = scratch.base.display();
+    let message = format!("Ting teardown refused; folder kept: {kept}\n{}\nlsof:\n{lsof}", problems.join("\n"));
+    std::mem::forget(scratch);
+    eprintln!("{message}");
+    if !std::thread::panicking() {
+        panic!("{message}");
     }
 }
 
@@ -95,22 +89,4 @@ fn check_handles(repo: &Path, problems: &mut Vec<String>) -> String {
         }
     }
     text
-}
-
-fn check_registration(repo: &Path, home: &Path, problems: &mut Vec<String>) {
-    let mut command = Command::new("ccting");
-    super::scratch_env::scratch_env(&mut command, home);
-    match command.args(["project", "list"]).output() {
-        Err(e) => problems.push(format!("run ccting project list: {e}")),
-        Ok(out) if !out.status.success() => {
-            problems.push(format!("ccting project list {}: {}", out.status, String::from_utf8_lossy(&out.stderr)));
-        }
-        Ok(out) => {
-            let repo = repo.to_string_lossy();
-            let plain = repo.strip_prefix(r"\\?\").unwrap_or(&repo);
-            if String::from_utf8_lossy(&out.stdout).contains(plain) {
-                problems.push("scratch repository still registered with Ting".to_string());
-            }
-        }
-    }
 }

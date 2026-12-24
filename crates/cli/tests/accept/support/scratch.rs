@@ -1,15 +1,12 @@
-//! A throwaway folder per item: a fresh git repository (`repo/`) and a home folder (`home/`) for ccxiu's
-//! configuration and state, removed when the item ends.
-
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub struct Scratch {
-    base: PathBuf,
+    pub(super) base: PathBuf,
     repo: PathBuf,
-    home: PathBuf,
+    pub(super) home: PathBuf,
 }
 
 impl Scratch {
@@ -62,7 +59,6 @@ impl Scratch {
         self.path(rel).exists()
     }
 
-    /// A folder outside the repository, e.g. a PATH that holds no ccting.
     pub fn empty_dir(&self, name: &str) -> PathBuf {
         let dir = self.base.join(name);
         fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("create {}: {e}", dir.display()));
@@ -72,20 +68,45 @@ impl Scratch {
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        let problems = super::teardown_problems::teardown_problems(&self.home);
-        if problems.is_empty() {
-            make_writable(&self.base);
-            let _ = fs::remove_dir_all(&self.base);
-            return;
+        let base = self.base.display();
+        let problems = match self.teardown() {
+            Ok(problems) => problems,
+            Err(reason) => return report(&format!("Scratch teardown refused; folder kept: {base}\n{reason}")),
+        };
+        if !problems.is_empty() {
+            return report(&format!("Scratch teardown failed; folder kept: {base}\n{}", problems.join("\n")));
         }
-        let message = format!("Scratch teardown failed; folder kept: {}\n{}", self.base.display(), problems.join("\n"));
-        eprintln!("{message}");
-        if !std::thread::panicking() {
-            panic!("{message}");
+        make_writable(&self.base);
+        if let Err(e) = fs::remove_dir_all(&self.base) {
+            report(&format!("Scratch teardown failed; could not remove {base}: {e}"));
         }
     }
 }
 
+fn report(message: &str) {
+    eprintln!("{message}");
+    if !std::thread::panicking() {
+        panic!("{message}");
+    }
+}
+
+#[cfg(unix)]
+fn make_writable(path: &Path) {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    let Ok(checked) = fs::symlink_metadata(path) else { return };
+    if !checked.is_dir() {
+        return;
+    }
+    let Ok(folder) = fs::File::open(path) else { return };
+    let Ok(opened) = folder.metadata() else { return };
+    if (opened.dev(), opened.ino()) != (checked.dev(), checked.ino()) {
+        return;
+    }
+    let _ = folder.set_permissions(fs::Permissions::from_mode(opened.mode() | 0o700));
+    make_entries_writable(path);
+}
+
+#[cfg(not(unix))]
 fn make_writable(path: &Path) {
     let Ok(meta) = fs::symlink_metadata(path) else { return };
     if meta.file_type().is_symlink() {
@@ -95,11 +116,12 @@ fn make_writable(path: &Path) {
     #[allow(clippy::permissions_set_readonly_false)]
     perms.set_readonly(false);
     let _ = fs::set_permissions(path, perms);
-    if meta.is_dir() {
-        if let Ok(entries) = fs::read_dir(path) {
-            for entry in entries.flatten() {
-                make_writable(&entry.path());
-            }
-        }
+    make_entries_writable(path);
+}
+
+fn make_entries_writable(path: &Path) {
+    let Ok(entries) = fs::read_dir(path) else { return };
+    for entry in entries.flatten() {
+        make_writable(&entry.path());
     }
 }
