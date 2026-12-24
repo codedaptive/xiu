@@ -48,7 +48,7 @@ fn classify(source: &str, language: Language) -> Result<bool, String> {
         return Err(UNREADABLE.into());
     }
     match language {
-        Language::Rust => rust_body(&tokens),
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => rust_body(&tokens),
         Language::Python => python_body(&tokens),
     }
 }
@@ -72,7 +72,7 @@ fn significant(token: &str, language: Language) -> bool {
         return false;
     }
     match language {
-        Language::Rust => !token.trim().is_empty(),
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => !token.trim().is_empty(),
         Language::Python if matches!(token, "\\\n" | "\\\r\n") => false,
         Language::Python => matches!(token, "\n" | "\r") || !token.trim().is_empty(),
     }

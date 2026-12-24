@@ -103,7 +103,7 @@ fn free(text: &str, at: usize, end: usize, language: Language, groups: &[bool]) 
     let right = text[end..].trim_start();
     match language {
         Language::Python => Ok(groups.is_empty() || !right.starts_with('=') || right.starts_with("==")),
-        Language::Rust => rust_name(left, right, groups.last() == Some(&true)),
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => rust_name(left, right, groups.last() == Some(&true)),
     }
 }
 
@@ -118,7 +118,7 @@ fn formatted(literal: &[u8], language: Language) -> bool {
     match language {
         Language::Python => literal.iter().take_while(|b| !matches!(b, b'\'' | b'"'))
             .any(|b| matches!(b, b'f' | b'F')),
-        Language::Rust => literal.windows(2).any(|w| {
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => literal.windows(2).any(|w| {
             w[0] == b'{' && identifier_byte(w[1]) && !w[1].is_ascii_digit()
         }) && !literal.starts_with(b"'") && !literal.starts_with(b"b'"),
     }

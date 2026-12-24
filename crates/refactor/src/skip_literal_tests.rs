@@ -1,10 +1,16 @@
 // codechi:test zit
-use crate::language::Language::{Python, Rust};
+use crate::language::Language::{Rust, Python, Swift, TypeScript, Go};
 use crate::skip_literal::skip_literal;
 
 #[test]
 fn skip_literal_rows() {
     for (label, language, text, at, expected) in [
+        ("go raw backslash", Go, r"`x\`!", 0, Ok(Some(4))),
+        ("swift escaped quote", Swift, r#""a\"b"!"#, 0, Ok(Some(6))),
+        ("swift triple", Swift, "\"\"\"a\n\"b\"\n\"\"\"!", 0, Ok(Some(12))),
+        ("swift newline", Swift, "\"a\nb\"", 0, Err(())),
+        ("swift single quote", Swift, "'x'", 0, Ok(None)),
+        ("swift missing end", Swift, "\"open", 0, Err(())),
         ("ordinary name", Rust, "root", 0, Ok(None)),
         ("absolute offset", Rust, "x + \"hi\"!", 4, Ok(Some(8))),
         ("escaped quote", Rust, r#""a\"b"!"#, 0, Ok(Some(6))),
@@ -42,6 +48,10 @@ fn skip_literal_rows() {
         ("newline", Python, "'a\nb'", 0, Err(())),
         ("missing end", Python, "b'abc", 0, Err(())),
         ("short triple close", Python, "'''x''", 0, Err(())),
+        ("typescript single", TypeScript, "'abc'!", 0, Ok(Some(5))),
+        ("typescript double", TypeScript, "\"abc\"!", 0, Ok(Some(5))),
+        ("typescript template", TypeScript, "`a\nb`!", 0, Ok(Some(5))),
+        ("typescript unclosed quote", TypeScript, "'abc", 0, Err(())),
     ] {
         assert_eq!(skip_literal(text.as_bytes(), at, language), expected, "{label}");
     }

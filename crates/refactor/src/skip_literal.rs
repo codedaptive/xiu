@@ -9,8 +9,23 @@ pub(crate) fn skip_literal(text: &[u8], at: usize, language: Language) -> Result
     let end = match language {
         Language::Rust => rust_literal(rest, prefix),
         Language::Python => python_literal(rest, prefix),
+        Language::Swift => swift_literal(rest),
+        Language::TypeScript => match rest.first() {
+            Some(b'\'' | b'"') => quoted(rest, 0, 1, false).map(Some),
+            Some(b'`') => quoted(rest, 0, 1, true).map(Some),
+            _ => Ok(None),
+        },
+        Language::Go => go_literal(rest),
     }?;
     Ok(end.map(|len| at + len))
+}
+
+fn swift_literal(text: &[u8]) -> Result<Option<usize>, ()> {
+    match text {
+        [b'"', b'"', b'"', ..] => quoted(text, 0, 3, true).map(Some),
+        [b'"', ..] => quoted(text, 0, 1, false).map(Some),
+        _ => Ok(None),
+    }
 }
 
 fn rust_literal(text: &[u8], prefix: bool) -> Result<Option<usize>, ()> {
@@ -56,6 +71,14 @@ fn python_literal(text: &[u8], prefix: bool) -> Result<Option<usize>, ()> {
     };
     let triple = text[start..].starts_with(&[quote; 3]);
     quoted(text, start, if triple { 3 } else { 1 }, triple).map(Some)
+}
+
+fn go_literal(text: &[u8]) -> Result<Option<usize>, ()> {
+    match text {
+        [b'"' | b'\'', ..] => quoted(text, 0, 1, false).map(Some),
+        [b'`', rest @ ..] => rest.iter().position(|&b| b == b'`').map(|i| Some(i + 2)).ok_or(()),
+        _ => Ok(None),
+    }
 }
 
 fn quoted(text: &[u8], start: usize, width: usize, multiline: bool) -> Result<usize, ()> {

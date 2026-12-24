@@ -18,7 +18,7 @@ pub(super) fn read_call(
         return Err(format!("is not `{name}`"));
     }
     let start = match language {
-        Language::Rust => path_start(&content[..call.start_byte]),
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => path_start(&content[..call.start_byte]),
         Language::Python => call.start_byte,
     };
     let before = &content[..start];
@@ -34,7 +34,7 @@ pub(super) fn read_call(
     let after_at = next(content, end);
     let after = content.get(after_at);
     let statement = match language {
-        Language::Rust => after == Some(&b';') && matches!(code.last(), None | Some(b'{' | b'}' | b';')),
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => after == Some(&b';') && matches!(code.last(), None | Some(b'{' | b'}' | b';')),
         Language::Python => {
             (matches!(after, None | Some(b'\n' | b'\r'))
                 || matches!(lexeme_at(content, after_at, Language::Python), Ok(Some(Lexeme::LineComment(_)))))

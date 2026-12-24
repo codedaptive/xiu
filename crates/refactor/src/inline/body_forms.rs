@@ -5,7 +5,7 @@ use crate::language::Language;
 
 pub(super) fn body_forms(text: &str, language: Language) -> Result<Vec<Form>, String> {
     match language {
-        Language::Rust => rust_forms(text),
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => rust_forms(text),
         Language::Python => python_forms(text),
     }
 }

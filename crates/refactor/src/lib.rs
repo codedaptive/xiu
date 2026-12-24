@@ -1,8 +1,10 @@
 mod after_outer_attributes;
+mod after_swift_attributes;
 mod attribute_close;
 mod attribute_line;
 mod block_comment_close;
 mod byte_column;
+mod comment_end;
 mod cut_symbol;
 mod cut_symbol_refusal;
 mod cut_symbol_refusal_placed;
@@ -16,6 +18,7 @@ mod inline;
 mod language;
 mod lexeme;
 mod lexeme_at;
+mod lexeme_line_code;
 mod line_comment_start;
 mod line_of;
 mod lossy_column;
@@ -35,6 +38,7 @@ mod rename_test_name;
 mod rewrite_file;
 mod rewrite_plan;
 mod rust_line_code;
+mod same_lines;
 mod skip_literal;
 mod symbol_cut;
 mod symbol_line_range;
@@ -49,6 +53,7 @@ mod symbol_text;
 mod unclosed;
 
 pub use after_outer_attributes::after_outer_attributes;
+pub(crate) use after_swift_attributes::after_swift_attributes;
 pub use byte_column::byte_column;
 pub use cut_symbol::cut_symbol;
 pub use cut_symbol_refusal::CutSymbolRefusal;
@@ -78,6 +83,7 @@ pub use remove_symbol_lines::remove_symbol_lines;
 pub use removed_symbol::RemovedSymbol;
 pub use rewrite_file::rewrite_file;
 pub use rewrite_plan::rewrite_plan;
+pub use same_lines::same_lines;
 pub use symbol_cut::SymbolCut;
 pub use symbol_line_range::SymbolLineRange;
 pub use symbol_lines::symbol_lines;
@@ -87,11 +93,15 @@ pub use symbol_text::symbol_text;
 #[cfg(test)]
 mod after_outer_attributes_tests;
 #[cfg(test)]
+mod after_swift_attributes_tests;
+#[cfg(test)]
 mod attribute_close_tests;
 #[cfg(test)]
 mod block_comment_close_tests;
 #[cfg(test)]
 mod byte_column_tests;
+#[cfg(test)]
+mod comment_end_tests;
 #[cfg(test)]
 mod cut_symbol_refusal_placed_tests;
 #[cfg(test)]
@@ -102,6 +112,8 @@ mod has_whole_name_tests;
 mod identifier_byte_tests;
 #[cfg(test)]
 mod lexeme_at_tests;
+#[cfg(test)]
+mod lexeme_line_code_tests;
 #[cfg(test)]
 mod line_comment_start_tests;
 #[cfg(test)]
@@ -128,6 +140,8 @@ mod rewrite_file_tests;
 mod rewrite_plan_tests;
 #[cfg(test)]
 mod rust_line_code_tests;
+#[cfg(test)]
+mod same_lines_tests;
 #[cfg(test)]
 mod skip_literal_tests;
 #[cfg(test)]

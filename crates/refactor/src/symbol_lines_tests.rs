@@ -12,6 +12,7 @@ fn columns(text: &str, start: usize, end: usize) -> (usize, usize) {
 
 #[test]
 fn accepted_ranges() {
+    let mut failures = Vec::new();
     for (case, lang, text, start, end, first) in [
         ("line one", "rust", "fn f() {\n}\n", 1, 2, 1),
         ("no run", "rust", "fn g() {}\nfn f() {}", 2, 2, 2),
@@ -44,17 +45,44 @@ fn accepted_ranges() {
         ("class method", "python", "class C:\n    @a\n    def f(): pass", 3, 3, 2),
         ("other first", "go", "func f() {}", 1, 1, 1),
         ("other code", "go", "package p\nfunc f() {}", 2, 2, 2),
-        ("other raw comment", "go", "@a\n// note\nfunc f() {}", 3, 3, 3),
+        ("go comment run above code", "go", "@a\n// note\nfunc f() {}", 3, 3, 2),
+        ("go doc run", "go", "package p\n\n// F does.\n//go:noinline\nfunc f() {}", 5, 5, 3),
+        ("go comment even backticks", "go", "// use `a` and `b`\nfunc F() {}", 2, 2, 1),
+        ("go parted comment skipped", "go", "x := 1\n// about x\n\nfunc f() {}", 4, 4, 4),
+        ("go closed block skipped", "go", "// a\n/* b */\nfunc f() {}", 3, 3, 3),
+        ("go lone paren", "go", "import (\n\t\"fmt\"\n)\nfunc f() {}", 4, 4, 4),
+        ("go paren trailing comment", "go", ") // end\nfunc f() {}", 2, 2, 2),
+        ("go raw string", "go", "x := g(`)`)\nfunc f() {}", 2, 2, 2),
+        ("go comment opener in string", "go", "s := \"/*\" + t\nfunc f() {}", 2, 2, 2),
+        ("go rune", "go", "g(')')\nfunc f() {}", 2, 2, 2),
+        ("go override", "go", "@Override\n\nfunc f() {}", 3, 3, 3),
+        ("go bracket", "go", "[Attr]\nfunc f() {}", 2, 2, 2),
+        ("go hash", "go", "#[x]\nfunc f() {}", 2, 2, 2),
         ("nested block on one line", "rust", "/* a /* b */ c */\nfn f() {}\n", 2, 2, 2),
+        ("swift attribute run", "swift", "@available(iOS 15, *) @MainActor\n/// d\nfunc f() {}", 3, 3, 1),
+        ("swift comment skipped", "swift", "let x = 1\n// note\n/* c */\n@objc\nfunc f() {}", 5, 5, 4),
+        ("swift four slashes", "swift", "//// d\nfunc f() {}", 2, 2, 2),
+        ("swift string lexeme", "swift", "g(\")\")\nfunc f() {}", 2, 2, 2),
+        ("typescript decorator", "typescript", "@Component()\nclass F {}", 2, 2, 1),
+        ("tsx dotted decorators", "tsx", "@a.b() @c\nclass F {}", 2, 2, 1),
+        ("typescript multiline doc", "typescript", "/**\n * d\n */\nfunction f() {}", 4, 4, 1),
+        ("tsx doc and decorator", "tsx", "/** d */\n@a('x)')\nclass F {}", 3, 3, 1),
+        ("typescript skipped comments", "typescript", "x();\n// c\n/* d */\nfunction f() {}", 4, 4, 4),
+        ("tsx empty block skipped", "tsx", "x();\n/**/\nfunction f() {}", 3, 3, 3),
+        ("typescript string bracket", "typescript", "g(')')\nfunction f() {}", 2, 2, 2),
+        ("tsx trailing comment bracket", "tsx", "foo(a) // )\nfunction f() {}", 2, 2, 2),
     ] {
         let want = SymbolLineRange { start_line: first, end_line: end };
         let (start_col, end_col) = columns(text, start, end);
-        assert_eq!(symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang), Ok(want), "{case}");
+        let actual = symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang);
+        if actual != Ok(want) { failures.push(format!("{case}: expected {want:?}, got {actual:?}")); }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
 fn shared_line_rows() {
+    let mut failures = Vec::new();
     for (case, lang, text, start, end, start_col, end_col, want) in [
         ("typescript leading code", "typescript", "const x = 1; function b() {}", 1, 1, 13, 28, Err(OtherCode { line: 1 })),
         ("rust leading code", "rust", "const X: u8 = 1; fn f() {}", 1, 1, 17, 26, Err(OtherCode { line: 1 })),
@@ -66,6 +94,8 @@ fn shared_line_rows() {
         ("rust code after block comment", "rust", "fn f() {} /* c */ x", 1, 1, 0, 9, Err(OtherCode { line: 1 })),
         ("typescript code after block comment", "typescript", "function b() {} /* c */ x", 1, 1, 0, 15, Err(OtherCode { line: 1 })),
         ("both lines share code", "rust", "let x = 1; fn f() {\n} fn g() {}", 1, 2, 11, 1, Err(OtherCode { line: 1 })),
+        ("swift objc modifier", "swift", "@objc public func f() {}", 1, 1, 13, 24, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("swift availability modifier", "swift", "@available(iOS 15, *) func f() {}", 1, 1, 22, 33, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("typescript export", "typescript", "export function b() {}", 1, 1, 7, 22, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("rust scoped visibility", "rust", "pub(crate) fn f() {}", 1, 1, 11, 20, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("rust outer attribute", "rust", "#[inline] pub fn f() {}", 1, 1, 14, 23, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
@@ -74,21 +104,21 @@ fn shared_line_rows() {
         ("python trailing comment", "python", "def f(): pass  # c", 1, 1, 0, 13, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("typescript line comment", "typescript", "function b() {} // c", 1, 1, 0, 15, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("typescript block comment", "typescript", "function b() {} /* c */", 1, 1, 0, 15, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("swift nested trailing block comment", "swift", "func f() {} /* a /* b */ c */", 1, 1, 0, 11, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("comment inside span", "rust", "fn f() {\n    // c\n}", 1, 3, 0, 1, Ok(SymbolLineRange { start_line: 1, end_line: 3 })),
         ("crlf content end", "rust", "fn f() {}\r\n", 1, 1, 0, 9, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("end column past content", "rust", "fn f() {}\r\n", 1, 1, 0, 99, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
     ] {
-        assert_eq!(symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang), want, "{case}");
+        let actual = symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang);
+        if actual != want { failures.push(format!("{case}: expected {want:?}, got {actual:?}")); }
     }
-}
-
-fn lines_of(content: &[u8], start: usize, end: usize, start_col: usize, end_col: usize, lang: &str) -> Result<SymbolLineRange, crate::SymbolLinesRefusal> {
-    symbol_lines(content, start, end, start_col, end_col, lang)
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
 fn leading_comment_rows() {
-    let rows: [(&str, &str, &[u8], usize, usize, usize, usize, Result<SymbolLineRange, crate::SymbolLinesRefusal>); 15] = [
+    let rows: [(&str, &str, &[u8], usize, usize, usize, usize, Result<SymbolLineRange, crate::SymbolLinesRefusal>); 16] = [
+        ("rust leading block comment with multibyte", "rust", b"/* \xc3\xa9 */ pub fn f() {}", 1, 1, 13, 22, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("rust leading block comment", "rust", b"#[a] /* c */ pub fn f() {}", 1, 1, 17, 26, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("rust nested leading comment", "rust", b"/* a /* b */ c */ pub fn f() {}", 1, 1, 22, 31, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("typescript leading block comment", "typescript", b"/* c */ export function b() {}", 1, 1, 15, 30, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
@@ -107,7 +137,7 @@ fn leading_comment_rows() {
     ];
     let mut failures = Vec::new();
     for (case, lang, content, start, end, start_col, end_col, want) in rows {
-        let actual = lines_of(content, start, end, start_col, end_col, lang);
+        let actual = symbol_lines(content, start, end, start_col, end_col, lang);
         if actual != want {
             failures.push(format!("{case}: expected {want:?}, got {actual:?}"));
         }
@@ -117,6 +147,7 @@ fn leading_comment_rows() {
 
 #[test]
 fn refused_ranges() {
+    let mut failures = Vec::new();
     for (case, lang, text, start, end, want) in [
         ("blank", "rust", "#[a]\n\nfn f() {}", 3, 3, PartedRun { line: 1 }),
         ("plain", "rust", "#[a]\n// c\nfn f() {}", 3, 3, PartedRun { line: 1 }),
@@ -142,15 +173,34 @@ fn refused_ranges() {
         ("python char tail", "python", "    'x\\')')\ndef f(): pass", 2, 2, MultiLineAttribute { line: 1 }),
         ("triple", "python", "'''open\ndef f(): pass", 2, 2, Unreadable { line: 1 }),
         ("swift multiline availability", "swift", "@available(\n    iOS 13, *)\nfunc f() {}", 3, 3, MultiLineAttribute { line: 2 }),
-        ("override", "go", "@Override\n\nfunc f() {}", 3, 3, Annotation { line: 1 }),
-        ("bracket", "go", "[Attr]\nfunc f() {}", 2, 2, Annotation { line: 1 }),
-        ("hash", "go", "#[x]\nfunc f() {}", 2, 2, Annotation { line: 1 }),
+        ("java annotation", "java", "@Override\n\nvoid f() {}", 3, 3, Annotation { line: 1 }),
+        ("go block comment", "go", "/* a\nb */\nfunc f() {}", 3, 3, BlockComment { line: 2 }),
+        ("go raw string tail", "go", "s := `a\nb`\nfunc f() {}", 3, 3, Unreadable { line: 2 }),
+        ("go comment raw string tail", "go", "const q = `\nSELECT 1\n// x `\nfunc F() {}", 4, 4, Unreadable { line: 3 }),
+        ("swift parted attribute", "swift", "@MainActor\n\nfunc f() {}", 3, 3, PartedRun { line: 1 }),
+        ("swift parted doc", "swift", "/// d\n// c\nfunc f() {}", 3, 3, PartedRun { line: 1 }),
+        ("swift attributed item", "swift", "@objc func g() {}\nfunc f() {}", 2, 2, PartedRun { line: 1 }),
+        ("swift block over lines", "swift", "/* a\nb */\nfunc f() {}", 3, 3, BlockComment { line: 2 }),
+        ("swift string tail doc", "swift", "let s = \"\"\"\n/// x \"\"\"\nfunc f() {}", 3, 3, Unreadable { line: 2 }),
         ("other tail", "go", "foo)\nfunc f() {}", 2, 2, MultiLineAttribute { line: 1 }),
         ("zero", "go", "f", 0, 1, OutsideFile { start_line: 0, end_line: 1, line_count: 1 }),
         ("reverse", "rust", "a\nb", 2, 1, OutsideFile { start_line: 2, end_line: 1, line_count: 2 }),
         ("past", "python", "f\n", 1, 2, OutsideFile { start_line: 1, end_line: 2, line_count: 1 }),
+        ("typescript template tail comment", "typescript", "const s = `a\n// b`\nfunction f() {}", 3, 3, Unreadable { line: 2 }),
+        ("tsx template tail doc", "tsx", "/** `x */\nfunction f() {}", 2, 2, Unreadable { line: 1 }),
+        ("go skipped comment raw string tail", "go", "const q = `\n// x `\n\nfunc F() {}", 4, 4, Unreadable { line: 2 }),
+        ("typescript parted decorator", "typescript", "@a\n\nclass F {}", 3, 3, PartedRun { line: 1 }),
+        ("tsx parted doc", "tsx", "/** d */\n\nfunction f() {}", 3, 3, PartedRun { line: 1 }),
+        ("typescript parted multiline doc", "typescript", "/**\n * d\n */\n// c\nfunction f() {}", 5, 5, PartedRun { line: 3 }),
+        ("tsx decorated item", "tsx", "@a class G {}\nclass F {}", 2, 2, PartedRun { line: 1 }),
+        ("typescript code then doc", "typescript", "x(); /** d */\nfunction f() {}", 2, 2, PartedRun { line: 1 }),
+        ("tsx multiline plain block", "tsx", "/* a\n b */\nfunction f() {}", 3, 3, BlockComment { line: 2 }),
+        ("typescript unclosed string", "typescript", "x = 'a\nfunction f() {}", 2, 2, Unreadable { line: 1 }),
+        ("tsx unopened bracket", "tsx", "  ) // c\nfunction f() {}", 2, 2, MultiLineAttribute { line: 1 }),
     ] {
         let (start_col, end_col) = columns(text, start, end);
-        assert_eq!(symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang), Err(want), "{case}");
+        let actual = symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang);
+        if actual != Err(want.clone()) { failures.push(format!("{case}: expected {want:?}, got {actual:?}")); }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

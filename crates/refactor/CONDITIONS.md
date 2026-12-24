@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2409. Test functions: 146. Test files: 76 zut, 60 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -73,11 +73,20 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - A Swift function cut keeps CRLF, the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: swift CRLF invalid bytes blank)
 - A TypeScript function cut keeps CRLF, the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: typescript CRLF invalid bytes blank)
 - A Go function cut keeps CRLF, the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: go CRLF invalid bytes blank)
-- A JSDoc block above a TypeScript function stays and the cut starts at the function: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: typescript JSDoc kept)
 - A Python function cut keeps the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python invalid bytes blank)
-- A Swift attribute above the symbol refuses the cut as an annotation at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: swift annotation)
-- A TypeScript decorator above the symbol refuses the cut as an annotation at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: typescript decorator)
+- A Swift attribute above the symbol is cut with it, lines 1 to 2: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: swift annotation)
+- A Swift comment above an attribute stays and the cut takes lines 3 to 4: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: swift comment skipped)
+- A JSDoc block directly above a TypeScript function is cut with it: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: typescript JSDoc cut)
+- A TypeScript decorator directly above is cut with the class: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: typescript decorator)
+- A TSX decorator directly above is cut with the class: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: tsx decorator)
+- A Go doc comment is cut with the function on lines 3 to 4 at offset 11: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: go doc comment cut)
+- A separated Go comment stays and the cut takes line 3 at offset 10: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: go parted comment kept)
+- A Go function below an import group's closing ) is cut alone at offset 18: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: go lone paren)
 - Code before the function on its first line refuses the cut as OtherCode at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: leading code)
+- A Swift attribute parted by a blank line is refused as a parted run at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: swift parted attribute)
+- A TypeScript decorator parted by a blank line refuses the cut as PartedRun at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: typescript parted decorator)
+- A multiline Go block comment refuses the cut as BlockComment at line 2: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: go block comment)
+- A Go raw string ending on a // line refuses the cut as Lines(Unreadable) at line 3: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: go comment raw string tail)
 
 ## CutSymbolRefusal::placed
 
@@ -325,6 +334,14 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - An atomic Python call body is not wrapped in parentheses: `src/inline/plan_inline_parity_tests.rs::plan_inline_parity_rows` (row: Python CRLF)
 - Only line 1 of b.py is reported as changed: `src/inline/plan_inline_parity_tests.rs::plan_inline_parity_rows` (row: Python CRLF)
 
+## lossy_column
+
+- An ASCII prefix keeps its length: `src/lossy_column_tests.rs::lossy_column_rows` (row: abc, 2)
+- An invalid byte counts as U+FFFD, 3 bytes: `src/lossy_column_tests.rs::lossy_column_rows` (rows: \xffa, 1 and 2)
+- A valid multibyte character keeps its length: `src/lossy_column_tests.rs::lossy_column_rows` (row: a€, 4)
+- A cut multibyte character becomes one U+FFFD: `src/lossy_column_tests.rs::lossy_column_rows` (row: €, 2)
+- A raw column past the bytes is clamped: `src/lossy_column_tests.rs::lossy_column_rows` (rows: ab, 9 and empty, 0)
+
 ## plan_move
 
 - Removing f and its attached doc line leaves a.rs empty: `src/move_plan/plan_move_tests.rs::plan_move_rows` (row: new target inherits source endings)
@@ -469,6 +486,20 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - Swift, TypeScript and Go files each get their own rewrite, in input order: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Swift TypeScript Go ordered)
 - A refusal in the Go file refuses the plan and names pkg/get.go: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Go refusal names path)
 
+## same_lines
+
+- Identical lines at different positions match: `src/same_lines_tests.rs::same_lines_rows` (row: different positions)
+- A difference on the second line prevents a match: `src/same_lines_tests.rs::same_lines_rows` (row: second differs)
+- Ranges with different line counts do not match: `src/same_lines_tests.rs::same_lines_rows` (row: different counts)
+- A carriage return distinguishes CRLF from LF: `src/same_lines_tests.rs::same_lines_rows` (row: carriage return)
+- An original range starting at zero does not match: `src/same_lines_tests.rs::same_lines_rows` (row: zero first)
+- A shifted range starting at zero does not match: `src/same_lines_tests.rs::same_lines_rows` (row: zero start)
+- A range past the shifted text does not match: `src/same_lines_tests.rs::same_lines_rows` (row: past shifted)
+- A range past the original text does not match: `src/same_lines_tests.rs::same_lines_rows` (row: past original)
+- A reversed shifted range does not match: `src/same_lines_tests.rs::same_lines_rows` (row: reversed shifted)
+- A reversed original range does not match: `src/same_lines_tests.rs::same_lines_rows` (row: reversed original)
+- A final newline on only one side does not prevent a match: `src/same_lines_tests.rs::same_lines_rows` (row: final newline)
+
 ## symbol_lines
 
 - A Rust function starting on line 1 keeps lines 1–2: `src/symbol_lines_tests.rs::accepted_ranges` (row: line one)
@@ -502,8 +533,32 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - An indented Python method includes its decorator on lines 2–3: `src/symbol_lines_tests.rs::accepted_ranges` (row: class method)
 - A Go function on line 1 keeps that line: `src/symbol_lines_tests.rs::accepted_ranges` (row: other first)
 - A Go package declaration leaves the range on line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: other code)
-- A Go comment between a marker and function leaves the range on line 3: `src/symbol_lines_tests.rs::accepted_ranges` (row: other raw comment)
 - A complete nested Rust block comment stays outside line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: nested block on one line)
+- A Go // line directly above the function is its run, so the range starts on line 2 under an @a code line: `src/symbol_lines_tests.rs::accepted_ranges` (row: go comment run above code)
+- A separated @Override in Go is plain code, so the range stays on line 3: `src/symbol_lines_tests.rs::accepted_ranges` (row: go override)
+- A bracketed line in Go is plain code, so the range stays on line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: go bracket)
+- A #[x] line in Go is plain code, so the range stays on line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: go hash)
+- Swift attributes and a doc line extend the range to line 1: `src/symbol_lines_tests.rs::accepted_ranges` (row: swift attribute run)
+- Swift // and closed /* */ lines are skipped to an @objc run at line 4: `src/symbol_lines_tests.rs::accepted_ranges` (row: swift comment skipped)
+- Swift four slashes leave the range on line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: swift four slashes)
+- A Swift string holding a ) is read as a literal: `src/symbol_lines_tests.rs::accepted_ranges` (row: swift string lexeme)
+- A TypeScript decorator directly above starts the symbol's lines: `src/symbol_lines_tests.rs::accepted_ranges` (row: typescript decorator)
+- Dotted and shared-line TSX decorators are the run: `src/symbol_lines_tests.rs::accepted_ranges` (row: tsx dotted decorators)
+- A multi-line /** */ doc block directly above is read up to its /**: `src/symbol_lines_tests.rs::accepted_ranges` (row: typescript multiline doc)
+- A doc block above a decorator joins the run: `src/symbol_lines_tests.rs::accepted_ranges` (row: tsx doc and decorator)
+- TypeScript // and closed /* */ lines are skipped to the code line: `src/symbol_lines_tests.rs::accepted_ranges` (row: typescript skipped comments)
+- /**/ is a closed plain comment, skipped: `src/symbol_lines_tests.rs::accepted_ranges` (row: tsx empty block skipped)
+- A ) inside a TypeScript string is not an unopened bracket: `src/symbol_lines_tests.rs::accepted_ranges` (row: typescript string bracket)
+- A trailing // after TSX code is left out: `src/symbol_lines_tests.rs::accepted_ranges` (row: tsx trailing comment bracket)
+- A Go doc comment and //go: directive start the range at line 3: `src/symbol_lines_tests.rs::accepted_ranges` (row: go doc run)
+- A Go comment with an even number of backticks starts the run at line 1: `src/symbol_lines_tests.rs::accepted_ranges` (row: go comment even backticks)
+- A blank after a Go comment leaves the range on line 4: `src/symbol_lines_tests.rs::accepted_ranges` (row: go parted comment skipped)
+- A closed Go block comment leaves the range on line 3: `src/symbol_lines_tests.rs::accepted_ranges` (row: go closed block skipped)
+- A lone ) closing a Go import group leaves the range on line 4: `src/symbol_lines_tests.rs::accepted_ranges` (row: go lone paren)
+- A Go ) // end reads as a lone ) and leaves the range on line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: go paren trailing comment)
+- A ) inside a Go raw string is a literal: `src/symbol_lines_tests.rs::accepted_ranges` (row: go raw string)
+- A /* inside a Go string is a literal: `src/symbol_lines_tests.rs::accepted_ranges` (row: go comment opener in string)
+- A Go ')' rune is a literal: `src/symbol_lines_tests.rs::accepted_ranges` (row: go rune)
 - A blank line after a Rust attribute gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: blank)
 - An intervening line comment gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: plain)
 - A block comment after a doc line gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: short block)
@@ -527,14 +582,31 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - A quoted hash does not hide an unmatched close giving MultiLineAttribute at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: python hash tail)
 - An unmatched close after an escaped quote and string gives MultiLineAttribute at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: python char tail)
 - An open triple-quoted string gives Unreadable at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: triple)
-- A separated Override marker in Go gives Annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: override)
-- A bracketed marker in Go gives Annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: bracket)
-- A hash attribute in Go gives Annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: hash)
 - An unmatched closing parenthesis in Go gives MultiLineAttribute at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: other tail)
 - Lines 0–1 give OutsideFile for a one-line file: `src/symbol_lines_tests.rs::refused_ranges` (row: zero)
 - Reversed lines 2–1 give OutsideFile for a two-line file: `src/symbol_lines_tests.rs::refused_ranges` (row: reverse)
 - Lines 1–2 give OutsideFile for a single terminated line: `src/symbol_lines_tests.rs::refused_ranges` (row: past)
 - A Swift attribute split over two lines is refused as a multi-line attribute at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: swift multiline availability)
+- A Swift block comment over two lines is refused as BlockComment at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: swift block over lines)
+- A Swift /// line that is the tail of a triple-quoted string is refused as Unreadable at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: swift string tail doc)
+- A TypeScript // line that is a template tail is Unreadable at that line: `src/symbol_lines_tests.rs::refused_ranges` (row: typescript template tail comment)
+- A TSX doc line with an odd backtick is Unreadable: `src/symbol_lines_tests.rs::refused_ranges` (row: tsx template tail doc)
+- A Go skipped comment line with an odd backtick, parted by a blank, is Unreadable at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: go skipped comment raw string tail)
+- A parted decorator gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: typescript parted decorator)
+- A parted doc gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: tsx parted doc)
+- A multi-line doc parted by a // gives PartedRun at its */ line: `src/symbol_lines_tests.rs::refused_ranges` (row: typescript parted multiline doc)
+- A decorated item on one line gives PartedRun: `src/symbol_lines_tests.rs::refused_ranges` (row: tsx decorated item)
+- Code then /** */ gives PartedRun: `src/symbol_lines_tests.rs::refused_ranges` (row: typescript code then doc)
+- A plain block over two lines gives BlockComment at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: tsx multiline plain block)
+- An unclosed TypeScript string gives Unreadable: `src/symbol_lines_tests.rs::refused_ranges` (row: typescript unclosed string)
+- A lone ) // c gives MultiLineAttribute: `src/symbol_lines_tests.rs::refused_ranges` (row: tsx unopened bracket)
+- A separated Java @Override gives Annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: java annotation)
+- A multiline Go block comment gives BlockComment at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: go block comment)
+- A multiline Go raw string tail gives Unreadable at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: go raw string tail)
+- A Go // line with an odd number of backticks gives Unreadable at line 3: `src/symbol_lines_tests.rs::refused_ranges` (row: go comment raw string tail)
+- A Swift attribute separated by a blank gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: swift parted attribute)
+- A Swift doc line separated by a comment gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: swift parted doc)
+- A Swift attributed item above the symbol gives PartedRun at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: swift attributed item)
 - TypeScript code before the function on its first line gives OtherCode at line 1: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript leading code)
 - Rust code before the function on its first line gives OtherCode at line 1: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust leading code)
 - Python code before the def on its first line gives OtherCode at line 1: `src/symbol_lines_tests.rs::shared_line_rows` (row: python leading code)
@@ -556,6 +628,25 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - A comment line inside the symbol span is the symbol's: `src/symbol_lines_tests.rs::shared_line_rows` (row: comment inside span)
 - The line's own CRLF after A1 is not trailing code: `src/symbol_lines_tests.rs::shared_line_rows` (row: crlf content end)
 - An end column past the content counts as the line's end: `src/symbol_lines_tests.rs::shared_line_rows` (row: end column past content)
+- A Swift @objc before the symbol on its first line goes with it: `src/symbol_lines_tests.rs::shared_line_rows` (row: swift objc modifier)
+- A Swift @available(...) before the symbol on its first line goes with it: `src/symbol_lines_tests.rs::shared_line_rows` (row: swift availability modifier)
+- A Swift trailing block comment after A1 nests and is accepted: `src/symbol_lines_tests.rs::shared_line_rows` (row: swift nested trailing block comment)
+- A block comment closed between Rust outer attributes and modifiers is leading text: `src/symbol_lines_tests.rs::leading_comment_rows` (row: rust leading block comment)
+- A nested Rust block comment before the modifiers is leading text: `src/symbol_lines_tests.rs::leading_comment_rows` (row: rust nested leading comment)
+- A closed TypeScript block comment before export is leading text: `src/symbol_lines_tests.rs::leading_comment_rows` (row: typescript leading block comment)
+- An unclosed Rust block comment before the symbol gives OtherCode at line 1: `src/symbol_lines_tests.rs::leading_comment_rows` (row: rust unclosed leading comment)
+- A block comment before a Python def gives OtherCode at line 1: `src/symbol_lines_tests.rs::leading_comment_rows` (row: python leading block comment)
+- A block comment before a Ruby def gives OtherCode at line 1: `src/symbol_lines_tests.rs::leading_comment_rows` (row: ruby leading block comment)
+- A block comment before an R symbol gives OtherCode at line 1: `src/symbol_lines_tests.rs::leading_comment_rows` (row: r leading block comment)
+- A block comment before a YAML key gives OtherCode at line 1: `src/symbol_lines_tests.rs::leading_comment_rows` (row: yaml leading block comment)
+- A block comment before a properties key gives OtherCode at line 1: `src/symbol_lines_tests.rs::leading_comment_rows` (row: properties leading block comment)
+- Invalid UTF-8 before A1 on its first line does not move the raw-byte columns: `src/symbol_lines_tests.rs::leading_comment_rows` (row: invalid utf8 before start)
+- A Ruby # after A1's end is a trailing comment: `src/symbol_lines_tests.rs::leading_comment_rows` (row: ruby trailing hash comment)
+- An R # after A1's end is a trailing comment: `src/symbol_lines_tests.rs::leading_comment_rows` (row: r trailing hash comment)
+- A YAML # after A1's end is a trailing comment: `src/symbol_lines_tests.rs::leading_comment_rows` (row: yaml trailing hash comment)
+- A properties # after A1's end is a trailing comment: `src/symbol_lines_tests.rs::leading_comment_rows` (row: properties trailing hash comment)
+- A TypeScript #x after A1's end gives OtherCode at line 2: `src/symbol_lines_tests.rs::leading_comment_rows` (row: typescript private field after end)
+- A multibyte character inside a leading Rust block comment is leading text: `src/symbol_lines_tests.rs::leading_comment_rows` (row: rust leading block comment with multibyte)
 
 ## Display for SymbolLinesRefusal
 
@@ -607,6 +698,15 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - A last line with no final newline comes back without one: `src/symbol_text_tests.rs::symbol_text_rows` (row: no final newline)
 - A one-line range gives that one line: `src/symbol_text_tests.rs::symbol_text_rows` (row: one line)
 - A start line of 0 reads as line 1: `src/symbol_text_tests.rs::symbol_text_rows` (row: zero start)
+
+## after_swift_attributes
+
+- Removing @objc leaves public func f: `src/after_swift_attributes_tests.rs::after_swift_attributes_rows` (row: @objc public func f)
+- Two Swift attributes leave no code: `src/after_swift_attributes_tests.rs::after_swift_attributes_rows` (row: @available(iOS 15, *) @MainActor)
+- A quoted ) inside an attribute leaves x after the argument list: `src/after_swift_attributes_tests.rs::after_swift_attributes_rows` (row: @a(\")\") x)
+- An unclosed @available argument list is returned whole: `src/after_swift_attributes_tests.rs::after_swift_attributes_rows` (row: @available(iOS 15,)
+- A function without attributes is unchanged: `src/after_swift_attributes_tests.rs::after_swift_attributes_rows` (row: func f)
+- An @ followed by a space is unchanged: `src/after_swift_attributes_tests.rs::after_swift_attributes_rows` (row: @ x)
 
 ## apply_line_edits
 
@@ -803,6 +903,17 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - A Python string tail is unreadable: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: python open tail)
 - A tab without a known language is blank: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: other blank)
 - An indented marker without a known language becomes trimmed code @a: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: other marker)
+- A Go //go:noinline directive belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go directive)
+- A Go comment with an odd number of backticks is unreadable: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go comment odd backticks)
+- A Go comment with an even number of backticks belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go comment even backticks)
+- An indented Swift doc line belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift doc)
+- Four leading slashes start a Swift comment rather than a doc line: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift four slashes)
+- Two Swift attributes form a run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift attributes)
+- A Swift attribute and declaration together are code: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift attributed item)
+- A nested Swift block comment is a comment: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift nested comment)
+- A Swift block comment tail gives BlockComment: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift block tail)
+- A quoted ) remains in Swift code while the trailing comment is stripped: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift literal)
+- A Swift doc line ending a triple-quoted string is unreadable: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift string tail doc)
 
 ## closes_unopened
 
@@ -816,6 +927,27 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - An open Rust literal gives no answer: `src/symbol_run/closes_unopened_tests.rs::closes_unopened_rows` (row: literal)
 - A Rust string tail gives no answer: `src/symbol_run/closes_unopened_tests.rs::closes_unopened_rows` (row: string tail)
 - A parenthesis cannot balance a closing bracket without a language: `src/symbol_run/closes_unopened_tests.rs::closes_unopened_rows` (row: mismatch)
+
+## comment_end
+
+- An immediate */ ends the comment at byte 2: `src/comment_end_tests.rs::comment_end_rows` (row: */)
+- The first */ ends the comment at byte 5 before trailing text: `src/comment_end_tests.rs::comment_end_rows` (row:  x */ y)
+- An unclosed comment gives None: `src/comment_end_tests.rs::comment_end_rows` (row: open)
+- An inner /* does not nest and the first */ ends the comment at byte 6: `src/comment_end_tests.rs::comment_end_rows` (row:  /* */)
+
+## decorator_line
+
+- A bare decorator name forms a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a)
+- A dotted decorator call forms a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a.b())
+- A dotted call and a second decorator share a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a.b() @c)
+- A quoted ) does not close the decorator call early: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a('x)'))
+- Nested braces and brackets are accepted in decorator arguments: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a({ b: [1] }))
+- A lone @ is not a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @)
+- An open decorator call is not a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a()
+- A decorator followed by a class is not a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a class G {})
+- A name immediately after a decorator call prevents a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a()x)
+- A name without @ is not a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: x)
+- A dot immediately after @ prevents a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @.a)
 
 ## free_identifier_strings
 
@@ -1100,9 +1232,23 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - An empty Rust block comment at offset 2 ends at byte 6: `src/lexeme_at_tests.rs::lexeme_at_lexeme_rows` (row: x /**/ y)
 - Quoted Rust slashes form a literal ending at byte 4: `src/lexeme_at_tests.rs::lexeme_at_lexeme_rows` (row: \"//\")
 - A quoted Python hash forms a literal ending at byte 3: `src/lexeme_at_tests.rs::lexeme_at_lexeme_rows` (row: '#')
+- A Go block comment does not nest and ends at the first */, byte 12: `src/lexeme_at_tests.rs::lexeme_at_lexeme_rows` (row: /* a /* b */ c */)
+- A Swift line comment at offset 2 ends at byte 6: `src/lexeme_at_tests.rs::lexeme_at_lexeme_rows` (row: x // c)
+- A nested Swift block comment ends at byte 17: `src/lexeme_at_tests.rs::lexeme_at_lexeme_rows` (row: /* a /* b */ c */)
 - Two open Rust comments report block depth two: `src/lexeme_at_tests.rs::lexeme_at_unclosed_rows` (row: /* a /* b)
 - An open Rust string reports an unclosed literal: `src/lexeme_at_tests.rs::lexeme_at_unclosed_rows` (row: \"x)
 - An open Python string reports an unclosed literal: `src/lexeme_at_tests.rs::lexeme_at_unclosed_rows` (row: 'x)
+- Two open Swift comments report block depth two: `src/lexeme_at_tests.rs::lexeme_at_unclosed_rows` (row: /* a /* b)
+
+## lexeme_line_code
+
+- A Go block comment ends at the first */ and leaves x: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: /* a /* b */ x)
+- A Go raw string keeps its // while the trailing comment is stripped: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: `//` // tail)
+- A Go block comment tail gives None: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: end */)
+- A TypeScript line comment leaves f(): `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: f() // c)
+- Removing a TypeScript block comment leaves `a  b`: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a /* c */ b)
+- A TypeScript block comment tail before code gives None: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row:  */ x)
+- An open TypeScript block comment gives None: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: /* a)
 
 ## line_code
 
@@ -1112,6 +1258,8 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - Rust indentation and a trailing comment are stripped from the attribute: `src/symbol_run/line_code_tests.rs::line_code_rows` (row: rust tail)
 - A Rust string tail keeps its apparent comment: `src/symbol_run/line_code_tests.rs::line_code_rows` (row: rust open tail)
 - Without a language outer spaces are trimmed but slashes and comment text remain: `src/symbol_run/line_code_tests.rs::line_code_rows` (row: other raw)
+- A Go ) // end reads as ): `src/symbol_run/line_code_tests.rs::line_code_rows` (row: go tail)
+- Stripping Swift block and line comments leaves `a  c`: `src/symbol_run/line_code_tests.rs::line_code_rows` (row: swift comments)
 
 ## line_comment_start
 
@@ -1170,6 +1318,16 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - A receipt declaration still inside the outer comment causes no clash and insertion is at the start: `src/imports/mod_line_place_tests.rs::mod_line_place_literal_rows` (row: nested block comment)
 - A reopened comment hides the receipt declaration and the module after its close anchors insertion on line 4: `src/imports/mod_line_place_tests.rs::mod_line_place_literal_rows` (row: comment reopened after close)
 - A comment opened after a stray close hides receipt and the module after its close anchors insertion on line 3: `src/imports/mod_line_place_tests.rs::mod_line_place_literal_rows` (row: comment opened after a stray close)
+
+## odd_count
+
+- An empty line has an even backtick count: `src/symbol_run/odd_count_tests.rs::odd_count_rows` (row: )
+- One backtick between letters is odd: `src/symbol_run/odd_count_tests.rs::odd_count_rows` (row: a`b)
+- Backticks around a letter give an even count: `src/symbol_run/odd_count_tests.rs::odd_count_rows` (row: `a`)
+- Three adjacent backticks give an odd count: `src/symbol_run/odd_count_tests.rs::odd_count_rows` (row: ```)
+- One triple quote gives an odd count: `src/symbol_run/odd_count_tests.rs::odd_count_rows` (row: x \"\"\" y)
+- Triple quotes around a letter give an even count: `src/symbol_run/odd_count_tests.rs::odd_count_rows` (row: \"\"\"a\"\"\")
+- Six consecutive quotes count as two non-overlapping triple quotes: `src/symbol_run/odd_count_tests.rs::odd_count_rows` (row: \"\"\"\"\"\")
 
 ## order_places
 
@@ -1921,6 +2079,17 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - The file-level constant STEP is retained and only b.rs line 2 changes to use (1 + STEP): `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: constant)
 - The module assignment to STEP is retained and only b.py line 3 changes to return (y + STEP): `src/inline/rewrite_inline_file_tests.rs::rewrite_inline_file_rows` (row: module assignment)
 
+## run_range
+
+- A Swift attributed item above the symbol gives PartedRun at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Swift attributed item)
+- A Rust doc line and attribute extend the range to lines 1 to 3: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Rust doc and attribute)
+- A Python decorator extends the range to lines 1 to 2: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Python decorator)
+- A TypeScript doc block extends the range to lines 1 to 3: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: TypeScript doc block jump)
+- A Go doc line extends the range to lines 1 to 2: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Go doc line)
+- A blank after a Rust doc line gives PartedRun at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: Rust parted doc)
+- Odd backtick counts on separate TypeScript doc lines give Unreadable at line 2: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: TypeScript doc block odd backticks)
+- An odd backtick count on a TypeScript decorator line gives Unreadable at line 1: `src/symbol_run/run_range_tests.rs::run_range_rows` (row: TypeScript decorator odd backticks)
+
 ## rust_bound_names
 
 - Including file-level names yields only `STEP`: `src/inline/rust_bound_names_tests.rs::rust_bindings` (row: const STEP: i32 = 1;)
@@ -2451,6 +2620,12 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - An unescaped newline in a short Python string returns an error: `src/skip_literal_tests.rs::skip_literal_rows` (row: newline)
 - An open Python byte string returns an error: `src/skip_literal_tests.rs::skip_literal_rows` (row: missing end)
 - Two closing quotes cannot close a triple-quoted string: `src/skip_literal_tests.rs::skip_literal_rows` (row: short triple close)
+- A backslash does not escape a Go raw string's closing backtick at byte 4: `src/skip_literal_tests.rs::skip_literal_rows` (row: go raw backslash)
+- An escaped quote delays the Swift string end to byte 6: `src/skip_literal_tests.rs::skip_literal_rows` (row: swift escaped quote)
+- A triple-quoted Swift string spans newlines to byte 12: `src/skip_literal_tests.rs::skip_literal_rows` (row: swift triple)
+- A newline in a short Swift string gives an error: `src/skip_literal_tests.rs::skip_literal_rows` (row: swift newline)
+- Single quotes do not start a Swift literal: `src/skip_literal_tests.rs::skip_literal_rows` (row: swift single quote)
+- An unclosed Swift string gives an error: `src/skip_literal_tests.rs::skip_literal_rows` (row: swift missing end)
 
 ## sort_edits
 
@@ -2573,6 +2748,20 @@ Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that ho
 - A trailing path separator leaves no final word: `src/inline/trailing_word_len_tests.rs::trailing_word_len_rows` (row: x::)
 - Empty input has trailing word length zero: `src/inline/trailing_word_len_tests.rs::trailing_word_len_rows` (row: "")
 - A leading digit counts toward all six bytes of 9lives: `src/inline/trailing_word_len_tests.rs::trailing_word_len_rows` (row: 9lives)
+
+## typescript_block_end
+
+- A one-line doc block starts at line 1: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: one-line doc)
+- A multiline doc block ending on line 3 starts at line 1: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: multiline doc)
+- An apostrophe in the closing line leaves the doc start at line 1: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: apostrophe in tail)
+- A URL in the closing line leaves the doc start at line 1: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: URL in tail)
+- An empty /**/ gives None: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: empty plain block)
+- A closed one-line plain block gives None: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: plain block)
+- A doc block following code gives DocAfterCode: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: doc after code)
+- A plain block spanning two lines gives Several: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: multiline plain block)
+- An earlier closed block leaves a later multiline plain block classified as Several: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: earlier closed block)
+- Code without a block gives None: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: code)
+- A */ in a line comment gives None: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: line comment)
 
 ## unverified_delete_refusal
 

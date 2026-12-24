@@ -54,7 +54,7 @@ pub(super) fn place_dependent_name(
         let after = tail.trim_start();
         let found = match (language, word) {
             (_, "await") => Some(word.to_owned()),
-            (Language::Rust, _) => rust_name(word, after),
+            (Language::Rust | Language::Swift | Language::TypeScript | Language::Go, _) => rust_name(word, after),
             (Language::Python, _) => (python_builtin(word, &body[..at], after, params)
                 && !bound_at(forms, word, at)).then(|| word.to_owned()),
         };

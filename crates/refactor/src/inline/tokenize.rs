@@ -67,7 +67,7 @@ fn next_token(tail: &str, language: Language) -> &str {
         return token;
     }
     let pair = match language {
-        Language::Rust => ["::", "=>", "==", "->", ".."],
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => ["::", "=>", "==", "->", ".."],
         Language::Python => [":=", "!=", "==", "<=", ">="],
     };
     if pair.iter().any(|op| tail.starts_with(op)) {

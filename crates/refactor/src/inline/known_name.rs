@@ -52,7 +52,7 @@ const PYTHON: &[&str] = &[
 pub(super) fn known_name(name: &str, macro_call: bool, language: Language) -> bool {
     match language {
         Language::Rust if macro_call => RUST_MACROS.contains(&name),
-        Language::Rust => RUST.contains(&name),
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => RUST.contains(&name),
         Language::Python => PYTHON.contains(&name),
     }
 }

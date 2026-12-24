@@ -25,7 +25,7 @@ pub(super) fn read_body(body: &str, language: Language) -> Result<String, String
 
 fn declaration(first: &str, language: Language) -> bool {
     match language {
-        Language::Rust => matches!(
+        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => matches!(
             first,
             "let" | "const" | "static" | "fn" | "use" | "struct" | "enum" | "impl" | "mod" | "type" | "trait"
         ),

@@ -2,4 +2,7 @@
 pub(crate) enum Language {
     Rust,
     Python,
+    Swift,
+    TypeScript,
+    Go,
 }
