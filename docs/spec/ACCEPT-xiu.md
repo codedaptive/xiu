@@ -56,6 +56,15 @@ The A19–A21 probes run the sample project's own check commands directly in the
   - with `CCXIU_MOOT=1`, a refused `edit-file` makes one call whose JSON has the refusal's kind and no path or text, and a clean write makes none;
   - a stand-in that fails or hangs changes neither the answer nor the exit code, and the call ends within the 5-second limit.
 
+## Additional language coverage
+
+The CLI acceptance target also contains separately run `parity_` rows using real Ting; these are not additional A-numbered items. The new rows cover the following fixtures, not every possible use of each language:
+
+- Cascade delete in Swift, TypeScript and Go removes a same-file chain while retaining a shared callee. A root reached from another file is refused with exit 1 and no writes; the Swift and Go fixtures list the name-only place as unverified, and the TypeScript fixture reports the import as a file-level use.
+- Move and inline on Swift and TypeScript return unavailable with exit 3 and leave the files unchanged.
+- A batch combining a symbol edit and a text-file edit writes both or neither in Python, Swift, TypeScript and Go; a stale hash leaves both unchanged.
+- TSX has its own edit, delete and same-file rename fixtures. CRLF fixtures cover Python rename and Python and TypeScript delete, retaining CRLF in the resulting files.
+
 ## Install (added 2026-12-11, ADR 0005)
 
 Deferred (Bob, 2026-12-23): A27 is not part of 1.0.0 or 1.1.0. It waits for ccvcslib to release `codechi-install`; ADR 0005 stands. Until then a release ships with this gap documented.
