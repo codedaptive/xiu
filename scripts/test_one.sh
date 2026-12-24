@@ -20,7 +20,12 @@ cargo=${CARGO:-cargo}
 args=${CARGO_TEST_ARGS:-}
 
 case "$group" in unit|integration|validation) ;; *) echo "test-one: GROUP must be unit, integration or validation"; exit 2 ;; esac
-case "$dir" in crates/?*) ;; "") echo "test-one: set DIR"; exit 2 ;; *) echo "test-one: DIR must start with crates/"; exit 2 ;; esac
+case "$dir" in
+    crates/?*) ;;
+    validation/rit) $cargo test -p rit --locked $args; exit $? ;;
+    "") echo "test-one: set DIR"; exit 2 ;;
+    *) echo "test-one: DIR must start with crates/ or be validation/rit"; exit 2 ;;
+esac
 
 d=$(printf '%s\n' "$dir" | sed 's|//*|/|g'); d=${d%/}; p=${d#crates/}; p=${p%%/*}; rest=${d#crates/$p}; root=crates/$p
 
