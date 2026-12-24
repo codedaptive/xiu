@@ -1287,7 +1287,9 @@ without an extension yet`. The table serves this text only.
 - **Each member's own A1.** Before cutting a member, `--cascade apply` resolves it by its own A1 answer: not found
   or ambiguous is refused (exit 1) at the member's file, and stale is exit 4. When the lines the cut takes, at the
   numbers shifted by earlier cuts, do not hold the text of the member's A1 lines, the answer is stale (exit 4) at the
-  member's file. The check compares text, so a dry run's different line numbers are not stale.
+  member's file (`<file>: stale hash`). The check compares text, so a dry run's different line numbers are not stale.
+  When the shifted range extends past the file, a mismatch in any line still inside the file gives stale (exit 4);
+  if every in-file line matches, the outside-file range is refused (exit 1).
 - **Where a cascade stops.** `--cascade apply` asks B2 again before each member after the root. At a member B2 still
   reports reached, it stops (refactor's `Stopped`). That is the cascade's end, not a refusal: it exits 0, the answer
   names the member and its callers, and `removed` lists what went. A failure part-way (stale, disk) answers with its
