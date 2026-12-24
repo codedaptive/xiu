@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test zut
 use crate::{SymbolLineRange, SymbolLinesRefusal::*, symbol_lines};
 
 fn columns(text: &str, start: usize, end: usize) -> (usize, usize) {
@@ -49,7 +49,7 @@ fn accepted_ranges() {
     ] {
         let want = SymbolLineRange { start_line: first, end_line: end };
         let (start_col, end_col) = columns(text, start, end);
-        assert_eq!(symbol_lines(text, start, end, start_col, end_col, lang), Ok(want), "{case}");
+        assert_eq!(symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang), Ok(want), "{case}");
     }
 }
 
@@ -78,8 +78,41 @@ fn shared_line_rows() {
         ("crlf content end", "rust", "fn f() {}\r\n", 1, 1, 0, 9, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
         ("end column past content", "rust", "fn f() {}\r\n", 1, 1, 0, 99, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
     ] {
-        assert_eq!(symbol_lines(text, start, end, start_col, end_col, lang), want, "{case}");
+        assert_eq!(symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang), want, "{case}");
     }
+}
+
+fn lines_of(content: &[u8], start: usize, end: usize, start_col: usize, end_col: usize, lang: &str) -> Result<SymbolLineRange, crate::SymbolLinesRefusal> {
+    symbol_lines(content, start, end, start_col, end_col, lang)
+}
+
+#[test]
+fn leading_comment_rows() {
+    let rows: [(&str, &str, &[u8], usize, usize, usize, usize, Result<SymbolLineRange, crate::SymbolLinesRefusal>); 15] = [
+        ("rust leading block comment", "rust", b"#[a] /* c */ pub fn f() {}", 1, 1, 17, 26, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("rust nested leading comment", "rust", b"/* a /* b */ c */ pub fn f() {}", 1, 1, 22, 31, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("typescript leading block comment", "typescript", b"/* c */ export function b() {}", 1, 1, 15, 30, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("rust unclosed leading comment", "rust", b"/* c pub fn f() {}", 1, 1, 9, 18, Err(OtherCode { line: 1 })),
+        ("python leading block comment", "python", b"/* c */ def f(): pass", 1, 1, 8, 21, Err(OtherCode { line: 1 })),
+        ("ruby leading block comment", "ruby", b"/* c */ def f; end", 1, 1, 8, 18, Err(OtherCode { line: 1 })),
+        ("r leading block comment", "r", b"/* c */ f <- function() {}", 1, 1, 8, 26, Err(OtherCode { line: 1 })),
+        ("r trailing hash comment", "r", b"f <- function() {} # c", 1, 1, 0, 18, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("yaml leading block comment", "yaml", b"/* c */ key: 1", 1, 1, 8, 14, Err(OtherCode { line: 1 })),
+        ("yaml trailing hash comment", "yaml", b"key: 1 # c", 1, 1, 0, 6, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("properties leading block comment", "properties", b"/* c */ key=1", 1, 1, 8, 13, Err(OtherCode { line: 1 })),
+        ("properties trailing hash comment", "properties", b"key=1 # c", 1, 1, 0, 5, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("invalid utf8 before start", "rust", b"#[doc = \"\xff\xff\"] fn f() {}", 1, 1, 14, 23, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("ruby trailing hash comment", "ruby", b"def f; end # note", 1, 1, 0, 10, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("typescript private field after end", "typescript", b"class A {\n  m() {} #x = 1\n}", 2, 2, 2, 8, Err(OtherCode { line: 2 })),
+    ];
+    let mut failures = Vec::new();
+    for (case, lang, content, start, end, start_col, end_col, want) in rows {
+        let actual = lines_of(content, start, end, start_col, end_col, lang);
+        if actual != want {
+            failures.push(format!("{case}: expected {want:?}, got {actual:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
@@ -118,6 +151,6 @@ fn refused_ranges() {
         ("past", "python", "f\n", 1, 2, OutsideFile { start_line: 1, end_line: 2, line_count: 1 }),
     ] {
         let (start_col, end_col) = columns(text, start, end);
-        assert_eq!(symbol_lines(text, start, end, start_col, end_col, lang), Err(want), "{case}");
+        assert_eq!(symbol_lines(text.as_bytes(), start, end, start_col, end_col, lang), Err(want), "{case}");
     }
 }

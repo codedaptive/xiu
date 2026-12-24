@@ -18,6 +18,7 @@ mod lexeme;
 mod lexeme_at;
 mod line_comment_start;
 mod line_of;
+mod lossy_column;
 mod matches_whole_name;
 mod move_plan;
 mod order_places;
@@ -66,6 +67,7 @@ pub use inline::{
     CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRefusalKind,
     InlineRequest, InlineRewrite, plan_inline,
 };
+pub use lossy_column::lossy_column;
 pub use move_plan::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move};
 pub use place::Place;
 pub use place_span::place_span;
@@ -104,6 +106,8 @@ mod lexeme_at_tests;
 mod line_comment_start_tests;
 #[cfg(test)]
 mod line_of_tests;
+#[cfg(test)]
+mod lossy_column_tests;
 #[cfg(test)]
 mod matches_whole_name_tests;
 #[cfg(test)]

@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2247. Test functions: 136. Test files: 64 zut, 63 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -31,6 +31,14 @@ Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - An attribute with an unterminated string is left intact: `src/after_outer_attributes_tests.rs::after_outer_attributes_rows` (row: #[doc = \"a] pub fn f() {})
 - An attribute missing its closing bracket is left intact: `src/after_outer_attributes_tests.rs::after_outer_attributes_rows` (row: #[cfg(test))
 - Only the complete first attribute is skipped before a malformed second one: `src/after_outer_attributes_tests.rs::after_outer_attributes_rows` (row: #[inline] #[doc = \"a] pub fn f() {})
+
+## byte_column
+
+- Byte 3 on line 1 is column 3: `src/byte_column_tests.rs::byte_column_rows` (row: line 1, byte 3)
+- Byte 13 on line 2 is column 3: `src/byte_column_tests.rs::byte_column_rows` (row: line 2, byte 13)
+- On CRLF lines, byte 9 on line 3 is column 2: `src/byte_column_tests.rs::byte_column_rows` (row: line 3, byte 9)
+- A byte before its line's start saturates to column 0: `src/byte_column_tests.rs::byte_column_rows` (row: line 2, byte 4)
+- A line past the end starts at the content's length: `src/byte_column_tests.rs::byte_column_rows` (row: line 5, byte 7)
 
 ## cut_symbol
 
@@ -69,11 +77,13 @@ Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - A Python function cut keeps the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python invalid bytes blank)
 - A Swift attribute above the symbol refuses the cut as an annotation at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: swift annotation)
 - A TypeScript decorator above the symbol refuses the cut as an annotation at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: typescript decorator)
+- Code before the function on its first line refuses the cut as OtherCode at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: leading code)
 
 ## CutSymbolRefusal::placed
 
 - A parted run places the reason at src/a.rs:1: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: lines with a line)
 - A removal refusal names src/a.rs and the missing zz on lines 2 to 2: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: remove)
+- OtherCode places the reason at src/a.rs:9: `src/cut_symbol_refusal_placed_tests.rs::cut_symbol_refusal_placed_rows` (row: lines with other code)
 
 ## decide_delete
 
@@ -354,6 +364,7 @@ Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - The existing CRLF b.py keeps h, gains a line ending on its last line and a blank line before the decorated f, all in CRLF: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: existing crlf target keeps crlf)
 - The CRLF user file c.py keeps CRLF on its rewritten import though the source is LF: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: existing crlf target keeps crlf)
 - A blank line separating the decorator from f causes refusal at a.py:1 without a specialized kind: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: parted decorator run)
+- A Python def sharing its first line with code refuses the move at a.py:3 as other code sharing the line: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: leading code shares symbol line)
 
 ## place_span
 
@@ -524,6 +535,27 @@ Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - Reversed lines 2–1 give OutsideFile for a two-line file: `src/symbol_lines_tests.rs::refused_ranges` (row: reverse)
 - Lines 1–2 give OutsideFile for a single terminated line: `src/symbol_lines_tests.rs::refused_ranges` (row: past)
 - A Swift attribute split over two lines is refused as a multi-line attribute at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: swift multiline availability)
+- TypeScript code before the function on its first line gives OtherCode at line 1: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript leading code)
+- Rust code before the function on its first line gives OtherCode at line 1: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust leading code)
+- Python code before the def on its first line gives OtherCode at line 1: `src/symbol_lines_tests.rs::shared_line_rows` (row: python leading code)
+- Rust code after the function on its last line gives OtherCode: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust trailing code)
+- Python code after the def on its last line gives OtherCode: `src/symbol_lines_tests.rs::shared_line_rows` (row: python trailing code)
+- TypeScript code after the function on its last line gives OtherCode: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript trailing code)
+- Code after A1 on the last line of a two-line symbol gives OtherCode at line 2: `src/symbol_lines_tests.rs::shared_line_rows` (row: multiline trailing code)
+- Rust code after a closed block comment past A1 gives OtherCode: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust code after block comment)
+- TypeScript code after a closed block comment past A1 gives OtherCode: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript code after block comment)
+- When both lines share code, OtherCode names the first line: `src/symbol_lines_tests.rs::shared_line_rows` (row: both lines share code)
+- An export modifier before a TypeScript function goes with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript export)
+- A pub(crate) modifier before a Rust function goes with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust scoped visibility)
+- A whole outer attribute then modifiers before a Rust function go with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust outer attribute)
+- Tab-indented modifiers go with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: tabbed modifiers)
+- A Rust line comment after A1 is accepted: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust trailing comment)
+- A Python hash comment after A1 is accepted: `src/symbol_lines_tests.rs::shared_line_rows` (row: python trailing comment)
+- A TypeScript line comment after A1 is accepted: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript line comment)
+- A TypeScript block comment closing on the line with nothing after it is accepted after A1: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript block comment)
+- A comment line inside the symbol span is the symbol's: `src/symbol_lines_tests.rs::shared_line_rows` (row: comment inside span)
+- The line's own CRLF after A1 is not trailing code: `src/symbol_lines_tests.rs::shared_line_rows` (row: crlf content end)
+- An end column past the content counts as the line's end: `src/symbol_lines_tests.rs::shared_line_rows` (row: end column past content)
 
 ## Display for SymbolLinesRefusal
 
@@ -539,6 +571,7 @@ Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - The message contains literal: `src/symbol_lines_refusal_display_tests.rs::refusal_display_rows` (row: literal)
 - The message starts with `line 8:`: `src/symbol_lines_refusal_display_tests.rs::refusal_display_rows` (row: annotation)
 - The message contains annotation: `src/symbol_lines_refusal_display_tests.rs::refusal_display_rows` (row: annotation)
+- OtherCode displays line 9: other code shares the symbol's line: `src/symbol_lines_refusal_display_tests.rs::refusal_display_rows` (row: other code)
 
 ## SymbolLinesRefusal::line
 
@@ -548,6 +581,7 @@ Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - BlockComment reports line 6: `src/symbol_lines_refusal_line_tests.rs::refusal_line_rows` (row: BlockComment)
 - Unreadable reports line 7: `src/symbol_lines_refusal_line_tests.rs::refusal_line_rows` (row: Unreadable)
 - Annotation reports line 8: `src/symbol_lines_refusal_line_tests.rs::refusal_line_rows` (row: Annotation)
+- OtherCode reports line 9: `src/symbol_lines_refusal_line_tests.rs::refusal_line_rows` (row: OtherCode)
 
 ## SymbolLinesRefusal::reason
 
@@ -557,12 +591,14 @@ Conditions: 2214. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that ho
 - BlockComment gives the reason “a block comment over several lines or a doc block, which may hide an attribute”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: BlockComment)
 - Unreadable gives the reason “a literal that does not close on the line”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: Unreadable)
 - Annotation gives the reason “an annotation or attribute Xiu does not read yet”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: Annotation)
+- OtherCode gives the reason “other code shares the symbol's line”: `src/symbol_lines_refusal_reason_tests.rs::refusal_reason_rows` (row: OtherCode)
 
 ## SymbolLinesRefusal::placed
 
 - PartedRun places the reason at a.rs:4: `src/symbol_lines_refusal_placed_tests.rs::symbol_lines_refusal_placed_rows` (row: PartedRun)
 - Annotation places the reason at a.rs:8: `src/symbol_lines_refusal_placed_tests.rs::symbol_lines_refusal_placed_rows` (row: Annotation)
 - OutsideFile names a.rs without a line prefix and reports lines 3 to 5 in a two-line file: `src/symbol_lines_refusal_placed_tests.rs::symbol_lines_refusal_placed_rows` (row: OutsideFile)
+- OtherCode places the reason at a.rs:9: `src/symbol_lines_refusal_placed_tests.rs::symbol_lines_refusal_placed_rows` (row: OtherCode)
 
 ## symbol_text
 
