@@ -687,6 +687,13 @@ symbol that belong to it. Read upward from the line above A1's first line, these
   each starting with `#[` and ending with the `]` that closes it, as in `#[a] #[b]`) or a `///` doc line. A line
   holding an attribute and any other code is code. A `////` line is a plain comment.
 - **Python:** a whole-line decorator (`@`).
+- **Swift:** a whole-line attribute (its code is one or more attributes, each `@name` with an optional
+  `(...)` that closes on the line, as in `@available(iOS 15, *) @MainActor`) or a `///` doc line.
+- **TypeScript and TSX** (`typescript`, `tsx`): a whole-line decorator (`@name` with an optional `(...)` that
+  closes on the line), or a `/** */` doc block whose `*/` ends the line directly above the run or A1, read upward
+  to its `/**`.
+- **Go:** the `//` comment lines directly above, with no blank line between (Go's doc comment, `//go:` directives
+  included).
 - **Any other language:** no run.
 
 Each line is read after its indentation. The symbol's lines run from the run's first line, or A1's first line when
@@ -714,19 +721,23 @@ comment above that belongs to the item before stays.
 
 Above the run, or above A1's first line when there is no run, the nearest code line is found. Blank lines and plain
 comment lines are skipped to find it: in Rust, `//` lines other than `///` and lines whose only code is a `/* */`
-that closes on the line, including nested block comments that close on that line; in Python, `#` lines; in any other language, blank lines only. A comment after code (`//` or
+that closes on the line, including nested block comments that close on that line; in Python, `#` lines; in Swift, TypeScript, TSX and Go, `//` lines (other than a Swift `///` or a Go doc line, which
+are the run) and lines whose only code is a `/* */` that closes on the line; in any other language, blank lines only. A comment after code (`//` or
 a `/* */` closing on the line in Rust, `#` in Python) is left out when the line is read. Rust raw and raw byte
 strings are read as literals, so a backslash does not escape their closing quote and a following comment is left out.
 `symbol_lines` refuses when that line:
-- starts with `#[` or `///` (Rust) or `@` (Python): an attribute, decorator or doc line parted from the symbol, or an
+- starts with `#[` or `///` (Rust), `@` (Python, Swift, TypeScript, TSX) or `///` (Swift), or ends a `/** */` block
+  (TypeScript, TSX): an attribute, decorator or doc line parted from the symbol by a blank line; or an attribute, decorator or doc line parted from the symbol, or an
   attributed item on one line (`#[derive(Clone)] struct A;`);
 - in every language, ends with a `)` or `]` that closes a bracket the line does not open: the last line of an
   attribute, decorator or annotation written over several lines. An attribute's last line ends with `]` and a
   decorator's or annotation's with `)` or `]`, never with `}` or `;`, so a line closing an earlier item (`}`, `];`,
   `});`) is not refused. This also refuses the last line of an ordinary statement or block over several lines, in
-  Python and in other languages (Go's `)` closing an `import` block); that cost is accepted;
+  Python and in other languages; that cost is accepted. In Go, a line whose only code is `)` ends an `import`,
+  `const`, `var` or `type` group and is not refused;
 - in Rust, ends a `/** */` or `/*! */` doc block, or a block comment over several lines, which may hide an attribute;
-- in any other language, starts with `@`, `#[` or `[`: an annotation or attribute Xiu does not read yet.
+- in any language other than Rust, Python, Swift, TypeScript, TSX and Go, starts with `@`, `#[` or `[`: an
+  annotation or attribute Xiu does not read yet.
 
 Where it cannot tell, it refuses. The nearest code line is refused when, read alone, it holds a literal that does not
 close on it, whatever the line ends with: such a line is most often the tail of a literal opened above, so its code
@@ -1172,7 +1183,9 @@ applies answers, in this order, for `edit` and a batch `edit` item alike:
 `move` uses Ting's parts B and C and the refactor crate; its answer and batch record are described under
 [Move](#move). It exits 3 when Ting does not answer a part it needs.
 
-`inline` asks A1 for the definition, determines its language and asks C3 for the inline verdict and call sites. It
+`inline` asks A1 for the definition, determines its language and asks C3 for the inline verdict and call sites. When
+the definition file's bytes match C3's hash but not A1's, the file changed between the two answers: stale, exit 4,
+`<file>: stale hash`. It
 lists unverified sites without changing them; `--delete` refuses if any are present, before checking paths. Only files
 with a verified call site, plus the definition file under `--delete`, are checked against the root, walls and kept
 records and then read. The definition file is also read, inside the root, for the definition's lines (see "A
@@ -1272,7 +1285,9 @@ without an extension yet`. The table serves this text only.
   step of `--cascade apply` is its own change: it is recorded as the `delete` of that member, with its own record and
   its own A4.
 - **Each member's own A1.** Before cutting a member, `--cascade apply` resolves it by its own A1 answer: not found
-  or ambiguous is refused (exit 1) at the member's file, and stale is exit 4.
+  or ambiguous is refused (exit 1) at the member's file, and stale is exit 4. When the lines the cut takes, at the
+  numbers shifted by earlier cuts, do not hold the text of the member's A1 lines, the answer is stale (exit 4) at the
+  member's file. The check compares text, so a dry run's different line numbers are not stale.
 - **Where a cascade stops.** `--cascade apply` asks B2 again before each member after the root. At a member B2 still
   reports reached, it stops (refactor's `Stopped`). That is the cascade's end, not a refusal: it exits 0, the answer
   names the member and its callers, and `removed` lists what went. A failure part-way (stale, disk) answers with its
