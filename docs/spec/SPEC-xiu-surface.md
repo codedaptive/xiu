@@ -616,7 +616,8 @@ and `SpanOutsideText` and `SpanMismatch` to exit 4 (stale).
 
 `plan_symbol_edit` replaces `text[start_byte..end_byte]` with `new_source`; every byte outside is unchanged. `text` is the on-disk text. The
 offsets and the 1-based `start_line` are Ting's over it, unconverted (CRLF is two bytes). `old_source` and `new_source`
-are in the file's own line endings. Refused when the span is outside the text (`SpanOutsideText`), is not on character
+are in the file's own line endings. A symbol edit covers A1's bytes only: text on A1's first line before
+`start_byte` (TypeScript's `export`, a Rust `pub`) is not part of `old_source` and stays as written. Refused when the span is outside the text (`SpanOutsideText`), is not on character
 boundaries or does not start on `start_line` (`SpanMismatch`), or its text differs from `old_source`
 (`OldSourceNotFound`). It does no I/O.
 
@@ -689,7 +690,10 @@ symbol that belong to it. Read upward from the line above A1's first line, these
 
 Each line is read after its indentation. The symbol's lines run from the run's first line, or A1's first line when
 there is no run, to A1's last line. An attribute or decorator on A1's first line itself (`#[inline] fn f() {}`) is
-part of A1's lines, not of the run. Comment lines are never part of a symbol's lines: they are only skipped to find
+part of A1's lines, not of the run. In every language, any line A1's span already covers is the symbol's,
+whatever it holds: when Ting's A1 starts at a Swift attribute or a TypeScript decorator, those lines are cut with
+the symbol and the run and annotation rules below apply only above A1's first line. Delete removes whole lines, so
+text on A1's first line before its start (`export`) goes with the symbol. Comment lines are never part of a symbol's lines: they are only skipped to find
 the nearest code line, so a comment above that belongs to the item before stays.
 
 Above the run, or above A1's first line when there is no run, the nearest code line is found. Blank lines and plain
