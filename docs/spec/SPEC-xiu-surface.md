@@ -721,7 +721,8 @@ For Swift, TypeScript, TSX and Go:
   `) // end` is a lone `)`.
 - **Possible string tails:** a run line or skipped comment line that may be the tail of a string written over several
   lines is refused as `Unreadable` at that line, since the reader cannot tell. In Go, TypeScript and TSX, that is
-  a line holding an odd number of backticks; in Swift, an odd number of `"""`.
+  a line holding an odd number of backticks; in Swift, an odd number of `"""`. In Go this includes a skipped
+  closed `/* */` comment line, not just `//` lines.
 - **Any other language:** no run.
 
 Each line is read after its indentation. The symbol's lines run from the run's first line, or A1's first line when
