@@ -44,6 +44,8 @@ fn resolve_symbol_maps_each_ting_answer() {
             "Code Chi Ting's index is behind the file that holds dup: the file on disk has hash abc.",
             vec![],
         ))),
+        ("not indexed", Ok(SymbolAnswer::NotIndexed { id: "src/a.rs::dup".into(), file: "src/a.rs".into(), hash: "abc".into() }),
+         Err((RefusalCause::NotIndexed, Outcome::Unavailable, "src/a.rs is not in Ting's index", vec![]))),
         ("outside repo", Err(TingError::OutsideRepo { index: "/up".into() }), Err((
             RefusalCause::OtherFolderIndex,
             Outcome::Refused,
