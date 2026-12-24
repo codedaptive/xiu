@@ -26,6 +26,12 @@ pub fn resolve_symbol(
             format!("Code Chi Ting's index is behind the file that holds {symbol}: the file on disk has hash {hash}."),
             Vec::new(),
         ),
+        Ok(SymbolAnswer::NotIndexed { file, .. }) => (
+            RefusalCause::NotIndexed,
+            Outcome::Unavailable,
+            format!("{file} is not in Ting's index"),
+            Vec::new(),
+        ),
         Err(error) => {
             let (cause, outcome) = match error {
                 TingError::OutsideRepo { .. } => (RefusalCause::OtherFolderIndex, Outcome::Refused),

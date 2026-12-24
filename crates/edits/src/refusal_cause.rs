@@ -15,5 +15,6 @@ pub enum RefusalCause {
     ParseError,
     OtherFolderIndex,
     TingUnavailable,
+    NotIndexed,
     PathRefused,
 }

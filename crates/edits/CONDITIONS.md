@@ -80,6 +80,7 @@ Each line names a condition a function of the edits crate must meet and the test
 - No match gives `SymbolNotFound`: `src/resolve_symbol_tests.rs::resolve_symbol_maps_each_ting_answer` (row: not found)
 - A stale index gives `IndexBehind`: `src/resolve_symbol_tests.rs::resolve_symbol_maps_each_ting_answer` (row: stale)
 - Another folder's index gives `OtherFolderIndex`: `src/resolve_symbol_tests.rs::resolve_symbol_maps_each_ting_answer` (row: outside repo)
+- A file Ting does not index gives `NotIndexed`, outcome `Unavailable` (exit 3), reason `<file> is not in Ting's index` and no candidates: `src/resolve_symbol_tests.rs::resolve_symbol_maps_each_ting_answer` (row: not indexed)
 - Missing Ting, a failed call or an unreadable answer gives `TingUnavailable`: `src/resolve_symbol_tests.rs::resolve_symbol_maps_each_ting_answer` (row: not available, failed, unreadable)
 
 ## resolve_refusal
