@@ -842,7 +842,7 @@ the language gate below, `Refused` for everything else.
   unknown keyword, `*args`, `**kwargs` and an omitted parameter that has a default are refused.
 - **Substitution.** Each parameter in the body is replaced by its argument's text, except where a binding form in
   the body binds the same name: inside that scope the name is the form's own and is kept as written. An argument that is not atomic is
-  put in parentheses. Atomic means an identifier, a literal, a call, or a field or index chain. A number literal is
+  put in parentheses. Atomic means an identifier, a literal, a call, a field or index chain, or a group that opens with `(` or `[` and closes at the argument's end (`(a + b)`, `[1, 2]`). A number literal is
   not atomic where the body puts a `.` straight after the parameter, so `1` there is written `(1)`.
 - **Where the call stands.**
   - A call whose value is used takes an expression body, in parentheses unless it is atomic. A statement body there is
@@ -1289,7 +1289,7 @@ Ting is told of each path (A4).
     inside the moved text is also refused as `relative import`. A group `use` (`{...}`) there that imports the moved
     symbol is refused as `a use group in the moved text`.
 - **A target that does not exist** is planned by `plan_target_file`, with the header lines as its `lines`. Its file is
-  the header lines, one blank line and the moved text. For Python, cli reads whether the target folder and its sibling
+  the header lines, then one blank line when there are header lines, then the moved text; with no header lines it is the moved text alone. For Python, cli reads whether the target folder and its sibling
   folders hold `__init__.py` from the disk, inside the root.
 - **A target that exists** gets each header line it does not already hold, word for word. Those lines go after its
   last unindented import, or where an import writer places a first import. The moved text goes after the target's
