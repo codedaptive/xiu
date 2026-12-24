@@ -22,7 +22,6 @@ fn refused(place: Place, line: usize, reason: &str) -> Result<FileRewrite, Refus
     Err(Refusal { place, line, reason: reason.to_string() })
 }
 
-/// A case label, the input, its places, and the answer expected for `Get` to `Fetch`.
 type Row = (&'static str, &'static str, Vec<Place>, Result<FileRewrite, Refusal>);
 
 #[test]
@@ -33,7 +32,13 @@ fn rewrite_file_rows() {
         "from m import Get\n\nclass Get:\n    pass\n\nclass GetUser:\n    pass\n\ndef test_Get():\n    assert Get()\n";
     let unverified_call = Place { start_byte: 7, end_byte: 10, kind: Use, verified: false };
     let target_refused = "the target text at line 2 is not `Get`";
-    let rows: [Row; 8] = [
+    let swift = "struct Get {}\r\nlet x: Get = Get()\r\n";
+    let ts = "import { Get } from \"./m\";\r\nclass Get {}\r\nlet x: Get = new Get();\r\n";
+    let go = "package p\r\nimport \"m\"\r\ntype Get struct{}\r\nvar x Get = m.Get{}\r\n";
+    let rows: [Row; 11] = [
+        ("Swift CRLF", swift, vec![at(swift, "struct Get", "Get", Definition, true), at(swift, ": Get", "Get", Use, true), at(swift, "= Get", "Get", Use, true)], rewritten("struct Fetch {}\r\nlet x: Fetch = Fetch()\r\n", &[1, 2], vec![])),
+        ("TypeScript import CRLF", ts, vec![at(ts, "{ Get }", "Get", Import, true), at(ts, "class Get", "Get", Definition, true), at(ts, ": Get", "Get", Use, true), at(ts, "new Get", "Get", Use, true)], rewritten("import { Fetch } from \"./m\";\r\nclass Fetch {}\r\nlet x: Fetch = new Fetch();\r\n", &[1, 2, 3], vec![])),
+        ("Go qualified CRLF", go, vec![at(go, "type Get", "Get", Definition, true), at(go, "x Get", "Get", Use, true), at(go, "m.Get", "Get", Use, true)], rewritten("package p\r\nimport \"m\"\r\ntype Fetch struct{}\r\nvar x Fetch = m.Fetch{}\r\n", &[3, 4], vec![])),
         (
             "A14 Rust",
             rust,

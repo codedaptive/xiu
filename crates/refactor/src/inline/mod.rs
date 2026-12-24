@@ -102,6 +102,8 @@ mod parameter_index_tests;
 #[cfg(test)]
 mod place_dependent_name_tests;
 #[cfg(test)]
+mod plan_inline_parity_tests;
+#[cfg(test)]
 mod plan_inline_tests;
 #[cfg(test)]
 mod python_bound_names_tests;

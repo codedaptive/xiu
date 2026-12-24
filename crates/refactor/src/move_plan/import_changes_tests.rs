@@ -25,6 +25,9 @@ fn import_changes_rows() {
         ("unsupported language", "go", true, Err(MoveRefusal {
             outcome: MoveOutcome::Unavailable, kind: None, reason: "a.rs: not supported for go yet".into(),
         })),
+        ("unsupported language typescript", "typescript", true, Err(MoveRefusal {
+            outcome: MoveOutcome::Unavailable, kind: None, reason: "a.rs: not supported for typescript yet".into(),
+        })),
     ];
     for (name, language, has_import, expected) in rows {
         let mut a = input(&symbol);

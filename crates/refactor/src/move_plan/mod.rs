@@ -59,6 +59,8 @@ mod move_input_tests;
 #[cfg(test)]
 mod path_use_tests;
 #[cfg(test)]
+mod plan_move_python_tests;
+#[cfg(test)]
 mod plan_move_tests;
 #[cfg(test)]
 mod plan_path_uses_tests;

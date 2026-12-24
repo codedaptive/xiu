@@ -19,6 +19,9 @@ fn target_changes_rows() {
         ("go crate root", "go", true, "", false, Err(MoveRefusal {
             outcome: MoveOutcome::Unavailable, kind: None, reason: "b.rs: not supported for go yet".into(),
         })),
+        ("typescript crate root", "typescript", true, "", false, Err(MoveRefusal {
+            outcome: MoveOutcome::Unavailable, kind: None, reason: "b.rs: not supported for typescript yet".into(),
+        })),
         ("insert after docs", "rust", false, "//! docs\r\nfn g() {}", false,
             Ok("//! docs\r\nuse x;\r\nfn g() {}\r\n\r\npub fn f() {}\r\n")),
         ("insert after import", "rust", false, "use z;\r\nfn g() {}", true,

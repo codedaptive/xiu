@@ -4,10 +4,10 @@ use std::collections::HashMap;
 
 use crate::delete::{delete_cascade, Caller, CallerKind, CascadeMode, CascadeOutcome, ReachAnswers, Reachability};
 
-struct Answers {
-    b3: HashMap<usize, Vec<&'static str>>,
-    b2: HashMap<&'static str, Reachability>,
-    b3_asked: Cell<usize>,
+pub(super) struct Answers {
+    pub(super) b3: HashMap<usize, Vec<&'static str>>,
+    pub(super) b2: HashMap<&'static str, Reachability>,
+    pub(super) b3_asked: Cell<usize>,
 }
 
 impl ReachAnswers for Answers {

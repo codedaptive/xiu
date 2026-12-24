@@ -5,7 +5,11 @@ type Row<'a, T> = (&'a str, &'a [u8], usize, usize, &'a str, T);
 
 #[test]
 fn remove_symbol_lines_removes_rows() {
-    let rows: [Row<(&[u8], usize)>; 8] = [
+    let rows: [Row<(&[u8], usize)>; 12] = [
+        ("swift CRLF invalid bytes blank", b"func f() {}\r\n\r\n// \xff\r\n", 1, 1, "f", (b"\r\n// \xff\r\n", 0)),
+        ("typescript CRLF invalid bytes blank", b"function f() {}\r\n\r\n// \xff\r\n", 1, 1, "f", (b"\r\n// \xff\r\n", 0)),
+        ("go CRLF invalid bytes blank", b"func f() {}\r\n\r\n// \xff\r\n", 1, 1, "f", (b"\r\n// \xff\r\n", 0)),
+        ("python invalid bytes blank", b"def f(): pass\n\n# \xff\n", 1, 1, "f", (b"\n# \xff\n", 0)),
         ("middle", b"fn a() {}\nfn b() {\n}\nfn c() {}\n", 2, 3, "b", (b"fn a() {}\nfn c() {}\n", 10)),
         ("first", b"fn a() {}\nfn b() {}\n", 1, 1, "a", (b"fn b() {}\n", 0)),
         ("last", b"fn a() {}\nfn b() {}\n", 2, 2, "b", (b"fn a() {}\n", 10)),

@@ -24,6 +24,8 @@ pub use shift_members::shift_members;
 #[cfg(test)]
 mod cascade_chain_tests;
 #[cfg(test)]
+mod cascade_language_tests;
+#[cfg(test)]
 mod decide_delete_tests;
 #[cfg(test)]
 mod delete_cascade_tests;

@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2211. Test functions: 134. Test files: 63 zut, 63 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -62,6 +62,13 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - A range of 1–2 in a one-line file returns an OutsideFile line refusal: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: outside)
 - A blank line after the attribute returns a PartedRun line refusal at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: parted)
 - A missing name returns a removal refusal naming missing and the widened range 1–2: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: name absent after widening)
+- A Swift function cut keeps CRLF, the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: swift CRLF invalid bytes blank)
+- A TypeScript function cut keeps CRLF, the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: typescript CRLF invalid bytes blank)
+- A Go function cut keeps CRLF, the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: go CRLF invalid bytes blank)
+- A JSDoc block above a TypeScript function stays and the cut starts at the function: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: typescript JSDoc kept)
+- A Python function cut keeps the blank line and the invalid bytes outside the cut: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: python invalid bytes blank)
+- A Swift attribute above the symbol refuses the cut as an annotation at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: swift annotation)
+- A TypeScript decorator above the symbol refuses the cut as an annotation at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: typescript decorator)
 
 ## CutSymbolRefusal::placed
 
@@ -95,6 +102,9 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The reason locates tests/two.rs:9: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: only tests, not allowed)
 - The reason mentions allow_test_callers: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: only tests, not allowed)
 - Allowing test callers permits deletion with only test callers: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: only tests, allowed)
+- A Swift caller refuses deletion and is named with Sources/App/Get.swift:12: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: Swift caller)
+- A TypeScript caller refuses deletion and is named with src/get.ts:7: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: TypeScript caller)
+- A Go caller refuses deletion and is named with pkg/get.go:9: `src/delete/decide_delete_tests.rs::decide_delete_rows` (row: Go caller)
 
 ## delete_cascade
 
@@ -124,6 +134,9 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The remover records all three despite the test caller of b: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: allow_test_callers lets a test-only member through in apply)
 - A remover failure on b returns the error: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: remover error on b comes back)
 - Only the root is recorded as removed: `src/delete/delete_cascade_tests.rs::delete_cascade_rows` (row: remover error on b comes back)
+- Apply removes a Swift, TypeScript and Go chain in order: `src/delete/cascade_language_tests.rs::delete_cascade_language_rows` (row: all languages removed)
+- A TypeScript caller stops the cascade at the Go member, keeping the earlier removals: `src/delete/cascade_language_tests.rs::delete_cascade_language_rows` (row: TypeScript caller stops Go)
+- The stop reason names src/get.ts::keep at src/get.ts:8: `src/delete/cascade_language_tests.rs::delete_cascade_language_rows` (row: TypeScript caller stops Go)
 
 ## shift_members
 
@@ -152,6 +165,7 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The unsupported language refusal names swift: `src/imports/import_edits_tests.rs::import_edits_rows` (row: swift)
 - Capitalized Rust is refused as an unsupported language with its spelling intact: `src/imports/import_edits_tests.rs::import_edits_rows` (row: Rust)
 - An importing application replaces line 1 with use my_lib::new::receipt; rather than using crate as the prefix: `src/imports/import_edits_tests.rs::import_edits_passes_crates_to_rust`
+- The unsupported language refusal names typescript: `src/imports/import_edits_tests.rs::import_edits_rows` (row: typescript)
 
 ## plan_target_file
 
@@ -201,6 +215,7 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The Python target keeps exactly import a then from b import c as its header: `src/imports/plan_target_file_tests.rs::plan_target_file_rows` (row: folder has init but siblings lack it)
 - An existing __init__.py is not requested again when siblings have one: `src/imports/plan_target_file_tests.rs::plan_target_file_rows` (row: folder and siblings have init)
 - The Python target keeps exactly import a then from b import c as its header: `src/imports/plan_target_file_tests.rs::plan_target_file_rows` (row: folder and siblings have init)
+- The unsupported target language refusal names typescript: `src/imports/plan_target_file_tests.rs::plan_target_file_rows` (row: unsupported language typescript)
 
 ## plan_inline
 
@@ -285,6 +300,11 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - Only line 1 of a.rs is reported as changed: `src/inline/plan_inline_tests.rs::plan_inline_rows` (row: same scope)
 - Only line 1 of a.rs is reported as changed: `src/inline/plan_inline_tests.rs::plan_inline_rows` (row: CRLF)
 - Only line 1 of a.rs is reported as changed: `src/inline/plan_inline_tests.rs::plan_inline_rows` (row: LF)
+- The unsupported TypeScript refusal has neither a path nor a line: `src/inline/plan_inline_parity_tests.rs::plan_inline_parity_rows` (row: typescript language)
+- The inserted LF in a Python body becomes CRLF to match the caller: `src/inline/plan_inline_parity_tests.rs::plan_inline_parity_rows` (row: Python CRLF)
+- The original final CRLF of the Python call line is retained: `src/inline/plan_inline_parity_tests.rs::plan_inline_parity_rows` (row: Python CRLF)
+- An atomic Python call body is not wrapped in parentheses: `src/inline/plan_inline_parity_tests.rs::plan_inline_parity_rows` (row: Python CRLF)
+- Only line 1 of b.py is reported as changed: `src/inline/plan_inline_parity_tests.rs::plan_inline_parity_rows` (row: Python CRLF)
 
 ## plan_move
 
@@ -316,6 +336,16 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - Moving f to b.rs is planned when a.rs has a top-level a and f names a only in the source module path crate::a: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved text names a source item like the source module)
 - Moving f is refused at a.rs:1 when f also calls the top-level a() in a.rs: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved text uses a source item named like the source module)
 - A moved call through a source module alias is rewritten without copying the now-unused import: `src/move_plan/plan_move_tests.rs::plan_move_path_use_rows` (row: moved body naming the source module through a use)
+- Moving decorated f from a.py leaves only g there with CRLF: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: new target inherits source crlf)
+- The new b.py receives the decorator line directly above f: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: new target inherits source crlf)
+- The new Python target inherits CRLF from the source: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: new target inherits source crlf)
+- c.py's from-import of pkg.a is replaced in place by from pkg.b import f with CRLF kept: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: new target inherits source crlf)
+- Writes are ordered a.py then b.py then c.py and no __init__.py is written: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: new target inherits source crlf)
+- Only g and its LF remain in a.py: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: existing crlf target keeps crlf)
+- The existing CRLF b.py keeps h, gains a line ending on its last line and a blank line before the decorated f, all in CRLF: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: existing crlf target keeps crlf)
+- The CRLF user file c.py keeps CRLF on its rewritten import though the source is LF: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: existing crlf target keeps crlf)
+- A blank line separating the decorator from f causes refusal at a.py:1 without a specialized kind: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: parted decorator run)
+- A missing zz in the indicated range causes refusal naming a.py and lines 3 to 4 without a specialized kind: `src/move_plan/plan_move_python_tests.rs::plan_move_python_rows` (row: name not in range)
 
 ## place_span
 
@@ -369,6 +399,10 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The prefix in foobar does not supply foo on line 1: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_refusal_rows` (row: only in foobar)
 - The suffix in _foo does not supply foo on line 2: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_refusal_rows` (row: only in _foo)
 - An empty name is reported absent from lines 1–3: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_refusal_rows` (row: empty name)
+- Removing a Swift function keeps CRLF, the blank line and the invalid bytes after it: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: swift CRLF invalid bytes blank)
+- Removing a TypeScript function keeps CRLF, the blank line and the invalid bytes after it: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: typescript CRLF invalid bytes blank)
+- Removing a Go function keeps CRLF, the blank line and the invalid bytes after it: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: go CRLF invalid bytes blank)
+- Removing a Python function keeps the blank line and the invalid bytes after it: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: python invalid bytes blank)
 
 ## rewrite_file
 
@@ -401,6 +435,9 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The test name at 3..15 is refused on line 1 for lacking Get as a whole word: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: test name without the whole word refused)
 - The second use at 1..3 is refused on line 1: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: overlap refused)
 - The overlap reason names verified uses 0..3 and 1..3: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: overlap refused)
+- A Swift type and its uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: Swift CRLF)
+- A TypeScript import line, class and uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: TypeScript import CRLF)
+- A Go type and its qualified use change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: Go qualified CRLF)
 
 ## rewrite_plan
 
@@ -410,6 +447,8 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - One mismatch rejects the entire plan: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: one refusal refuses all)
 - The refusal names b.rs: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: one refusal refuses all)
 - The refusal identifies the verified use at 0..3 on line 1 as not Get: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: one refusal refuses all)
+- Swift, TypeScript and Go files each get one rewrite: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Swift TypeScript Go ordered)
+- A refusal in the Go file refuses the plan and names pkg/get.go: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Go refusal names path)
 
 ## symbol_lines
 
@@ -476,6 +515,12 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - Lines 0–1 give OutsideFile for a one-line file: `src/symbol_lines_tests.rs::refused_ranges` (row: zero)
 - Reversed lines 2–1 give OutsideFile for a two-line file: `src/symbol_lines_tests.rs::refused_ranges` (row: reverse)
 - Lines 1–2 give OutsideFile for a single terminated line: `src/symbol_lines_tests.rs::refused_ranges` (row: past)
+- A TypeScript JSDoc block above takes no run and the range starts at line 2: `src/symbol_lines_tests.rs::accepted_ranges` (row: typescript JSDoc not a run)
+- A one-line Swift function keeps line 1: `src/symbol_lines_tests.rs::accepted_ranges` (row: swift plain)
+- A one-line Go function keeps line 1: `src/symbol_lines_tests.rs::accepted_ranges` (row: go plain)
+- A Swift @available line above is refused as an annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: swift availability)
+- A TypeScript decorator line above is refused as an annotation at line 1: `src/symbol_lines_tests.rs::refused_ranges` (row: typescript decorator)
+- A Swift attribute split over two lines is refused as a multi-line attribute at line 2: `src/symbol_lines_tests.rs::refused_ranges` (row: swift multiline availability)
 
 ## Display for SymbolLinesRefusal
 
@@ -875,6 +920,7 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The Rust use of new_lib::b::f is inserted after the module documentation on line 1: `src/move_plan/import_changes_tests.rs::import_changes_rows` (row: insert)
 - An attributed use of the new module yields ImportRefused at a.rs line 2: `src/move_plan/import_changes_tests.rs::import_changes_rows` (row: attributed use)
 - Go yields Unavailable for a.rs without a refusal kind: `src/move_plan/import_changes_tests.rs::import_changes_rows` (row: unsupported language)
+- TypeScript yields Unavailable for a.rs without a refusal kind: `src/move_plan/import_changes_tests.rs::import_changes_rows` (row: unsupported language typescript)
 
 ## import_line_number
 
@@ -2465,6 +2511,7 @@ Conditions: 2164. Test functions: 131. Test files: 62 zut, 61 zit, and 3 that ho
 - The new use follows the existing use before g: `src/move_plan/target_changes_tests.rs::target_changes_rows` (row: insert after import)
 - A blank line separates g from the appended public f: `src/move_plan/target_changes_tests.rs::target_changes_rows` (row: insert after import)
 - Inserted lines use CRLF including the final terminator: `src/move_plan/target_changes_tests.rs::target_changes_rows` (row: insert after import)
+- TypeScript yields Unavailable for b.rs rather than a crate-root refusal: `src/move_plan/target_changes_tests.rs::target_changes_rows` (row: typescript crate root)
 
 ## tokenize
 

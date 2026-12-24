@@ -11,8 +11,10 @@ fn answer(reached: bool, by: Vec<Caller>, from_outside: bool) -> Reachability {
 
 #[test]
 fn decide_delete_rows() {
-    // (row, answer, allow_test_callers, allowed, tokens the refusal sentence must carry)
     let rows: Vec<(&str, Reachability, bool, bool, &[&str])> = vec![
+        ("Swift caller", answer(true, vec![caller("App.run", "Sources/App/Get.swift", 12, CallerKind::Call)], false), false, false, &["App.run", "Sources/App/Get.swift:12"]),
+        ("TypeScript caller", answer(true, vec![caller("app.run", "src/get.ts", 7, CallerKind::Reference)], false), false, false, &["app.run", "src/get.ts:7"]),
+        ("Go caller", answer(true, vec![caller("pkg.Run", "pkg/get.go", 9, CallerKind::Call)], false), false, false, &["pkg.Run", "pkg/get.go:9"]),
         (
             "from_outside refuses even with test callers allowed",
             answer(true, vec![caller("t::a", "tests/a.rs", 3, CallerKind::Test)], true),

@@ -15,7 +15,7 @@ type Row = (
 
 #[test]
 fn import_edits_rows() {
-    let rows: [Row; 5] = [
+    let rows: [Row; 6] = [
         (
             "rust",
             "receipt",
@@ -41,6 +41,7 @@ fn import_edits_rows() {
             }]),
         ),
         unsupported("go"),
+        unsupported("typescript"),
         unsupported("swift"),
         unsupported("Rust"),
     ];

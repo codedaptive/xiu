@@ -8,7 +8,7 @@ type Answer = Result<Vec<InlineRewrite>, InlineRefusal>;
 fn call(start_byte: usize) -> CallPlace {
     CallPlace { start_byte, end_byte: start_byte + 3, verified: true, side_effects: false }
 }
-fn request(name: &str, body: &str, params: &[&str], input: &str) -> InlineRequest {
+pub(super) fn request(name: &str, body: &str, params: &[&str], input: &str) -> InlineRequest {
     let at = input.find(name).unwrap();
     let params = params.iter().map(|&p| InlineParam {
         name: (!p.starts_with('(')).then(|| p.split(':').next().unwrap().to_owned()),
@@ -21,7 +21,7 @@ fn request(name: &str, body: &str, params: &[&str], input: &str) -> InlineReques
         files: vec![InlineFile { path: "a.rs".into(), content: input.as_bytes().to_vec(), calls: vec![call(at)] }],
     }
 }
-fn rewritten(content: &str, lines: &[usize]) -> InlineRewrite {
+pub(super) fn rewritten(content: &str, lines: &[usize]) -> InlineRewrite {
     InlineRewrite {
         path: "a.rs".into(), content: content.as_bytes().to_vec(), lines_changed: lines.to_vec(),
         unverified: vec![], deleted_lines: None,
@@ -33,7 +33,7 @@ fn ok(content: &str, lines: &[usize]) -> Answer {
 fn refused(line: Option<usize>, reason: &str) -> Answer {
     Err(InlineRefusal { kind: InlineRefusalKind::Refused, path: Some("a.rs".into()), line, reason: reason.into() })
 }
-fn python_request(name: &str, body: &str, source: &str, input: &str) -> InlineRequest {
+pub(super) fn python_request(name: &str, body: &str, source: &str, input: &str) -> InlineRequest {
     let mut python = request(name, body, &["x"], input);
     python.language = "python".into();
     python.definition_source = source.into();

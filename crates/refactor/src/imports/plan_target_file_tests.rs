@@ -55,6 +55,11 @@ fn plan_target_file_rows() {
             language: "go",
             expected: Err(TargetRefusal::UnsupportedLanguage { language: "go".into() }),
             ..Row::default()
+        }, Row {
+            name: "unsupported language typescript",
+            language: "typescript",
+            expected: Err(TargetRefusal::UnsupportedLanguage { language: "typescript".into() }),
+            ..Row::default()
         }],
     ];
     for row in rows.into_iter().flatten() {
