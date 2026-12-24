@@ -51,6 +51,12 @@ mod run_main;
 mod savings;
 #[path = "../accept/support/sha256.rs"]
 mod sha256;
+#[path = "../accept/support/contained.rs"]
+mod containment;
+#[path = "../accept/support/report.rs"]
+mod report;
+#[path = "../accept/support/temp_path.rs"]
+mod temp_path;
 mod support;
 #[path = "verbs.rs"]
 mod surface_verbs;

@@ -3,11 +3,14 @@ mod call;
 mod ccxiu;
 mod check;
 mod contained;
+#[cfg(test)]
+mod contained_tests;
 mod diff;
 mod item;
 mod lockfile;
 mod parse;
 mod python_fixture;
+mod report;
 mod run;
 mod rust_fixture;
 mod scratch;
@@ -17,6 +20,8 @@ mod sha256;
 mod snapshot;
 mod state_dir;
 mod teardown_problems;
+#[cfg(test)]
+mod temp_path;
 mod ting_index;
 
 pub use call::Call;

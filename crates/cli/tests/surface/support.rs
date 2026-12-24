@@ -1,3 +1,4 @@
+use crate::report::report;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -18,6 +19,7 @@ impl Scratch {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&root).expect("create scratch directory");
+        let root = fs::canonicalize(&root).expect("canonicalize scratch directory");
         let repo = root.join("repo");
         fs::create_dir(&repo).expect("create scratch repo");
         fs::create_dir(root.join("home")).expect("create scratch home");
@@ -90,7 +92,13 @@ esac
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        fs::remove_dir_all(&self.root).expect("remove scratch directory");
+        if let Err(reason) = crate::containment::contained(&self.root, &self.root.join("home"), "ccxiu-surface-") {
+            report(&format!("Scratch teardown refused; folder kept: {}\n{reason}", self.root.display()));
+            return;
+        }
+        if let Err(e) = fs::remove_dir_all(&self.root) {
+            report(&format!("could not remove {}: {e}", self.root.display()));
+        }
     }
 }
 
@@ -105,3 +113,7 @@ impl cli::MootRunner for NoMoot {
         false
     }
 }
+
+#[cfg(test)]
+#[path = "drop_tests.rs"]
+mod drop_tests;

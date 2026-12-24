@@ -1,3 +1,4 @@
+use super::report::report;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -80,13 +81,6 @@ impl Drop for Scratch {
         if let Err(e) = fs::remove_dir_all(&self.base) {
             report(&format!("Scratch teardown failed; could not remove {base}: {e}"));
         }
-    }
-}
-
-fn report(message: &str) {
-    eprintln!("{message}");
-    if !std::thread::panicking() {
-        panic!("{message}");
     }
 }
 
