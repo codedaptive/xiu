@@ -10,6 +10,8 @@ The part rule is in `src/client/lists_part.rs`, `src/client/listed_commands.rs` 
 
 `src/process/run_ccting.rs` runs each typed call for parts A, B and C and returns its text. It returns `NotAvailable` if `repo` is not an existing folder. The installed `ccting` takes `--path`, not `--repo`, and exits 1 for a usage error or a folder with no index at or above it. It answers from the nearest index at or above `--path`. `src/parse/check_index_root.rs` refuses an answer from another folder's index (`OutsideRepo`). On Windows it compares both paths in plain form.
 
+`SymbolAnswer::NotIndexed { id, file, hash }` is an A1 answer for an id in a file Ting does not index. It is read from `not_indexed` set to `true` or a string (ccting 1.1.8 sends a string), and Ting's text is never kept.
+
 One public symbol per file, each with a sibling `_tests.rs` where it has pure behaviour.
 
 `crates/ting/CONDITIONS.md` lists the conditions and their tests.
