@@ -582,6 +582,8 @@ not exist. It is the tokens-saved baseline.
 
 `RefusalCause` is a public enum with variants `OldTextNotFound`, `OldTextEmpty`, `OldTextAmbiguous`, `OldSourceNotFound`, `SymbolNotFound`, `SymbolAmbiguous`, `IndexBehind`, `SpanStale`, `StaleHash`, `FileExists`, `FileMissing`, `NotUtf8`, `ParseError`, `OtherFolderIndex`, `TingUnavailable`, `NotIndexed` and `PathRefused`. It implements `Debug`, `Clone`, `Copy`, `PartialEq` and `Eq`. The planners select causes from the typed refusal, not its reason text: the text, source and symbol failures use their corresponding variants; an invalid or mismatched span is `SpanStale`, a stale base hash is `StaleHash`, an existing file refused by the guard is `FileExists`, and a files path refusal is `PathRefused`. A missing symbol file is `FileMissing`; a mismatch with Ting's hash or an index-behind answer is `IndexBehind`. A parse failure is `ParseError`, Ting's outside-repository error is `OtherFolderIndex`, Ting's not-indexed A1 answer is `NotIndexed` (fieldless;
 the file is named in the reason), and other errors resolving a symbol through Ting are `TingUnavailable`.
+`resolve_symbol` maps `SymbolAnswer::NotIndexed` to `Unavailable` with reason `<file> is not in Ting's index` and an
+empty candidate list.
 
 `apply_within_on(disk, repo, walls, target, plan, ting)` writes the whole plan under the caller's root and walls using the supplied `&dyn files::Disk`, then tells Ting (line 99). It uses `files::create_atomic_within_on` when the plan creates a file and `files::write_atomic_within_on` otherwise. The cli supplies `files::RealDisk`.
 For write and create checks see [Zone promises: files](#zone-promises-files). Even a create gives `Refused`
