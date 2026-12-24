@@ -754,9 +754,11 @@ uses it on each raw line; cli's delete uses it for the removed range's offset. `
 - `PartedRun`: an attribute, decorator or doc line parted from the symbol, or an attributed item on one line;
 - `MultiLineAttribute`: the last line of an attribute or decorator over several lines (a `)` or `]` closing a bracket
   the line does not open);
-- `BlockComment`: in Rust, a doc block or a block comment over several lines;
-- `Unreadable`: a literal that does not close on the line;
-- `Annotation`: in any other language, a line starting with `@`, `#[` or `[`;
+- `BlockComment`: in Rust, a doc block or a block comment over several lines; in Swift, TypeScript, TSX and Go, a
+  nearest code line ending a block comment over several lines;
+- `Unreadable`: a literal that does not close on the line, or a possible string tail in a run or skipped comment line
+  as described above;
+- `Annotation`: in languages other than Rust, Python, Swift, TypeScript, TSX and Go, a line starting with `@`, `#[` or `[`;
 - `OtherCode { line }`: other code shares the symbol's first or last line (see above), naming that line;
 - `OutsideFile`: A1's lines are not in the text (`start_line` 0, `end_line` before `start_line` or past the last
   line). It carries `start_line`, `end_line` and the text's `line_count`.

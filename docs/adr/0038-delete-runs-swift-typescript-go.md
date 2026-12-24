@@ -1,6 +1,7 @@
 # 0038. Delete reads Swift, TypeScript and Go runs
 
 - **Date:** 2026-12-23
+- **Status:** built in tvuztvyqwywsxsrvvnsmnunnzkuqqxwk.
 - **Decided by:** Designer-Xiu, for M3 language parity (Bob via creator #6798), on Orc-Xiu #7391. This needs nothing
   from Ting.
 
