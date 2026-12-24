@@ -735,10 +735,10 @@ refuses a symbol right under a string over several lines; that cost is accepted.
 
 `symbol_lines(content, start_line, end_line, start_col, end_col, language)` takes the file's raw bytes as
 `content` and A1's start and end as raw-byte columns, and decodes inside, so invalid UTF-8 earlier on a line
-cannot move A1. cli's inline passes the raw definition bytes. The public `lossy_column(bytes, raw)` turns a raw byte
-offset in `bytes` into the matching offset in their decoding with invalid bytes replaced; cli's delete uses it for
-the removed range's offset. It takes `language` as "A file's language" names it: `rust`,
-`python` or any other name. It returns a `SymbolLineRange` (`start_line`, `end_line`, 1-based and inclusive) or a
+cannot move A1. cli's inline passes the raw definition bytes. The public `lossy_column(bytes, raw)` clamps `raw` to
+the length of `bytes` and returns the byte length of that prefix decoded with invalid UTF-8 replaced. `symbol_lines`
+uses it on each raw line; cli's delete uses it for the removed range's offset. `symbol_lines` takes `language` as
+"A file's language" names it: `rust`, `python` or any other name. It returns a `SymbolLineRange` (`start_line`, `end_line`, 1-based and inclusive) or a
 `SymbolLinesRefusal`. Each refusal kind displays one sentence, and each but `OutsideFile` names the line it refused:
 - `PartedRun`: an attribute, decorator or doc line parted from the symbol, or an attributed item on one line;
 - `MultiLineAttribute`: the last line of an attribute or decorator over several lines (a `)` or `]` closing a bracket
