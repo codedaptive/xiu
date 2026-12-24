@@ -811,6 +811,7 @@ The `tests/` targets also check four pieces of `tests/support`: `ScratchState::d
 - tasklist's answer reads alive only for an exact PID-column match, never a prefix, a longer number or an image name: `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive`
 - A tasklist "no tasks" line, localized or not, or empty output reads as dead: `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive`
 - A failed tasklist is refused, even when its output lists the pid: `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive`
+- On Windows, a deletion that fails after the rename keeps the folder at `<root>/<name>.removing`, and the error says "folder kept" and names it (the failing delete injected through `remove_scratch_with`): `tests/scratch_removal.rs::scratch_removal_keeps_aside_when_delete_fails`
 - A folder with no index, or with a dead writer, is removed: `tests/scratch_removal.rs::scratch_removal_removes_without_live_writer`
 
 ## bounded_within
@@ -822,13 +823,17 @@ The `tests/` targets also check four pieces of `tests/support`: `ScratchState::d
 - The delayed write leaves no marker file: `tests/bounded_timeout.rs::timed_out_call_runs_nothing_later`
 
 ## Totals
-Conditions: 622
+Conditions: 623
 
-Tests: 68 (before this order: 60)
+Tests: 69 (before this order: 68)
 
 Tests deleted (0)
 
-Tests added (8):
+Tests added (1):
+
+- `tests/scratch_removal.rs::scratch_removal_keeps_aside_when_delete_fails`
+
+Tests added earlier today (8):
 
 - `tests/scratch_removal.rs::scratch_removal_refuses_mismatched_paths_and_non_directories`
 - `tests/scratch_removal.rs::scratch_removal_refuses_symlink_without_removing_target`

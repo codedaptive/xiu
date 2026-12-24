@@ -178,6 +178,31 @@ fn scratch_removal_refuses_open_index_file_on_windows() {
     drop(open_file);
 }
 
+#[cfg(windows)]
+#[test]
+fn scratch_removal_keeps_aside_when_delete_fails() {
+    let scratch = Scratch::new();
+    let path = scratch.0.join("repo");
+    let aside = scratch.0.join("repo.removing");
+    fs::create_dir(&path).unwrap();
+    fs::write(path.join("keep"), "keep").unwrap();
+
+    let error = remove_scratch::remove_scratch_with(&scratch.0, &path, &path, |folder| {
+        if folder.ends_with("repo.removing") {
+            Err(std::io::Error::other("injected"))
+        } else {
+            Ok(())
+        }
+    })
+    .unwrap_err();
+    assert!(error.contains("folder kept"), "{error}");
+    assert!(error.contains(&aside.display().to_string()), "{error}");
+    assert!(error.contains("injected"), "{error}");
+    assert!(aside.is_dir());
+    assert_eq!(fs::read_to_string(aside.join("keep")).unwrap(), "keep");
+    assert!(!path.exists());
+}
+
 #[test]
 fn scratch_removal_decides_tasklist_alive() {
     let rows = [
