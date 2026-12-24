@@ -13,7 +13,8 @@ pub fn failure_message(folder: &Path, report: &TeardownReport) -> Option<String>
         _ => (),
     }
     if !report.remaining.is_empty() {
-        problems.push(format!("markers still present: {}; folder kept", report.remaining.join(", ")));
+        let markers: Vec<_> = report.remaining.iter().map(|name| describe_marker(folder, name)).collect();
+        problems.push(format!("markers still present: {}; folder kept", markers.join(", ")));
     }
     if let Err(message) = &report.removed {
         problems.push(message.clone());
@@ -22,4 +23,11 @@ pub fn failure_message(folder: &Path, report: &TeardownReport) -> Option<String>
         return None;
     }
     Some(format!("failed to clean up {}: {}", folder.display(), problems.join("; ")))
+}
+
+fn describe_marker(folder: &Path, name: &str) -> String {
+    match std::fs::read_to_string(folder.join(name)) {
+        Ok(text) => format!("{name} holds {text:?}"),
+        Err(error) => format!("{name} unreadable: {error}"),
+    }
 }

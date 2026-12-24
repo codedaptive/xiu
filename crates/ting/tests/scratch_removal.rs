@@ -1,6 +1,10 @@
 // codechi:test zit
+#[path = "support/remove_scratch/pid_listed.rs"]
+mod pid_listed;
 #[path = "support/remove_scratch.rs"]
 mod remove_scratch;
+#[path = "support/remove_scratch/tasklist_alive.rs"]
+mod tasklist_alive;
 
 use remove_scratch::remove_scratch;
 use std::fs;
@@ -93,16 +97,40 @@ fn scratch_removal_refuses_symlink_without_removing_target() {
 
 #[test]
 fn scratch_removal_refuses_live_writer() {
-    let scratch = Scratch::new();
-    let path = scratch.0.join("repo");
-    let index = path.join(".ccting");
-    fs::create_dir_all(&index).unwrap();
-    fs::write(index.join("writer.pid"), std::process::id().to_string()).unwrap();
+    #[cfg(unix)]
+    let is_root = {
+        let uid = Command::new("id").arg("-u").output().unwrap();
+        assert!(uid.status.success());
+        String::from_utf8(uid.stdout).unwrap().trim() == "0"
+    };
+    let cases = [
+        ("own_pid", std::process::id()),
+        #[cfg(unix)]
+        ("pid_1", 1),
+    ];
+    for (case, pid) in cases {
+        let scratch = Scratch::new();
+        let path = scratch.0.join("repo");
+        let index = path.join(".ccting");
+        fs::create_dir_all(&index).unwrap();
+        fs::write(index.join("writer.pid"), pid.to_string()).unwrap();
 
-    let error = remove_scratch(&scratch.0, &path, &path).unwrap_err();
-    assert!(error.contains("writer.pid"), "{error}");
-    assert!(path.is_dir());
-    assert!(index.join("writer.pid").is_file());
+        let error = remove_scratch(&scratch.0, &path, &path).expect_err(&format!("{case}: folder removed"));
+        assert!(path.is_dir(), "{case}: folder removed");
+        assert!(index.join("writer.pid").is_file(), "{case}: writer.pid removed");
+        if case == "own_pid" {
+            assert!(error.contains("is alive"), "{case}: {error}");
+        }
+        #[cfg(unix)]
+        if case == "pid_1" {
+            if is_root {
+                assert!(error.contains("is alive"), "{case}: {error}");
+            } else {
+                assert!(error.contains("kill -0 1 failed"), "{case}: {error}");
+                assert!(error.contains("Operation not permitted"), "{case}: {error}");
+            }
+        }
+    }
 }
 
 #[cfg(unix)]
@@ -115,10 +143,66 @@ fn scratch_removal_refuses_open_index_file() {
     let open_file = fs::File::create(index.join("index.db")).unwrap();
 
     let error = remove_scratch(&scratch.0, &path, &path).unwrap_err();
-    assert!(error.contains(".ccting"), "{error}");
+    assert!(error.contains("index.db"), "{error}");
     assert!(path.is_dir());
     assert!(index.join("index.db").is_file());
     drop(open_file);
+}
+
+#[cfg(windows)]
+#[test]
+fn scratch_removal_refuses_open_index_file_on_windows() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let scratch = Scratch::new();
+    let path = scratch.0.join("repo");
+    let index = path.join(".ccting");
+    fs::create_dir_all(&index).unwrap();
+    fs::write(path.join("keep"), "keep").unwrap();
+    let open_file = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .share_mode(0x1 | 0x2)
+        .open(index.join("index.db"))
+        .unwrap();
+
+    let error = remove_scratch(&scratch.0, &path, &path).unwrap_err();
+    assert!(error.contains(&path.display().to_string()), "{error}");
+    assert!(error.contains("folder kept"), "{error}");
+    assert!(path.is_dir());
+    assert!(index.join("index.db").is_file());
+    assert_eq!(fs::read_to_string(path.join("keep")).unwrap(), "keep");
+    let entries: Vec<_> = fs::read_dir(&scratch.0).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+    assert_eq!(entries, [std::ffi::OsString::from("repo")]);
+    drop(open_file);
+}
+
+#[test]
+fn scratch_removal_decides_tasklist_alive() {
+    let rows = [
+        ("exact", true, "\"ting.exe\",\"1234\",\"Console\",\"1\",\"10,000 K\"\r\n", "", 1234, Ok(true)),
+        ("prefix_12", true, "\"ting.exe\",\"1234\",\"Console\",\"1\",\"10,000 K\"\r\n", "", 12, Ok(false)),
+        ("prefix_123", true, "\"ting.exe\",\"1234\",\"Console\",\"1\",\"10,000 K\"\r\n", "", 123, Ok(false)),
+        ("longer", true, "\"ting.exe\",\"1234\",\"Console\",\"1\",\"10,000 K\"\r\n", "", 12345, Ok(false)),
+        ("info", true, "INFO: No tasks are running which match the specified criteria.\r\n", "", 12, Ok(false)),
+        ("localized_info", true, "INFORMATIONS : Aucune tâche en service ne correspond aux critères spécifiés.\r\n", "", 1, Ok(false)),
+        ("second_line", true, "\"a.exe\",\"7\",\"Console\",\"1\",\"1 K\"\r\n\"b.exe\",\"1234\",\"Console\",\"1\",\"1 K\"\r\n", "", 1234, Ok(true)),
+        ("image_name", true, "\"1234.exe\",\"99\",\"Console\",\"1\",\"1 K\"\r\n", "", 1234, Ok(false)),
+        ("empty", true, "", "", 1, Ok(false)),
+        ("failed_exit", false, "\"ting.exe\",\"1234\",\"Console\",\"1\",\"10,000 K\"\r\n", "ERROR: Access denied.", 1234, Err("Access denied")),
+    ];
+    for (case, success, stdout, stderr, pid, expected) in rows {
+        let actual = tasklist_alive::tasklist_alive(success, stdout, stderr, pid);
+        match expected {
+            Ok(alive) => assert_eq!(actual, Ok(alive), "{case}"),
+            Err(detail) => {
+                let error = actual.expect_err(&format!("{case}: tasklist failure ignored"));
+                assert!(error.contains("failed"), "{case}: {error}");
+                assert!(error.contains(detail), "{case}: {error}");
+            }
+        }
+    }
 }
 
 #[test]

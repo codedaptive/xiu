@@ -11,10 +11,11 @@ mod scratch_state;
 use bounded::bounded;
 use bounded_within::bounded_within;
 use call_bound::CALL_BOUND;
-use scratch_state::ScratchState;
+use scratch_state::{retry_teardown, ScratchState, TeardownReport};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
+use std::time::Duration;
 
 static PATH_LOCK: Mutex<()> = Mutex::new(());
 
@@ -85,6 +86,39 @@ fn drop_with_marker_left_keeps_folder_and_panics_naming_it() {
     let message = raised.unwrap_err().downcast::<String>().unwrap();
     assert_eq!(
         *message,
-        format!("failed to clean up {}: markers still present: builder.pid; folder kept", folder.display())
+        format!(
+            "failed to clean up {}: markers still present: builder.pid holds \"not-a-pid\"; folder kept",
+            folder.display()
+        )
     );
+}
+
+#[test]
+fn retry_teardown_rows() {
+    type Row = (&'static str, fn(usize) -> Vec<&'static str>, usize, usize, Vec<&'static str>);
+    let rows: [Row; 3] = [
+        ("clears on second try", |call| if call == 1 { vec!["builder.pid"] } else { vec![] }, 2, 1, vec![]),
+        ("never clears", |_| vec!["builder.pid"], 51, 50, vec!["builder.pid"]),
+        ("no marker", |_| vec![], 1, 0, vec![]),
+    ];
+    let mut failures = Vec::new();
+    for (name, remaining, want_calls, want_waits, want_remaining) in rows {
+        let mut calls = 0;
+        let mut waits = Vec::new();
+        let report = retry_teardown(
+            || {
+                calls += 1;
+                TeardownReport { stop: None, remaining: remaining(calls), removed: Ok(()) }
+            },
+            |step| waits.push(step),
+            Duration::from_millis(100),
+            Duration::from_secs(5),
+        );
+        let got = (calls, waits, report.remaining);
+        let want = (want_calls, vec![Duration::from_millis(100); want_waits], want_remaining);
+        if got != want {
+            failures.push(format!("{name}: got {got:?}, want {want:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

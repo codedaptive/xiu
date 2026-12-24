@@ -2,7 +2,7 @@
 
 Each line names a condition a function of the ting crate must meet and the test or contract-check function that checks it. Most sections cover public functions and types. Paths are relative to `crates/ting`.
 Crate-internal functions are listed where their tests carry conditions: the `*_with` seams, `run_ccting`, `locate_ccting`, the process helpers and the parse functions.
-The `tests/` targets also check two pieces of `tests/support`: `ScratchState::drop` and `bounded_within`.
+The `tests/` targets also check four pieces of `tests/support`: `ScratchState::drop`, `retry_teardown`, `remove_scratch` and `bounded_within`.
 
 ## answers
 
@@ -792,7 +792,26 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 
 ## ScratchState::drop
 
-- Dropping state with a surviving marker panics naming the folder, builder.pid and the decision to keep the folder: `tests/scratch_state_teardown.rs::drop_with_marker_left_keeps_folder_and_panics_naming_it`
+- Dropping state with a surviving marker panics naming the folder, builder.pid and the text read from it (`holds "not-a-pid"`), and the decision to keep the folder: `tests/scratch_state_teardown.rs::drop_with_marker_left_keeps_folder_and_panics_naming_it`
+
+## retry_teardown
+
+- A marker that clears on the second try ends clean after one wait: `tests/scratch_state_teardown.rs::retry_teardown_rows` (row: clears on second try)
+- A marker that never clears is still reported after 50 waits of 100 ms: `tests/scratch_state_teardown.rs::retry_teardown_rows` (row: never clears)
+- No marker means one teardown and no wait: `tests/scratch_state_teardown.rs::retry_teardown_rows` (row: no marker)
+
+## remove_scratch
+
+- A path other than the one created, one not directly under the scratch root, or a file is refused naming the path, and nothing is removed: `tests/scratch_removal.rs::scratch_removal_refuses_mismatched_paths_and_non_directories`
+- A symlink is refused and its target kept (unix): `tests/scratch_removal.rs::scratch_removal_refuses_symlink_without_removing_target`
+- A live writer pid is refused as alive and the folder kept: `tests/scratch_removal.rs::scratch_removal_refuses_live_writer`
+- Pid 1 for a non-root user is refused quoting kill's `Operation not permitted`, and the folder kept: `tests/scratch_removal.rs::scratch_removal_refuses_live_writer`
+- An open `.ccting/index.db` is refused naming `index.db`, and the folder kept (unix): `tests/scratch_removal.rs::scratch_removal_refuses_open_index_file`
+- On Windows an open `index.db` refuses the rename: another file in the folder survives and the error says the folder was kept: `tests/scratch_removal.rs::scratch_removal_refuses_open_index_file_on_windows`
+- tasklist's answer reads alive only for an exact PID-column match, never a prefix, a longer number or an image name: `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive`
+- A tasklist "no tasks" line, localized or not, or empty output reads as dead: `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive`
+- A failed tasklist is refused, even when its output lists the pid: `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive`
+- A folder with no index, or with a dead writer, is removed: `tests/scratch_removal.rs::scratch_removal_removes_without_live_writer`
 
 ## bounded_within
 
@@ -803,46 +822,35 @@ The `tests/` targets also check two pieces of `tests/support`: `ScratchState::dr
 - The delayed write leaves no marker file: `tests/bounded_timeout.rs::timed_out_call_runs_nothing_later`
 
 ## Totals
+Conditions: 622
 
-Conditions: 609
-
-Tests: 60 (before this order: 59)
+Tests: 68 (before this order: 60)
 
 Tests deleted (0)
 
-Tests added (1):
+Tests added (8):
 
-- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths`
+- `tests/scratch_removal.rs::scratch_removal_refuses_mismatched_paths_and_non_directories`
+- `tests/scratch_removal.rs::scratch_removal_refuses_symlink_without_removing_target`
+- `tests/scratch_removal.rs::scratch_removal_refuses_live_writer`
+- `tests/scratch_removal.rs::scratch_removal_refuses_open_index_file`
+- `tests/scratch_removal.rs::scratch_removal_refuses_open_index_file_on_windows`
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive`
+- `tests/scratch_removal.rs::scratch_removal_removes_without_live_writer`
+- `tests/scratch_state_teardown.rs::retry_teardown_rows`
 
-Table rows added (30):
+Table rows added (13):
 
-- `src/client/listed_commands_tests.rs::listed_commands_rows` (row: table ends at blank line)
-- `src/client/listed_commands_tests.rs::listed_commands_rows` (row: short indentation)
-- `src/orphaned_by_answer_tests.rs::orphaned_by_answer_rows` (row: stale file keeps its orphan)
-- `src/parse/check_index_root_tests.rs::check_index_root_rows` (row: layers without folder strings)
-- `src/parse/not_found_or_candidates_tests.rs::not_found_or_candidates_rows` (row: candidate missing place)
-- `src/parse/parse_imports_tests.rs::parse_imports_rows` (row: not found without file)
-- `src/parse/parse_imports_tests.rs::parse_imports_rows` (row: stale without file)
-- `src/parse/parse_imports_tests.rs::parse_imports_rows` (row: found without imports)
-- `src/parse/parse_inline_check_tests.rs::parse_inline_check_rows` (row: stale without hash)
-- `src/parse/parse_inline_check_tests.rs::parse_inline_check_rows` (row: non-string unsupported)
-- `src/parse/parse_lookup_tests.rs::parse_lookup_rows` (row: duplicate message)
-- `src/parse/parse_lookup_tests.rs::parse_lookup_rows` (row: answer missing id)
-- `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: not found without file)
-- `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: found without file)
-- `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: found Python module)
-- `src/process/find_on_path_tests.rs::find_on_path_rows` (row: skip empty entry)
-- `src/process/find_on_path_tests.rs::find_on_path_rows` (row: second name before next dir)
-- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: all parts unavailable)
-- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part A unavailable)
-- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part B unavailable)
-- `src/client/ting_contract_tests.rs::ting_contract_rejects_unavailable` (row: part C unavailable)
-- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: no calls)
-- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: two calls in order)
-- `src/client/fake_ting_tests.rs::fake_ting_records_parse_check_paths` (row: error answer)
-- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed true)
-- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed string)
-- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed false)
-- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without hash)
-- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without id)
-- `src/parse/parse_symbol_tests.rs::parse_symbol_rows` (row: not indexed without file)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: exact)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: prefix_12)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: prefix_123)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: longer)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: info)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: localized_info)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: second_line)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: image_name)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: empty)
+- `tests/scratch_removal.rs::scratch_removal_decides_tasklist_alive` (row: failed_exit)
+- `tests/scratch_state_teardown.rs::retry_teardown_rows` (row: clears on second try)
+- `tests/scratch_state_teardown.rs::retry_teardown_rows` (row: never clears)
+- `tests/scratch_state_teardown.rs::retry_teardown_rows` (row: no marker)
