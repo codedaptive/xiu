@@ -1,6 +1,5 @@
 // codechi:test zut
-use super::block_end::BlockEnd;
-use super::typescript_block_end::typescript_block_end;
+use super::typescript_block_end::{typescript_block_end, BlockEnd};
 
 #[test]
 fn typescript_block_end_rows() {
@@ -15,6 +14,8 @@ fn typescript_block_end_rows() {
         ("doc after code", &["x(); /** d */"][..], 1, Some(DocAfterCode)),
         ("multiline plain block", &["/* a", " b */"][..], 2, Some(Several)),
         ("earlier closed block", &["/* a */", "x; /* b", " c */"][..], 3, Some(Several)),
+        ("line comment after closed block", &["/* a */", "x // note */"][..], 2, None),
+        ("open block after closed block", &["/* a */ /* b", "c // d */"][..], 2, Some(Several)),
         ("code", &["x = 1"][..], 1, None),
         ("line comment", &["// a */"][..], 1, None),
     ] {

@@ -1,5 +1,5 @@
 // codechi:test zit
-use crate::language::Language::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust};
 use super::bind_args::bind_args;
 use ting::InlineParam;
 

@@ -1,14 +1,14 @@
 use super::bound_at::bound_at;
 use super::form::Form;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use std::ops::Range;
 use ting::InlineParam;
 
 pub(super) fn parameter_index(
-    body: &str, span: &Range<usize>, params: &[InlineParam], forms: &[Form], language: Language,
+    body: &str, span: &Range<usize>, params: &[InlineParam], forms: &[Form], language: InlineLanguage,
 ) -> Option<usize> {
     let tail = body[span.end..].trim_start();
-    if language == Language::Rust && tail.starts_with('!') && !tail.starts_with("!=") {
+    if language == InlineLanguage::Rust && tail.starts_with('!') && !tail.starts_with("!=") {
         return None;
     }
     let name = &body[span.clone()];

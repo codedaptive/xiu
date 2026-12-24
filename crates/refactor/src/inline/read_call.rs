@@ -1,5 +1,5 @@
 use super::trailing_word_len::trailing_word_len;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
@@ -12,14 +12,14 @@ pub(super) fn read_call(
     content: &[u8],
     call: CallPlace,
     name: &str,
-    language: Language,
+    language: InlineLanguage,
 ) -> Result<CallText, String> {
     if !matches_whole_name(content, call.start_byte, call.end_byte, name) {
         return Err(format!("is not `{name}`"));
     }
     let start = match language {
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => path_start(&content[..call.start_byte]),
-        Language::Python => call.start_byte,
+        InlineLanguage::Rust => path_start(&content[..call.start_byte]),
+        InlineLanguage::Python => call.start_byte,
     };
     let before = &content[..start];
     let code = through_last_code(before, language);
@@ -34,21 +34,21 @@ pub(super) fn read_call(
     let after_at = next(content, end);
     let after = content.get(after_at);
     let statement = match language {
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => after == Some(&b';') && matches!(code.last(), None | Some(b'{' | b'}' | b';')),
-        Language::Python => {
+        InlineLanguage::Rust => after == Some(&b';') && matches!(code.last(), None | Some(b'{' | b'}' | b';')),
+        InlineLanguage::Python => {
             (matches!(after, None | Some(b'\n' | b'\r'))
-                || matches!(lexeme_at(content, after_at, Language::Python), Ok(Some(Lexeme::LineComment(_)))))
+                || matches!(lexeme_at(content, after_at, language.into()), Ok(Some(Lexeme::LineComment(_)))))
                 && python_statement(before)
         }
     };
     Ok(CallText { start, end, args, statement })
 }
 
-fn through_last_code(bytes: &[u8], language: Language) -> &[u8] {
+fn through_last_code(bytes: &[u8], language: InlineLanguage) -> &[u8] {
     let mut at = 0;
     let mut last = 0;
     while at < bytes.len() {
-        match lexeme_at(bytes, at, language) {
+        match lexeme_at(bytes, at, language.into()) {
             Ok(Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
                 at = end;
                 continue;
@@ -83,7 +83,7 @@ fn outside_brackets(bytes: &[u8]) -> bool {
     let mut closes = Vec::new();
     let mut at = 0;
     while at < bytes.len() {
-        match lexeme_at(bytes, at, Language::Python) {
+        match lexeme_at(bytes, at, InlineLanguage::Python.into()) {
             Err(_) => return false,
             Ok(Some(Lexeme::Literal(end) | Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
                 at = end;

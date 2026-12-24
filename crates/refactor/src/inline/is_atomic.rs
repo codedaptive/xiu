@@ -1,8 +1,8 @@
 use super::word_len::word_len;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use crate::skip_literal::skip_literal;
 
-pub(super) fn is_atomic(text: &str, language: Language) -> bool {
+pub(super) fn is_atomic(text: &str, language: InlineLanguage) -> bool {
     let bytes = text.trim().as_bytes();
     let Some(mut at) = primary(bytes, language) else {
         return false;
@@ -22,17 +22,17 @@ pub(super) fn is_atomic(text: &str, language: Language) -> bool {
     true
 }
 
-fn primary(bytes: &[u8], language: Language) -> Option<usize> {
-    if let Some(end) = skip_literal(bytes, 0, language).ok()? {
+fn primary(bytes: &[u8], language: InlineLanguage) -> Option<usize> {
+    if let Some(end) = skip_literal(bytes, 0, language.into()).ok()? {
         return Some(end);
     }
     match bytes {
         [b'(' | b'[', ..] => group(bytes, 0, language),
         [b'0'..=b'9', ..] => Some(number(bytes, 0)),
-        [b'.', b'0'..=b'9', ..] if language == Language::Python => Some(number(bytes, 1)),
+        [b'.', b'0'..=b'9', ..] if language == InlineLanguage::Python => Some(number(bytes, 1)),
         _ => {
             let mut end = identifier(bytes, 0)?;
-            while language == Language::Rust && bytes[end..].starts_with(b"::") {
+            while language == InlineLanguage::Rust && bytes[end..].starts_with(b"::") {
                 end = identifier(bytes, end + 2)?;
             }
             Some(end)
@@ -62,10 +62,10 @@ fn number(bytes: &[u8], start: usize) -> usize {
     end + bytes[end..].iter().take_while(|b| b.is_ascii_alphanumeric() || **b == b'_').count()
 }
 
-fn group(bytes: &[u8], mut at: usize, language: Language) -> Option<usize> {
+fn group(bytes: &[u8], mut at: usize, language: InlineLanguage) -> Option<usize> {
     let mut closes = Vec::new();
     while at < bytes.len() {
-        if let Some(end) = skip_literal(bytes, at, language).ok()? {
+        if let Some(end) = skip_literal(bytes, at, language.into()).ok()? {
             at = end;
             continue;
         }

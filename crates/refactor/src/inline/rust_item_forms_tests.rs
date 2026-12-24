@@ -2,7 +2,7 @@
 use super::form::Form;
 use super::rust_item_forms::rust_item_forms;
 use super::tokenize::tokenize;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 
 #[test]
 fn rust_item_forms_rows() {
@@ -35,7 +35,7 @@ fn rust_item_forms_rows() {
         ("Missing parameter list creates no function scope", "{ fn f }", &[(&["f"], "{ fn f }")]),
     ];
     for &(label, text, bindings) in rows {
-        let (tokens, spans) = tokenize(text, Language::Rust).unwrap();
+        let (tokens, spans) = tokenize(text, InlineLanguage::Rust).unwrap();
         let mut forms = Vec::new();
         rust_item_forms(&tokens, &spans, &mut forms).unwrap_or_else(|e| panic!("{label}: {e}"));
         let expected: Vec<_> = bindings.iter().map(|&(names, needle)| {
@@ -53,7 +53,7 @@ fn rust_item_forms_rows() {
         ("Unclosed function body is refused", "{ fn f() {"),
         ("Unreadable parameter propagates refusal", "{ fn f(MAX: T) {} }"),
     ] {
-        let (tokens, spans) = tokenize(text, Language::Rust).unwrap();
+        let (tokens, spans) = tokenize(text, InlineLanguage::Rust).unwrap();
         assert_eq!(rust_item_forms(&tokens, &spans, &mut vec![]),
             Err("a pattern name refactor cannot read".into()), "{label}");
     }

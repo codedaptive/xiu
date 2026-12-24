@@ -1,5 +1,5 @@
 // codechi:test zit
-use crate::language::Language::Python;
+use super::inline_language::InlineLanguage::Python;
 use super::free_identifier_strings::free_identifier_strings;
 
 #[test]

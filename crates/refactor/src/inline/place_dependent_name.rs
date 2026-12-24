@@ -1,6 +1,6 @@
 use super::bound_at::bound_at;
 use super::form::Form;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use crate::skip_literal::skip_literal;
 use ting::InlineParam;
 
@@ -36,11 +36,11 @@ fn python_builtin(word: &str, before: &str, after: &str, params: &[InlineParam])
 }
 
 pub(super) fn place_dependent_name(
-    body: &str, params: &[InlineParam], forms: &[Form], language: Language,
+    body: &str, params: &[InlineParam], forms: &[Form], language: InlineLanguage,
 ) -> Option<String> {
     let mut at = 0;
     while at < body.len() {
-        if let Some(end) = skip_literal(body.as_bytes(), at, language).ok()? {
+        if let Some(end) = skip_literal(body.as_bytes(), at, language.into()).ok()? {
             at = end;
             continue;
         }
@@ -54,8 +54,8 @@ pub(super) fn place_dependent_name(
         let after = tail.trim_start();
         let found = match (language, word) {
             (_, "await") => Some(word.to_owned()),
-            (Language::Rust | Language::Swift | Language::TypeScript | Language::Go, _) => rust_name(word, after),
-            (Language::Python, _) => (python_builtin(word, &body[..at], after, params)
+            (InlineLanguage::Rust, _) => rust_name(word, after),
+            (InlineLanguage::Python, _) => (python_builtin(word, &body[..at], after, params)
                 && !bound_at(forms, word, at)).then(|| word.to_owned()),
         };
         if found.is_some() {

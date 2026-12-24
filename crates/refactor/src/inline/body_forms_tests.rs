@@ -1,5 +1,5 @@
 // codechi:test zit
-use crate::language::Language::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust};
 use super::{body_forms::body_forms, bound_at::bound_at};
 
 #[test]

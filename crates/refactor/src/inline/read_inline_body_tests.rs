@@ -1,5 +1,5 @@
 // codechi:test zit
-use crate::language::Language::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust};
 use super::body_error::BodyError;
 use super::inline_body::InlineBody::{Statement, Value};
 use super::read_inline_body::read_inline_body;

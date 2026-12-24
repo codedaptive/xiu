@@ -1,5 +1,5 @@
 // codechi:test zit
-use crate::language::Language::Rust;
+use super::inline_language::InlineLanguage::Rust;
 use super::{check_bindings::check_bindings, rust_forms::rust_forms};
 use ting::InlineParam;
 

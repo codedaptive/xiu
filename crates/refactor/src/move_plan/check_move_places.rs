@@ -1,4 +1,6 @@
 use super::{top_level, MoveInput, MoveOutcome, MoveRefusal};
+use crate::language::Language;
+use crate::lexeme_line_code::lexeme_line_code;
 use std::collections::HashSet;
 use std::ops::RangeInclusive;
 use ting::{PlaceKind, ReferencesAnswer};
@@ -36,7 +38,7 @@ fn used_symbol<'a>(
 
 fn visible(moved: &[&str], start_line: u32, start: usize) -> bool {
     moved.get(usize::try_from(start_line).unwrap_or(usize::MAX).saturating_sub(start))
-        .copied().map(|line| crate::rust_line_code::rust_line_code(line).unwrap_or_else(|| line.to_owned()))
+        .copied().map(|line| lexeme_line_code(line, Language::Rust).unwrap_or_else(|| line.to_owned()))
         .as_deref().map(crate::after_outer_attributes)
         .is_some_and(|s| s.starts_with("pub ") || s.starts_with("pub(crate)"))
 }

@@ -1,4 +1,4 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 
 const RUST: &[&str] = &[
     "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern",
@@ -49,10 +49,10 @@ const PYTHON: &[&str] = &[
     "ResourceWarning", "RuntimeWarning", "SyntaxWarning", "UnicodeWarning", "UserWarning",
 ];
 
-pub(super) fn known_name(name: &str, macro_call: bool, language: Language) -> bool {
+pub(super) fn known_name(name: &str, macro_call: bool, language: InlineLanguage) -> bool {
     match language {
-        Language::Rust if macro_call => RUST_MACROS.contains(&name),
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => RUST.contains(&name),
-        Language::Python => PYTHON.contains(&name),
+        InlineLanguage::Rust if macro_call => RUST_MACROS.contains(&name),
+        InlineLanguage::Rust => RUST.contains(&name),
+        InlineLanguage::Python => PYTHON.contains(&name),
     }
 }

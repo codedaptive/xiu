@@ -1,16 +1,16 @@
 use super::bound_at::bound_at;
 use super::form::Form;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::free_identifiers::free_identifiers;
 use super::known_name::known_name;
 use ting::InlineParam;
 
 pub(super) fn check_names(
-    text: &str, params: &[InlineParam], forms: &[Form], language: Language, site: &str,
+    text: &str, params: &[InlineParam], forms: &[Form], language: InlineLanguage, site: &str,
 ) -> Result<(), String> {
     for span in free_identifiers(text, language).map_err(|f| format!("cannot be read safely: {f}"))? {
         let tail = text[span.end..].trim_start();
-        let macro_call = language == Language::Rust && tail.starts_with('!') && !tail.starts_with("!=");
+        let macro_call = language == InlineLanguage::Rust && tail.starts_with('!') && !tail.starts_with("!=");
         let id = &text[span.clone()];
         if bound_at(forms, id, span.start) {
             continue;

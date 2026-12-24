@@ -1,11 +1,13 @@
 use super::ImportRefusal;
 use crate::attribute_line::AttributeLine;
+use crate::language::Language;
+use crate::lexeme_line_code::lexeme_line_code;
 use crate::outer_attribute_line::outer_attribute_line;
-use crate::rust_line_code::rust_line_code;
 
 pub(crate) fn attribute_lines_above(line: usize, file_lines: &[&str]) -> Result<Vec<usize>, ImportRefusal> {
     let refuse = |form| Err(ImportRefusal::UnsafeForm { line, form });
-    let mut codes = (1..line.min(file_lines.len() + 1)).rev().map(|at| (at, rust_line_code(file_lines[at - 1])));
+    let mut codes = (1..line.min(file_lines.len() + 1)).rev()
+        .map(|at| (at, lexeme_line_code(file_lines[at - 1], Language::Rust)));
     let mut above = Vec::new();
     let mut past_run = None;
     for (at, code) in codes.by_ref() {

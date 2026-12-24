@@ -2,7 +2,7 @@
 use super::form::Form;
 use super::rust_match_forms::rust_match_forms;
 use super::tokenize::tokenize;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 
 #[test]
 fn rust_match_forms_rows() {
@@ -19,7 +19,7 @@ fn rust_match_forms_rows() {
         ("Unsafe block ends at its brace", "Some(n) => unsafe { *n }", ""),
     ] {
         let text = format!("match o {{ {arm}{separator} k => k }}");
-        let (tokens, spans) = tokenize(&text, Language::Rust).unwrap();
+        let (tokens, spans) = tokenize(&text, InlineLanguage::Rust).unwrap();
         let mut forms = Vec::new();
         rust_match_forms(&tokens, &spans, 0, &mut forms).unwrap_or_else(|e| panic!("{label}: {e}"));
         let expected = [("n", arm), ("k", "k => k")].map(|(name, needle)| {
@@ -36,7 +36,7 @@ fn rust_match_forms_rows() {
         ("Guard binding is refused", "match o { n if let Some(x) = n => x }", "an if let in a match guard"),
         ("Missing arrow is refused", "match o { n }", "a pattern name refactor cannot read"),
     ] {
-        let (tokens, spans) = tokenize(text, Language::Rust).unwrap();
+        let (tokens, spans) = tokenize(text, InlineLanguage::Rust).unwrap();
         assert_eq!(rust_match_forms(&tokens, &spans, 0, &mut vec![]), Err(reason.into()), "{label}");
     }
 }

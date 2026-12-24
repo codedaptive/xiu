@@ -1,7 +1,7 @@
 // codechi:test zut
 use super::form::Form;
 use super::parameter_index::parameter_index;
-use crate::language::Language::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust};
 use ting::InlineParam;
 
 #[test]

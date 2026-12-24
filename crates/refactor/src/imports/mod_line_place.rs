@@ -5,7 +5,7 @@ use crate::block_comment_close::block_comment_close;
 use crate::language::Language;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
-use crate::rust_line_code::rust_line_code;
+use crate::lexeme_line_code::lexeme_line_code;
 use crate::skip_literal::skip_literal;
 use crate::unclosed::Unclosed;
 
@@ -43,7 +43,7 @@ fn module_line_code(mut line: &str, depth: &mut usize) -> Option<String> {
             }
         }
     }
-    let code = rust_line_code(line);
+    let code = lexeme_line_code(line, Language::Rust);
     if code.is_none() {
         *depth = open_comment_depth(line.as_bytes());
     }

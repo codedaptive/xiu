@@ -2,7 +2,7 @@ use std::ops::Range;
 
 use super::word_len::word_len;
 use crate::identifier_byte::identifier_byte;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
@@ -11,14 +11,14 @@ pub(super) fn scan_args(
     content: &[u8],
     open: usize,
     name: &str,
-    language: Language,
+    language: InlineLanguage,
 ) -> Result<(usize, Vec<Range<usize>>), String> {
     let mut args = Vec::new();
     let mut closes = vec![b')'];
     let mut start = open + 1;
     let mut at = start;
     while at < content.len() {
-        match lexeme_at(content, at, language) {
+        match lexeme_at(content, at, language.into()) {
             Ok(Some(Lexeme::Literal(end))) => {
                 at = end;
                 continue;
@@ -60,13 +60,13 @@ fn punctuation(byte: u8, closes: &mut Vec<u8>) -> Result<(), String> {
     Ok(())
 }
 
-fn check_word(content: &[u8], start: usize, name: &str, language: Language) -> Result<usize, String> {
+fn check_word(content: &[u8], start: usize, name: &str, language: InlineLanguage) -> Result<usize, String> {
     let end = start + word_len(&content[start..]);
     let after = content[end..].trim_ascii_start();
     if after.starts_with(b"(") && &content[start..end] == name.as_bytes() {
         return Err(format!("another call of `{name}`"));
     }
-    if language == Language::Rust && !content[start].is_ascii_digit()
+    if language == InlineLanguage::Rust && !content[start].is_ascii_digit()
         && after.starts_with(b"!") && !after.starts_with(b"!=")
     {
         return Err("a macro".into());

@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2409. Test functions: 146. Test files: 76 zut, 60 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -618,6 +618,9 @@ Conditions: 2409. Test functions: 146. Test files: 76 zut, 60 zit, and 3 that ho
 - TypeScript code after a closed block comment past A1 gives OtherCode: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript code after block comment)
 - When both lines share code, OtherCode names the first line: `src/symbol_lines_tests.rs::shared_line_rows` (row: both lines share code)
 - An export modifier before a TypeScript function goes with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: typescript export)
+- A $-word before a TypeScript, TSX, JavaScript or JSX function on its first line goes with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (rows: typescript dollar word before start, tsx dollar word before start, javascript dollar word before start, jsx dollar word before start)
+- A TypeScript, TSX, JavaScript or JSX function named $x after export is accepted: `src/symbol_lines_tests.rs::shared_line_rows` (rows: typescript dollar name, tsx dollar name, javascript dollar name, jsx dollar name)
+- A $-word before a Rust function on its first line is other code: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust dollar word before start)
 - A pub(crate) modifier before a Rust function goes with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust scoped visibility)
 - A whole outer attribute then modifiers before a Rust function go with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: rust outer attribute)
 - Tab-indented modifiers go with the symbol: `src/symbol_lines_tests.rs::shared_line_rows` (row: tabbed modifiers)
@@ -905,6 +908,7 @@ Conditions: 2409. Test functions: 146. Test files: 76 zut, 60 zit, and 3 that ho
 - An indented marker without a known language becomes trimmed code @a: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: other marker)
 - A Go //go:noinline directive belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go directive)
 - A Go comment with an odd number of backticks is unreadable: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go comment odd backticks)
+- A Go closed block comment line with an odd number of backticks is unreadable: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go closed block odd backticks)
 - A Go comment with an even number of backticks belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: go comment even backticks)
 - An indented Swift doc line belongs to the run: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift doc)
 - Four leading slashes start a Swift comment rather than a doc line: `src/symbol_run/classify_line_tests.rs::classify_line_rows` (row: swift four slashes)
@@ -1249,6 +1253,25 @@ Conditions: 2409. Test functions: 146. Test files: 76 zut, 60 zit, and 3 that ho
 - Removing a TypeScript block comment leaves `a  b`: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: a /* c */ b)
 - A TypeScript block comment tail before code gives None: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row:  */ x)
 - An open TypeScript block comment gives None: `src/lexeme_line_code_tests.rs::lexeme_line_code_rows` (row: /* a)
+- A raw string ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: raw string ending in backslash)
+- A raw doc attribute ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: raw doc attribute)
+- Slashes inside a hashed raw string remain literal: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: comment inside hashed raw string)
+- A raw byte string ending in a backslash survives without its trailing comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: raw byte string ending in backslash)
+- An unterminated string retains the apparent comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: unterminated string)
+- A trailing line comment and preceding space are stripped: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a trailing line comment)
+- The URL in a doc attribute stays intact: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a `//` inside a string)
+- A trailing block comment is stripped from cfg: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a trailing block comment)
+- An open block gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a block comment left open)
+- A comment alone gives an empty string: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: only a comment)
+- A bracket at the end of a comment is discarded with the comment: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a comment ending in ']')
+- An intervening comment is removed with both surrounding spaces preserved: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a block comment between code)
+- An unmatched block close gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: the close of a block comment opened above)
+- An escaped quote keeps inner slashes literal while the trailing comment is removed: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: an escaped quote in a string)
+- A double quote character survives comment removal: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: a quote char literal)
+- An escaped double quote character survives comment removal: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: an escaped quote char literal)
+- A nested block is removed before the attribute: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: nested block)
+- An unclosed outer block gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: outer block left open)
+- An extra block close gives no code: `src/lexeme_line_code_tests.rs::rust_lexeme_line_code_rows` (row: extra close)
 
 ## line_code
 
@@ -2405,28 +2428,6 @@ Conditions: 2409. Test functions: 146. Test files: 76 zut, 60 zit, and 3 that ho
 - Unclosed function body is refused: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Unclosed function body is refused)
 - Unreadable parameter propagates refusal: `src/inline/rust_item_forms_tests.rs::rust_item_forms_rows` (row: Unreadable parameter propagates refusal)
 
-## rust_line_code
-
-- A raw string ending in a backslash survives without its trailing comment: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: raw string ending in backslash)
-- A raw doc attribute ending in a backslash survives without its trailing comment: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: raw doc attribute)
-- Slashes inside a hashed raw string remain literal: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: comment inside hashed raw string)
-- A raw byte string ending in a backslash survives without its trailing comment: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: raw byte string ending in backslash)
-- An unterminated string retains the apparent comment: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: unterminated string)
-- A trailing line comment and preceding space are stripped: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: a trailing line comment)
-- The URL in a doc attribute stays intact: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: a `//` inside a string)
-- A trailing block comment is stripped from cfg: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: a trailing block comment)
-- An open block gives no code: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: a block comment left open)
-- A comment alone gives an empty string: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: only a comment)
-- A bracket at the end of a comment is discarded with the comment: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: a comment ending in ']')
-- An intervening comment is removed with both surrounding spaces preserved: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: a block comment between code)
-- An unmatched block close gives no code: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: the close of a block comment opened above)
-- An escaped quote keeps inner slashes literal while the trailing comment is removed: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: an escaped quote in a string)
-- A double quote character survives comment removal: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: a quote char literal)
-- An escaped double quote character survives comment removal: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: an escaped quote char literal)
-- A nested block is removed before the attribute: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: nested block)
-- An unclosed outer block gives no code: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: outer block left open)
-- An extra block close gives no code: `src/rust_line_code_tests.rs::rust_line_code_rows` (row: extra close)
-
 ## rust_match_forms
 
 - Expression ends before the comma: `src/inline/rust_match_forms_tests.rs::rust_match_forms_rows` (row: Expression ends before the comma)
@@ -2760,6 +2761,8 @@ Conditions: 2409. Test functions: 146. Test files: 76 zut, 60 zit, and 3 that ho
 - A doc block following code gives DocAfterCode: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: doc after code)
 - A plain block spanning two lines gives Several: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: multiline plain block)
 - An earlier closed block leaves a later multiline plain block classified as Several: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: earlier closed block)
+- A code line ending in a // comment holding */ below a closed block is not a block end: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: line comment after closed block)
+- A block left open after a closed one on the start line ends as Several: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: open block after closed block)
 - Code without a block gives None: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: code)
 - A */ in a line comment gives None: `src/symbol_run/typescript_block_end_tests.rs::typescript_block_end_rows` (row: line comment)
 

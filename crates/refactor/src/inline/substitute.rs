@@ -1,4 +1,4 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::free_identifiers::free_identifiers;
 use super::form::Form;
 use super::parameter_index::parameter_index;
@@ -10,7 +10,7 @@ pub(super) fn substitute(
     params: &[InlineParam],
     args: &[String],
     forms: &[Form],
-    language: Language,
+    language: InlineLanguage,
 ) -> Result<String, String> {
     let mut result = String::new();
     let mut copied = 0;

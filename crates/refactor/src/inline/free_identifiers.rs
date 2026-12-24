@@ -3,19 +3,19 @@ use std::ops::Range;
 use super::trailing_word_len::trailing_word_len;
 use super::word_len::word_len;
 use crate::identifier_byte::identifier_byte;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
 
-pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Range<usize>>, String> {
+pub(super) fn free_identifiers(text: &str, language: InlineLanguage) -> Result<Vec<Range<usize>>, String> {
     let bytes = text.as_bytes();
     let mut names = Vec::new();
     let mut groups = Vec::new();
     let mut headers = Vec::new();
     let mut at = 0;
     while at < bytes.len() {
-        match lexeme_at(bytes, at, language) {
+        match lexeme_at(bytes, at, language.into()) {
             Ok(Some(Lexeme::Literal(end))) if formatted(&bytes[at..end], language) => {
                 return Err("a format string".into());
             }
@@ -44,14 +44,14 @@ pub(super) fn free_identifiers(text: &str, language: Language) -> Result<Vec<Ran
     Ok(names)
 }
 
-fn bracket(bytes: &[u8], language: Language, groups: &mut Vec<bool>, headers: &mut Vec<usize>) {
+fn bracket(bytes: &[u8], language: InlineLanguage, groups: &mut Vec<bool>, headers: &mut Vec<usize>) {
     let in_header = headers.last() == Some(&groups.len());
     let byte = bytes[bytes.len() - 1];
     if in_header && matches!(byte, b'{' | b'}' | b';' | b',' | b')' | b']') {
         headers.pop();
     }
     match byte {
-        b'{' => groups.push(language == Language::Rust && !in_header && struct_name(&bytes[..bytes.len() - 1])),
+        b'{' => groups.push(language == InlineLanguage::Rust && !in_header && struct_name(&bytes[..bytes.len() - 1])),
         b'(' | b'[' => groups.push(false),
         b')' | b']' | b'}' => {
             groups.pop();
@@ -91,9 +91,9 @@ fn struct_name(prefix: &[u8]) -> bool {
     name[name.len() - trailing_word_len(name)..].first().is_some_and(u8::is_ascii_uppercase)
 }
 
-fn free(text: &str, at: usize, end: usize, language: Language, groups: &[bool]) -> Result<bool, String> {
+fn free(text: &str, at: usize, end: usize, language: InlineLanguage, groups: &[bool]) -> Result<bool, String> {
     let before = &text[..at];
-    if text.as_bytes()[at].is_ascii_digit() || (language == Language::Rust && before.ends_with('\'')) {
+    if text.as_bytes()[at].is_ascii_digit() || (language == InlineLanguage::Rust && before.ends_with('\'')) {
         return Ok(false);
     }
     let left = before.trim_end();
@@ -102,8 +102,8 @@ fn free(text: &str, at: usize, end: usize, language: Language, groups: &[bool]) 
     }
     let right = text[end..].trim_start();
     match language {
-        Language::Python => Ok(groups.is_empty() || !right.starts_with('=') || right.starts_with("==")),
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => rust_name(left, right, groups.last() == Some(&true)),
+        InlineLanguage::Python => Ok(groups.is_empty() || !right.starts_with('=') || right.starts_with("==")),
+        InlineLanguage::Rust => rust_name(left, right, groups.last() == Some(&true)),
     }
 }
 
@@ -114,11 +114,11 @@ fn rust_name(left: &str, right: &str, in_struct: bool) -> Result<bool, String> {
     Ok(!right.starts_with(':') || right.starts_with("::"))
 }
 
-fn formatted(literal: &[u8], language: Language) -> bool {
+fn formatted(literal: &[u8], language: InlineLanguage) -> bool {
     match language {
-        Language::Python => literal.iter().take_while(|b| !matches!(b, b'\'' | b'"'))
+        InlineLanguage::Python => literal.iter().take_while(|b| !matches!(b, b'\'' | b'"'))
             .any(|b| matches!(b, b'f' | b'F')),
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => literal.windows(2).any(|w| {
+        InlineLanguage::Rust => literal.windows(2).any(|w| {
             w[0] == b'{' && identifier_byte(w[1]) && !w[1].is_ascii_digit()
         }) && !literal.starts_with(b"'") && !literal.starts_with(b"b'"),
     }

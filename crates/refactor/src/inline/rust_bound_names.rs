@@ -1,4 +1,4 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::rust_candidate::rust_candidate;
 use super::rust_item::rust_item;
 use super::rust_stop::rust_stop as stop;
@@ -7,7 +7,7 @@ use super::scan_bound_names::scan;
 type Token<'a> = (&'a str, usize);
 
 pub(super) fn rust_bound_names(text: &str, module_items: bool) -> Result<Vec<String>, String> {
-    scan(text, Language::Rust, module_items, bindings)
+    scan(text, InlineLanguage::Rust, module_items, bindings)
 }
 
 fn bindings(module_items: bool, tokens: &[Token], bound: &mut [bool], explicit: &mut [bool]) {

@@ -1,13 +1,13 @@
 use super::form::Form;
 use super::tokenize::tokenize;
 use super::word::word;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use std::ops::Range;
 
 type Token<'a> = (&'a str, usize);
 
 pub(super) fn python_forms(text: &str) -> Result<Vec<Form>, String> {
-    let (tokens, spans) = tokenize(text, Language::Python)?;
+    let (tokens, spans) = tokenize(text, InlineLanguage::Python)?;
     let mut forms = Vec::new();
     let mut bodies = Vec::new();
     let mut brackets = Vec::new();

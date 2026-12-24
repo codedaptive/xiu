@@ -1,5 +1,5 @@
 // codechi:test zit
-use crate::language::Language::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust};
 use super::substitute::substitute;
 use super::{python_forms::python_forms, rust_forms::rust_forms};
 use ting::InlineParam;

@@ -1,10 +1,10 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::scan_bound_names::scan;
 
 type Token<'a> = (&'a str, usize);
 
 pub(super) fn python_bound_names(text: &str, module_items: bool) -> Result<Vec<String>, String> {
-    scan(text, Language::Python, module_items, bindings)
+    scan(text, InlineLanguage::Python, module_items, bindings)
 }
 
 fn bindings(module_items: bool, tokens: &[Token], bound: &mut [bool], explicit: &mut [bool]) {

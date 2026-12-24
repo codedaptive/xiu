@@ -16,6 +16,7 @@ mod free_identifier_strings;
 mod free_identifiers;
 mod inline_body;
 mod inline_file;
+mod inline_language;
 mod inline_refusal;
 mod inline_refusal_kind;
 mod refusal_reason_text;
@@ -87,6 +88,8 @@ mod check_names_tests;
 mod free_identifier_strings_tests;
 #[cfg(test)]
 mod free_identifiers_tests;
+#[cfg(test)]
+mod inline_language_tests;
 #[cfg(test)]
 mod inline_request_default_tests;
 #[cfg(test)]

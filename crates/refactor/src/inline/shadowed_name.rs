@@ -1,4 +1,4 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::bound_at::bound_at;
 use super::form::Form;
 use super::free_identifiers::free_identifiers;
@@ -9,7 +9,7 @@ pub(super) fn shadowed_name(
     params: &[InlineParam],
     forms: &[Form],
     file_binds: &[String],
-    language: Language,
+    language: InlineLanguage,
 ) -> Result<Option<String>, String> {
     for span in free_identifiers(body, language)? {
         let id = &body[span.clone()];

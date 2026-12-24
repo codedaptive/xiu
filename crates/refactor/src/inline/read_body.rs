@@ -1,14 +1,14 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::word::word;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
 
-pub(super) fn read_body(body: &str, language: Language) -> Result<String, String> {
+pub(super) fn read_body(body: &str, language: InlineLanguage) -> Result<String, String> {
     let body = body.trim();
     let returns = word(body) == "return";
     let text = if returns { body[6..].trim() } else { body };
-    let text = if returns || language == Language::Rust {
+    let text = if returns || language == InlineLanguage::Rust {
         text.strip_suffix(';').unwrap_or(text).trim_end()
     } else {
         text
@@ -23,13 +23,13 @@ pub(super) fn read_body(body: &str, language: Language) -> Result<String, String
     Ok(text.into())
 }
 
-fn declaration(first: &str, language: Language) -> bool {
+fn declaration(first: &str, language: InlineLanguage) -> bool {
     match language {
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => matches!(
+        InlineLanguage::Rust => matches!(
             first,
             "let" | "const" | "static" | "fn" | "use" | "struct" | "enum" | "impl" | "mod" | "type" | "trait"
         ),
-        Language::Python => matches!(
+        InlineLanguage::Python => matches!(
             first,
             "pass" | "raise" | "del" | "import" | "from" | "assert" | "global" | "nonlocal" | "break"
                 | "continue" | "if" | "for" | "while" | "with" | "def" | "class" | "try"
@@ -37,7 +37,7 @@ fn declaration(first: &str, language: Language) -> bool {
     }
 }
 
-fn validate(text: &str, language: Language) -> Result<(), String> {
+fn validate(text: &str, language: InlineLanguage) -> Result<(), String> {
     let bytes = text.as_bytes();
     let mut at = 0;
     let mut depth = 0usize;
@@ -54,13 +54,13 @@ fn validate(text: &str, language: Language) -> Result<(), String> {
         if !token.is_empty() {
             check_word(token, language, depth, previous)?;
             match (language, token, depth) {
-                (Language::Rust, "let", _) => pattern = Some(depth),
-                (Language::Python, "lambda", 0) => lambdas += 1,
+                (InlineLanguage::Rust, "let", _) => pattern = Some(depth),
+                (InlineLanguage::Python, "lambda", 0) => lambdas += 1,
                 _ => {}
             }
             previous = token;
             at += token.len();
-            if language == Language::Python {
+            if language == InlineLanguage::Python {
                 at += keyword_separator(token, &text[at..], depth, lambdas);
             }
             continue;
@@ -78,8 +78,8 @@ fn validate(text: &str, language: Language) -> Result<(), String> {
     Ok(())
 }
 
-fn literal_end(bytes: &[u8], at: usize, language: Language) -> Result<Option<usize>, String> {
-    match lexeme_at(bytes, at, language) {
+fn literal_end(bytes: &[u8], at: usize, language: InlineLanguage) -> Result<Option<usize>, String> {
+    match lexeme_at(bytes, at, language.into()) {
         Ok(Some(Lexeme::Literal(end))) => Ok(Some(end)),
         Ok(Some(_)) | Err(Unclosed::BlockComment(_)) => Err("a comment".into()),
         Err(Unclosed::Literal) => Err("an unclosed string".into()),
@@ -95,11 +95,11 @@ fn nesting_depth(byte: u8, depth: usize) -> usize {
     }
 }
 
-fn check_word(token: &str, language: Language, depth: usize, previous: &str) -> Result<(), String> {
+fn check_word(token: &str, language: InlineLanguage, depth: usize, previous: &str) -> Result<(), String> {
     match (language, token, depth) {
-        (_, "return", _) | (Language::Python, "yield", _) => Err("an early return".into()),
-        (Language::Rust, "loop" | "while" | "for", _) | (Language::Python, "for", 0) => Err("a loop".into()),
-        (Language::Rust, "let", _) if !matches!(previous, "if" | "&&") => {
+        (_, "return", _) | (InlineLanguage::Python, "yield", _) => Err("an early return".into()),
+        (InlineLanguage::Rust, "loop" | "while" | "for", _) | (InlineLanguage::Python, "for", 0) => Err("a loop".into()),
+        (InlineLanguage::Rust, "let", _) if !matches!(previous, "if" | "&&") => {
             Err("a declaration or control statement".into())
         }
         _ => Ok(()),
@@ -118,14 +118,14 @@ fn keyword_separator(token: &str, rest: &str, depth: usize, lambdas: usize) -> u
     }
 }
 
-fn operator(rest: &[u8], language: Language, depth: usize, pattern: &mut Option<usize>) -> Result<usize, String> {
+fn operator(rest: &[u8], language: InlineLanguage, depth: usize, pattern: &mut Option<usize>) -> Result<usize, String> {
     match (language, rest) {
-        (Language::Python, [b'\\', b'\n', ..]) => Ok(2),
-        (Language::Python, [b'\\', b'\r', b'\n', ..]) => Ok(3),
-        (_, [b';', ..]) | (Language::Python, [b'\r' | b'\n', ..]) if depth == 0 => Err("more than one statement".into()),
-        (Language::Rust, [b'?', ..]) => Err("an early return".into()),
-        (Language::Python, [b':', b'=', ..]) | (Language::Rust, [b'&', b'&', ..]) => Ok(2),
-        (Language::Rust, [b'=', ..]) if *pattern == Some(depth) && !rest.starts_with(b"==") => {
+        (InlineLanguage::Python, [b'\\', b'\n', ..]) => Ok(2),
+        (InlineLanguage::Python, [b'\\', b'\r', b'\n', ..]) => Ok(3),
+        (_, [b';', ..]) | (InlineLanguage::Python, [b'\r' | b'\n', ..]) if depth == 0 => Err("more than one statement".into()),
+        (InlineLanguage::Rust, [b'?', ..]) => Err("an early return".into()),
+        (InlineLanguage::Python, [b':', b'=', ..]) | (InlineLanguage::Rust, [b'&', b'&', ..]) => Ok(2),
+        (InlineLanguage::Rust, [b'=', ..]) if *pattern == Some(depth) && !rest.starts_with(b"==") => {
             *pattern = None;
             Ok(1)
         }
@@ -133,11 +133,11 @@ fn operator(rest: &[u8], language: Language, depth: usize, pattern: &mut Option<
     }
 }
 
-fn operator_width(rest: &[u8], language: Language) -> Result<usize, String> {
+fn operator_width(rest: &[u8], language: InlineLanguage) -> Result<usize, String> {
     match (language, rest) {
         (_, [b'<', b'<', b'=', ..] | [b'>', b'>', b'=', ..] | [b'|', b'=', ..]) => Err("an assignment".into()),
-        (_, [b'=' | b'!' | b'<' | b'>', b'=', ..]) | (_, [b'=', b'>', ..]) | (Language::Rust, [b'|', b'|', ..]) => Ok(2),
-        (Language::Rust, [b'.', b'.', b'=', ..]) => Ok(3),
+        (_, [b'=' | b'!' | b'<' | b'>', b'=', ..]) | (_, [b'=', b'>', ..]) | (InlineLanguage::Rust, [b'|', b'|', ..]) => Ok(2),
+        (InlineLanguage::Rust, [b'.', b'.', b'=', ..]) => Ok(3),
         (_, [b'=', ..]) => Err("an assignment".into()),
         _ => Ok(1),
     }

@@ -27,6 +27,7 @@ pub fn symbol_lines(
     let start_col = crate::lossy_column(raw_line(start_line), start_col);
     let end_col = crate::lossy_column(raw_line(end_line), end_col);
     let hash_comment = matches!(language, "ruby" | "r" | "yaml" | "properties");
+    let dollar = matches!(language, "typescript" | "tsx" | "javascript" | "jsx");
     let language = match language {
         "rust" => Some(Language::Rust),
         "python" => Some(Language::Python),
@@ -35,7 +36,7 @@ pub fn symbol_lines(
         "go" => Some(Language::Go),
         _ => None,
     };
-    if !only_modifiers(lines[start_line - 1], start_col, language, hash_comment) {
+    if !only_modifiers(lines[start_line - 1], start_col, language, hash_comment, dollar) {
         return Err(SymbolLinesRefusal::OtherCode { line: start_line });
     }
     let last = lines[end_line - 1].as_bytes();
@@ -45,10 +46,12 @@ pub fn symbol_lines(
     run_range(&lines, start_line, end_line, language)
 }
 
-fn only_modifiers(line: &str, column: usize, language: Option<Language>, hash_comment: bool) -> bool {
+fn only_modifiers(line: &str, column: usize, language: Option<Language>, hash_comment: bool, dollar: bool) -> bool {
     let end = column.min(line.len());
     let valid = |bytes: &[u8]| {
-        bytes.iter().all(|&b| identifier_byte(b) || matches!(b, b'(' | b')') || b.is_ascii_whitespace())
+        bytes.iter().all(|&b| {
+            identifier_byte(b) || (dollar && b == b'$') || matches!(b, b'(' | b')') || b.is_ascii_whitespace()
+        })
     };
     if matches!(language, Some(Language::Rust | Language::Swift)) {
         let mut text = std::borrow::Cow::Borrowed(&line[..line.ceil_char_boundary(end)]);

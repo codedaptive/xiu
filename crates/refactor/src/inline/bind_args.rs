@@ -1,17 +1,17 @@
 use crate::identifier_byte::identifier_byte;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use ting::InlineParam;
 
 pub(super) fn bind_args(
     args: &[&str],
     params: &[InlineParam],
-    language: Language,
+    language: InlineLanguage,
 ) -> Result<Vec<String>, String> {
     if let Some(param) = params.iter().find(|p| p.name.is_none()) {
         return Err(format!("parameter `{}` has no single name", param.text));
     }
     let mut values: Vec<_> = args.iter().map(|arg| arg.trim()).collect();
-    if language == Language::Python {
+    if language == InlineLanguage::Python {
         if let Some(param) = params.iter().find(|p| p.text.starts_with('*')) {
             return Err(format!("parameter `{}` collects extra arguments", param.text));
         }

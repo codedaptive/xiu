@@ -3,11 +3,11 @@ use super::form::Form;
 use super::free_identifier_strings::free_identifier_strings;
 use super::free_identifiers::free_identifiers;
 use super::parameter_index::parameter_index;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use ting::InlineParam;
 
 pub(super) fn captured_name(
-    body: &str, params: &[InlineParam], args: &[String], forms: &[Form], language: Language,
+    body: &str, params: &[InlineParam], args: &[String], forms: &[Form], language: InlineLanguage,
 ) -> Result<Option<String>, String> {
     if forms.is_empty() {
         return Ok(None);

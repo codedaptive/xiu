@@ -1,5 +1,5 @@
 // codechi:test zut
-use crate::language::Language::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust};
 use super::known_name::known_name;
 
 #[test]

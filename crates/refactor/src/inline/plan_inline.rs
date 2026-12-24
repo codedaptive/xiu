@@ -1,5 +1,5 @@
 use ting::{InlineVerdict, RefusalReason};
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::body_forms::body_forms;
 use super::body_refusal::body_refusal;
 use super::free_identifiers::free_identifiers;
@@ -31,8 +31,8 @@ fn side_effect_refusal(request: &InlineRequest, reason: &RefusalReason) -> Optio
 
 pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, InlineRefusal> {
     let language = match request.language.as_str() {
-        "rust" => Language::Rust,
-        "python" => Language::Python,
+        "rust" => InlineLanguage::Rust,
+        "python" => InlineLanguage::Python,
         other => return Err(InlineRefusal {
             kind: InlineRefusalKind::UnsupportedLanguage, path: None, line: None,
             reason: format!("not supported for {other} yet"),

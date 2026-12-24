@@ -1,4 +1,4 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use super::bind_args::bind_args;
 use super::body_forms::body_forms;
 use super::bound_names::bound_names;
@@ -24,7 +24,7 @@ pub(super) fn rewrite_inline_file(
     name: &str,
     body: &InlineBody,
     params: &[InlineParam],
-    language: Language,
+    language: InlineLanguage,
     is_definition_file: bool,
     delete: Option<DefinitionLines>,
 ) -> Result<InlineRewrite, InlineRefusal> {
@@ -104,7 +104,7 @@ fn verified_call(
     file: &InlineFile,
     call: CallPlace,
     name: &str,
-    language: Language,
+    language: InlineLanguage,
     site: &str,
 ) -> Result<Option<CallText>, String> {
     if call.side_effects {
@@ -127,7 +127,7 @@ fn replacement(
     params: &[InlineParam],
     bound: &[String],
     forms: &[Form],
-    language: Language,
+    language: InlineLanguage,
     statement: bool,
     site: &str,
 ) -> Result<String, String> {

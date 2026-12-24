@@ -1,18 +1,19 @@
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
-use crate::rust_line_code::rust_line_code;
+use crate::lexeme_line_code::lexeme_line_code;
 use super::body_error::BodyError;
 use super::word::word;
 
 const UNREADABLE: &str = "a definition whose body cannot be read";
 const EMPTY: &str = "an empty body";
 
-fn definition(mut source: &str, language: Language) -> Result<&str, BodyError> {
+fn definition(mut source: &str, language: InlineLanguage) -> Result<&str, BodyError> {
     for line in source.split_inclusive('\n') {
         let prefix = line.trim_start();
         if prefix.starts_with('@') || prefix.starts_with("#[")
-            || (language == Language::Rust && rust_line_code(prefix).is_some_and(|code| code.starts_with("#[")))
+            || (language == InlineLanguage::Rust
+                && lexeme_line_code(prefix, language.into()).is_some_and(|code| code.starts_with("#[")))
         {
             return Err(BodyError::Decorated);
         }
@@ -24,11 +25,11 @@ fn definition(mut source: &str, language: Language) -> Result<&str, BodyError> {
     Ok(source)
 }
 
-pub(super) fn source_statement(source: &str, language: Language) -> Result<bool, BodyError> {
+pub(super) fn source_statement(source: &str, language: InlineLanguage) -> Result<bool, BodyError> {
     classify(definition(source, language)?.trim(), language).map_err(BodyError::Unreadable)
 }
 
-fn classify(source: &str, language: Language) -> Result<bool, String> {
+fn classify(source: &str, language: InlineLanguage) -> Result<bool, String> {
     let mut brackets = Vec::new();
     let mut tokens = Vec::new();
     let mut at = 0;
@@ -36,7 +37,7 @@ fn classify(source: &str, language: Language) -> Result<bool, String> {
         let start = at;
         at = token_end(source, at, language)?;
         let token = &source[start..at];
-        if language == Language::Rust && at == source.len() && token != "}" {
+        if language == InlineLanguage::Rust && at == source.len() && token != "}" {
             return Err(UNREADABLE.into());
         }
         if significant(token, language) {
@@ -48,8 +49,8 @@ fn classify(source: &str, language: Language) -> Result<bool, String> {
         return Err(UNREADABLE.into());
     }
     match language {
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => rust_body(&tokens),
-        Language::Python => python_body(&tokens),
+        InlineLanguage::Rust => rust_body(&tokens),
+        InlineLanguage::Python => python_body(&tokens),
     }
 }
 
@@ -64,30 +65,30 @@ fn pair_bracket(stack: &mut Vec<&'static str>, token: &str) -> Result<(), String
     Ok(())
 }
 
-fn significant(token: &str, language: Language) -> bool {
+fn significant(token: &str, language: InlineLanguage) -> bool {
     if matches!(
-        lexeme_at(token.as_bytes(), 0, language),
+        lexeme_at(token.as_bytes(), 0, language.into()),
         Ok(Some(Lexeme::LineComment(_) | Lexeme::BlockComment(_)))
     ) {
         return false;
     }
     match language {
-        Language::Rust | Language::Swift | Language::TypeScript | Language::Go => !token.trim().is_empty(),
-        Language::Python if matches!(token, "\\\n" | "\\\r\n") => false,
-        Language::Python => matches!(token, "\n" | "\r") || !token.trim().is_empty(),
+        InlineLanguage::Rust => !token.trim().is_empty(),
+        InlineLanguage::Python if matches!(token, "\\\n" | "\\\r\n") => false,
+        InlineLanguage::Python => matches!(token, "\n" | "\r") || !token.trim().is_empty(),
     }
 }
 
-fn token_end(source: &str, at: usize, language: Language) -> Result<usize, String> {
-    if let Some(lexeme) = lexeme_at(source.as_bytes(), at, language).map_err(|_| UNREADABLE)? {
+fn token_end(source: &str, at: usize, language: InlineLanguage) -> Result<usize, String> {
+    if let Some(lexeme) = lexeme_at(source.as_bytes(), at, language.into()).map_err(|_| UNREADABLE)? {
         return match lexeme {
             Lexeme::Literal(end) | Lexeme::LineComment(end) | Lexeme::BlockComment(end) => Ok(end),
         };
     }
     let rest = &source[at..];
     match (language, rest.as_bytes()) {
-        (Language::Python, [b'\\', b'\n', ..]) => Ok(at + 2),
-        (Language::Python, [b'\\', b'\r', b'\n', ..]) => Ok(at + 3),
+        (InlineLanguage::Python, [b'\\', b'\n', ..]) => Ok(at + 2),
+        (InlineLanguage::Python, [b'\\', b'\r', b'\n', ..]) => Ok(at + 3),
         _ => Ok(at + word(rest).len().max(1)),
     }
 }

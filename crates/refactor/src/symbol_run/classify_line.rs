@@ -11,10 +11,8 @@ pub(crate) fn classify_line(line: &str, language: Option<Language>) -> LineKind 
     match language {
         Some(Language::Rust) => return rust_kind(trimmed),
         Some(Language::Swift) => return swift_kind(trimmed),
-        Some(Language::Go) if trimmed.starts_with("//") => {
-            return if odd_count(trimmed, "`") { LineKind::Unreadable } else { LineKind::Run };
-        }
-        Some(lang @ (Language::TypeScript | Language::Go)) => return code_kind(trimmed, lang),
+        Some(Language::Go) => return go_kind(trimmed),
+        Some(Language::TypeScript) => return code_kind(trimmed, Language::TypeScript),
         _ => {}
     }
     match line_code(trimmed, language) {
@@ -39,7 +37,16 @@ fn rust_kind(line: &str) -> LineKind {
 
 fn swift_kind(line: &str) -> LineKind {
     let kind = if doc_line(line) { LineKind::Run } else { code_kind(line, Language::Swift) };
-    if matches!(kind, LineKind::Run | LineKind::Comment) && odd_count(line, "\"\"\"") {
+    check_string_tail(line, kind, "\"\"\"")
+}
+
+fn go_kind(line: &str) -> LineKind {
+    let kind = if line.starts_with("//") { LineKind::Run } else { code_kind(line, Language::Go) };
+    check_string_tail(line, kind, "`")
+}
+
+fn check_string_tail(line: &str, kind: LineKind, delimiter: &str) -> LineKind {
+    if matches!(kind, LineKind::Run | LineKind::Comment) && odd_count(line, delimiter) {
         return LineKind::Unreadable;
     }
     kind

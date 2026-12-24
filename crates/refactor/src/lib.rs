@@ -37,7 +37,6 @@ mod removed_symbol;
 mod rename_test_name;
 mod rewrite_file;
 mod rewrite_plan;
-mod rust_line_code;
 mod same_lines;
 mod skip_literal;
 mod symbol_cut;
@@ -52,17 +51,21 @@ mod symbol_run;
 mod symbol_text;
 mod unclosed;
 
-pub use after_outer_attributes::after_outer_attributes;
+pub use {
+    after_outer_attributes::after_outer_attributes, byte_column::byte_column,
+    cut_symbol::cut_symbol, cut_symbol_refusal::CutSymbolRefusal, file_places::FilePlaces,
+    file_rewrite::FileRewrite, lossy_column::lossy_column, place::Place, place_span::place_span,
+    plan_refusal::PlanRefusal, refusal::Refusal, remove_refusal::RemoveRefusal,
+    remove_symbol_lines::remove_symbol_lines, removed_symbol::RemovedSymbol,
+    rewrite_file::rewrite_file, rewrite_plan::rewrite_plan, same_lines::same_lines,
+    symbol_cut::SymbolCut, symbol_line_range::SymbolLineRange, symbol_lines::symbol_lines,
+    symbol_lines_refusal::SymbolLinesRefusal, symbol_text::symbol_text,
+};
 pub(crate) use after_swift_attributes::after_swift_attributes;
-pub use byte_column::byte_column;
-pub use cut_symbol::cut_symbol;
-pub use cut_symbol_refusal::CutSymbolRefusal;
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
     delete_cascade, shift_members,
 };
-pub use file_places::FilePlaces;
-pub use file_rewrite::FileRewrite;
 pub(crate) use imports::spelled;
 pub use imports::{
     ImportEdit, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
@@ -72,23 +75,7 @@ pub use inline::{
     CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRefusalKind,
     InlineRequest, InlineRewrite, plan_inline,
 };
-pub use lossy_column::lossy_column;
 pub use move_plan::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move};
-pub use place::Place;
-pub use place_span::place_span;
-pub use plan_refusal::PlanRefusal;
-pub use refusal::Refusal;
-pub use remove_refusal::RemoveRefusal;
-pub use remove_symbol_lines::remove_symbol_lines;
-pub use removed_symbol::RemovedSymbol;
-pub use rewrite_file::rewrite_file;
-pub use rewrite_plan::rewrite_plan;
-pub use same_lines::same_lines;
-pub use symbol_cut::SymbolCut;
-pub use symbol_line_range::SymbolLineRange;
-pub use symbol_lines::symbol_lines;
-pub use symbol_lines_refusal::SymbolLinesRefusal;
-pub use symbol_text::symbol_text;
 
 #[cfg(test)]
 mod after_outer_attributes_tests;
@@ -138,8 +125,6 @@ mod rename_test_name_tests;
 mod rewrite_file_tests;
 #[cfg(test)]
 mod rewrite_plan_tests;
-#[cfg(test)]
-mod rust_line_code_tests;
 #[cfg(test)]
 mod same_lines_tests;
 #[cfg(test)]

@@ -1,6 +1,6 @@
 // codechi:test zut
 use super::tokenize::tokenize;
-use crate::language::Language::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust};
 
 #[test]
 fn tokenize_rows() {

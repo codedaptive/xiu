@@ -1,9 +1,15 @@
-use super::BlockEnd;
 use crate::comment_end::comment_end;
 use crate::language::Language;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BlockEnd {
+    Doc { first: usize },
+    DocAfterCode,
+    Several,
+}
 
 pub(crate) fn typescript_block_end(lines: &[&str], line: usize) -> Option<BlockEnd> {
     let text = lines[line - 1].trim().as_bytes();
@@ -37,9 +43,25 @@ fn is_doc(text: &[u8]) -> bool {
     text.starts_with(b"/**") && !text.starts_with(b"/**/")
 }
 
+fn ends_open(text: &[u8]) -> bool {
+    let mut at = 0;
+    while at < text.len() {
+        at = match lexeme_at(text, at, Language::TypeScript) {
+            Err(_) => return true,
+            Ok(Some(Lexeme::LineComment(_))) => return false,
+            Ok(Some(Lexeme::Literal(end) | Lexeme::BlockComment(end))) => end,
+            Ok(None) => at + 1,
+        };
+    }
+    false
+}
+
 fn multiline(lines: &[&str]) -> Option<BlockEnd> {
     let above = &lines[..lines.len() - 1];
     let start = above.iter().rposition(|s| s.trim_start().starts_with("/*"))?;
+    if !ends_open(lines[start].trim_start().as_bytes()) {
+        return None;
+    }
     let joined = lines[start..].join("\n");
     let text = joined.trim().as_bytes();
     if is_doc(text) && comment_end(&text[2..]) == Some(text.len() - 2) {

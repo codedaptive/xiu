@@ -1,10 +1,10 @@
 use super::tokenize::tokenize;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use std::collections::HashSet;
 
 type MarkBindings = fn(bool, &[(&str, usize)], &mut [bool], &mut [bool]);
 
-pub(super) fn scan(text: &str, language: Language, module_items: bool, mark: MarkBindings) -> Result<Vec<String>, String> {
+pub(super) fn scan(text: &str, language: InlineLanguage, module_items: bool, mark: MarkBindings) -> Result<Vec<String>, String> {
     let (tokens, _) = tokenize(text, language)?;
     let mut bound = vec![false; tokens.len()];
     let mut explicit = vec![false; tokens.len()];

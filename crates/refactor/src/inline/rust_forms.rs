@@ -5,13 +5,13 @@ use super::rust_match_forms::rust_match_forms;
 use super::rust_pattern_names::rust_pattern_names;
 use super::rust_stop::rust_stop as stop;
 use super::tokenize::tokenize;
-use crate::language::Language;
+use super::inline_language::InlineLanguage;
 use std::ops::Range;
 
 type Token<'a> = (&'a str, usize);
 
 pub(super) fn rust_forms(text: &str) -> Result<Vec<Form>, String> {
-    let (tokens, spans) = tokenize(text, Language::Rust)?;
+    let (tokens, spans) = tokenize(text, InlineLanguage::Rust)?;
     let mut forms = Vec::new();
     let mut closure_body = None;
     for (i, &(word, depth)) in tokens.iter().enumerate() {
