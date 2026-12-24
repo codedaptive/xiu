@@ -13,33 +13,30 @@ pub fn with_ccting_state(test_name: &str, check: impl FnOnce()) {
     let base = std::path::PathBuf::from("/tmp");
     #[cfg(not(unix))]
     let base = std::env::temp_dir();
-    let state = base.join(format!(
+    let scratch = base.join(format!(
         "xiu-rit-state-{}-{}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
     ));
+    std::fs::create_dir(&scratch).expect("create owned RIT scratch");
+    let scratch = scratch.canonicalize().unwrap();
+    let state = scratch.join("ting");
+    let home = scratch.join("home");
     std::fs::create_dir(&state).expect("create private Ting state");
+    std::fs::create_dir(&home).expect("create private Ting home");
+    std::fs::write(scratch.join("outside-state"), b"outside state stays intact").unwrap();
     let output = Command::new(std::env::current_exe().expect("test executable"))
         .args(["--exact", test_name, "--nocapture", "--format=pretty", "--color=never"])
         .env(CHILD, test_name)
+        .envs(["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"].map(|key| (key, &home)))
+        .env("XDG_CONFIG_HOME", home.join(".config"))
+        .env("XDG_STATE_HOME", home.join(".local/state"))
+        .env("XDG_DATA_HOME", home.join(".local/share"))
+        .env("XDG_CACHE_HOME", home.join(".cache"))
         .env("CCTING_STATE_DIR", &state)
         .output();
-    let report = ting::teardown_state_dir(&state);
-    let mut problems = Vec::new();
-    match report.stop {
-        Some(Ok(output)) if !output.status.success() => problems.push(format!(
-            "private ccting daemon --stop failed: {}: {}",
-            output.status, String::from_utf8_lossy(&output.stderr)
-        )),
-        Some(Err(error)) => problems.push(error),
-        _ => (),
-    }
-    if !report.remaining.is_empty() {
-        problems.push(format!("markers still present: {}; folder kept", report.remaining.join(", ")));
-    }
-    if let Err(error) = report.removed {
-        problems.push(error);
-    }
+    let mut problems: Vec<_> = super::teardown_scratch::teardown_scratch(&scratch, &state)
+        .err().into_iter().collect();
     match output {
         Ok(output) => {
             let stdout = String::from_utf8_lossy(&output.stdout);
@@ -57,5 +54,6 @@ pub fn with_ccting_state(test_name: &str, check: impl FnOnce()) {
         }
         Err(error) => problems.push(format!("could not run isolated RIT: {error}")),
     }
-    assert!(problems.is_empty(), "{}: {}", state.display(), problems.join("; "));
+    assert!(problems.is_empty(), "{}: {}", scratch.display(), problems.join("; "));
+    println!("RIT scratch closed and removed: {}", scratch.display());
 }
