@@ -11,6 +11,7 @@ fn edit_refusal_answer_keeps_the_reason_and_ordered_candidates() {
         (Some(RefusalCause::OldTextNotFound), false, EditOutcome::Refused, Outcome::Refused, Some(RefusalKind::OldTextNotFound), "refused", ExitCode::Refused),
         (Some(RefusalCause::StaleHash), false, EditOutcome::Stale, Outcome::Stale, Some(RefusalKind::StaleHash), "stale", ExitCode::Stale),
         (Some(RefusalCause::TingUnavailable), false, EditOutcome::Unavailable, Outcome::Unavailable, Some(RefusalKind::TingUnavailable), "unavailable", ExitCode::Unavailable),
+        (Some(RefusalCause::NotIndexed), false, EditOutcome::Unavailable, Outcome::Unavailable, Some(RefusalKind::NotIndexed), "unavailable", ExitCode::Unavailable),
         (Some(RefusalCause::PathRefused), true, EditOutcome::Refused, Outcome::Refused, Some(RefusalKind::SymbolAmbiguous), "refused", ExitCode::Refused),
         (None, false, EditOutcome::Refused, Outcome::Refused, Some(RefusalKind::PathMissing), "refused", ExitCode::Refused),
         (Some(RefusalCause::PathRefused), false, EditOutcome::Written, Outcome::Written, None, "written", ExitCode::Done),

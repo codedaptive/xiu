@@ -1,5 +1,5 @@
 use super::{CheckedItem, CheckedKind, PlannedBatch};
-use crate::answer::{edit_refusal_answer, file_change_from_entry, files_error_answer, Answer, FileChange};
+use crate::answer::{edit_refusal_answer, file_change_from_entry, files_error_answer, symbol_edit_refusal_answer, Answer, FileChange};
 use crate::args::Verb;
 use crate::kept::check_edit_target;
 use edits::{plan_edit_file, LinesChanged};
@@ -46,7 +46,9 @@ fn plan_item(
     let path = item.path;
     let plan = match item.kind {
         CheckedKind::Edit(request) => {
-            let resolved = edits::resolve_edit_symbol(repo, request, ting).map_err(refused)?;
+            let resolved = edits::resolve_edit_symbol(repo, request, ting).map_err(|refusal| {
+                named(Box::new(symbol_edit_refusal_answer(Verb::Batch, &request.symbol, refusal)))
+            })?;
             check_edit_target(disk, Verb::Batch, repo, walls, kept, resolved.path()).map_err(named)?;
             edits::plan_resolved_edit_symbol_on(disk, repo, walls, request, &resolved, ting)
                 .map_err(refused)?

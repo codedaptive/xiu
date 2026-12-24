@@ -1,6 +1,6 @@
 // codechi:test zut
 use super::{member_columns, TingReachAnswers};
-use crate::answer::Outcome;
+use crate::answer::{Outcome, RefusalKind};
 use std::path::Path;
 use ting::{FakeTing, FoundSymbol, Orphan, SymbolAnswer, SymbolPlace};
 
@@ -18,6 +18,7 @@ fn member_columns_use_the_version_named_by_the_place() {
         ("root", Ok((2, 8))),
         ("found", Ok((2, 8))),
         ("missing", Err((Outcome::Refused, "a.py: absent"))),
+        ("not_indexed", Err((Outcome::Unavailable, "a.py is not in Ting's index"))),
         ("ambiguous", Err((Outcome::Refused, "a.py: a.py::f names 2"))),
         ("stale", Err((Outcome::Stale, "a.py: stale hash"))),
         ("unseen", Err((Outcome::Stale, "a.py: stale hash"))),
@@ -25,6 +26,7 @@ fn member_columns_use_the_version_named_by_the_place() {
         let mut ting = FakeTing::default();
         let lookup = match case {
             "missing" => SymbolAnswer::NotFound { message: "absent".into() },
+            "not_indexed" => SymbolAnswer::NotIndexed { id: "a.py::f".into(), file: "a.py".into(), hash: "h".into() },
             "ambiguous" => SymbolAnswer::Ambiguous(vec![place.clone(), place.clone()]),
             "stale" => SymbolAnswer::Stale { hash: "new".into() },
             "root" => SymbolAnswer::NotFound { message: "already resolved".into() },
@@ -50,7 +52,13 @@ fn member_columns_use_the_version_named_by_the_place() {
             Err((outcome, prefix)) => {
                 let answer = result.unwrap_err();
                 assert_eq!(answer.outcome, outcome, "{case}");
-                assert!(answer.reason.unwrap().starts_with(prefix), "{case}");
+                if case == "not_indexed" {
+                    assert_eq!(answer.kind, Some(RefusalKind::NotIndexed));
+                    assert_eq!(answer.next, "change a.py with edit-file, which needs no symbol answer");
+                    assert_eq!(answer.reason.as_deref(), Some("a.py is not in Ting's index"));
+                } else {
+                    assert!(answer.reason.unwrap().starts_with(prefix), "{case}");
+                }
             }
         }
     }

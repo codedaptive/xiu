@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 zut, 27 zit.
+Conditions: 3790. Test functions: 560 (127 unit, 433 surface). Test files: 118 zut, 29 zit.
 
 ## Answer::ok
 
@@ -121,6 +121,15 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The text includes the line “reason: arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
 - The JSON outcome is unavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
 - The JSON reason is “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: TingUnavailable, EditOutcome::Unavailable)
+- The refusal kind is NotIndexed: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The answer outcome is Unavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The answer gives the reason “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The candidate list is empty: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The exit code is Unavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The text includes the line “edit: unavailable”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The text includes the line “reason: arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The JSON outcome is unavailable: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
+- The JSON reason is “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: NotIndexed, EditOutcome::Unavailable)
 - The refusal kind is SymbolAmbiguous: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
 - The answer outcome is Refused: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
 - The answer gives the reason “arbitrary explanation”: `src/answer/edit_refusal_answer_tests.rs::edit_refusal_answer_keeps_the_reason_and_ordered_candidates` (row: PathRefused, EditOutcome::Refused)
@@ -255,6 +264,15 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - Outcome::Failed gives "check the disk and the file's permissions, then run it again; nothing was written": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Failed)
 - Outcome::Unavailable gives "install or update ccting so it answers what this command needs, then run it again; nothing was written": `src/answer/next_step_tests.rs::next_step_gives_each_outcome_its_step` (row: Outcome::Unavailable)
 
+## not_indexed_answer
+
+- The outcome for lib.pyi is Unavailable: `src/answer/not_indexed_answer_tests.rs::not_indexed_answer_reports_unavailable_and_edit_file`
+- The exit code is Unavailable: `src/answer/not_indexed_answer_tests.rs::not_indexed_answer_reports_unavailable_and_edit_file`
+- The refusal kind is NotIndexed: `src/answer/not_indexed_answer_tests.rs::not_indexed_answer_reports_unavailable_and_edit_file`
+- The reason is “lib.pyi is not in Ting's index”: `src/answer/not_indexed_answer_tests.rs::not_indexed_answer_reports_unavailable_and_edit_file`
+- The next step is “change lib.pyi with edit-file, which needs no symbol answer”: `src/answer/not_indexed_answer_tests.rs::not_indexed_answer_reports_unavailable_and_edit_file`
+- The file list is empty: `src/answer/not_indexed_answer_tests.rs::not_indexed_answer_reports_unavailable_and_edit_file`
+
 ## Outcome::from
 
 - edits::Outcome::Written gives Outcome::Written: `src/answer/outcome_from_edits_tests.rs::outcome_from_edits_maps_each_outcome_to_its_namesake` (row: edits::Outcome::Written)
@@ -287,6 +305,7 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - RefusalKind::ParseError gives "parse_error": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::ParseError)
 - RefusalKind::OtherFolderIndex gives "other_folder_index": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::OtherFolderIndex)
 - RefusalKind::TingUnavailable gives "ting_unavailable": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::TingUnavailable)
+- RefusalKind::NotIndexed gives "not_indexed": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::NotIndexed)
 - RefusalKind::PathExists gives "path_exists": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::PathExists)
 - RefusalKind::PathMissing gives "path_missing": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::PathMissing)
 - RefusalKind::PathRefused gives "path_refused": `src/answer/refusal_kind_name_tests.rs::refusal_kind_names` (row: RefusalKind::PathRefused)
@@ -315,7 +334,26 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - RefusalCause::ParseError gives RefusalKind::ParseError: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::ParseError)
 - RefusalCause::OtherFolderIndex gives RefusalKind::OtherFolderIndex: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::OtherFolderIndex)
 - RefusalCause::TingUnavailable gives RefusalKind::TingUnavailable: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::TingUnavailable)
+- RefusalCause::NotIndexed gives RefusalKind::NotIndexed: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::NotIndexed)
 - RefusalCause::PathRefused gives RefusalKind::PathRefused: `src/answer/refusal_kind_from_cause_tests.rs::refusal_kind_from_each_cause` (row: RefusalCause::PathRefused)
+
+## symbol_edit_refusal_answer
+
+- The outcome is Unavailable: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::NotIndexed)
+- The refusal kind is NotIndexed: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::NotIndexed)
+- The reason is “lib.pyi is not in Ting's index”: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::NotIndexed)
+- The next step is “change lib.pyi with edit-file, which needs no symbol answer”: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::NotIndexed)
+- The file list is empty: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::NotIndexed)
+- The outcome is Unavailable: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "pkg/mod.py::Class.method", RefusalCause::NotIndexed)
+- The refusal kind is NotIndexed: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "pkg/mod.py::Class.method", RefusalCause::NotIndexed)
+- The reason is “pkg/mod.py is not in Ting's index”: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "pkg/mod.py::Class.method", RefusalCause::NotIndexed)
+- The next step is “change pkg/mod.py with edit-file, which needs no symbol answer”: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "pkg/mod.py::Class.method", RefusalCause::NotIndexed)
+- The file list is empty: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "pkg/mod.py::Class.method", RefusalCause::NotIndexed)
+- The outcome is Unavailable: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::TingUnavailable)
+- The refusal kind is TingUnavailable: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::TingUnavailable)
+- The reason is “Ting unavailable”: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::TingUnavailable)
+- The next step is “install or update ccting so it answers what this command needs, then run it again; nothing was written”: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::TingUnavailable)
+- The file list is empty: `src/answer/symbol_edit_refusal_answer_tests.rs::symbol_edit_refusal_answer_uses_the_symbol_file_only_for_not_indexed` (row: "lib.pyi::target", RefusalCause::TingUnavailable)
 
 ## ting_catch_up
 
@@ -801,6 +839,12 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The reason reads “../outside: outside the repository root: ../outside”: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows` (row: outside)
 - Editing the missing symbol gone is refused: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows`
 - The reason reads “item 0: not found”: `src/batch_verbs/plan_batch_items_tests.rs::plan_batch_items_sibling_batch_rows`
+- A batch edit on a not-indexed symbol exits 3 with outcome unavailable: `tests/surface/not_indexed.rs::not_indexed_batch_edit_is_unavailable_without_writes`
+- The reason is “item 0: lib.pyi is not in Ting's index”: `tests/surface/not_indexed.rs::not_indexed_batch_edit_is_unavailable_without_writes`
+- The next step is “change lib.pyi with edit-file, which needs no symbol answer”: `tests/surface/not_indexed.rs::not_indexed_batch_edit_is_unavailable_without_writes`
+- The file list is empty: `tests/surface/not_indexed.rs::not_indexed_batch_edit_is_unavailable_without_writes`
+- lib.pyi keeps its original bytes: `tests/surface/not_indexed.rs::not_indexed_batch_edit_is_unavailable_without_writes`
+- Ting is told of no changed file: `tests/surface/not_indexed.rs::not_indexed_batch_edit_is_unavailable_without_writes`
 
 ## run_batch
 
@@ -3002,6 +3046,12 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - A Python name naming two symbols is refused (exit 1) with both candidates, files unchanged: `tests/surface/edit_python.rs::python_edit_ambiguous`
 - A symbol edit keeps an LF file LF, other bytes exact: `tests/surface/crlf_symbol.rs::edit_lf`
 - A symbol edit keeps a CRLF file CRLF, other bytes exact: `tests/surface/crlf_symbol.rs::edit_crlf`
+- An edit on a not-indexed symbol exits 3 with outcome unavailable: `tests/surface/not_indexed.rs::not_indexed_edit_is_unavailable_without_writes`
+- The reason is “lib.pyi is not in Ting's index”: `tests/surface/not_indexed.rs::not_indexed_edit_is_unavailable_without_writes`
+- The next step is “change lib.pyi with edit-file, which needs no symbol answer”: `tests/surface/not_indexed.rs::not_indexed_edit_is_unavailable_without_writes`
+- The file list is empty: `tests/surface/not_indexed.rs::not_indexed_edit_is_unavailable_without_writes`
+- lib.pyi keeps its original bytes: `tests/surface/not_indexed.rs::not_indexed_edit_is_unavailable_without_writes`
+- Ting is told of no changed file: `tests/surface/not_indexed.rs::not_indexed_edit_is_unavailable_without_writes`
 
 ## incomplete_reason
 
@@ -3067,6 +3117,10 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The outcome is Unavailable: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
 - The refusal kind is None: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
 - The reason contains “resolve Get”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
+- The outcome is Unavailable: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
+- The refusal kind is Some(RefusalKind::NotIndexed): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
+- The reason contains “src/a.py is not in Ting's index”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
+- The next step is “change src/a.py with edit-file, which needs no symbol answer”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
 
 ## symbol_canonical
 
@@ -3280,6 +3334,12 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - Deleting root with other before it on the same line exits 1 with outcome refused: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_before_symbol)
 - The reason reads “lib.rs:2: other code shares the symbol's line”: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_before_symbol)
 - lib.rs is unchanged: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_before_symbol)
+- A delete, whether not_indexed is true or a reason string, on a not-indexed symbol exits 3 with outcome unavailable: `tests/surface/not_indexed.rs::not_indexed_delete_is_unavailable_without_writes`
+- The reason is “lib.pyi is not in Ting's index”: `tests/surface/not_indexed.rs::not_indexed_delete_is_unavailable_without_writes`
+- The next step is “change lib.pyi with edit-file, which needs no symbol answer”: `tests/surface/not_indexed.rs::not_indexed_delete_is_unavailable_without_writes`
+- The file list is empty: `tests/surface/not_indexed.rs::not_indexed_delete_is_unavailable_without_writes`
+- lib.pyi keeps its original bytes: `tests/surface/not_indexed.rs::not_indexed_delete_is_unavailable_without_writes`
+- Ting is told of no changed file: `tests/surface/not_indexed.rs::not_indexed_delete_is_unavailable_without_writes`
 
 ## run_inline
 
@@ -3826,6 +3886,10 @@ Conditions: 3703. Test functions: 551 (124 unit, 427 surface). Test files: 115 z
 - The member’s place is cached: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: found)
 - A member Ting cannot find gives Refused (exit 1): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: missing)
 - The reason starts with “a.py: absent”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: missing)
+- A member in a file Ting does not index gives Unavailable (exit 3): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: not_indexed)
+- The refusal kind is NotIndexed: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: not_indexed)
+- The reason is “a.py is not in Ting's index”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: not_indexed)
+- The next step is “change a.py with edit-file, which needs no symbol answer”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: not_indexed)
 - An ambiguous member gives Refused (exit 1): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: ambiguous)
 - The reason starts with “a.py: a.py::f names 2”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: ambiguous)
 - A stale lookup gives Stale (exit 4): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: stale)
