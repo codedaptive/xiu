@@ -1,4 +1,8 @@
 #!/bin/sh
+if [ "${TINGCLEAN_ALLOW_UNINIT:-0}" != 1 ]; then
+  echo "tingclean: withheld: ccting uninit may remove unrelated files and is not yet proven safe (creator #8457); nothing removed; set TINGCLEAN_ALLOW_UNINIT=1 to run it anyway"
+  exit 3
+fi
 target="${1:-.}"
 root=$(cd "$target" 2>/dev/null && pwd -P) || { echo "tingclean: no folder at $target; nothing removed, 0 bytes"; exit 0; }
 dir="$root/.ccting"
