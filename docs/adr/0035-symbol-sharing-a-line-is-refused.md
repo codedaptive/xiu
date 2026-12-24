@@ -38,3 +38,20 @@ did not ask to delete. Refusing that case keeps a delete from removing more than
 A block comment that opens and closes in the leading text before A1's start counts as part of it, so
 `#[a] /* c */ pub fn f` still deletes and moves as it did before the refusal. Dropping that case would have disabled a
 working feature (creator #6798).
+
+## Correction (Coord-refactor #7118, Kong 7113, same day)
+
+After A1's end, in languages other than Rust and Python, only `//` and a closed `/* */` count as a trailing comment.
+`#` does not, because in TypeScript it starts a private field (`m() {} #x = 1`), which delete would otherwise take.
+
+## Correction (Orc-Xiu #7120, same day)
+
+`#` also counts as a trailing comment in the languages Ting names whose line comment is `#`: `ruby`, `r`, `yaml` and
+`properties`. That keeps `def f; end # note` deletable in Ruby. Everywhere else, the rule above stands.
+
+## Interface (Orc-Xiu #7157, same day)
+
+- `symbol_lines` and `cut_symbol` take `start_col` and `end_col`: line-relative bytes, the end exclusive. A column
+  past its line's end means the line's end.
+- The refusal is `SymbolLinesRefusal::OtherCode { line }`.
+- `byte_column(content, line, byte)` is public. It turns a file byte offset into the line-relative column.

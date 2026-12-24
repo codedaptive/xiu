@@ -701,7 +701,9 @@ attributes may come first in that leading text (`#[inline] pub fn f`), then modi
 a block comment that opens and closes in that leading text counts as part of it (`#[a] /* c */ pub fn f`). Whitespace means any
 whitespace, tabs included. After A1's end, a comment is read as for the language: Rust and Python by their
 comment rules; in any other language, the trailing text is a comment only when it starts, after whitespace, with
-`//`, `#`, or a `/*` that closes on the line with nothing after it. For `--cascade`, cli reads each member's A1 by
+`//`, or a `/*` that closes on the line with nothing after it; in `ruby`, `r`, `yaml` and `properties`, whose line
+comment is `#`, a trailing text starting with `#` is a comment too. In every other language `#` is not read as a
+comment, since it can start code (a TypeScript private field `#x = 1`). For `--cascade`, cli reads each member's A1 by
 id before cutting it, so each member is checked the same way. A1's start and end on their lines are byte
 offsets in the raw file (`start_byte` less the first byte of its line), not UTF-16 columns. The refusal names the
 line that shares code: A1's first line, or its last when only that one does, and the first when both do. A
@@ -730,7 +732,9 @@ close on it, whatever the line ends with: such a line is most often the tail of 
 and its comments cannot be told apart (`b"] // note`, the last line of `#[doc = "a` ... `b"] // note`). This also
 refuses a symbol right under a string over several lines; that cost is accepted.
 
-`symbol_lines(text, start_line, end_line, language)` takes `language` as "A file's language" names it: `rust`,
+`symbol_lines(content, start_line, end_line, start_col, end_col, language)` takes the file's raw bytes as
+`content`, and A1's start and end on their lines as raw-byte columns; it maps the bytes to text itself, through the
+one refactor helper `cut_symbol` also uses, so invalid UTF-8 earlier on a line cannot move A1. It takes `language` as "A file's language" names it: `rust`,
 `python` or any other name. It returns a `SymbolLineRange` (`start_line`, `end_line`, 1-based and inclusive) or a
 `SymbolLinesRefusal`. Each refusal kind displays one sentence, and each but `OutsideFile` names the line it refused:
 - `PartedRun`: an attribute, decorator or doc line parted from the symbol, or an attributed item on one line;
@@ -739,9 +743,13 @@ refuses a symbol right under a string over several lines; that cost is accepted.
 - `BlockComment`: in Rust, a doc block or a block comment over several lines;
 - `Unreadable`: a literal that does not close on the line;
 - `Annotation`: in any other language, a line starting with `@`, `#[` or `[`;
-- `OtherCode`: other code shares the symbol's line; the refusal names that line;
+- `OtherCode { line }`: other code shares the symbol's first or last line (see above), naming that line;
 - `OutsideFile`: A1's lines are not in the text (`start_line` 0, `end_line` before `start_line` or past the last
   line). It carries `start_line`, `end_line` and the text's `line_count`.
+
+`start_col` and `end_col` are byte offsets within their lines, `end_col` exclusive; a column past its line's end
+means the line's end. `byte_column(content, line, byte)` (public) turns a file byte offset into that line-relative
+column; cli uses it to turn A1's `start_byte` and `end_byte` into columns.
 
 A refusal's `line()` gives the line it names: `Some` for each kind but `OutsideFile`, which gives `None`. Its
 `reason()` gives its sentence without the line. It displays as `line N: ` followed by `reason()`, or `reason()` alone
@@ -779,9 +787,9 @@ trailing carriage return is not part of the line.
 back without one. The range is the one `symbol_lines` gives (see "Symbol lines"). A `start_line` of 0 reads as
 line 1. An `end_line` past the last line gives the lines that exist.
 
-`cut_symbol(content, start_line, end_line, start_col, end_col, name, language)` takes line-relative raw-byte
-columns, with the end exclusive. It reads `content` as UTF-8, with invalid bytes replaced, maps those columns to
-the decoded text, widens Ting's range over the attribute, doc or decorator run as "Symbol lines" does, and removes the lines from the
+`cut_symbol(content, start_line, end_line, start_col, end_col, name, language)` passes the columns to
+`symbol_lines` and reads `content` as UTF-8, with invalid bytes replaced,
+widens Ting's range over the attribute, doc or decorator run as "Symbol lines" does, and removes the lines from the
 widened start to `end_line`. It refuses when `name` is not a whole identifier in those lines. It returns a
 `SymbolCut`:
 - `symbol`: the widened range;
@@ -798,7 +806,7 @@ refusal gives `path: error`, using the removal error's display.
 The caller (cli) passes Ting's C3 answer, the definition's source, each calling file's bytes and the language
 (see "A file's language" in "Zone promises: cli"). The definition's source is `symbol_text` of the range
 `symbol_lines` gives (see "Symbol lines"): A1's lines with the attribute, decorator and `///` lines directly
-above them. A `symbol_lines` refusal refuses the inline. The caller maps each call
+above them. Any `symbol_lines` refusal, `OtherCode` (`other code shares the symbol's line`, naming the line) included, refuses the inline. The caller maps each call
 site's line and columns to the byte span of the called name, as for rename; refactor checks that the span holds the
 function's name. Every byte outside a replaced call stays as it was. A refusal changes nothing and names the place
 and why. It is exit 1 unless said otherwise. A refusal carries an `InlineRefusalKind`: `UnsupportedLanguage` for
@@ -1347,7 +1355,7 @@ Ting is told of each path (A4).
     outer attributes, which refactor's `after_outer_attributes` gives (see "Symbol lines"), with comments left out;
     when a block comment is still open at the line's end, it is read from that text as it stands. For example,
     `#[a] /* c */ pub fn f()`, `#[inline] /* x */ pub fn f`, `/* x */ pub fn f` and
-    `pub(/* c */crate) fn f` have public visibility.;
+    `pub(/* c */crate) fn f` have public visibility;
   - a header line with a relative path (`super::`, `self::` or a leading `::`, or Python's `from .`);
   - a header line that binds a name the existing target already binds to something else
     (`a different item of the same name`), or that binds only part of what the target already imports from it, since
