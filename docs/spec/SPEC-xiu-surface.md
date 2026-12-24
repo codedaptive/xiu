@@ -1206,7 +1206,8 @@ The hash guard runs before matching. See [Zone promises: edits](#zone-promises-e
 for matching. A replacement write takes the existing file's ending when it contains a line break.
 
 For A3 and A4 see lines 98–99. The parse check runs even on dry runs when Ting answers A. A parse refusal
-names the first error's line and column. If Ting is unreachable, fails or has no parser, the write goes ahead
+names the first error's line and column. An A3 answer of `parses: false` with an empty `errors` list is still a
+parse refusal, with the same exit code; it names no line and reads `<path> would not parse`. If Ting is unreachable, fails or has no parser, the write goes ahead
 and `reason` explains the skipped check. Another folder's index is refused. If notification fails, `reason`
 joins the parse and notification notes with `; `. The next step is
 `run ccting changed <path> once Code Chi Ting answers, or let its watcher catch up`.
