@@ -88,7 +88,7 @@ fn member_text_matches(
     if first == 0 || start == 0 {
         return None;
     }
-    let lines = bytes.split_inclusive(|&byte| byte == b'\n').count();
+    let lines = refactor::line_count(bytes);
     if end < start {
         return Some(last < first);
     }
