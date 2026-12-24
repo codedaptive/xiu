@@ -70,6 +70,14 @@ case "$arch" in
   x86_64|amd64)  arch="x86_64" ;;
   *) echo "ccxiu: unsupported architecture '$arch'." >&2; exit 1 ;;
 esac
+if [ "$os" = macos ] && [ "$arch" = x86_64 ]; then
+  if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then
+    arch="arm64"
+  else
+    echo "ccxiu: Intel Macs are not supported; macOS builds are Apple Silicon (arm64) only. Nothing was installed." >&2
+    exit 1
+  fi
+fi
 target="${os}-${arch}"
 
 sha256_file() {

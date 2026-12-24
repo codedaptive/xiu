@@ -22,7 +22,6 @@ on:
         options:
           - all
           - macos-arm64
-          - macos-x86_64
           - linux-x86_64
           - linux-arm64
           - windows-x64
@@ -53,8 +52,6 @@ jobs:
         include:
           - arch: arm64
             target: aarch64-apple-darwin
-          - arch: x86_64
-            target: x86_64-apple-darwin
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
@@ -96,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [arm64, x86_64]
+        arch: [arm64]
     steps:
       # Only the files the package ships; no build code.
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
@@ -409,8 +406,8 @@ jobs:
           find . -not -path './*-unsigned/*' \( -name '*.tar.gz' -o -name '*.zip' \) \
             -exec cp {} flat/ \;
           count="$(find flat -type f | wc -l | tr -d ' ')"
-          if [ "$count" != 6 ]; then
-            echo "::error::expected 6 packages (macOS, Linux and Windows, two each), found $count: not publishing" >&2
+          if [ "$count" != 5 ]; then
+            echo "::error::expected 5 packages (macOS arm64, Linux and Windows two each), found $count: not publishing" >&2
             ls -1 flat >&2
             exit 1
           fi
