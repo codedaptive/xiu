@@ -694,6 +694,30 @@ symbol that belong to it. Read upward from the line above A1's first line, these
   to its `/**`.
 - **Go:** the `//` comment lines directly above, with no blank line between (Go's doc comment, `//go:` directives
   included).
+
+For Swift, TypeScript, TSX and Go:
+- **Swift `////`:** a `////` line is a plain comment, as in Rust.
+- **Attributes and decorators on A1's first line:** a Swift attribute before A1's start on its first line
+  (`@objc public func f`) goes with the symbol, as a Rust attribute does.
+- **Decorator names:** a TypeScript decorator may have a dotted name, and several may share a line
+  (`@a.b() @c`).
+- **Doc blocks:** a TypeScript doc block opens with `/**` not followed by `/`; `/**/` is a closed plain comment.
+- **Literals:**
+  - TypeScript and TSX: `'...'`, `"..."` and `` `...` `` templates. Regex literals and TSX text are not read;
+    that cost is accepted.
+  - Swift: `"..."` and `"""..."""`.
+  - Go: `"..."`, `'...'` and `` `...` `` raw strings.
+- **Block comments over several lines:** a nearest code line that ends a `/* */` written over several lines is
+  refused as `BlockComment`, as in Rust.
+- **Identifier bytes:** in every language, ASCII letters, digits, `_` and any byte of 0x80 or more; in `typescript`,
+  `tsx`, `javascript` and `jsx` also `$`, so `export function $x` reads `export` as a modifier.
+- **Swift nested comments:** Swift block comments nest, after A1's end as above it, so a nested trailing
+  `/* a /* b */ c */` is a comment.
+- **Trailing `//` comments:** a `//` comment after code is left out when a line is read, so the Go line
+  `) // end` is a lone `)`.
+- **Possible string tails:** a run line or skipped comment line that may be the tail of a string written over several
+  lines is refused as `Unreadable` at that line, since the reader cannot tell. In Go, TypeScript and TSX, that is
+  a line holding an odd number of backticks; in Swift, an odd number of `"""`.
 - **Any other language:** no run.
 
 Each line is read after its indentation. The symbol's lines run from the run's first line, or A1's first line when
@@ -804,6 +828,11 @@ trailing carriage return is not part of the line.
 `text`, counted from 1, each with its own line ending (`\n` or `\r\n`). A last line with no final newline comes
 back without one. The range is the one `symbol_lines` gives (see "Symbol lines"). A `start_line` of 0 reads as
 line 1. An `end_line` past the last line gives the lines that exist.
+
+`same_lines(original, first, last, shifted, start, end)` (public) is true when raw lines `start` through `end`
+of `shifted` equal lines `first` through `last` of `original`, byte for byte, a carriage return kept. A zero,
+reversed or past-the-text range on either side gives false. A last line without a newline equals the same line
+with one. cli's `--cascade apply` uses it for the stale check on each member.
 
 `cut_symbol(content, start_line, end_line, start_col, end_col, name, language)` passes the columns to
 `symbol_lines` and reads `content` as UTF-8, with invalid bytes replaced,

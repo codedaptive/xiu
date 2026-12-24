@@ -12,6 +12,8 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 
 - **A1 `symbol <id or name>`** answers `{id, name, kind, file, start_line, end_line, start_byte, end_byte, hash, source}`.
   - A name matching more than one symbol answers `candidates[]`, each with the same fields except `source`.
+  - For a Swift symbol, A1's span starts at its first attribute line (`@discardableResult`), so its attributes are
+    inside A1.
   - An id in a file Ting does not index answers `{id, file, hash, not_indexed}`, with no lines, bytes or source. `not_indexed` is `true` or a reason
     string (ccting 1.1.8 sends a sentence); either means not indexed. Xiu prints its own reason, `<file> is not in
     Ting's index`, not Ting's string.

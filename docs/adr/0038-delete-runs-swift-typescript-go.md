@@ -22,3 +22,24 @@
 
 Before this, delete in these languages left doc comments and attributes behind or refused (the parity matrix's
 "partial" delete cells). The rules mirror the Rust and Python ones. They need only the file's text.
+
+## Details (Coord-refactor #7432, same day)
+
+These are the seven points the run orders needed:
+1. A Swift `////` line is a plain comment.
+2. A Swift attribute on A1's first line goes with the symbol.
+3. A TypeScript decorator may have a dotted name, and several may share a line.
+4. `/**/` is a closed plain comment, not a doc block.
+5. Literals are read per language. TypeScript regex literals and TSX text are not read.
+6. A multi-line `/* */` ending on the nearest code line is refused as `BlockComment`.
+7. A trailing `//` comment is left out when a line is read.
+
+Swift and Go string forms were added beside TypeScript's.
+
+## Possible string tails (Coord-refactor #7449, Kong sev 1, same day)
+
+A Go `//` line can be the tail of a raw string, a TypeScript `//` line can be inside a template, and a Swift `///`
+line can be inside a triple-quoted string. Taking such a line as the run would cut the closing quote and break the
+file. A run or skipped comment line with an odd number of backticks (Go, TypeScript, TSX) or of `"""` (Swift) is
+therefore refused as `Unreadable`. The line directly above a symbol is where such a string closes, so the rule
+catches it there.
