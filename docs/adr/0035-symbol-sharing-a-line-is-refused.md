@@ -16,8 +16,7 @@
 
 `remove_symbol_lines` (`refactor/src/remove_symbol_lines.rs:21-32`) removes whole lines and checks only that the name
 is there. A second statement sharing the symbol's first or last line would be deleted with it, losing code the user
-did not ask to delete. Refusing that case keeps a delete from removing more than the symbol. The code does not refuse
-it today; refactor owes the refusal.
+did not ask to delete. Refusing that case keeps a delete from removing more than the symbol. When this ADR was written the code did not refuse it. Refactor and cli now do (cli-shared-line, cli #7088).
 
 ## Details (Coord-refactor #6928, same day)
 
@@ -33,3 +32,9 @@ it today; refactor owes the refusal.
 - Positions on a line are byte offsets in the raw file.
 - The refusal names the first line that shares code.
 - In a cascade, a member whose A1 is not found or ambiguous is refused (exit 1); a stale one is exit 4.
+
+## Correction (Orc-Xiu #7089, same day)
+
+A block comment that opens and closes in the leading text before A1's start counts as part of it, so
+`#[a] /* c */ pub fn f` still deletes and moves as it did before the refusal. Dropping that case would have disabled a
+working feature (creator #6798).

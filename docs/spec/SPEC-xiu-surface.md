@@ -697,7 +697,8 @@ Delete removes whole lines. Text on A1's first line before its start goes with t
 words, `(`, `)` and spaces (modifiers such as `export`, `pub(crate)`, `public static`, `async`). `symbol_lines`
 refuses, naming the line, `other code shares the symbol's line`, when that text holds anything else (`const x = 1;
 function b() {}`), and when A1's last line holds code after A1's end other than a comment. In Rust, whole outer
-attributes may come first in that leading text (`#[inline] pub fn f`), then modifiers. Whitespace means any
+attributes may come first in that leading text (`#[inline] pub fn f`), then modifiers. In every language,
+a block comment that opens and closes in that leading text counts as part of it (`#[a] /* c */ pub fn f`). Whitespace means any
 whitespace, tabs included. After A1's end, a comment is read as for the language: Rust and Python by their
 comment rules; in any other language, the trailing text is a comment only when it starts, after whitespace, with
 `//`, `#`, or a `/*` that closes on the line with nothing after it. For `--cascade`, cli reads each member's A1 by
@@ -1251,6 +1252,8 @@ without an extension yet`. The table serves this text only.
 - **Batch ids.** A `rename` or `delete` is recorded under the SHA-256 of its canonical `{verb, symbol, args}`. Each
   step of `--cascade apply` is its own change: it is recorded as the `delete` of that member, with its own record and
   its own A4.
+- **Each member's own A1.** Before cutting a member, `--cascade apply` resolves it by its own A1 answer: not found
+  or ambiguous is refused (exit 1) at the member's file, and stale is exit 4.
 - **Where a cascade stops.** `--cascade apply` asks B2 again before each member after the root. At a member B2 still
   reports reached, it stops (refactor's `Stopped`). That is the cascade's end, not a refusal: it exits 0, the answer
   names the member and its callers, and `removed` lists what went. A failure part-way (stale, disk) answers with its
@@ -1337,7 +1340,7 @@ Ting is told of each path (A4).
     outer attributes, which refactor's `after_outer_attributes` gives (see "Symbol lines"), with comments left out;
     when a block comment is still open at the line's end, it is read from that text as it stands. For example,
     `#[a] /* c */ pub fn f()`, `#[inline] /* x */ pub fn f`, `/* x */ pub fn f` and
-    `pub(/* c */crate) fn f` have public visibility;
+    `pub(/* c */crate) fn f` have public visibility.;
   - a header line with a relative path (`super::`, `self::` or a leading `::`, or Python's `from .`);
   - a header line that binds a name the existing target already binds to something else
     (`a different item of the same name`), or that binds only part of what the target already imports from it, since

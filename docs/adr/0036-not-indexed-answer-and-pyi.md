@@ -26,3 +26,9 @@ unsupported language.
   side.
 - **SPEC-xiu-surface "A file's language":** an extension not in Ting's table is printed in lower case. A dotfile such
   as `.bashrc` has the extension `bashrc`, as Ting reads it.
+
+## Also (Orc-Xiu #7041, same day)
+
+- `not_indexed` is `true` or a reason string; ccting 1.1.8 sends a sentence. Either means not indexed.
+- Xiu prints its own reason, `<file> is not in Ting's index`, not Ting's string.
+- Ting excludes `.pyi` on purpose. Indexing it is proposed for after Ting's current milestone (creator #7043).
