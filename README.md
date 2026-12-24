@@ -11,7 +11,7 @@
 **Current workspace version: 1.1.0.**
 
 [![release](https://img.shields.io/github/v/release/codedaptive/xiu?label=release&color=success)](https://github.com/codedaptive/xiu/releases)
-![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
+![platforms](https://img.shields.io/badge/platforms-macOS%20arm64%20%7C%20Linux%20%7C%20Windows-blue)
 ![license](https://img.shields.io/badge/license-MIT-success)
 
 </div>
@@ -74,7 +74,8 @@ read either.
 
 ## What it needs and what it touches
 
-- **Platforms:** macOS | Linux | Windows.
+- **Platforms:** macOS on Apple Silicon (arm64), Linux and Windows. The release installer refuses Intel Macs;
+  on Apple Silicon it selects arm64 even when run from a Rosetta shell. Linux and Windows x86_64 releases remain available.
 - **Required tools:** a stable Rust toolchain to build it. [Code Chi Ting](https://github.com/codedaptive/ting)
   (`ccting` on the `PATH`) for the parse check and for commands that work by name. Without it, `edit-file`,
   `write`, `batch`, `undo` and `stats` still work and say in their answer that the parse check was not run.
