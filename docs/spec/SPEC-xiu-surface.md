@@ -657,6 +657,10 @@ Every byte outside the changed spans stays as it was, line endings included. Cha
 ascending. Untouched places are ordered by start byte. A refusal gives the place, its starting line and why.
 `rewrite_plan` gives one rewrite per file in input order, or the first file's refusal with its path and no rewrite.
 
+`rewrite_file` and `rewrite_plan` take each file's language, as "A file's language" names it (cli's rename passes
+it). "A whole identifier" and "a whole word" use the identifier bytes of "Symbol lines" for that language, so in
+`typescript`, `tsx`, `javascript` and `jsx` a `$` is part of a name: renaming `x` leaves `$x` alone.
+
 ### Delete
 
 `decide_delete` refuses when `from_outside`; when `reached` is true with no caller listed; when `reached` is false with a caller listed; and when any caller is not a `Test` (it names the first such caller as `<id> at <file>:<line>`). When only `Test` callers remain, it refuses unless `allow_test_callers`. Not reached and no callers: `Allowed`. The refusal sentence names the cause.
