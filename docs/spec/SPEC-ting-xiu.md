@@ -56,8 +56,9 @@ contract above until Tessera accepts it. Xiu builds nothing on it before then. E
    - A Go module (the folder holding `go.mod`) and a SwiftPM target (declared in `Package.swift`) are workspace
      boundaries.
    - `from_outside` is true when a caller is in another module or target.
-   - Inside a Go module, B1 is complete: uses in other files of the same package and in other packages of the module
-     come back verified.
+   - Inside a Go module, B1 reports whether it is complete, with its `complete` flag, covering uses in other files of
+     the same package and in other packages of the module. There is no guarantee of completeness; Xiu acts on the
+     flag as it does for every B1 answer.
 2. **C1 module path.**
    - `go`: the package import path, the module path from `go.mod` followed by the folder (`example.com/m/pkg`).
    - `swift`: the target's module name.

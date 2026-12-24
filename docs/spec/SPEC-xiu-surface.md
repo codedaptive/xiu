@@ -1284,7 +1284,8 @@ cli takes it from the file's extension: for rename, each referencing file's own 
 `.pyi` today (cli-pyi-fixture, ccting 1.1.8); Xiu has asked Ting to index it as Python. Until then a `.pyi` symbol is
 not indexed, as below. **Not indexed.** An A1 answer with `not_indexed` set to `true` or a reason string is not an unreadable answer: its outcome is
 `unavailable` (Ting does not answer the question the verb needs), cause `NotIndexed`, kind `not_indexed`; the verb exits 3, the reason reads `<file> is not in Ting's index`, nothing is written, and the next step reads
-`change <file> with edit-file, which needs no symbol answer`. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
+`change <file> with edit-file, which needs no symbol answer`. A `--cascade` member whose A1 answer is not indexed gives the same
+answer as a root would, naming the member's own file as `<file>`, with no further path prefix. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
 asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust,
 Python, Swift, TypeScript, TSX and Go runs and takes none in any other. `<language>` is the name Ting's full language table gives that extension, in lower case: the table is Ting's
 `crates/shared/src/language.rs` and `crates/source-files/src/language/extension_map.rs` (at Ting 7917904d25: 41
