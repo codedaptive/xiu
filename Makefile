@@ -49,7 +49,10 @@ endif
 windows-run:
 	@sh "$(CURDIR)/scripts/windows_run.sh" "$$(git rev-parse HEAD)"
 
-clean: tingclean
+clean:
+	@for d in target cargo-target; do \
+	  if [ -d "$(CURDIR)/$$d" ]; then $(CARGO) clean --manifest-path "$(CURDIR)/Cargo.toml" --target-dir "$(CURDIR)/$$d" || exit $$?; fi; \
+	done; echo "clean: removed this checkout's build products (target, cargo-target)"
 
 tingclean:
 	@sh "$(CURDIR)/scripts/tingclean.sh" "$(CURDIR)"
