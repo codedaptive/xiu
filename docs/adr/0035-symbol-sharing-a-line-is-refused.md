@@ -41,8 +41,8 @@ working feature (creator #6798).
 
 ## Correction (Coord-refactor #7118, Kong 7113, same day)
 
-After A1's end, in languages other than Rust and Python, only `//` and a closed `/* */` count as a trailing comment.
-`#` does not, because in TypeScript it starts a private field (`m() {} #x = 1`), which delete would otherwise take.
+After A1's end, in languages other than Rust, Python and the `#`-comment languages of the next correction
+(`ruby`, `r`, `yaml`, `properties`), only `//` and a closed `/* */` count as a trailing comment. `#` does not, because in TypeScript it starts a private field (`m() {} #x = 1`), which delete would otherwise take.
 
 ## Correction (Orc-Xiu #7120, same day)
 

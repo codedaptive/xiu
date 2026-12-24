@@ -17,3 +17,9 @@
 
 `symbol_lines` took lossily decoded text but raw-byte columns. Invalid UTF-8 earlier on a line would then shift A1,
 and the shared-line check would judge the wrong text.
+
+## As built (cli #7283, same day)
+
+`symbol_lines` reads raw bytes and raw-byte columns, as decided above. The public `refactor::lossy_column(bytes, raw)`
+maps a raw byte offset to its offset in the decoded text; cli's delete calls it. An earlier note here described
+develop's older private helper by mistake.

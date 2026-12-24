@@ -698,8 +698,8 @@ Delete removes whole lines. Text on A1's first line before its start goes with t
 words, `(`, `)` and spaces (modifiers such as `export`, `pub(crate)`, `public static`, `async`). `symbol_lines`
 refuses, naming the line, `other code shares the symbol's line`, when that text holds anything else (`const x = 1;
 function b() {}`), and when A1's last line holds code after A1's end other than a comment. In Rust, whole outer
-attributes may come first in that leading text (`#[inline] pub fn f`), then modifiers. In every language with block
-comments, a block comment that opens and closes in that leading text counts as part of it (`#[a] /* c */ pub fn f`). Whitespace means any
+attributes may come first in that leading text (`#[inline] pub fn f`), then modifiers. In every language except
+`python`, `ruby`, `r`, `yaml` and `properties` (whose comment is `#`, as for trailing comments below), a `/* */` block comment that opens and closes in that leading text counts as part of it (`#[a] /* c */ pub fn f`). Whitespace means any
 whitespace, tabs included. After A1's end, a comment is read as for the language: Rust and Python by their
 comment rules; in any other language, the trailing text is a comment only when it starts, after whitespace, with
 `//`, or a `/*` that closes on the line with nothing after it; in `ruby`, `r`, `yaml` and `properties`, whose line
@@ -734,8 +734,10 @@ and its comments cannot be told apart (`b"] // note`, the last line of `#[doc = 
 refuses a symbol right under a string over several lines; that cost is accepted.
 
 `symbol_lines(content, start_line, end_line, start_col, end_col, language)` takes the file's raw bytes as
-`content`, and A1's start and end on their lines as raw-byte columns; it maps the bytes to text itself, through the
-one refactor helper `cut_symbol` also uses, so invalid UTF-8 earlier on a line cannot move A1. It takes `language` as "A file's language" names it: `rust`,
+`content` and A1's start and end as raw-byte columns, and decodes inside, so invalid UTF-8 earlier on a line
+cannot move A1. cli's inline passes the raw definition bytes. The public `lossy_column(bytes, raw)` turns a raw byte
+offset in `bytes` into the matching offset in their decoding with invalid bytes replaced; cli's delete uses it for
+the removed range's offset. It takes `language` as "A file's language" names it: `rust`,
 `python` or any other name. It returns a `SymbolLineRange` (`start_line`, `end_line`, 1-based and inclusive) or a
 `SymbolLinesRefusal`. Each refusal kind displays one sentence, and each but `OutsideFile` names the line it refused:
 - `PartedRun`: an attribute, decorator or doc line parted from the symbol, or an attributed item on one line;
@@ -1095,7 +1097,7 @@ read maps to a refused answer with kind `path_refused`; a disk read error remain
 For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists`, `FileMissing` to `path_missing`, and `NotIndexed` to `not_indexed`, never
 `ting_unavailable`, whose next step is to install ccting. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups. A files `Refused` maps to `path_refused` whatever its `why`; cli and edits choose by `why`, never by the reason text. No text, JSON answer or exit code changes with `why`.
 
-The 23 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
+The 24 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
 
 ### The command line
 
@@ -1218,8 +1220,8 @@ cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `
 `python` (`.pyw` because Ting's table maps it to Python; `.pyi` is kept, since Xiu already reads it). Ting does not index
 `.pyi` today (cli-pyi-fixture, ccting 1.1.8); Xiu has asked Ting to index it as Python. Until then a `.pyi` symbol is
 not indexed, as below. **Not indexed.** An A1 answer with `not_indexed: true` is not an unreadable answer: its outcome is
-`unavailable` (Ting does not answer the question the verb needs), cause `NotIndexed`, kind `not_indexed`; the verb exits 3, the reason reads `<file> is not in Ting's index`, and the next step is to change the file with
-`edit-file`, which needs no symbol answer. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
+`unavailable` (Ting does not answer the question the verb needs), cause `NotIndexed`, kind `not_indexed`; the verb exits 3, the reason reads `<file> is not in Ting's index`, nothing is written, and the next step reads
+`change <file> with edit-file, which needs no symbol answer`. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
 asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust and
 Python runs and takes none in any other. `<language>` is the name Ting's full language table gives that extension, in lower case: the table is Ting's
 `crates/shared/src/language.rs` and `crates/source-files/src/language/extension_map.rs` (at Ting 7917904d25: 41
