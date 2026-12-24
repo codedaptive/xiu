@@ -13,6 +13,7 @@ fn language_from_source_extension() {
         ("a.cts", Err("typescript".into())), ("a.jsx", Err("jsx".into())),
         ("a.xsjs", Err("javascript".into())), ("a.hxx", Err("cpp".into())),
         ("a.m", Err("objc".into())), ("a.PY", Ok("python")), ("a.TSX", Err("tsx".into())),
+        ("a.rake", Err("ruby".into())), ("a.ets", Err("arkts".into())),
         ("Makefile", Err("files without an extension".into())),
         ("a.XYZ", Err("xyz".into())),
         ("a.\u{212A}t", Err("kt".into())),

@@ -29,8 +29,19 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
   `cli-zone`, level zone, run by the coordinator.
 - `tests/accept` is the acceptance drive for `docs/spec/ACCEPT-xiu.md`, items A1 to A23, A25 and A26, plus three
   groups of rows with no ACCEPT item, each run alone with `CARGO_TEST_ARGS='-- --ignored --test-threads=1 <filter>'`:
-  - `parity_`: edit, rename and delete on Swift, TypeScript and Go (`parity_edit.rs`, `parity_rename.rs`,
-    `parity_delete.rs`, `parity_delete_attributes.rs`; ids `PARITY-<verb>-<language>[-<case>]`).
+  - `parity_`: ids are `PARITY-<verb>-<language>[-<case>]`, except the TSX and CRLF groups, which lead with the
+    group: `PARITY-tsx-<verb>` and `PARITY-crlf-<verb>-<language>`.
+    - `parity_edit.rs`, `parity_rename.rs`, `parity_delete.rs`, `parity_delete_attributes.rs`: edit, rename and
+      delete on Swift, TypeScript and Go.
+    - `parity_cascade.rs`: on Swift, TypeScript and Go, `delete --cascade apply` removes a chain in one file
+      but keeps the shared callee. In the `-reached` rows, a caller in another file reaches the root, so Xiu
+      refuses to delete it (exit 1, nothing written). Swift and Go list the name-only place in `unverified`;
+      TypeScript names the import as a file-level use.
+    - `parity_unsupported.rs`: move and inline are unavailable on Swift and TypeScript (exit 3,
+      `not supported for <language> yet`). Files stay unchanged.
+    - `parity_batch.rs`: a batch with a symbol edit in Python, Swift, TypeScript or Go writes both files or neither.
+    - `parity_tsx.rs`: TSX (`tsx`) edit, delete and same-file rename with the real Ting.
+    - `parity_crlf.rs`: rename and delete keep CRLF on every line.
   - `gap_`: Python symbol edit and Rust delete (`gap_edit_python.rs`, `gap_delete_rust.rs`).
   - `pyi_`: every verb on a `.pyi` file (`pyi_fixture.rs`). These assert what Ting 1.1.8 does: it does not index `.pyi`.
 
