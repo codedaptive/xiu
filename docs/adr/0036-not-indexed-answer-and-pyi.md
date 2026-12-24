@@ -32,3 +32,10 @@ unsupported language.
 - `not_indexed` is `true` or a reason string; ccting 1.1.8 sends a sentence. Either means not indexed.
 - Xiu prints its own reason, `<file> is not in Ting's index`, not Ting's string.
 - Ting excludes `.pyi` on purpose. Indexing it is proposed for after Ting's current milestone (creator #7043).
+
+## Outcome and kind (Orc-Xiu #7177, Coord-edits #7168, same day)
+
+- The outcome is `unavailable`, exit 3, as for an unsupported language.
+- edits adds a fieldless `RefusalCause::NotIndexed`; the reason names the file.
+- cli adds the kind `not_indexed`. It is not `ting_unavailable`, because that kind's next step tells the agent to
+  install ccting.

@@ -158,7 +158,7 @@ Xiu never reads MOOT back: finding the trend is MOOT's job.
   - The root id is the first 16 hex characters of the SHA-256 of the repository root's absolute path.
   - The CLI kind names are `old_text_not_found`, `old_text_empty`, `old_text_ambiguous`, `old_source_not_found`,
     `symbol_not_found`, `symbol_ambiguous`, `index_behind`, `span_stale`, `stale_hash`, `not_utf8`, `parse_error`,
-    `other_folder_index`, `ting_unavailable`, `path_exists`, `path_missing`, `path_refused`,
+    `other_folder_index`, `ting_unavailable`, `not_indexed`, `path_exists`, `path_missing`, `path_refused`,
     `kept_record`, `inline_refused`, `cascade_refused`, `import_refused`, `target_refused`, `rewrite_refused`, and
     `other` for a refusal without a more specific kind. Event memories include a kind only when the outcome is refused;
     for other outcomes, including stale and unavailable, `kind` is null.
@@ -580,7 +580,8 @@ not exist. It is the tokens-saved baseline.
 
 `EditSymbolRefusal::answer(outcome, reason, candidates)` makes an `Answer` with those values and a cause derived from the outcome. `EditSymbolRefusal::caused(cause, outcome, reason, candidates)` keeps the supplied cause as well. For both outcome-derived constructors, `Stale` gives `StaleHash`, `Unavailable` gives `TingUnavailable`, and every other outcome gives `PathRefused`. Converting a `FileRefusal` into an `EditSymbolRefusal` preserves its cause, outcome and reason and gives it an empty candidate list.
 
-`RefusalCause` is a public enum with variants `OldTextNotFound`, `OldTextEmpty`, `OldTextAmbiguous`, `OldSourceNotFound`, `SymbolNotFound`, `SymbolAmbiguous`, `IndexBehind`, `SpanStale`, `StaleHash`, `FileExists`, `FileMissing`, `NotUtf8`, `ParseError`, `OtherFolderIndex`, `TingUnavailable` and `PathRefused`. It implements `Debug`, `Clone`, `Copy`, `PartialEq` and `Eq`. The planners select causes from the typed refusal, not its reason text: the text, source and symbol failures use their corresponding variants; an invalid or mismatched span is `SpanStale`, a stale base hash is `StaleHash`, an existing file refused by the guard is `FileExists`, and a files path refusal is `PathRefused`. A missing symbol file is `FileMissing`; a mismatch with Ting's hash or an index-behind answer is `IndexBehind`. A parse failure is `ParseError`, Ting's outside-repository error is `OtherFolderIndex`, and other errors resolving a symbol through Ting are `TingUnavailable`.
+`RefusalCause` is a public enum with variants `OldTextNotFound`, `OldTextEmpty`, `OldTextAmbiguous`, `OldSourceNotFound`, `SymbolNotFound`, `SymbolAmbiguous`, `IndexBehind`, `SpanStale`, `StaleHash`, `FileExists`, `FileMissing`, `NotUtf8`, `ParseError`, `OtherFolderIndex`, `TingUnavailable`, `NotIndexed` and `PathRefused`. It implements `Debug`, `Clone`, `Copy`, `PartialEq` and `Eq`. The planners select causes from the typed refusal, not its reason text: the text, source and symbol failures use their corresponding variants; an invalid or mismatched span is `SpanStale`, a stale base hash is `StaleHash`, an existing file refused by the guard is `FileExists`, and a files path refusal is `PathRefused`. A missing symbol file is `FileMissing`; a mismatch with Ting's hash or an index-behind answer is `IndexBehind`. A parse failure is `ParseError`, Ting's outside-repository error is `OtherFolderIndex`, Ting's not-indexed A1 answer is `NotIndexed` (fieldless;
+the file is named in the reason), and other errors resolving a symbol through Ting are `TingUnavailable`.
 
 `apply_within_on(disk, repo, walls, target, plan, ting)` writes the whole plan under the caller's root and walls using the supplied `&dyn files::Disk`, then tells Ting (line 99). It uses `files::create_atomic_within_on` when the plan creates a file and `files::write_atomic_within_on` otherwise. The cli supplies `files::RealDisk`.
 For write and create checks see [Zone promises: files](#zone-promises-files). Even a create gives `Refused`
@@ -697,8 +698,8 @@ Delete removes whole lines. Text on A1's first line before its start goes with t
 words, `(`, `)` and spaces (modifiers such as `export`, `pub(crate)`, `public static`, `async`). `symbol_lines`
 refuses, naming the line, `other code shares the symbol's line`, when that text holds anything else (`const x = 1;
 function b() {}`), and when A1's last line holds code after A1's end other than a comment. In Rust, whole outer
-attributes may come first in that leading text (`#[inline] pub fn f`), then modifiers. In every language,
-a block comment that opens and closes in that leading text counts as part of it (`#[a] /* c */ pub fn f`). Whitespace means any
+attributes may come first in that leading text (`#[inline] pub fn f`), then modifiers. In every language with block
+comments, a block comment that opens and closes in that leading text counts as part of it (`#[a] /* c */ pub fn f`). Whitespace means any
 whitespace, tabs included. After A1's end, a comment is read as for the language: Rust and Python by their
 comment rules; in any other language, the trailing text is a comment only when it starts, after whitespace, with
 `//`, or a `/*` that closes on the line with nothing after it; in `ruby`, `r`, `yaml` and `properties`, whose line
@@ -1091,7 +1092,8 @@ read maps to a refused answer with kind `path_refused`; a disk read error remain
 
 ### Edits refusal kinds
 
-For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists` and `FileMissing` to `path_missing`. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups. A files `Refused` maps to `path_refused` whatever its `why`; cli and edits choose by `why`, never by the reason text. No text, JSON answer or exit code changes with `why`.
+For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists`, `FileMissing` to `path_missing`, and `NotIndexed` to `not_indexed`, never
+`ting_unavailable`, whose next step is to install ccting. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups. A files `Refused` maps to `path_refused` whatever its `why`; cli and edits choose by `why`, never by the reason text. No text, JSON answer or exit code changes with `why`.
 
 The 23 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
 
@@ -1215,8 +1217,8 @@ each take one.
 cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py`, `.pyw` and `.pyi` are
 `python` (`.pyw` because Ting's table maps it to Python; `.pyi` is kept, since Xiu already reads it). Ting does not index
 `.pyi` today (cli-pyi-fixture, ccting 1.1.8); Xiu has asked Ting to index it as Python. Until then a `.pyi` symbol is
-not indexed, as below. **Not indexed.** An A1 answer with `not_indexed: true` is a refusal, not an unreadable answer:
-the verb exits 3, the reason reads `<file> is not in Ting's index`, and the next step is to change the file with
+not indexed, as below. **Not indexed.** An A1 answer with `not_indexed: true` is not an unreadable answer: its outcome is
+`unavailable` (Ting does not answer the question the verb needs), cause `NotIndexed`, kind `not_indexed`; the verb exits 3, the reason reads `<file> is not in Ting's index`, and the next step is to change the file with
 `edit-file`, which needs no symbol answer. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
 asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust and
 Python runs and takes none in any other. `<language>` is the name Ting's full language table gives that extension, in lower case: the table is Ting's
