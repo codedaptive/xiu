@@ -47,6 +47,30 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
   - `{inlinable: true, body: "<one statement or expression>", params:[...]}`;
   - or `{inlinable: false, reason: defer|spawn|captures|multi-return|side-effect-arg|not-single-statement}`, together with each call site from B1 and, for each call site, whether any argument has side effects.
 
+## Proposed: package boundaries and imports for Go, Swift and TypeScript (not contracted)
+
+This section is a proposal to team Tessera, reviewed within Xiu's M3 (creator #8058, #8059). It is not part of the
+contract above until Tessera accepts it. Xiu builds nothing on it before then. Each ask stands on its own.
+
+1. **Package boundaries (B1, B2).**
+   - A Go module (the folder holding `go.mod`) and a SwiftPM target (declared in `Package.swift`) are workspace
+     boundaries.
+   - `from_outside` is true when a caller is in another module or target.
+   - Inside a Go module, B1 is complete: uses in other files of the same package and in other packages of the module
+     come back verified.
+2. **C1 module path.**
+   - `go`: the package import path, the module path from `go.mod` followed by the folder (`example.com/m/pkg`).
+   - `swift`: the target's module name.
+   - `typescript` and `tsx`: the file's path without its extension, given relative to the asking file
+     (`./a/b`, `../c`).
+3. **C2 imports.** The same `{line, text, names[], from}` for:
+   - `go`: each `import "p"` and each line of a grouped `import ( ... )`. `from` is the path; `names` holds the alias,
+     `_` or `.` when one is given, and is empty otherwise, since a Go import binds the package.
+   - `swift`: `import M` and `import <kind> M.X`, with any attribute such as `@testable` kept in `text`.
+   - `typescript` and `tsx`: `import {a, b as c} from "x"`, default imports, `import * as n from "x"`,
+     `import type`, and `export ... from "x"`, over one line or several. `line` is the first line.
+4. **C3 inline verdict** for `go`, `swift`, `typescript` and `tsx`, with the same fields and reasons as above.
+
 ## Xiu's Ting interface
 
 The `ting` crate exposes a `Ting` trait with `answers(part)` and the typed calls `symbol`, `symbols_in`,
