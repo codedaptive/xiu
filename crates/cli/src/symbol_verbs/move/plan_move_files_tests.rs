@@ -29,7 +29,8 @@ fn move_write_metadata() {
 
 #[test]
 fn move_refusal_mapping() {
-    let symbol = source();
+    let mut symbol = source();
+    (symbol.start_byte, symbol.end_byte) = (1, 14);
     let mut a = answers(&symbol);
     a.modules.get_mut("b.rs").unwrap().parent = None;
     let mut files = MoveFiles::default();

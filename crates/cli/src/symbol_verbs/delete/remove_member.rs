@@ -1,4 +1,4 @@
-use super::TingReachAnswers;
+use super::{member_columns, TingReachAnswers};
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
@@ -26,6 +26,7 @@ pub(super) fn remove_member(
     let current = files::read_within(scope.disk, answers.repo, scope.walls, Path::new(path))
         .map_err(|error| Box::new(files_error_answer(verb, error)))?.ok_or_else(stale)?;
     let disk_hash = current.hash;
+    answers.seen.borrow_mut().entry(disk_hash.clone()).or_insert_with(|| current.bytes.clone());
     if answers.files.borrow().iter().any(|f| f.file == *path && (f.stale || f.hash.as_ref() != Some(&disk_hash))) {
         return Err(stale());
     }
@@ -35,7 +36,8 @@ pub(super) fn remove_member(
     let end = usize::try_from(member.end_line).map_err(|_| stale())?;
     let text = String::from_utf8_lossy(bytes);
     let language = source_language(path).map_or_else(|other| other, String::from);
-    let cut = refactor::cut_symbol(bytes, start, end, &member.name, &language).map_err(|refusal| {
+    let (start_col, end_col) = member_columns(answers, &member)?;
+    let cut = refactor::cut_symbol(bytes, start, end, start_col, end_col, &member.name, &language).map_err(|refusal| {
         Box::new(file_answer(verb, Outcome::Refused, vec![], Some(refusal.placed(path))))
     })?;
     let first = cut.symbol.start_line;
@@ -51,9 +53,11 @@ pub(super) fn remove_member(
         let old_hash = prior.map_or_else(|| disk_hash.clone(), |content| files::hash_bytes(content));
         (old_hash, removed.content.clone())
     });
+    let new_content = removed.content.clone();
     let write = (path.clone(), Some(disk_hash), chars, removed.content, changed, files::detect_eol(&text));
     let canonical = symbol_canonical(verb, &member.id, &call.args);
     let mut answer = write_symbol_batch(verb, &canonical, vec![write], planned.is_some(), scope, ting)?;
+    answers.seen.borrow_mut().insert(files::hash_bytes(&new_content), new_content);
     if let Some((files, (old_hash, content))) = planned.zip(virtual_change) {
         if let Some(file) = answer.files.first_mut() {
             file.old_hash = Some(old_hash);

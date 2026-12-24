@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3644. Test functions: 543. Test files: 113 zut, 24 zit.
+Conditions: 3676. Test functions: 546 (124 unit, 422 surface). Test files: 115 zut, 25 zit.
 
 ## Answer::ok
 
@@ -3266,6 +3266,13 @@ Conditions: 3644. Test functions: 543. Test files: 113 zut, 24 zit.
 - A delete keeps an LF file LF, other bytes exact: `tests/surface/crlf_symbol.rs::delete_lf`
 - A delete keeps a CRLF file CRLF, other bytes exact: `tests/surface/crlf_symbol.rs::delete_crlf`
 
+- Deleting root with keep after it on the same line exits 1 with outcome refused: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_after_symbol)
+- The reason reads “lib.rs:1: other code shares the symbol's line”: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_after_symbol)
+- lib.rs is unchanged: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_after_symbol)
+- Deleting root with other before it on the same line exits 1 with outcome refused: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_before_symbol)
+- The reason reads “lib.rs:2: other code shares the symbol's line”: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_before_symbol)
+- lib.rs is unchanged: `tests/surface/delete_shared_line.rs::delete_refused_when_other_code_shares_the_line` (row: code_before_symbol)
+
 ## run_inline
 
 - Without Ting, inline exits 3: `tests/surface/verbs.rs::inline_json`
@@ -3477,11 +3484,11 @@ Conditions: 3644. Test functions: 543. Test files: 113 zut, 24 zit.
 - The consumer imports crate::target::get: `tests/surface/move.rs::move_existing_group_import`
 - Only the max import and a blank line remain in src/source.rs: `tests/surface/move.rs::move_existing_group_import`
 - The parent src/lib.rs stays unchanged: `tests/surface/move.rs::move_existing_group_import`
-- Moving f with a comment before pub exits 0 with outcome written: `tests/surface/move.rs::move_rust_commented_visibility`
-- The target preserves #[a] /* c */ pub fn f() below the max import: `tests/surface/move.rs::move_rust_commented_visibility`
-- The consumer imports crate::target::f: `tests/surface/move.rs::move_rust_commented_visibility`
-- Only the max import and a blank line remain in src/source.rs: `tests/surface/move.rs::move_rust_commented_visibility`
-- The single Ting change notification includes src/lib.rs: `tests/surface/move.rs::move_rust_commented_visibility`
+- Moving f with `#[a] /* c */` before pub exits 1 with outcome refused: `tests/surface/move.rs::move_rust_comment_before_start_refused`
+- The reason reads “src/source.rs:3: other code shares the symbol's line”: `tests/surface/move.rs::move_rust_comment_before_start_refused`
+- src/target.rs is not created: `tests/surface/move.rs::move_rust_comment_before_start_refused`
+- src/source.rs, src/lib.rs and src/consumer.rs are unchanged: `tests/surface/move.rs::move_rust_comment_before_start_refused`
+- Ting receives no change notification: `tests/surface/move.rs::move_rust_comment_before_start_refused`
 - Moving get to a new Rust module exits 0 with outcome written: `tests/surface/move.rs::move_rust_new_target`
 - The target imports std::cmp::max above public get returning max(1, 2): `tests/surface/move.rs::move_rust_new_target`
 - The consumer imports crate::target::get: `tests/surface/move.rs::move_rust_new_target`
@@ -3582,7 +3589,17 @@ Conditions: 3644. Test functions: 543. Test files: 113 zut, 24 zit.
 - The unsupported language error returns “csharp”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.cs)
 - The unsupported language error returns “files without an extension”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: Makefile)
 - The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.pyw)
-- The source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.PY)
+- Matching ignores ASCII case, so the source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.PY)
+- The error prints the unknown extension in lowercase as “xyz”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.XYZ)
+- The Kelvin sign is not ASCII K, so the extension does not match kotlin; the error prints “kt”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.\u{212A}t)
+- Unicode lowercasing gives “àb”, not “Àb”, in the unknown extension error: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.ÀB)
+- The text after the last dot of the file name is the extension even when the dot comes first; the error returns “bashrc”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: .bashrc)
+- The unsupported language error returns “bashrc”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: .Bashrc)
+- The unsupported language error returns “bashrc”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: dir/.bashrc)
+- The unsupported language error returns “gitignore”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: .gitignore)
+- The leading dot gives the extension py and the source language is python: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: .py)
+- A dot in a folder name does not count; the error returns “files without an extension”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.d/Makefile)
+- A trailing dot leaves no extension; the error returns “files without an extension”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.)
 - The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.ts)
 - The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.mts)
 - The unsupported language error returns “typescript”: `src/symbol_verbs/source_language_tests.rs::language_from_source_extension` (row: a.cts)
@@ -3760,6 +3777,21 @@ Conditions: 3644. Test functions: 543. Test files: 113 zut, 24 zit.
 - The manifest yields no breach: `tests/surface/layer_check.rs::manifest_rows` (row: commented-out line)
 - The manifest yields no breach: `tests/surface/layer_check.rs::manifest_rows` (row: not a dependency section)
 
+## member_columns
+
+- The root’s cached place gives byte columns (2, 8) in the CRLF file version named by its hash: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: root)
+- The root’s place stays cached: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: root)
+- The place Ting returns gives byte columns (2, 8) in the CRLF file version named by its hash: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: found)
+- The member’s place is cached: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: found)
+- A member Ting cannot find gives Refused (exit 1): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: missing)
+- The reason starts with “a.py: absent”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: missing)
+- An ambiguous member gives Refused (exit 1): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: ambiguous)
+- The reason starts with “a.py: a.py::f names 2”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: ambiguous)
+- A stale lookup gives Stale (exit 4): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: stale)
+- The reason starts with “a.py: stale hash”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: stale)
+- An unseen file version gives Stale (exit 4): `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: unseen)
+- The reason starts with “a.py: stale hash”: `src/symbol_verbs/delete/member_columns_tests.rs::member_columns_use_the_version_named_by_the_place` (row: unseen)
+
 ## merge_member
 
 - The ting_told flag is false: `src/symbol_verbs/delete/merge_member_tests.rs::merge_member_keeps_files_notes_and_only_missed_notifications` (row: [true, false], [false, true])
@@ -3934,6 +3966,12 @@ Conditions: 3644. Test functions: 543. Test files: 113 zut, 24 zit.
 - The reason mentions “is a folder”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: folder)
 - Removal is refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: link)
 - The reason mentions “outside the repository”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_planned_lines_and_read_refusals` (row: link)
+- A member Ting cannot find gives Refused (exit 1): `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "missing", true, current, "member", 2)
+- The reason reads “item.py: absent”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "missing", true, current, "member", 2)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "missing", true, current, "member", 2)
+- A stale member lookup gives Stale (exit 4): `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "stale", true, current, "member", 2)
+- The reason reads “item.py: stale hash”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "stale", true, current, "member", 2)
+- The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "stale", true, current, "member", 2)
 - The outcome is Refused: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "unknown", true, "wrong", "member", 2)
 - The reason reads “unknown cascade member: unknown”: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "unknown", true, "wrong", "member", 2)
 - The file list is empty: `src/symbol_verbs/delete/remove_member_tests.rs::remove_member_refuses_unknown_or_stale_members` (row: "unknown", true, "wrong", "member", 2)

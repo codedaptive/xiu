@@ -2,8 +2,10 @@ use std::path::Path;
 
 pub fn source_language(path: &str) -> Result<&'static str, String> {
     let extension = Path::new(path)
-        .extension()
+        .file_name()
         .and_then(|s| s.to_str())
+        .and_then(|name| name.rsplit_once('.'))
+        .map(|(_, ext)| ext)
         .unwrap_or_default();
     let language = match extension.to_ascii_lowercase().as_str() {
         "rs" => return Ok("rust"),
@@ -47,7 +49,7 @@ pub fn source_language(path: &str) -> Result<&'static str, String> {
         "properties" => "properties",
         "tf" | "tfvars" | "tofu" => "terraform",
         "" => "files without an extension",
-        _ => extension,
+        _ => return Err(extension.to_lowercase()),
     };
     Err(language.into())
 }

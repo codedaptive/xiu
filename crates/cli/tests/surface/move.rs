@@ -24,7 +24,7 @@ fn setup(s: &Scratch, command: &mut Command) {
     s.fake_ting(command, r#"{"parses":true}"#);
     command.env("TING_CALLS", s.repo.join("calls.log"));
     command.env("TING_SYMBOL", json!({"id":ID,"name":"get","kind":"function","file":"source.py",
-        "start_line":4,"end_line":5,"start_byte":37,"end_byte":67,"hash":files::hash_bytes(SOURCE.as_bytes()),"source":"def get():\n    return sqrt(4)\n"}).to_string());
+        "start_line":4,"end_line":5,"start_byte":37,"end_byte":66,"hash":files::hash_bytes(SOURCE.as_bytes()),"source":"def get():\n    return sqrt(4)\n"}).to_string());
     command.env("TING_REFERENCES", json!({"id":ID,"places":[
         {"file":"source.py","line":4,"col":4,"end_col":7,"kind":"definition","verified":true},
         {"file":"consumer.py","line":1,"col":19,"end_col":22,"kind":"import","verified":true}],
@@ -40,7 +40,7 @@ fn setup(s: &Scratch, command: &mut Command) {
         };
         answer(s, command, "imports", file, json!({"file":file,"hash":files::hash_bytes(text.as_bytes()),"imports":imports}));
         let symbols = if file == "source.py" {
-            json!([{"id":ID,"name":"get","kind":"function","start_line":4,"end_line":5,"start_byte":37,"end_byte":67}])
+            json!([{"id":ID,"name":"get","kind":"function","start_line":4,"end_line":5,"start_byte":37,"end_byte":66}])
         } else { json!([]) };
         answer(s, command, "symbols-in", file, json!({"file":file,"hash":files::hash_bytes(text.as_bytes()),"symbols":symbols}));
     }
@@ -65,7 +65,7 @@ fn move_row(row: &str) {
             fs::write(s.repo.join("target.py"), target).unwrap();
             answer(&s, &mut command, "module-path", "target.py_python", json!({"file":"target.py","hash":files::hash_bytes(target.as_bytes()),"language":"python","module_path":"target","crate":null,"parent":null}));
             answer(&s, &mut command, "imports", "target.py", json!({"file":"target.py","hash":files::hash_bytes(target.as_bytes()),"imports":[]}));
-            answer(&s, &mut command, "symbols-in", "target.py", json!({"file":"target.py","hash":files::hash_bytes(target.as_bytes()),"symbols":[{"id":"target.py::get","name":"get","kind":"function","start_line":1,"end_line":2,"start_byte":0,"end_byte":20}]}));
+            answer(&s, &mut command, "symbols-in", "target.py", json!({"file":"target.py","hash":files::hash_bytes(target.as_bytes()),"symbols":[{"id":"target.py::get","name":"get","kind":"function","start_line":1,"end_line":2,"start_byte":0,"end_byte":19}]}));
         }
         "target_import" => {
             let target = "from other import get\n";
@@ -180,12 +180,12 @@ fn move_python_more(row: &str) {
     let start_line = source[..start].bytes().filter(|b| *b == b'\n').count() + 1;
     let source_hash = files::hash_bytes(source.as_bytes());
     let consumer_hash = files::hash_bytes(consumer.as_bytes());
-    let symbol = json!({"id":ID,"name":"get","kind":"function","start_line":start_line,"end_line":start_line+1,"start_byte":start,"end_byte":source.len()});
+    let symbol = json!({"id":ID,"name":"get","kind":"function","start_line":start_line,"end_line":start_line+1,"start_byte":start,"end_byte":source.trim_end_matches('\n').len()});
     let mut found = symbol.clone();
     found["file"] = json!("source.py"); found["hash"] = json!(source_hash); found["source"] = json!(&source[start..]);
     command.env("TING_SYMBOL", found.to_string());
     let mut symbols = vec![symbol];
-    if row == "dependency" { symbols.push(json!({"id":"source.py::helper","name":"helper","kind":"function","start_line":1,"end_line":2,"start_byte":0,"end_byte":27})); }
+    if row == "dependency" { symbols.push(json!({"id":"source.py::helper","name":"helper","kind":"function","start_line":1,"end_line":2,"start_byte":0,"end_byte":26})); }
     answer(&s, &mut command, "symbols-in", "source.py", json!({"file":"source.py","hash":source_hash,"symbols":symbols}));
     answer(&s, &mut command, "module-path", "source.py_python", json!({"file":"source.py","hash":source_hash,"language":"python","module_path":"source","crate":null,"parent":null}));
     let imports = match row {
@@ -214,7 +214,7 @@ fn move_python_more(row: &str) {
         answer(&s, &mut command, "module-path", "pkg_target.py_python", json!({"file":"pkg/target.py","hash":null,"language":"python","module_path":"pkg.target","crate":null,"parent":null}));
         "pkg/target.py"
     } else { "target.py" };
-    if row == "ambiguous" { command.env("TING_SYMBOL", json!({"candidates":[{"id":ID,"name":"get","kind":"function","file":"source.py","start_line":4,"end_line":5,"start_byte":37,"end_byte":67,"hash":source_hash},{"id":"other.py::get","name":"get","kind":"function","file":"other.py","start_line":1,"end_line":2,"start_byte":0,"end_byte":20,"hash":"other"}]}).to_string()); }
+    if row == "ambiguous" { command.env("TING_SYMBOL", json!({"candidates":[{"id":ID,"name":"get","kind":"function","file":"source.py","start_line":4,"end_line":5,"start_byte":37,"end_byte":66,"hash":source_hash},{"id":"other.py::get","name":"get","kind":"function","file":"other.py","start_line":1,"end_line":2,"start_byte":0,"end_byte":19,"hash":"other"}]}).to_string()); }
     let out = command.args(["--json", "move", ID, target]).output().unwrap();
     let success = row == "new_package" || row == "name_only";
     assert_eq!(out.status.code(), Some(if success { 0 } else { 1 }), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
@@ -278,7 +278,7 @@ fn move_rust_row(row: &str) {
     let start = source.find(if row == "private" { "fn get" } else { "pub fn " }).unwrap();
     let source_hash = files::hash_bytes(source.as_bytes());
     let importer_hash = files::hash_bytes(importer.as_bytes());
-    command.env("TING_SYMBOL", json!({"id":id,"name":name,"kind":"function","file":"src/source.rs","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.len(),"hash":source_hash,"source":&source[start..]}).to_string());
+    command.env("TING_SYMBOL", json!({"id":id,"name":name,"kind":"function","file":"src/source.rs","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.trim_end_matches('\n').len(),"hash":source_hash,"source":&source[start..]}).to_string());
     command.env("TING_REFERENCES", json!({"id":id,"places":[{"file":"src/source.rs","line":3,"col":col,"end_col":col + name.len(),"kind":"definition","verified":true},
         {"file":"src/consumer.rs","line":3,"col":24,"end_col":24 + name.len(),"kind":"use","verified":true}],"files":[{"file":"src/source.rs","hash":source_hash,"stale":false},{"file":"src/consumer.rs","hash":importer_hash,"stale":false}],"completeness":{"complete":true,"reasons":[]}}).to_string());
     for (file, hash, module, parent_path) in [
@@ -288,7 +288,7 @@ fn move_rust_row(row: &str) {
     ] {
         answer(&s, &mut command, "module-path", &format!("{}_rust", file.replace('/', "_")), json!({"file":file,"hash":hash,"language":"rust","module_path":module,"crate":"sample","parent":parent_path}));
     }
-    answer(&s, &mut command, "symbols-in", "src_source.rs", json!({"file":"src/source.rs","hash":source_hash,"symbols":[{"id":id,"name":name,"kind":"function","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.len()}]}));
+    answer(&s, &mut command, "symbols-in", "src_source.rs", json!({"file":"src/source.rs","hash":source_hash,"symbols":[{"id":id,"name":name,"kind":"function","start_line":3,"end_line":3,"start_byte":start,"end_byte":source.trim_end_matches('\n').len()}]}));
     let source_import = if row == "relative" { json!({"line":1,"text":"use super::helper;","names":["helper"],"from":"super"}) } else { json!({"line":1,"text":"use std::cmp::max;","names":["max"],"from":"std::cmp"}) };
     answer(&s, &mut command, "imports", "src_source.rs", json!({"file":"src/source.rs","hash":source_hash,"imports":[source_import]}));
     let import_line = importer.lines().next().unwrap();
@@ -304,7 +304,7 @@ fn move_rust_row(row: &str) {
         answer(&s, &mut command, "symbols-in", "src_target.rs", json!({"file":"src/target.rs","hash":hash,"symbols":[]}));
     }
     let out = command.args(["--json", "move", id, "src/target.rs"]).output().unwrap();
-    let written = matches!(row, "new" | "group" | "comment");
+    let written = matches!(row, "new" | "group");
     assert_eq!(out.status.code(), Some(if written { 0 } else { 1 }), "{} {}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let result: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(result["outcome"], if written { "written" } else { "refused" }, "{result}");
@@ -315,13 +315,12 @@ fn move_rust_row(row: &str) {
         assert!(reason.contains("src/consumer.rs") && reason.contains("move would hide get"), "{result}");
     }
     if row == "relative" { let reason = result["reason"].as_str().unwrap(); assert!(reason.contains("src/source.rs:1") && reason.contains("relative import"), "{result}"); }
+    if row == "comment" { assert_eq!(result["reason"], "src/source.rs:3: other code shares the symbol's line", "{result}"); }
     if written {
         let target = fs::read_to_string(s.repo.join("src/target.rs")).unwrap();
         if row == "group" {
             assert_eq!(target, "use std::cmp::{max, min};\n\npub fn get() -> i32 { max(1, 2) }\n");
             assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), parent);
-        } else if row == "comment" {
-            assert_eq!(target, "use std::cmp::max;\n\n#[a] /* c */ pub fn f() -> i32 { max(1, 2) }\n");
         } else {
             assert_eq!(target, "use std::cmp::max;\n\npub fn get() -> i32 { max(1, 2) }\n");
             assert_eq!(fs::read_to_string(s.repo.join("src/lib.rs")).unwrap(), "pub mod source;\npub mod consumer;\npub(crate) mod target;\n");
@@ -338,12 +337,12 @@ fn move_rust_row(row: &str) {
     assert_eq!(changed.len(), usize::from(written), "{calls}");
     if written {
         for path in ["src/source.rs", "src/consumer.rs", "src/target.rs"] { assert!(changed[0].contains(path), "{calls}"); }
-        assert_eq!(changed[0].contains("src/lib.rs"), matches!(row, "new" | "comment"), "{calls}");
+        assert_eq!(changed[0].contains("src/lib.rs"), row == "new", "{calls}");
     }
 }
 
 macro_rules! move_rust_rows { ($($name:ident => $row:literal),* $(,)?) => { $(#[test] fn $name() { move_rust_row($row); })* }; }
-move_rust_rows! { move_rust_commented_visibility => "comment", move_existing_group_import => "group", move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
+move_rust_rows! { move_rust_comment_before_start_refused => "comment", move_existing_group_import => "group", move_rust_new_target => "new", move_rust_private => "private", move_rust_relative_header => "relative", move_import_refusal_glob => "glob", move_target_refusal_mod_clash => "clash" }
 
 #[test]
 fn move_go_unsupported() {
@@ -353,7 +352,7 @@ fn move_go_unsupported() {
     fs::write(s.repo.join("source.go"), source).unwrap();
     s.fake_ting(&mut command, r#"{"parses":true}"#);
     command.env("TING_CALLS", s.repo.join("calls.log"));
-    command.env("TING_SYMBOL", json!({"id":"source.go::Get","name":"Get","kind":"function","file":"source.go","start_line":2,"end_line":2,"start_byte":15,"end_byte":source.len(),"hash":files::hash_bytes(source.as_bytes()),"source":"func Get() int { return 1 }\n"}).to_string());
+    command.env("TING_SYMBOL", json!({"id":"source.go::Get","name":"Get","kind":"function","file":"source.go","start_line":2,"end_line":2,"start_byte":15,"end_byte":source.trim_end_matches('\n').len(),"hash":files::hash_bytes(source.as_bytes()),"source":"func Get() int { return 1 }\n"}).to_string());
     command.env("TING_REFERENCES", json!({"id":"source.go::Get","places":[{"file":"source.go","line":2,"col":5,"end_col":8,"kind":"definition","verified":true}],"files":[{"file":"source.go","hash":files::hash_bytes(source.as_bytes()),"stale":false}],"completeness":{"complete":true,"reasons":[]}}).to_string());
     command.env("TING_MODULE_PATH", r#"{"unsupported":"not supported for go yet"}"#);
     let out = command.args(["--json", "move", "source.go::Get", "target.go"]).output().unwrap();

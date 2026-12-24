@@ -9,7 +9,8 @@ use ting::Lookup;
 
 fn adapter(ting: &FakeTing) -> TingReachAnswers<'_> {
     TingReachAnswers {
-        repo: Path::new("."), ting, members: Default::default(), files: Default::default(), problem: Default::default(),
+        repo: Path::new("."), ting, members: Default::default(),
+        places: Default::default(), seen: Default::default(), files: Default::default(), problem: Default::default(),
         unverified: Default::default(),
     }
 }

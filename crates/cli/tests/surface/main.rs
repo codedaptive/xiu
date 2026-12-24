@@ -21,6 +21,8 @@ mod delete_rust;
 #[cfg(unix)]
 mod delete_rust_run;
 #[cfg(unix)]
+mod delete_shared_line;
+#[cfg(unix)]
 mod rename_rust;
 #[cfg(unix)]
 mod crlf_symbol;
