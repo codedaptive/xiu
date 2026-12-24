@@ -8,7 +8,7 @@ use ting::{Completeness, FileImports, FileModulePath, FileSymbols, ImportsAnswer
 
 pub(super) fn source() -> SymbolPlace {
     SymbolPlace { id: "a.rs::f".into(), file: "a.rs".into(), name: "f".into(), kind: "function".into(),
-        start_line: 2, end_line: 2, start_byte: 10, end_byte: 25, hash: "old".into() }
+        start_line: 2, end_line: 2, start_byte: 8, end_byte: 21, hash: "old".into() }
 }
 
 pub(super) fn refs() -> ReferencesAnswer {

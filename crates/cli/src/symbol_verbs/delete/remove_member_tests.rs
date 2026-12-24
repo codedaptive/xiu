@@ -5,7 +5,7 @@ use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
 use files::{Disk, MemoryDisk};
 use std::path::Path;
-use ting::{FakeTing, FileHash, Orphan};
+use ting::{FakeTing, FileHash, Orphan, SymbolAnswer, SymbolPlace};
 
 #[test]
 fn remove_member_planned_lines_and_read_refusals() {
@@ -37,7 +37,13 @@ fn remove_member_planned_lines_and_read_refusals() {
             }
             _ => disk.write_new(&path, content).unwrap(),
         }
+        let start_byte = if case == "invalid utf8" { 8 } else { 9 };
+        let place = SymbolPlace {
+            id: "member".into(), name: "member".into(), kind: "function".into(), file: "item.py".into(),
+            start_line: 2, end_line: 3, start_byte, end_byte: start_byte + 22, hash: files::hash_bytes(content),
+        };
         let answers = TingReachAnswers {
+            places: std::collections::HashMap::from([(place.id.clone(), place)]).into(), seen: Default::default(),
             repo, ting: &ting,
             members: vec![Orphan {
                 id: "member".into(), name: "member".into(), kind: "function".into(),
@@ -67,7 +73,10 @@ fn remove_member_planned_lines_and_read_refusals() {
 
 #[test]
 fn remove_member_refuses_unknown_or_stale_members() {
+    let current = "c0532409e6ee32c4345af58ba65b54b184afa54b389e22f15d26a14defc19ff3";
     for (id, exists, hash, member_name, end_line, outcome, reason) in [
+        ("missing", true, current, "member", 2, Outcome::Refused, "item.py: absent"),
+        ("stale", true, current, "member", 2, Outcome::Stale, "item.py: stale hash"),
         ("unknown", true, "wrong", "member", 2, Outcome::Refused, "unknown cascade member: unknown"),
         ("member", false, "wrong", "member", 2, Outcome::Stale, "item.py: stale hash"),
         ("member", true, "wrong", "member", 2, Outcome::Stale, "item.py: stale hash"),
@@ -80,11 +89,18 @@ fn remove_member_refuses_unknown_or_stale_members() {
         if exists {
             disk.write_new(&repo.join("item.py"), b"def member():\n    pass\n").unwrap();
         }
-        let ting = FakeTing::default();
+        let mut ting = FakeTing::default();
+        ting.symbols.insert("missing".into(), Ok(SymbolAnswer::NotFound { message: "absent".into() }));
+        ting.symbols.insert("stale".into(), Ok(SymbolAnswer::Stale { hash: "new".into() }));
+        let place = SymbolPlace {
+            id: "member".into(), name: "member".into(), kind: "function".into(), file: "item.py".into(),
+            start_line: 1, end_line: 2, start_byte: 0, end_byte: 22, hash: current.into(),
+        };
         let answers = TingReachAnswers {
+            places: std::collections::HashMap::from([(place.id.clone(), place)]).into(), seen: Default::default(),
             repo, ting: &ting,
             members: vec![Orphan {
-                id: "member".into(), name: member_name.into(), kind: "function".into(),
+                id: if id == "unknown" { "member" } else { id }.into(), name: member_name.into(), kind: "function".into(),
                 file: "item.py".into(), start_line: 1, end_line,
             }].into(),
             files: vec![FileHash { file: "item.py".into(), hash: Some(hash.into()), stale: false }].into(),

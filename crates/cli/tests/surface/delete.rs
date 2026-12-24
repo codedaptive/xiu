@@ -46,8 +46,15 @@ fn setup_row(s: &Scratch, command: &mut std::process::Command, row: &str) {
         let source = format!("def {name}():\n    pass\n");
         let (before, start) = prefix(row, name);
         let mut content = format!("{before}{source}");
-        let end_byte = content.len();
-        if id == ROOT && matches!(row, "dry" | "run_shared") { content.push_str(MID_SOURCE); }
+        let end_byte = before.len() + source.trim_end_matches('\n').len();
+        if id == ROOT && matches!(row, "dry" | "run_shared") {
+            let start_byte = content.len();
+            content.push_str(MID_SOURCE);
+            let symbol = json!({"id":SHARED_MID,"name":"mid","kind":"function","file":file,
+                "start_line":mid,"end_line":mid+1,"start_byte":start_byte,"end_byte":content.trim_end_matches('\n').len(),
+                "hash":files::hash_bytes(content.as_bytes()),"source":MID_SOURCE});
+            fs::write(answers.join("symbol-inside_root.py__mid"), symbol.to_string()).unwrap();
+        }
         fs::write(s.repo.join(file), &content).unwrap();
         let symbol = json!({"id":id,"name":name,"kind":"function","file":file,"start_line":start,"end_line":start+1,
             "start_byte":before.len(),"end_byte":end_byte,"hash":files::hash_bytes(content.as_bytes()),"source":source});

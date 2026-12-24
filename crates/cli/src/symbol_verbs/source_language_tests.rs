@@ -14,6 +14,16 @@ fn language_from_source_extension() {
         ("a.xsjs", Err("javascript".into())), ("a.hxx", Err("cpp".into())),
         ("a.m", Err("objc".into())), ("a.PY", Ok("python")), ("a.TSX", Err("tsx".into())),
         ("Makefile", Err("files without an extension".into())),
+        ("a.XYZ", Err("xyz".into())),
+        ("a.\u{212A}t", Err("kt".into())),
+        ("a.ÀB", Err("àb".into())),
+        (".bashrc", Err("bashrc".into())),
+        (".Bashrc", Err("bashrc".into())),
+        ("dir/.bashrc", Err("bashrc".into())),
+        (".gitignore", Err("gitignore".into())),
+        (".py", Ok("python")),
+        ("a.d/Makefile", Err("files without an extension".into())),
+        ("a.", Err("files without an extension".into())),
     ] {
         assert_eq!(source_language(file), expected, "{file}");
     }

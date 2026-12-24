@@ -20,6 +20,7 @@ pub fn run_delete(
         Err(answer) => return *answer,
         Ok(found) => found.place,
     };
+    let places = std::collections::HashMap::from([(place.id.clone(), place.clone())]);
     let root = Orphan {
         id: place.id.clone(), name: place.name, kind: place.kind, file: place.file.clone(),
         start_line: place.start_line, end_line: place.end_line,
@@ -27,7 +28,7 @@ pub fn run_delete(
     let file = FileHash { file: place.file, hash: Some(place.hash), stale: false };
     let answers = TingReachAnswers {
         repo, ting, members: vec![root].into(), files: vec![file].into(), problem: Default::default(),
-        unverified: Default::default(),
+        places: places.into(), seen: Default::default(), unverified: Default::default(),
     };
     let mode = request.cascade;
     let view = DryView { answers: &answers, removed: request.dry_run.then(Default::default) };

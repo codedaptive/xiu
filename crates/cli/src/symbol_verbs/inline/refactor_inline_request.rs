@@ -1,6 +1,6 @@
 use super::inline_error;
 use crate::answer::{Answer, Outcome};
-use refactor::{DefinitionLines, InlineFile, InlineRequest};
+use refactor::{byte_column, DefinitionLines, InlineFile, InlineRequest};
 use ting::{InlineVerdict, SymbolPlace};
 
 pub(super) fn refactor_inline_request(
@@ -12,10 +12,12 @@ pub(super) fn refactor_inline_request(
     delete: bool,
 ) -> Result<InlineRequest, Box<Answer>> {
     let text = String::from_utf8_lossy(definition);
+    let start_line = usize::try_from(place.start_line).unwrap_or(usize::MAX);
+    let end_line = usize::try_from(place.end_line).unwrap_or(usize::MAX);
     let range = refactor::symbol_lines(
-        &text,
-        usize::try_from(place.start_line).unwrap_or(usize::MAX),
-        usize::try_from(place.end_line).unwrap_or(usize::MAX),
+        &text, start_line, end_line,
+        byte_column(definition, start_line, place.start_byte),
+        byte_column(definition, end_line, place.end_byte),
         language,
     ).map_err(|why| inline_error(Outcome::Refused, why.placed(&place.file)))?;
     Ok(InlineRequest {

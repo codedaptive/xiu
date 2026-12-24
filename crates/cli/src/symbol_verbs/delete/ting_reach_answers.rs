@@ -3,12 +3,15 @@ use crate::args::Verb;
 use crate::symbol_verbs::{incomplete_reason, lookup_refusal, name_only_alone, unverified_places};
 use refactor::{Caller, CallerKind, ReachAnswers, Reachability};
 use std::cell::{OnceCell, RefCell};
+use std::collections::HashMap;
 use std::path::Path;
 use ting::{Completeness, FileHash, Lookup, Orphan, ReachKind, TingError};
 
 pub(super) struct TingReachAnswers<'a> {
     pub repo: &'a Path,
     pub ting: &'a dyn ting::Ting,
+    pub places: RefCell<HashMap<String, ting::SymbolPlace>>,
+    pub seen: RefCell<HashMap<String, Vec<u8>>>,
     pub members: RefCell<Vec<Orphan>>,
     pub files: RefCell<Vec<FileHash>>,
     pub unverified: RefCell<Vec<Unverified>>,

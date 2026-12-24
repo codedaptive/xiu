@@ -26,7 +26,7 @@ pub(super) fn delete(s: &Scratch, prefix: &str, reached: bool, apply: bool, code
         let line = before.lines().count() + 1;
         let key = id.replace(':', "_");
         let symbol = json!({"id":id,"file":file,"name":name,"kind":"function","start_line":line,"end_line":line,
-            "start_byte":before.len(),"end_byte":before.len()+source.len(),"source":source,"hash":files::hash_bytes(content.as_bytes())});
+            "start_byte":before.len(),"end_byte":before.len()+source.trim_end_matches('\n').len(),"source":source,"hash":files::hash_bytes(content.as_bytes())});
         fs::write(answers.join(format!("symbol-{key}")), symbol.to_string()).unwrap();
         let caller = reached && id == ROOT;
         let by = if caller { json!([{"id":"caller.rs::caller","file":"caller.rs","line":7,"kind":"call"}]) } else { json!([]) };
