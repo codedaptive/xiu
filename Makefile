@@ -1,7 +1,7 @@
 # Code Chi Xiu workspace targets: test-one, test-group, check, test, accept and script-test (mortar's, 2026-11-20). A make
 # file named in MAKEFILES may add its own targets beside them.
 CARGO ?= cargo
-.PHONY: test-one test-group check test accept script-test windows-run
+.PHONY: test-one test-group check test accept script-test windows-run clean tingclean
 
 # Three test groups: GROUP=unit (default), integration or validation; scripts/test_one.sh says what each runs.
 GROUP ?= unit
@@ -48,3 +48,8 @@ endif
 # The unit and integration suite run for real on the Windows machine (gammaAI): a convenience test, never a gate.
 windows-run:
 	@sh "$(CURDIR)/scripts/windows_run.sh" "$$(git rev-parse HEAD)"
+
+clean: tingclean
+
+tingclean:
+	@sh "$(CURDIR)/scripts/tingclean.sh" "$(CURDIR)"

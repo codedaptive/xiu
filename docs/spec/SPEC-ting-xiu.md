@@ -74,8 +74,11 @@ Xiu builds nothing on it before then. Each ask stands on its own.
      `not_found`.
    - `typescript` and `tsx`: the file's path relative to the index root, without its extension. An `index` file names
      its folder. C1 takes no asking file: Xiu writes the `./` or `../` specifier from each importer itself. Xiu copies
-     the extension style of the importer's other relative imports (for example `.js` under `node16` or `nodenext`);
-     with none, it writes no extension. tsconfig `paths` and `baseUrl` aliases and package `exports` are not C1's.
+     the extension style of the importer's other relative imports. With none, Xiu reads `moduleResolution` (else
+     `module`) from the nearest `tsconfig.json` above the importer, following local `extends` files: under `node16`
+     or `nodenext` it writes the emitted extension (`.js` for a `.ts` or `.tsx` target, `.mjs` for `.mts`, `.cjs` for
+     `.cts`); otherwise, or with no `tsconfig.json`, it writes no extension. A `tsconfig.json` it cannot read refuses
+     the move, naming the file. tsconfig `paths` and `baseUrl` aliases and package `exports` are not C1's.
 3. **C2 imports.** Each import statement as written and unresolved, in the shape `{line, text, names[], from}`;
    `line` is the first line of a statement over several lines:
    - `go`: single and grouped `import`. `from` is the path; `names` holds the alias, `_` or `.` when one is given, and
