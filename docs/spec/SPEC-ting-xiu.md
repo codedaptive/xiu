@@ -12,6 +12,8 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 
 - **A1 `symbol <id or name>`** answers `{id, name, kind, file, start_line, end_line, start_byte, end_byte, hash, source}`.
   - A name matching more than one symbol answers `candidates[]`, each with the same fields except `source`.
+  - An id in a file Ting does not index answers `{id, file, hash, not_indexed: true}`, with no lines, bytes or source.
+    A name in such a file answers not found.
   - This is also Ting mission addition 1, "the source of one symbol by id". Agents use it before Xiu exists: they read only those lines and then use their normal Edit.
 - **A2 `symbols-in <file>`** answers every symbol in a file, with its lines, plus the file's hash. Xiu uses it to find a symbol's current lines after other edits in the same batch.
 - **A3 `parse-check <path>`**, with the new content on standard input, answers `{parses: true}` or `{parses: false, errors:[{line, col, message}]}`. It uses the same parser Ting indexes with, writes nothing and changes no index.
@@ -20,6 +22,9 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 ## Part B: references and reachability (Xiu step 3)
 
 - **B1 `references <id>`** answers every place the symbol is named:
+  - **Known limit (Ting 1.1.8):** in a Go module with a `go.mod`, B1 answers not-indexed for a function in the same
+    package, so Xiu's rename and delete refuse in every real Go module. Without a `go.mod`, uses in other files of the
+    package come back unverified. Ting has been asked to fix both (creator); this line goes when Ting's fix ships.
   - each place is `{file, line, col, end_col, kind: definition|use|import|test-name, verified: true|false}`, with the hash of each file; `line` is 1-based, and `col` and `end_col` are counted from 0 in UTF-16 code units;
   - `test-name` is a test function whose own name contains the symbol's name as a whole word;
   - `verified: false` marks a place matched by name only (Ting mission addition 5).

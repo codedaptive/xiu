@@ -696,7 +696,15 @@ those lines are cut with the symbol, and the run and annotation rules below appl
 Delete removes whole lines. Text on A1's first line before its start goes with the symbol when it holds only
 words, `(`, `)` and spaces (modifiers such as `export`, `pub(crate)`, `public static`, `async`). `symbol_lines`
 refuses, naming the line, `other code shares the symbol's line`, when that text holds anything else (`const x = 1;
-function b() {}`), and when A1's last line holds code after A1's end other than a comment. Above A1's first line,
+function b() {}`), and when A1's last line holds code after A1's end other than a comment. In Rust, whole outer
+attributes may come first in that leading text (`#[inline] pub fn f`), then modifiers. Whitespace means any
+whitespace, tabs included. After A1's end, a comment is read as for the language: Rust and Python by their
+comment rules; in any other language, the trailing text is a comment only when it starts, after whitespace, with
+`//`, `#`, or a `/*` that closes on the line with nothing after it. For `--cascade`, cli reads each member's A1 by
+id before cutting it, so each member is checked the same way. A1's start and end on their lines are byte
+offsets in the raw file (`start_byte` less the first byte of its line), not UTF-16 columns. The refusal names the
+line that shares code: A1's first line, or its last when only that one does, and the first when both do. A
+member whose A1 is not found or ambiguous is refused (exit 1), placed at the member's file. A stale A1 is exit 4. Above A1's first line,
 comment lines are never part of a symbol's lines: they are only skipped to find the nearest code line, so a
 comment above that belongs to the item before stays.
 
@@ -1189,13 +1197,20 @@ in [Writing](#writing), lines 92–94.
 No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan_target_file`, `symbol_lines` and C1
 each take one.
 cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py`, `.pyw` and `.pyi` are
-`python` (`.pyw` because Ting's table maps it to Python; `.pyi` is kept, since Xiu already reads it). For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
+`python` (`.pyw` because Ting's table maps it to Python; `.pyi` is kept, since Xiu already reads it). Ting does not index
+`.pyi` today (cli-pyi-fixture, ccting 1.1.8); Xiu has asked Ting to index it as Python. Until then a `.pyi` symbol is
+not indexed, as below. **Not indexed.** An A1 answer with `not_indexed: true` is a refusal, not an unreadable answer:
+the verb exits 3, the reason reads `<file> is not in Ting's index`, and the next step is to change the file with
+`edit-file`, which needs no symbol answer. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
 asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust and
 Python runs and takes none in any other. `<language>` is the name Ting's full language table gives that extension, in lower case: the table is Ting's
 `crates/shared/src/language.rs` and `crates/source-files/src/language/extension_map.rs` (at Ting 7917904d25: 41
 languages). So `.ts`, `.mts` and `.cts` are `typescript`, `.tsx` is `tsx`, `.js`, `.mjs`, `.cjs`, `.xsjs` and
 `.xsjslib` are `javascript`, `.jsx` is `jsx`, and `.hxx`, `.metal`, `.cu` and `.cuh` are `cpp`. An extension the table
-does not have gives the extension itself, preserving its original case. Extension matching ignores ASCII case, including for Rust and Python. For a file without an extension, the refusal reads `not supported for files without an extension yet`. The table serves this text only.
+does not have gives the extension itself, in lower case. Extension matching ignores ASCII case, including for Rust and
+Python. The extension is read as Ting reads it: a file whose name starts with a dot and has no other dot (`.bashrc`)
+has the extension `bashrc`, not none. For a file without an extension, the refusal reads `not supported for files
+without an extension yet`. The table serves this text only.
 
 ### Rename and delete
 
@@ -1311,7 +1326,8 @@ Ting is told of each path (A4).
   - a name the moved text uses that is a top-level item of the source file (A2), other than the symbol itself; the
     module segments of a path use that "Path uses" rewrites (the `a` in `crate::a::f`) are not names it uses;
   - a target whose extension is another language than the source's (see "A file's language"), checked after A1
-    and before Ting is asked anything more;
+    and before Ting is asked anything more, refused (exit 1) as `<target>: expected a <language> file`, where
+    `<language>` is the source file's language name;
   - in Rust, a symbol that is not `pub` or `pub(crate)` and has a place outside the target file, since the move
     would hide it from that place. A name-only place counts; a place inside the moved text itself, such as a
     recursive call, does not, since it moves with the symbol. The visibility is read from A1's first line after its

@@ -18,3 +18,18 @@
 is there. A second statement sharing the symbol's first or last line would be deleted with it, losing code the user
 did not ask to delete. Refusing that case keeps a delete from removing more than the symbol. The code does not refuse
 it today; refactor owes the refusal.
+
+## Details (Coord-refactor #6928, same day)
+
+- **Rust:** whole outer attributes, then modifiers, may stand before A1's start on its first line.
+- **Whitespace:** tabs count as whitespace.
+- **Trailing comments in other languages:** with no comment lexer, the trailing text is a comment only when it
+  starts with `//`, `#`, or a `/*` that closes on the line with nothing after it. Refusing every trailing comment
+  would disable a delete that works today (creator #6798).
+- **Cascade:** cli reads each member's A1 by id before its cut. Ting's B3 gives lines only. No Ting change.
+
+## Details (Coord-cli #6939, same day)
+
+- Positions on a line are byte offsets in the raw file.
+- The refusal names the first line that shares code.
+- In a cascade, a member whose A1 is not found or ambiguous is refused (exit 1); a stale one is exit 4.
