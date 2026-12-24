@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::move_input_tests::{input, refs, source};
+use super::move_input_tests::{input, placed, refs, source};
 use crate::{plan_move, MoveOutcome, MoveRefusal, MoveWrite};
 use ting::{ImportLine, PlaceKind, ReferencePlace};
 
@@ -56,6 +56,7 @@ fn plan_move_rows() {
         symbol.name = symbol_name.into();
         symbol.start_line = line;
         symbol.end_line = line;
+        placed(&mut symbol, old);
         let mut facts = input(&symbol);
         facts.contents.insert("a.rs".into(), old.into());
         facts.separators.insert("a.rs".into(), source_eol.into());
@@ -109,6 +110,7 @@ fn plan_move_path_use_rows() {
     for (name, old, other, item, expected) in rows {
         let mut symbol = source();
         if name == "moved import" || name.starts_with("moved relative import") { symbol.end_line = 4; }
+        placed(&mut symbol, old);
         let mut facts = input(&symbol);
         facts.modules.get_mut("b.rs").unwrap().hash = Some("existing".into());
         facts.contents.insert("a.rs".into(), old.into());

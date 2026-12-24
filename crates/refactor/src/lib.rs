@@ -2,6 +2,7 @@ mod after_outer_attributes;
 mod attribute_close;
 mod attribute_line;
 mod block_comment_close;
+mod byte_column;
 mod cut_symbol;
 mod cut_symbol_refusal;
 mod cut_symbol_refusal_placed;
@@ -47,6 +48,7 @@ mod symbol_text;
 mod unclosed;
 
 pub use after_outer_attributes::after_outer_attributes;
+pub use byte_column::byte_column;
 pub use cut_symbol::cut_symbol;
 pub use cut_symbol_refusal::CutSymbolRefusal;
 pub use delete::{
@@ -86,6 +88,8 @@ mod after_outer_attributes_tests;
 mod attribute_close_tests;
 #[cfg(test)]
 mod block_comment_close_tests;
+#[cfg(test)]
+mod byte_column_tests;
 #[cfg(test)]
 mod cut_symbol_refusal_placed_tests;
 #[cfg(test)]

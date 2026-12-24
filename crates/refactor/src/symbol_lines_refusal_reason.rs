@@ -15,6 +15,7 @@ impl SymbolLinesRefusal {
             }
             Self::Unreadable { .. } => "a literal that does not close on the line".into(),
             Self::Annotation { .. } => "an annotation or attribute Xiu does not read yet".into(),
+            Self::OtherCode { .. } => "other code shares the symbol's line".into(),
         }
     }
 }

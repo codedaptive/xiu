@@ -14,7 +14,10 @@ pub fn plan_move(
     let a1_start = usize::try_from(input.source.start_line).unwrap_or(usize::MAX);
     let end = usize::try_from(input.source.end_line).unwrap_or(usize::MAX);
     let start = crate::cut_symbol(
-        contents[source].as_bytes(), a1_start, end, &input.source.name, input.language,
+        contents[source].as_bytes(), a1_start, end,
+        crate::byte_column(contents[source].as_bytes(), a1_start, input.source.start_byte),
+        crate::byte_column(contents[source].as_bytes(), end, input.source.end_byte),
+        &input.source.name, input.language,
     ).map_err(|error| refused(error.placed(source)))?.symbol.start_line;
     let lines: Vec<_> = contents[source].lines().collect();
     let moved = &lines[start - 1..end];

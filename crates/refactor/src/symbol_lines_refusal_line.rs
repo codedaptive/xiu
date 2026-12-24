@@ -8,7 +8,8 @@ impl SymbolLinesRefusal {
             | Self::MultiLineAttribute { line }
             | Self::BlockComment { line }
             | Self::Unreadable { line }
-            | Self::Annotation { line } => Some(*line),
+            | Self::Annotation { line }
+            | Self::OtherCode { line } => Some(*line),
         }
     }
 }

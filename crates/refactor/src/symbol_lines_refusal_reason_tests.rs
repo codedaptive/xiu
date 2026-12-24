@@ -16,6 +16,7 @@ fn refusal_reason_rows() {
         ),
         (Unreadable { line: 7 }, "a literal that does not close on the line"),
         (Annotation { line: 8 }, "an annotation or attribute Xiu does not read yet"),
+        (OtherCode { line: 9 }, "other code shares the symbol's line"),
     ] {
         assert_eq!(error.reason(), expected, "{error:?}");
     }

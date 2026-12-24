@@ -13,6 +13,10 @@ fn symbol_lines_refusal_placed_rows() {
             "a.rs:8: an annotation or attribute Xiu does not read yet",
         ),
         (
+            "OtherCode", SymbolLinesRefusal::OtherCode { line: 9 },
+            "a.rs:9: other code shares the symbol's line",
+        ),
+        (
             "OutsideFile", SymbolLinesRefusal::OutsideFile { start_line: 3, end_line: 5, line_count: 2 },
             "a.rs: lines 3 to 5 are outside the file of 2 lines",
         ),

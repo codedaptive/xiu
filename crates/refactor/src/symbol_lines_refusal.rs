@@ -6,4 +6,5 @@ pub enum SymbolLinesRefusal {
     BlockComment { line: usize },
     Unreadable { line: usize },
     Annotation { line: usize },
+    OtherCode { line: usize },
 }

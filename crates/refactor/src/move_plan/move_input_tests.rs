@@ -6,7 +6,21 @@ use ting::{Completeness, FileModulePath, ReferencesAnswer, SymbolPlace};
 pub(super) fn source() -> SymbolPlace {
     SymbolPlace {
         id: "a.rs::f".into(), file: "a.rs".into(), name: "f".into(), kind: "function".into(),
-        start_line: 2, end_line: 2, start_byte: 10, end_byte: 25, hash: "old".into(),
+        start_line: 2, end_line: 2, start_byte: 10, end_byte: 23, hash: "old".into(),
+    }
+}
+
+pub(super) fn placed(symbol: &mut SymbolPlace, text: &str) {
+    let mut offset = 0;
+    for (index, raw) in text.split_inclusive('\n').enumerate() {
+        let line = u32::try_from(index + 1).unwrap();
+        if line == symbol.start_line {
+            symbol.start_byte = u64::try_from(offset + raw.len() - raw.trim_start().len()).unwrap();
+        }
+        if line == symbol.end_line {
+            symbol.end_byte = u64::try_from(offset + raw.trim_end_matches(['\r', '\n']).len()).unwrap();
+        }
+        offset += raw.len();
     }
 }
 

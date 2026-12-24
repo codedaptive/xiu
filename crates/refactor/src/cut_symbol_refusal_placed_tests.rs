@@ -10,6 +10,11 @@ fn cut_symbol_refusal_placed_rows() {
             "src/a.rs:1: an attribute, decorator or doc line parted from the symbol",
         ),
         (
+            "lines with other code",
+            CutSymbolRefusal::Lines(SymbolLinesRefusal::OtherCode { line: 9 }),
+            "src/a.rs:9: other code shares the symbol's line",
+        ),
+        (
             "remove",
             CutSymbolRefusal::Remove(RemoveRefusal::NameNotInRange {
                 name: "zz".into(), start_line: 2, end_line: 2,

@@ -1,6 +1,15 @@
 // codechi:test zit
 use crate::{SymbolLineRange, SymbolLinesRefusal::*, symbol_lines};
 
+fn columns(text: &str, start: usize, end: usize) -> (usize, usize) {
+    let lines: Vec<_> = text.lines().collect();
+    if start == 0 || end < start || end > lines.len() {
+        return (0, 0);
+    }
+    let first = lines[start - 1];
+    (first.len() - first.trim_start().len(), lines[end - 1].len())
+}
+
 #[test]
 fn accepted_ranges() {
     for (case, lang, text, start, end, first) in [
@@ -39,7 +48,37 @@ fn accepted_ranges() {
         ("nested block on one line", "rust", "/* a /* b */ c */\nfn f() {}\n", 2, 2, 2),
     ] {
         let want = SymbolLineRange { start_line: first, end_line: end };
-        assert_eq!(symbol_lines(text, start, end, lang), Ok(want), "{case}");
+        let (start_col, end_col) = columns(text, start, end);
+        assert_eq!(symbol_lines(text, start, end, start_col, end_col, lang), Ok(want), "{case}");
+    }
+}
+
+#[test]
+fn shared_line_rows() {
+    for (case, lang, text, start, end, start_col, end_col, want) in [
+        ("typescript leading code", "typescript", "const x = 1; function b() {}", 1, 1, 13, 28, Err(OtherCode { line: 1 })),
+        ("rust leading code", "rust", "const X: u8 = 1; fn f() {}", 1, 1, 17, 26, Err(OtherCode { line: 1 })),
+        ("python leading code", "python", "x = 1; def f(): pass", 1, 1, 7, 20, Err(OtherCode { line: 1 })),
+        ("rust trailing code", "rust", "fn f() {} fn g() {}", 1, 1, 0, 9, Err(OtherCode { line: 1 })),
+        ("python trailing code", "python", "def f(): pass; x = 1", 1, 1, 0, 13, Err(OtherCode { line: 1 })),
+        ("typescript trailing code", "typescript", "function b() {} const x = 1;", 1, 1, 0, 15, Err(OtherCode { line: 1 })),
+        ("multiline trailing code", "rust", "fn f() {\n} fn g() {}", 1, 2, 0, 1, Err(OtherCode { line: 2 })),
+        ("rust code after block comment", "rust", "fn f() {} /* c */ x", 1, 1, 0, 9, Err(OtherCode { line: 1 })),
+        ("typescript code after block comment", "typescript", "function b() {} /* c */ x", 1, 1, 0, 15, Err(OtherCode { line: 1 })),
+        ("both lines share code", "rust", "let x = 1; fn f() {\n} fn g() {}", 1, 2, 11, 1, Err(OtherCode { line: 1 })),
+        ("typescript export", "typescript", "export function b() {}", 1, 1, 7, 22, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("rust scoped visibility", "rust", "pub(crate) fn f() {}", 1, 1, 11, 20, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("rust outer attribute", "rust", "#[inline] pub fn f() {}", 1, 1, 14, 23, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("tabbed modifiers", "rust", "\tpub async fn f() {}", 1, 1, 11, 20, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("rust trailing comment", "rust", "fn f() {} // c", 1, 1, 0, 9, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("python trailing comment", "python", "def f(): pass  # c", 1, 1, 0, 13, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("typescript line comment", "typescript", "function b() {} // c", 1, 1, 0, 15, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("typescript block comment", "typescript", "function b() {} /* c */", 1, 1, 0, 15, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("comment inside span", "rust", "fn f() {\n    // c\n}", 1, 3, 0, 1, Ok(SymbolLineRange { start_line: 1, end_line: 3 })),
+        ("crlf content end", "rust", "fn f() {}\r\n", 1, 1, 0, 9, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+        ("end column past content", "rust", "fn f() {}\r\n", 1, 1, 0, 99, Ok(SymbolLineRange { start_line: 1, end_line: 1 })),
+    ] {
+        assert_eq!(symbol_lines(text, start, end, start_col, end_col, lang), want, "{case}");
     }
 }
 
@@ -78,6 +117,7 @@ fn refused_ranges() {
         ("reverse", "rust", "a\nb", 2, 1, OutsideFile { start_line: 2, end_line: 1, line_count: 2 }),
         ("past", "python", "f\n", 1, 2, OutsideFile { start_line: 1, end_line: 2, line_count: 1 }),
     ] {
-        assert_eq!(symbol_lines(text, start, end, lang), Err(want), "{case}");
+        let (start_col, end_col) = columns(text, start, end);
+        assert_eq!(symbol_lines(text, start, end, start_col, end_col, lang), Err(want), "{case}");
     }
 }

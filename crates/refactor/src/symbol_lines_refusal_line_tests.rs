@@ -10,6 +10,7 @@ fn refusal_line_rows() {
         (BlockComment { line: 6 }, Some(6)),
         (Unreadable { line: 7 }, Some(7)),
         (Annotation { line: 8 }, Some(8)),
+        (OtherCode { line: 9 }, Some(9)),
     ] {
         assert_eq!(error.line(), expected, "{error:?}");
     }
