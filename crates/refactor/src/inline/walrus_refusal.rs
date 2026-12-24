@@ -11,7 +11,7 @@ pub(super) fn walrus_refusal(
             return Some(format!("binds `{target}` with `:=`, which is a parameter"));
         }
         if content.match_indices(target).any(|(start, _)| {
-            !call.contains(&start) && matches_whole_name(content.as_bytes(), start, start + target.len(), target)
+            !call.contains(&start) && matches_whole_name(content.as_bytes(), start, start + target.len(), target, false)
         }) {
             return Some(format!("binds `{target}` with `:=`, which the calling code names outside the call at {site}"));
         }

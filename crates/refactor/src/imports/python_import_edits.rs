@@ -79,7 +79,7 @@ fn refuse_touching(
         let code = import.text.split('\n')
             .map(|line| &line[..python_code_end(line)])
             .collect::<Vec<_>>().join("\n");
-        let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_whole_name(code.as_bytes(), w));
+        let by_name = words.iter().any(|w| import.names.iter().any(|n| n == w) || has_whole_name(code.as_bytes(), w, false));
         if by_name || has_old_glob(import, parsed, old) {
             check_touching(import, parsed, old, new)?;
         }

@@ -1,5 +1,5 @@
-use crate::identifier_byte::identifier_byte;
 use crate::language::Language;
+use crate::name_byte::name_byte;
 use crate::skip_literal::skip_literal;
 
 pub(crate) fn decorator_line(mut code: &str) -> bool {
@@ -20,10 +20,10 @@ pub(crate) fn decorator_line(mut code: &str) -> bool {
 }
 
 fn after_decorator(name: &str) -> Option<&str> {
-    if !identifier_byte(*name.as_bytes().first()?) {
+    if !name_byte(*name.as_bytes().first()?, true) {
         return None;
     }
-    let end = name.bytes().take_while(|&b| identifier_byte(b) || b == b'.').count();
+    let end = name.bytes().take_while(|&b| name_byte(b, true) || b == b'.').count();
     let rest = &name[end..];
     if !rest.starts_with('(') {
         return Some(rest);

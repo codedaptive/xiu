@@ -86,7 +86,7 @@ pub(super) fn rewrite_inline_file(
     result.lines_changed.dedup();
     apply(&mut result.content, after);
     if let Some(d) = delete {
-        result.content = remove_symbol_lines(&result.content, d.start_line, d.end_line, name)
+        result.content = remove_symbol_lines(&result.content, d.start_line, d.end_line, name, false)
             .map_err(|r| refuse(d.start_line, r.to_string()))?.content;
     }
     apply(&mut result.content, before);

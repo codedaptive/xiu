@@ -4,7 +4,7 @@ Each line names a condition a function of the refactor crate must meet and the t
 relative to `crates/refactor`. The public functions and types come first, in the order of the `pub use` list in
 `src/lib.rs`; the crate-internal functions whose tests carry conditions follow, by name.
 
-Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
+Conditions: 2436. Test functions: 148. Test files: 82 zut, 56 zit, and 3 that hold rows for `src/imports/plan_target_file_tests.rs::plan_target_file_rows`.
 
 ## after_outer_attributes
 
@@ -87,6 +87,8 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - A TypeScript decorator parted by a blank line refuses the cut as PartedRun at line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: typescript parted decorator)
 - A multiline Go block comment refuses the cut as BlockComment at line 2: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: go block comment)
 - A Go raw string ending on a // line refuses the cut as Lines(Unreadable) at line 3: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: go comment raw string tail)
+- In Rust, $ separates, so x in let $x = 1; is cut whole: `src/cut_symbol_tests.rs::cut_symbol_success_rows` (row: rust dollar separator)
+- In TypeScript, x inside $x is not a whole name, so the cut is refused NameNotInRange on line 1: `src/cut_symbol_tests.rs::cut_symbol_refusal_rows` (row: typescript dollar identifier)
 
 ## CutSymbolRefusal::placed
 
@@ -439,6 +441,7 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - Removing a TypeScript function keeps CRLF, the blank line and the invalid bytes after it: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: typescript CRLF invalid bytes blank)
 - Removing a Go function keeps CRLF, the blank line and the invalid bytes after it: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: go CRLF invalid bytes blank)
 - Removing a Python function keeps the blank line and the invalid bytes after it: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_removes_rows` (row: python invalid bytes blank)
+- With dollar set, x inside $x is refused NameNotInRange on line 1: `src/remove_symbol_lines_tests.rs::remove_symbol_lines_refusal_rows` (row: dollar joins)
 
 ## rewrite_file
 
@@ -474,6 +477,10 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - A Swift type and its uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: Swift CRLF)
 - A TypeScript import line, class and uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: TypeScript import CRLF)
 - A Go type and its local uses change to Fetch with CRLF kept: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: Go local type CRLF)
+- A TypeScript rename of x changes the bare x on line 2 and leaves both $x untouched: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: typescript bare x)
+- A TypeScript rename of $x to $y changes both $x and leaves bare x alone: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: typescript dollar x)
+- In TypeScript, a place at x inside $x is refused as not x on line 1: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: typescript x inside dollar x)
+- In Rust, x after $ is a whole name and is renamed: `src/rewrite_file_tests.rs::rewrite_file_rows` (row: rust x after dollar)
 
 ## rewrite_plan
 
@@ -485,6 +492,8 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - The refusal identifies the verified use at 0..3 on line 1 as not Get: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: one refusal refuses all)
 - Swift, TypeScript and Go files each get their own rewrite, in input order: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Swift TypeScript Go ordered)
 - A refusal in the Go file refuses the plan and names pkg/get.go: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Go refusal names path)
+- In TypeScript, Get inside $Get refuses the plan and names src/a.ts: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: TypeScript dollar joins)
+- In Rust, $Get renames to $Fetch: `src/rewrite_plan_tests.rs::rewrite_plan_rows` (row: Rust dollar separates)
 
 ## same_lines
 
@@ -952,6 +961,13 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - A name immediately after a decorator call prevents a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @a()x)
 - A name without @ is not a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: x)
 - A dot immediately after @ prevents a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @.a)
+- @$dec forms a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @$dec)
+- A dotted $ call forms a decorator line: `src/symbol_run/decorator_line_tests.rs::decorator_line_rows` (row: @$dec.$x())
+
+## dollar_language
+
+- typescript, tsx, javascript and jsx carry dollar: `src/dollar_language_tests.rs::dollar_language_rows` (rows: typescript, tsx, javascript, jsx)
+- rust, python, swift, go and an empty name do not: `src/dollar_language_tests.rs::dollar_language_rows` (rows: rust, python, swift, go, "")
 
 ## free_identifier_strings
 
@@ -1043,6 +1059,8 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - A preceding em dash prevents a match: `src/has_whole_name_tests.rs::has_whole_name_rows` (row: em dash before, a non-ASCII byte joins the word)
 - An empty search word does not match: `src/has_whole_name_tests.rs::has_whole_name_rows` (row: empty word)
 - A rejected occurrence does not hide an overlapping whole occurrence: `src/has_whole_name_tests.rs::has_whole_name_rows` (row: self-overlapping word after an identifier byte)
+- With dollar set, x inside $x does not match: `src/has_whole_name_tests.rs::has_whole_name_rows` (row: dollar joins)
+- Without dollar, x after $ matches: `src/has_whole_name_tests.rs::has_whole_name_rows` (row: dollar separates)
 
 ## header_lines
 
@@ -1324,6 +1342,9 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - A span extending past the file does not match: `src/matches_whole_name_tests.rs::matches_whole_name_rows` (row: out of bounds)
 - A reversed span does not match: `src/matches_whole_name_tests.rs::matches_whole_name_rows` (row: start after end)
 - A name occupying the whole file matches: `src/matches_whole_name_tests.rs::matches_whole_name_rows` (row: span is the whole file)
+- With dollar set, a $ before x prevents a match: `src/matches_whole_name_tests.rs::matches_whole_name_rows` (row: dollar before joins)
+- Without dollar, a $ before x delimits it: `src/matches_whole_name_tests.rs::matches_whole_name_rows` (row: dollar before separates)
+- With dollar set, a $ after x prevents a match: `src/matches_whole_name_tests.rs::matches_whole_name_rows` (row: dollar after joins)
 
 ## mod_line_place
 
@@ -1341,6 +1362,12 @@ Conditions: 2415. Test functions: 146. Test files: 80 zut, 56 zit, and 3 that ho
 - A receipt declaration still inside the outer comment causes no clash and insertion is at the start: `src/imports/mod_line_place_tests.rs::mod_line_place_literal_rows` (row: nested block comment)
 - A reopened comment hides the receipt declaration and the module after its close anchors insertion on line 4: `src/imports/mod_line_place_tests.rs::mod_line_place_literal_rows` (row: comment reopened after close)
 - A comment opened after a stray close hides receipt and the module after its close anchors insertion on line 3: `src/imports/mod_line_place_tests.rs::mod_line_place_literal_rows` (row: comment opened after a stray close)
+
+## name_byte
+
+- ASCII letters, digits, _, 0x80 and 0xff are name bytes without dollar: `src/name_byte_tests.rs::name_byte_rows` (rows: a, 4, _, 0x80, 0xff)
+- Space and . are not name bytes: `src/name_byte_tests.rs::name_byte_rows` (rows: space, . false, . true)
+- $ is a name byte only with dollar set: `src/name_byte_tests.rs::name_byte_rows` (rows: $ false, $ true)
 
 ## odd_count
 

@@ -18,7 +18,8 @@ fn columns(content: &[u8], start: usize, end: usize) -> (usize, usize) {
 
 #[test]
 fn cut_symbol_success_rows() {
-    let rows: [SuccessRow; 17] = [
+    let rows: [SuccessRow; 18] = [
+        ("rust dollar separator", b"let $x = 1;\n", 1, 1, "x", "rust", "let $x = 1;\n", b"", 1, 1, 0),
         ("go doc comment cut", b"package p\n\n// F does.\nfunc F() {}\n", 4, 4, "F", "go", "// F does.\nfunc F() {}\n", b"package p\n\n", 3, 4, 11),
         ("go parted comment kept", b"// about\n\nfunc F() {}\n", 3, 3, "F", "go", "func F() {}\n", b"// about\n\n", 3, 3, 10),
         ("go lone paren", b"import (\n\t\"fmt\"\n)\nfunc F() {}\n", 4, 4, "F", "go", "func F() {}\n", b"import (\n\t\"fmt\"\n)\n", 4, 4, 18),
@@ -53,7 +54,8 @@ fn cut_symbol_success_rows() {
 
 #[test]
 fn cut_symbol_refusal_rows() {
-    let rows: [RefusalRow; 8] = [
+    let rows: [RefusalRow; 9] = [
+        ("typescript dollar identifier", b"let $x = 1;\n", 1, 1, "x", "typescript", None, CutSymbolRefusal::Remove(RemoveRefusal::NameNotInRange { name: "x".to_string(), start_line: 1, end_line: 1 })),
         ("go block comment", b"/* a\nb */\nfunc F() {}", 3, 3, "F", "go", None, CutSymbolRefusal::Lines(SymbolLinesRefusal::BlockComment { line: 2 })),
         ("go comment raw string tail", b"const q = `\nSELECT 1\n// x `\nfunc F() {}", 4, 4, "F", "go", None, CutSymbolRefusal::Lines(SymbolLinesRefusal::Unreadable { line: 3 })),
         ("swift parted attribute", b"@MainActor\n\nfunc f() {}\n", 3, 3, "f", "swift", None, CutSymbolRefusal::Lines(SymbolLinesRefusal::PartedRun { line: 1 })),

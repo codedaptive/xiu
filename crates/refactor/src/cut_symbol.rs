@@ -1,3 +1,4 @@
+use crate::dollar_language::dollar_language;
 use crate::{CutSymbolRefusal, SymbolCut};
 
 pub fn cut_symbol(
@@ -14,7 +15,7 @@ pub fn cut_symbol(
         .map_err(CutSymbolRefusal::Lines)?;
     Ok(SymbolCut {
         symbol,
-        removed: crate::remove_symbol_lines(content, symbol.start_line, end_line, name)
+        removed: crate::remove_symbol_lines(content, symbol.start_line, end_line, name, dollar_language(language))
             .map_err(CutSymbolRefusal::Remove)?,
         text: crate::symbol_text(&text, symbol),
     })

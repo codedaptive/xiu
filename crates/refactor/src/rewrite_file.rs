@@ -1,3 +1,4 @@
+use crate::dollar_language::dollar_language;
 use crate::file_rewrite::FileRewrite;
 use crate::line_of::line_of;
 use crate::matches_whole_name::matches_whole_name;
@@ -12,12 +13,14 @@ pub fn rewrite_file(
     old_name: &str,
     new_name: &str,
     places: &[Place],
+    language: &str,
 ) -> Result<FileRewrite, Refusal> {
     let mut rewrite =
         FileRewrite { content: Vec::with_capacity(content.len()), lines_changed: Vec::new(), unverified: Vec::new() };
+    let dollar = dollar_language(language);
     let mut copied = 0;
     for place in order_places(content, places)? {
-        let Some(text) = replacement(content, old_name, new_name, place)? else {
+        let Some(text) = replacement(content, old_name, new_name, place, dollar)? else {
             rewrite.unverified.push(place);
             continue;
         };
@@ -27,13 +30,17 @@ pub fn rewrite_file(
         rewrite.lines_changed.extend(line_of(content, place.start_byte)..=line_of(content, place.end_byte - 1));
     }
     rewrite.content.extend_from_slice(&content[copied..]);
-    // The places are in order and do not overlap, so the lines only repeat where two places share one.
     rewrite.lines_changed.dedup();
     Ok(rewrite)
 }
 
-/// The text that replaces the place, None for an unverified place that is left as it is, or the refusal.
-fn replacement(content: &[u8], old_name: &str, new_name: &str, place: Place) -> Result<Option<String>, Refusal> {
+fn replacement(
+    content: &[u8],
+    old_name: &str,
+    new_name: &str,
+    place: Place,
+    dollar: bool,
+) -> Result<Option<String>, Refusal> {
     let span = &content[place.start_byte..place.end_byte];
     let refuse = |reason: fn(usize, &str) -> String| {
         let line = line_of(content, place.start_byte);
@@ -49,7 +56,7 @@ fn replacement(content: &[u8], old_name: &str, new_name: &str, place: Place) -> 
             }
         }
         (_, false) => Ok(None),
-        _ if matches_whole_name(content, place.start_byte, place.end_byte, old_name) => {
+        _ if matches_whole_name(content, place.start_byte, place.end_byte, old_name, dollar) => {
             Ok(Some(new_name.to_string()))
         }
         _ => refuse(|line, old| format!("the target text at line {line} is not `{old}`")),

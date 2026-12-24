@@ -4,6 +4,8 @@ use super::decorator_line;
 #[test]
 fn decorator_line_rows() {
     for (code, want) in [
+        ("@$dec", true),
+        ("@$dec.$x()", true),
         ("@a", true),
         ("@a.b()", true),
         ("@a.b() @c", true),

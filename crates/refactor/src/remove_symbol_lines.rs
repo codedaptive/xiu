@@ -6,6 +6,7 @@ pub fn remove_symbol_lines(
     start_line: usize,
     end_line: usize,
     name: &str,
+    dollar: bool,
 ) -> Result<RemovedSymbol, RemoveRefusal> {
     if end_line < start_line {
         return Err(RemoveRefusal::EmptyRange { start_line, end_line });
@@ -21,7 +22,7 @@ pub fn remove_symbol_lines(
     let before: usize = lines[..start_line - 1].iter().map(|l| l.len()).sum();
     let removed: usize = lines[start_line - 1..end_line].iter().map(|l| l.len()).sum();
     let after = before + removed;
-    if !has_whole_name(&content[before..after], name) {
+    if !has_whole_name(&content[before..after], name, dollar) {
         return Err(RemoveRefusal::NameNotInRange {
             name: name.to_string(),
             start_line,

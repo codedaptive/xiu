@@ -14,7 +14,7 @@ pub(super) fn read_call(
     name: &str,
     language: InlineLanguage,
 ) -> Result<CallText, String> {
-    if !matches_whole_name(content, call.start_byte, call.end_byte, name) {
+    if !matches_whole_name(content, call.start_byte, call.end_byte, name, false) {
         return Err(format!("is not `{name}`"));
     }
     let start = match language {

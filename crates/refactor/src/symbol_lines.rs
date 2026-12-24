@@ -1,9 +1,10 @@
 use crate::block_comment_close::block_comment_close;
 use crate::comment_end::comment_end;
-use crate::identifier_byte::identifier_byte;
+use crate::dollar_language::dollar_language;
 use crate::language::Language;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
+use crate::name_byte::name_byte;
 use crate::symbol_run::run_range;
 use crate::{SymbolLineRange, SymbolLinesRefusal};
 
@@ -27,7 +28,7 @@ pub fn symbol_lines(
     let start_col = crate::lossy_column(raw_line(start_line), start_col);
     let end_col = crate::lossy_column(raw_line(end_line), end_col);
     let hash_comment = matches!(language, "ruby" | "r" | "yaml" | "properties");
-    let dollar = matches!(language, "typescript" | "tsx" | "javascript" | "jsx");
+    let dollar = dollar_language(language);
     let language = match language {
         "rust" => Some(Language::Rust),
         "python" => Some(Language::Python),
@@ -50,7 +51,7 @@ fn only_modifiers(line: &str, column: usize, language: Option<Language>, hash_co
     let end = column.min(line.len());
     let valid = |bytes: &[u8]| {
         bytes.iter().all(|&b| {
-            identifier_byte(b) || (dollar && b == b'$') || matches!(b, b'(' | b')') || b.is_ascii_whitespace()
+            name_byte(b, dollar) || matches!(b, b'(' | b')') || b.is_ascii_whitespace()
         })
     };
     if matches!(language, Some(Language::Rust | Language::Swift)) {

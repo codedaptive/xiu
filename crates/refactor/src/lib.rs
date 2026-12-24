@@ -9,6 +9,7 @@ mod cut_symbol;
 mod cut_symbol_refusal;
 mod cut_symbol_refusal_placed;
 mod delete;
+mod dollar_language;
 mod file_places;
 mod file_rewrite;
 mod has_whole_name;
@@ -24,6 +25,7 @@ mod line_of;
 mod lossy_column;
 mod matches_whole_name;
 mod move_plan;
+mod name_byte;
 mod order_places;
 mod outer_attribute_line;
 mod place;
@@ -94,6 +96,8 @@ mod cut_symbol_refusal_placed_tests;
 #[cfg(test)]
 mod cut_symbol_tests;
 #[cfg(test)]
+mod dollar_language_tests;
+#[cfg(test)]
 mod has_whole_name_tests;
 #[cfg(test)]
 mod identifier_byte_tests;
@@ -109,6 +113,8 @@ mod line_of_tests;
 mod lossy_column_tests;
 #[cfg(test)]
 mod matches_whole_name_tests;
+#[cfg(test)]
+mod name_byte_tests;
 #[cfg(test)]
 mod order_places_tests;
 #[cfg(test)]

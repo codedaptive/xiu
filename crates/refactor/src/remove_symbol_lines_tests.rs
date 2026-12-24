@@ -20,7 +20,7 @@ fn remove_symbol_lines_removes_rows() {
         ("whole file", b"fn b() {}\n", 1, 1, "b", (b"", 0)),
     ];
     for (case, content, start_line, end_line, name, (expected, offset)) in rows {
-        let removed = remove_symbol_lines(content, start_line, end_line, name);
+        let removed = remove_symbol_lines(content, start_line, end_line, name, false);
         let want = RemovedSymbol {
             content: expected.to_vec(),
             start_line,
@@ -49,7 +49,10 @@ fn remove_symbol_lines_refusal_rows() {
         ("only in _foo", file, 2, 2, "foo", not_in("foo", 2, 2)),
         ("empty name", file, 1, 3, "", not_in("", 1, 3)),
     ];
-    for (case, content, start_line, end_line, name, expected) in rows {
-        assert_eq!(remove_symbol_lines(content, start_line, end_line, name), Err(expected), "{case}");
+    let rows = rows.into_iter().map(|(case, content, start, end, name, expected)| {
+        (case, content, start, end, name, false, expected)
+    }).chain([("dollar joins", b"let $x = 1;\n".as_slice(), 1, 1, "x", true, not_in("x", 1, 1))]);
+    for (case, content, start_line, end_line, name, dollar, expected) in rows {
+        assert_eq!(remove_symbol_lines(content, start_line, end_line, name, dollar), Err(expected), "{case}");
     }
 }

@@ -18,7 +18,7 @@ pub(crate) fn rust_read_touching(
             let code = import.text.split('\n')
                 .map(|line| &line[..line_comment_start(line, Language::Rust).unwrap_or(line.len())])
                 .collect::<Vec<_>>().join("\n");
-            words.iter().any(|word| import.names.contains(word) || has_whole_name(code.as_bytes(), word))
+            words.iter().any(|word| import.names.contains(word) || has_whole_name(code.as_bytes(), word, false))
                 || super::use_rests(&code).any(|tree| globs(tree, &glob))
         })
         .map(|import| parse_rust_use(import).map(|parsed| (import_line_number(import), parsed)))
