@@ -30,5 +30,10 @@ check "a path inside a test target refuses" crates/cli/tests/across_kits/main.rs
 check "a double slash inside a target names the target" crates/cli/tests//across_kits/main.rs integration 2 "$target_refusal"
 check "a double and trailing slash runs the target" crates/cli/tests//across_kits/ integration 0 "test --manifest-path crates/cli/Cargo.toml --test across_kits"
 check "a plain target runs" crates/cli/tests/across_kits integration 0 "test --manifest-path crates/cli/Cargo.toml --test across_kits"
+dir_refusal="test-one: DIR must start with crates/ or be validation/rit"
+check "the RIT crate runs locked" validation/rit unit 0 "test -p rit --locked"
+check "a path inside the RIT crate refuses" validation/rit/tests unit 2 "$dir_refusal"
+check "another validation folder refuses" validation/other unit 2 "$dir_refusal"
+check "the RIT crate with a trailing slash refuses" validation/rit/ unit 2 "$dir_refusal"
 
 [ "$fails" = 0 ] && echo "test_one_tests: all passed" || { echo "test_one_tests: $fails failed"; exit 1; }
