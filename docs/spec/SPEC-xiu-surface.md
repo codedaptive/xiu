@@ -657,8 +657,9 @@ Every byte outside the changed spans stays as it was, line endings included. Cha
 ascending. Untouched places are ordered by start byte. A refusal gives the place, its starting line and why.
 `rewrite_plan` gives one rewrite per file in input order, or the first file's refusal with its path and no rewrite.
 
-`rewrite_file` and `rewrite_plan` take each file's language, as "A file's language" names it (cli's rename passes
-it). "A whole identifier" and "a whole word" use the identifier bytes of "Symbol lines" for that language, so in
+`rewrite_file(content, old_name, new_name, places, language)` takes the file's language as "A file's language"
+names it. `rewrite_plan(files, old_name, new_name)` takes it in each `FilePlaces.language`; cli's rename passes
+it. "A whole identifier" and "a whole word" use the identifier bytes of "Symbol lines" for that language, so in
 `typescript`, `tsx`, `javascript` and `jsx` a `$` is part of a name: renaming `x` leaves `$x` alone.
 
 ### Delete
@@ -671,7 +672,7 @@ For `delete_cascade`, the root must pass `decide_delete` on its B2 answer first,
 
 The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing removed. `Previewed`, the chain in discovery order, root first; it may include a member that `Apply` would stop at. `Removed`, the ids removed in order (`Off`, or an `Apply` that removed the whole chain). `Stopped`, `Apply` stopped at member `at` that B2 still reports reached; `removed` stay removed and `at` was not removed. `Stopped` is a reported outcome, not a refusal; the exit code is the cli's to map.
 
-`remove_symbol_lines` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns a `RemovedSymbol` with the removed range, the resulting `content` and `offset`: the raw byte offset in `content` where the removed lines were. The offset counts the original bytes before the removed lines, not bytes in a lossy UTF-8 rendering.
+`remove_symbol_lines(content, start_line, end_line, name, dollar)` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. Its `dollar` boolean says whether `$` counts as an identifier byte; `cut_symbol` selects it from the file's language. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns a `RemovedSymbol` with the removed range, the resulting `content` and `offset`: the raw byte offset in `content` where the removed lines were. The offset counts the original bytes before the removed lines, not bytes in a lossy UTF-8 rendering.
 `EmptyRange`, `OutsideFile` (start at 0 or end past the last line) and `NameNotInRange` each display one sentence:
 - `EmptyRange`: "lines S to E are no range: the last line comes before the first";
 - `OutsideFile`: "lines S to E are outside the file, which has N lines";
