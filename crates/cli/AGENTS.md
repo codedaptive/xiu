@@ -33,6 +33,10 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
     group: `PARITY-tsx-<verb>` and `PARITY-crlf-<verb>-<language>`.
     - `parity_edit.rs`, `parity_rename.rs`, `parity_delete.rs`, `parity_delete_attributes.rs`: edit, rename and
       delete on Swift, TypeScript and Go.
+    - `parity_file_verbs.rs`: `edit-file` and `write` on Python, Swift, TypeScript and Go, with the real
+      `ccting`. In the `-written` rows the change lands with no `reason`, so the parse check ran. In the
+      `-refused` rows Xiu refuses syntax that would not parse (exit 1, nothing written), and the reason names
+      the parser's line and column.
     - `parity_cascade.rs`: on Swift, TypeScript and Go, `delete --cascade apply` removes a chain in one file
       but keeps the shared callee. In the `-reached` rows, a caller in another file reaches the root, so Xiu
       refuses to delete it (exit 1, nothing written). Swift and Go list the name-only place in `unverified`;
@@ -54,8 +58,10 @@ The checks are declared in `crates/cli/jin.toml`. Build and test through `make z
 
 - The ZITs pin `PATH` to an empty folder, so no `ccting` is found. The rows that need a parse check put a fake `ccting`
   first on `PATH`. That is unix only (`tests/surface/support.rs`).
-- The installed `ccting` exits 1 on `parse-check` in a folder it has not indexed, which is every scratch repository.
-  The edits crate treats any such error as "the parse check was not run" and the write goes ahead (`edits::plan_edit_file`, `edits::plan_write`; the cli only passes the note on).
+- In a scratch repository with no index, the installed `ccting` exits 1 on `parse-check`. The edits crate treats
+  any such error as "the parse check was not run" and the write goes ahead (`edits::plan_edit_file`,
+  `edits::plan_write`; the cli only passes the note on). The accept rows that need a parse check index the
+  scratch repository first (`TingIndex::init`), so there the check runs.
 - Any `match` on `ting::TingError` must handle `OutsideRepo`: it is refused (exit 1) and nothing is written.
 - A request folder runs `crates/cli/tests/accept` whole 4 times; after that, filter the run to the items concerned.
 - After a dependency change the first `ccjin` run can fail while cargo rewrites `Cargo.lock`. Save the lock lines, then

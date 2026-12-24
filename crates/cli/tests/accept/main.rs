@@ -43,6 +43,7 @@ mod parity_unsupported;
 mod parity_batch;
 mod parity_tsx;
 mod parity_crlf;
+mod parity_file_verbs;
 mod gap_delete_rust;
 mod gap_edit_python;
 mod pyi_fixture;
