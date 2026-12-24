@@ -54,7 +54,8 @@ next: read the file again and pass its new hash as base_hash; nothing was writte
 
 The first call writes nothing and shows the hash the file would have; the second writes it and passes the parse
 check; the third is refused with exit 4, because the hash it was given is not the file's, and nothing is written. An
-edit that would leave the file unparseable is refused the same way (exit 1). Add `--json` for one JSON answer.
+edit that would leave the file unparseable is refused the same way (exit 1). If Ting reports that it does not parse
+but gives no errors, the refusal says `<path> would not parse` without a line number. Add `--json` for one JSON answer.
 
 To remove it, delete the `xiu` folder, and `~/.local/state/ccxiu` if you want its records gone too.
 
