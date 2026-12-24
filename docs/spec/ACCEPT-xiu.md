@@ -60,6 +60,7 @@ The A19–A21 probes run the sample project's own check commands directly in the
 
 The CLI acceptance target also contains separately run `parity_` rows using real Ting; these are not additional A-numbered items. The new rows cover the following fixtures, not every possible use of each language:
 
+- `edit-file` and `write` on Python, Swift, TypeScript and Go use an indexed scratch repository. For each verb and language, a valid change is written with its new hash and no reason; a syntax-breaking change is refused with exit 1, the parser's line and column in the reason, and the file unchanged.
 - Cascade delete in Swift, TypeScript and Go removes a same-file chain while retaining a shared callee. A root reached from another file is refused with exit 1 and no writes. The refusal reason contains the caller's id and file:line in the Swift and Go fixtures, which also list the name-only place as unverified; the TypeScript fixture checks the import's file:line. The rows do not require an exact reason sentence.
 - Move and inline on Swift and TypeScript return unavailable with exit 3 and leave the files unchanged.
 - A batch combining a symbol edit and a text-file edit writes both or neither in Python, Swift, TypeScript and Go; a stale hash leaves both unchanged.
