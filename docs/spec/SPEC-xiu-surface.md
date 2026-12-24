@@ -722,7 +722,9 @@ comment above that belongs to the item before stays.
 Above the run, or above A1's first line when there is no run, the nearest code line is found. Blank lines and plain
 comment lines are skipped to find it: in Rust, `//` lines other than `///` and lines whose only code is a `/* */`
 that closes on the line, including nested block comments that close on that line; in Python, `#` lines; in Swift, TypeScript, TSX and Go, `//` lines (other than a Swift `///` or a Go doc line, which
-are the run) and lines whose only code is a `/* */` that closes on the line; in any other language, blank lines only. A comment after code (`//` or
+are the run) and lines whose only code is a `/* */` that closes on the line; in any other language, blank lines only.
+A Go `//` line parted from the symbol's run by a blank line is skipped like a plain comment and stays in the file.
+A comment after code (`//` or
 a `/* */` closing on the line in Rust, `#` in Python) is left out when the line is read. Rust raw and raw byte
 strings are read as literals, so a backslash does not escape their closing quote and a following comment is left out.
 `symbol_lines` refuses when that line:
