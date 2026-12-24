@@ -660,7 +660,7 @@ ascending. Untouched places are ordered by start byte. A refusal gives the place
 `rewrite_file(content, old_name, new_name, places, language)` takes the file's language as "A file's language"
 names it. `rewrite_plan(files, old_name, new_name)` takes it in each `FilePlaces.language`; cli's rename passes
 it. "A whole identifier" uses the identifier bytes of "Symbol lines" for that language, so in
-`typescript`, `tsx`, `javascript` and `jsx` a `$` is part of a name: renaming `x` leaves `$x` alone, and `$x` is itself a whole name that renames like any other. A test name's word keeps the `TestName` rule above.
+`typescript`, `tsx`, `javascript` and `jsx` a `$` is part of a name: renaming `x` leaves `$x` alone, and `$x` is itself a whole name that renames like any other. A verified place naming only the `x` inside `$x` is refused, since it is not a whole identifier. A test name's word keeps the `TestName` rule above.
 
 ### Delete
 
