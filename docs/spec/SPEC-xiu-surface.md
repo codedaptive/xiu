@@ -1209,7 +1209,10 @@ languages). So `.ts`, `.mts` and `.cts` are `typescript`, `.tsx` is `tsx`, `.js`
 `.xsjslib` are `javascript`, `.jsx` is `jsx`, and `.hxx`, `.metal`, `.cu` and `.cuh` are `cpp`. An extension the table
 does not have gives the extension itself, in lower case. Extension matching ignores ASCII case, including for Rust and
 Python. The extension is read as Ting reads it: a file whose name starts with a dot and has no other dot (`.bashrc`)
-has the extension `bashrc`, not none. For a file without an extension, the refusal reads `not supported for files
+has the extension `bashrc`, not none. The extension is read from the file name only, never from a folder in
+the path (`dir.v2/Makefile` has none). A name ending in a dot (`a.`) has none. Lower case is Unicode lower case, as
+Ting's. A file named exactly `.py` is `python` by the same rule; whether it can be a move target is decided by
+move's own target checks. For a file without an extension, the refusal reads `not supported for files
 without an extension yet`. The table serves this text only.
 
 ### Rename and delete

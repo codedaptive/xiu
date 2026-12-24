@@ -12,7 +12,9 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 
 - **A1 `symbol <id or name>`** answers `{id, name, kind, file, start_line, end_line, start_byte, end_byte, hash, source}`.
   - A name matching more than one symbol answers `candidates[]`, each with the same fields except `source`.
-  - An id in a file Ting does not index answers `{id, file, hash, not_indexed: true}`, with no lines, bytes or source.
+  - An id in a file Ting does not index answers `{id, file, hash, not_indexed}`, with no lines, bytes or source. `not_indexed` is `true` or a reason
+    string (ccting 1.1.8 sends a sentence); either means not indexed. Xiu prints its own reason, `<file> is not in
+    Ting's index`, not Ting's string.
     A name in such a file answers not found.
   - This is also Ting mission addition 1, "the source of one symbol by id". Agents use it before Xiu exists: they read only those lines and then use their normal Edit.
 - **A2 `symbols-in <file>`** answers every symbol in a file, with its lines, plus the file's hash. Xiu uses it to find a symbol's current lines after other edits in the same batch.
