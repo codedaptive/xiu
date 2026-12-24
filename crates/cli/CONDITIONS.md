@@ -5,7 +5,7 @@ relative to `crates/cli`. The public functions and types come first, in the orde
 modules of `src/lib.rs` carry; the crate-internal functions whose tests carry conditions follow, by name. A test
 made by a row macro in `tests/surface` is named by the row it generates.
 
-Conditions: 3790. Test functions: 560 (127 unit, 433 surface). Test files: 118 zut, 29 zit.
+Conditions: 3804. Test functions: 560 (127 unit, 433 surface). Test files: 118 zut, 29 zit.
 
 ## Answer::ok
 
@@ -3108,18 +3108,32 @@ Conditions: 3790. Test functions: 560 (127 unit, 433 surface). Test files: 118 z
 - The outcome is Refused: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
 - The refusal kind is Some(RefusalKind::SymbolNotFound): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
 - The reason contains “gone”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
+- There are no candidates: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
+- The next step is “fix what the reason names and run it again; nothing was written”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotFound { message: "gone".into() }))
+- The outcome is Refused: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Ambiguous(vec![place("src/a.py", 3), place("src/b.py", 9)])))
+- The refusal kind is Some(RefusalKind::SymbolAmbiguous): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Ambiguous(vec![place("src/a.py", 3), place("src/b.py", 9)])))
+- The reason contains “Get names 2 symbols, so nothing was changed.”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Ambiguous(vec![place("src/a.py", 3), place("src/b.py", 9)])))
+- The candidates are src/a.py::Get at src/a.py line 3, then src/b.py::Get at src/b.py line 9: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Ambiguous(vec![place("src/a.py", 3), place("src/b.py", 9)])))
+- The next step is “fix what the reason names and run it again; nothing was written”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Ambiguous(vec![place("src/a.py", 3), place("src/b.py", 9)])))
 - The outcome is Stale: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
-- The refusal kind is None: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
+- The refusal kind is Some(RefusalKind::IndexBehind): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
 - The reason contains “hash h1”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
+- There are no candidates: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
+- The next step is “read the file again and pass its new hash as base_hash; nothing was written”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::Stale { hash: "h1".into() }))
 - The outcome is Refused: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
 - The refusal kind is Some(RefusalKind::OtherFolderIndex): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
 - The reason contains “resolve Get”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
+- There are no candidates: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
+- The next step is “fix what the reason names and run it again; nothing was written”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::OutsideRepo { index: "elsewhere".into() }))
 - The outcome is Unavailable: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
-- The refusal kind is None: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
+- The refusal kind is Some(RefusalKind::TingUnavailable): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
 - The reason contains “resolve Get”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
+- There are no candidates: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
+- The next step is “install or update ccting so it answers what this command needs, then run it again; nothing was written”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Err(TingError::NotAvailable))
 - The outcome is Unavailable: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
 - The refusal kind is Some(RefusalKind::NotIndexed): `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
 - The reason contains “src/a.py is not in Ting's index”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
+- There are no candidates: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
 - The next step is “change src/a.py with edit-file, which needs no symbol answer”: `src/symbol_verbs/resolve_symbol_place_tests.rs::a1_refusals` (row: Ok(SymbolAnswer::NotIndexed { id: "src/a.py::Get".into(), file: "src/a.py".into(), hash: "h1".into() }))
 
 ## symbol_canonical
