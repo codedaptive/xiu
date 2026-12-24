@@ -29,6 +29,8 @@ mod inline_invalid_utf8;
 #[cfg(unix)]
 mod rename_rust;
 #[cfg(unix)]
+mod rename_typescript;
+#[cfg(unix)]
 mod crlf_symbol;
 #[cfg(unix)]
 mod crlf_write;

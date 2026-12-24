@@ -2,7 +2,7 @@ use super::{member_columns, TingReachAnswers};
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::{Verb, VerbCall};
 use crate::batch_verbs::WriteScope;
-use crate::symbol_verbs::{source_language, symbol_canonical, write_symbol_batch};
+use crate::symbol_verbs::{language_name, symbol_canonical, write_symbol_batch};
 use std::collections::HashMap;
 use std::path::Path;
 use ting::FileHash;
@@ -35,7 +35,7 @@ pub(super) fn remove_member(
     let start = usize::try_from(member.start_line).map_err(|_| stale())?;
     let end = usize::try_from(member.end_line).map_err(|_| stale())?;
     let text = String::from_utf8_lossy(bytes);
-    let language = source_language(path).map_or_else(|other| other, String::from);
+    let language = language_name(path);
     let (start_col, end_col) = member_columns(answers, &member)?;
     if !member_text_matches(answers, id, bytes, start, end).unwrap_or(false) {
         return Err(stale());

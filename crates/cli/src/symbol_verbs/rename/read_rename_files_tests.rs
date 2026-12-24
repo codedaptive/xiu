@@ -65,7 +65,7 @@ fn read_rename_files_rows() {
                     _ => unreachable!(),
                 };
                 assert_eq!(result.unwrap(), (
-                    vec![FilePlaces { path: "a.rs".into(), content: b"abc".to_vec(), places: vec![
+                    vec![FilePlaces { path: "a.rs".into(), language: "rust".into(), content: b"abc".to_vec(), places: vec![
                         Place { start_byte: 0, end_byte: 2, kind: mapped, verified }
                     ] }],
                     vec![(hash.into(), 3)],

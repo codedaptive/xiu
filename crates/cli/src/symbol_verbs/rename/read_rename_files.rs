@@ -1,6 +1,7 @@
 use crate::answer::{file_answer, files_error_answer, Answer, Outcome};
 use crate::args::Verb;
 use crate::kept::check_edit_target;
+use crate::symbol_verbs::language_name;
 use refactor::{place_span, FilePlaces, Place};
 use std::collections::HashMap;
 use std::path::Path;
@@ -39,7 +40,7 @@ pub fn read_rename_files(
             return Err(stale(path));
         }
         hashes.push((hash, edits::char_count(Some(&content))));
-        inputs.push(FilePlaces { path: path.clone(), content, places: vec![] });
+        inputs.push(FilePlaces { path: path.clone(), language: language_name(path), content, places: vec![] });
     }
     for input in &mut inputs {
         for place in &targets[input.path.as_str()] {

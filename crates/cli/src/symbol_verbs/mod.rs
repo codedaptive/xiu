@@ -43,3 +43,7 @@ mod source_language;
 pub use source_language::source_language;
 #[cfg(test)]
 mod source_language_tests;
+mod language_name;
+pub use language_name::language_name;
+#[cfg(test)]
+mod language_name_tests;
