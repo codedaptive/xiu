@@ -1157,6 +1157,9 @@ read maps to a refused answer with kind `path_refused`; a disk read error remain
 For an edits `Answer`, the CLI derives its internal kind from the typed `RefusalCause` on refused, stale and unavailable outcomes, not from the reason text. Batch `edit_file` planning refusals use the same mapping and prefix the reason with `item <n>: `. Each cause maps to its corresponding CLI kind; `FileExists` maps to `path_exists`, `FileMissing` to `path_missing`, and `NotIndexed` to `not_indexed`, never
 `ting_unavailable`, whose next step is to install ccting. A refused answer with candidates uses `symbol_ambiguous` regardless of cause. A written answer has no kind. Ting's outside-repository error maps to `other_folder_index` both through edits and in CLI Ting lookups. A files `Refused` maps to `path_refused` whatever its `why`; cli and edits choose by `why`, never by the reason text. No text, JSON answer or exit code changes with `why`.
 
+CLI symbol-place resolution uses `edits::resolve_symbol` and maps its typed refusal through the same answer path.
+A stale A1 answer has internal kind `index_behind`; a Ting-unavailable error has kind `ting_unavailable`.
+
 The 24 kind names are listed under [MOOT-aware mode](#moot-aware-mode) above. The kind is not printed in the text or JSON answer. MOOT event memories include it only for refused outcomes, as described there.
 
 ### The command line
