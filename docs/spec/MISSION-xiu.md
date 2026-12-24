@@ -9,7 +9,7 @@ Do not reopen these.
 - **Name:** Code Chi Xiu, binary `ccxiu`, launcher `codechi edit`. There is no second name.
 - **Language and layout:** Rust, one Cargo workspace, one crate per lane (see `SETUP-xiu-team.md`), under the small-files rule.
 - **Repository:** `codedaptive/xiu`. The development branch is `develop`; releases are published on `main`.
-- **Platforms:** macOS on Apple Silicon (arm64), Linux and Windows, all from the first step. Run on Windows for real on gammaAI (`ssh gammaAI`, PowerShell, MSVC, rustc 1.100, git, `gh` logged in), with the script Tensile and Temperare use (`scripts/windows_run.sh`, `make windows-run`).
+- **Platforms:** macOS on Apple Silicon (arm64), Linux and Windows, all from the first step. On macOS, `install.sh` refuses an Intel Mac and selects the arm64 build when running under Rosetta on Apple Silicon. Run on Windows for real on gammaAI (`ssh gammaAI`, PowerShell, MSVC, rustc 1.100, git, `gh` logged in), with the script Tensile and Temperare use (`scripts/windows_run.sh`, `make windows-run`).
 - **Its own tools:** a `tao.toml` taking `standard@1` and `house@2`, a `jin.toml` with unit, zone and integration levels, and `ccjin` for every test run. The shared flags and exit-code rules come from `CLI-SPEC-codechi.md` v0.2.
 - **No index of its own.** Every question about the code goes to Code Chi Ting through `SPEC-ting-xiu.md`. Xiu writes files only. It writes no git history, so it has no `ccvcslib` dependency.
 - **Tokens saved.** Like every tool, it records a tokens-saved estimate for every call and sums it in `ccxiu stats`. The line in the output is off by default. How it is counted and switched: `SPEC-xiu-surface.md`, "Tokens saved".
