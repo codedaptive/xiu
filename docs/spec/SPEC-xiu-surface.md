@@ -1195,7 +1195,7 @@ Python runs and takes none in any other. `<language>` is the name Ting's full la
 `crates/shared/src/language.rs` and `crates/source-files/src/language/extension_map.rs` (at Ting 7917904d25: 41
 languages). So `.ts`, `.mts` and `.cts` are `typescript`, `.tsx` is `tsx`, `.js`, `.mjs`, `.cjs`, `.xsjs` and
 `.xsjslib` are `javascript`, `.jsx` is `jsx`, and `.hxx`, `.metal`, `.cu` and `.cuh` are `cpp`. An extension the table
-does not have gives the extension itself. For a file without an extension, the refusal reads `not supported for files without an extension yet`. The table serves this text only.
+does not have gives the extension itself, preserving its original case. Extension matching ignores ASCII case, including for Rust and Python. For a file without an extension, the refusal reads `not supported for files without an extension yet`. The table serves this text only.
 
 ### Rename and delete
 
