@@ -649,7 +649,7 @@ Line numbers are 1-based and inclusive.
 ### Rename
 
 The caller maps Ting's B1 file, line and column to `[start_byte, end_byte)` in the exact file bytes.
-`TestName` is a test function's name carrying the symbol's name as a word.
+`TestName` is a test function's name carrying the symbol's name as a word. A word in a test name is bounded by `_` or by the name's start or end, whatever the language: `get` is a word in `test_get_works` but not in `test_getter`, and `Get` is not a word in `test_GetUser`.
 
 `rewrite_file` renames `old_name` to `new_name` at every verified place and at every `TestName` place, verified or not. Unverified places of any other kind are left untouched and returned in `unverified`. It refuses, changing nothing, the first place that is empty, outside the file or overlapping another; a verified definition, use or import whose text is not `old_name` as a whole identifier; and a test name without `old_name` as a whole word. Exact duplicate places count once. Two places on the same span that differ in kind or verified overlap and are refused, the reason naming the span and both places' kind and verified. Spans that only touch do not overlap.
 
@@ -659,8 +659,8 @@ ascending. Untouched places are ordered by start byte. A refusal gives the place
 
 `rewrite_file(content, old_name, new_name, places, language)` takes the file's language as "A file's language"
 names it. `rewrite_plan(files, old_name, new_name)` takes it in each `FilePlaces.language`; cli's rename passes
-it. "A whole identifier" and "a whole word" use the identifier bytes of "Symbol lines" for that language, so in
-`typescript`, `tsx`, `javascript` and `jsx` a `$` is part of a name: renaming `x` leaves `$x` alone.
+it. "A whole identifier" uses the identifier bytes of "Symbol lines" for that language, so in
+`typescript`, `tsx`, `javascript` and `jsx` a `$` is part of a name: renaming `x` leaves `$x` alone, and `$x` is itself a whole name that renames like any other. A test name's word keeps the `TestName` rule above.
 
 ### Delete
 
@@ -672,7 +672,7 @@ For `delete_cascade`, the root must pass `decide_delete` on its B2 answer first,
 
 The outcomes are as follows. `Refused`, the root failed `decide_delete`, nothing removed. `Previewed`, the chain in discovery order, root first; it may include a member that `Apply` would stop at. `Removed`, the ids removed in order (`Off`, or an `Apply` that removed the whole chain). `Stopped`, `Apply` stopped at member `at` that B2 still reports reached; `removed` stay removed and `at` was not removed. `Stopped` is a reported outcome, not a refusal; the exit code is the cli's to map.
 
-`remove_symbol_lines(content, start_line, end_line, name, dollar)` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. Its `dollar` boolean says whether `$` counts as an identifier byte; `cut_symbol` selects it from the file's language. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns a `RemovedSymbol` with the removed range, the resulting `content` and `offset`: the raw byte offset in `content` where the removed lines were. The offset counts the original bytes before the removed lines, not bytes in a lossy UTF-8 rendering.
+`remove_symbol_lines(content, start_line, end_line, name, dollar)` removes lines `start_line..=end_line`, each with its own line ending (LF or CRLF), and keeps every other byte. Its `dollar` boolean is true when the file's language is `typescript`, `tsx`, `javascript` or `jsx`, so `$` counts as part of an identifier, and false otherwise; `cut_symbol` selects it from the file's language. A last line with no final newline is a line. Refuses, changing nothing, on `end_line < start_line`, on a range outside the file, and when `name` is not a whole identifier somewhere in the range. A byte of 0x80 or more counts as part of an identifier. It returns a `RemovedSymbol` with the removed range, the resulting `content` and `offset`: the raw byte offset in `content` where the removed lines were. The offset counts the original bytes before the removed lines, not bytes in a lossy UTF-8 rendering.
 `EmptyRange`, `OutsideFile` (start at 0 or end past the last line) and `NameNotInRange` each display one sentence:
 - `EmptyRange`: "lines S to E are no range: the last line comes before the first";
 - `OutsideFile`: "lines S to E are outside the file, which has N lines";
@@ -1266,9 +1266,9 @@ in [Writing](#writing), lines 92–94.
 
 ### A file's language
 
-No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan_target_file`, `symbol_lines` and C1
-each take one.
-cli takes it from the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py`, `.pyw` and `.pyi` are
+No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan_target_file`, `symbol_lines`,
+`rewrite_file`, `rewrite_plan` and C1 each take one.
+cli takes it from the file's extension: for rename, each referencing file's own extension; otherwise the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py`, `.pyw` and `.pyi` are
 `python` (`.pyw` because Ting's table maps it to Python; `.pyi` is kept, since Xiu already reads it). Ting does not index
 `.pyi` today (cli-pyi-fixture, ccting 1.1.8); Xiu has asked Ting to index it as Python. Until then a `.pyi` symbol is
 not indexed, as below. **Not indexed.** An A1 answer with `not_indexed: true` is not an unreadable answer: its outcome is
