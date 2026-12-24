@@ -721,7 +721,7 @@ For Swift, TypeScript, TSX and Go:
 - **Trailing `//` comments:** a `//` comment after code is left out when a line is read, so the Go line
   `) // end` is a lone `)`.
 - **Possible string tails:** a run line or skipped comment line that may be the tail of a string written over several
-  lines is refused as `Unreadable` at that line, since the reader cannot tell. In Go, TypeScript and TSX, that is
+  lines is refused as `Unreadable` at that line, since the reader cannot tell. In Go and TypeScript, that is
   a line holding an odd number of backticks; in Swift, an odd number of `"""`. In Go this includes a skipped
   closed `/* */` comment line, not just `//` lines.
 - **Any other language:** no run.
@@ -839,6 +839,10 @@ line 1. An `end_line` past the last line gives the lines that exist.
 of `shifted` equal lines `first` through `last` of `original`, byte for byte, a carriage return kept. A zero,
 reversed or past-the-text range on either side gives false. A last line without a newline equals the same line
 with one. cli's `--cascade apply` uses it for the stale check on each member.
+
+`line_count(bytes)` (public) gives the number of raw lines `same_lines` reads in `bytes`: each line ends at a
+newline, a last line without one counts, and empty input gives 0. A final newline does not add an empty line; a
+carriage return is ordinary line content. cli's `--cascade apply` uses it on each member.
 
 `cut_symbol(content, start_line, end_line, start_col, end_col, name, language)` passes the columns to
 `symbol_lines` and reads `content` as UTF-8, with invalid bytes replaced,
