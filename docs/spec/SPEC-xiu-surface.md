@@ -1077,7 +1077,10 @@ A relative repository is relative to the caller's working directory. `TingError`
 ### Answers
 
 `not_found` and `NotCaughtUp` are answers, not errors. Lines are 1-based and inclusive. `end_byte` is exclusive.
-A1 gives a symbol's place and source or reports ambiguity, a stale file or no match. A2 lists the file's symbols
+A1 gives a symbol's place and source or reports ambiguity, a stale file, a file not indexed, or no match. An A1
+`not_indexed` value of `true` or a string gives `SymbolAnswer::NotIndexed { id, file, hash }`; the string is not
+retained. All three fields are required, otherwise the answer is `Unreadable`. A stale answer takes precedence;
+`not_indexed: false` or an absent value falls through to the other answer shapes. A2 lists the file's symbols
 or reports stale or no match. A stale answer gives only the disk hash, no lines, bytes or source.
 A3 writes nothing and changes no index. It reports success, syntax errors or why parsing is unsupported.
 Syntax errors give a message, 1-based line and 0-based column in UTF-16 units. A4 separates accepted paths
@@ -1277,7 +1280,7 @@ No Ting answer names a file's language, but `plan_inline`, `import_edits`, `plan
 cli takes it from the file's extension: for rename, each referencing file's own extension; otherwise the extension of the symbol's file, which A1 gives: `.rs` is `rust`, and `.py`, `.pyw` and `.pyi` are
 `python` (`.pyw` because Ting's table maps it to Python; `.pyi` is kept, since Xiu already reads it). Ting does not index
 `.pyi` today (cli-pyi-fixture, ccting 1.1.8); Xiu has asked Ting to index it as Python. Until then a `.pyi` symbol is
-not indexed, as below. **Not indexed.** An A1 answer with `not_indexed: true` is not an unreadable answer: its outcome is
+not indexed, as below. **Not indexed.** An A1 answer with `not_indexed` set to `true` or a reason string is not an unreadable answer: its outcome is
 `unavailable` (Ting does not answer the question the verb needs), cause `NotIndexed`, kind `not_indexed`; the verb exits 3, the reason reads `<file> is not in Ting's index`, nothing is written, and the next step reads
 `change <file> with edit-file, which needs no symbol answer`. For any other extension, `inline` and `move` answer `not supported for <language> yet` (exit 3, A23) before
 asking Ting anything more. `delete` works in every language Ting answers for (MISSION): `symbol_lines` reads Rust,
