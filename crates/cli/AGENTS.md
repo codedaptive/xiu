@@ -33,6 +33,8 @@ Every product file in `src/` holds one public symbol, and has a sibling `<name>_
     group: `PARITY-tsx-<verb>` and `PARITY-crlf-<verb>-<language>`.
     - `parity_edit.rs`, `parity_rename.rs`, `parity_delete.rs`, `parity_delete_attributes.rs`: edit, rename and
       delete on Swift, TypeScript and Go.
+    - `parity_rename_go_refused.rs`: a Go cross-package rename whose Ting answer is incomplete (`not-indexed`) is
+      refused (exit 1, nothing written).
     - `parity_file_verbs.rs`: `edit-file` and `write` on Python, Swift, TypeScript and Go, with the real
       `ccting`. In the `-written` rows the change lands with no `reason`, so the parse check ran. In the
       `-refused` rows Xiu refuses syntax that would not parse (exit 1, nothing written), and the reason names
