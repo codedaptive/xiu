@@ -36,6 +36,7 @@ mod a25_rename_walls;
 mod a26_moot_aware;
 mod parity_edit;
 mod parity_rename;
+mod parity_rename_go_refused;
 mod parity_delete;
 mod parity_delete_attributes;
 mod parity_cascade;
