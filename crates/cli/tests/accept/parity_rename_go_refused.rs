@@ -22,6 +22,9 @@ fn parity_rename_go_refused() {
     let run = ccxiu(&s, "rename").positional("FetchUser").positional("LoadUser").run();
     assert_eq!(run.code, 1, "{}", run.describe());
     assert_eq!(run.outcome(), "refused", "{}", run.describe());
+    assert!(run.answer()["reason"].as_str().is_some_and(|reason| {
+        reason.contains("incomplete") && reason.contains("not-indexed")
+    }), "{}", run.describe());
     assert_eq!(s.read("go.mod"), go_mod, "{}", run.describe());
     assert_eq!(s.read("a/a.go"), a, "{}", run.describe());
     assert_eq!(s.read("b/b.go"), b, "{}", run.describe());
