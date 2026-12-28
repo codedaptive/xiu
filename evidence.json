@@ -1,0 +1,1 @@
+{"name":"hotfix-tested","commit":"0e62b96fa4b410e18c158ac14fe5130ff56b8445","tree":"fe1239b3e1664cbea89bc00baaa715f8ac2e90e8","actor":"creator","time":"2026-12-28T06:26:07Z","detail":"Release workflows passed actionlint, shellcheck, whitespace checks and 18 offline publication scenarios. Native runner results pending candidate promotion.","file":null}
