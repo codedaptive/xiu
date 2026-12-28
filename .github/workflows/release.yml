@@ -69,6 +69,7 @@ jobs:
         run: |
           BIN="target/${{ matrix.target }}/release/ccxiu"
           test -x "$BIN"
+          "$BIN" --version
           file "$BIN" | grep -E 'Mach-O.*${{ matrix.arch }}'
           echo "BIN=$BIN" >> "$GITHUB_ENV"
 
@@ -402,15 +403,9 @@ jobs:
         id: checksums
         working-directory: assets
         run: |
-          mkdir -p flat
-          find . -not -path './*-unsigned/*' \( -name '*.tar.gz' -o -name '*.zip' \) \
-            -exec cp {} flat/ \;
-          count="$(find flat -type f | wc -l | tr -d ' ')"
-          if [ "$count" != 5 ]; then
-            echo "::error::expected 5 packages (macOS arm64, Linux and Windows two each), found $count: not publishing" >&2
-            ls -1 flat >&2
-            exit 1
-          fi
+          mkdir flat
+          find . -not -path './*-unsigned/*' -not -path './flat/*' \
+            \( -name '*.tar.gz' -o -name '*.zip' \) -exec cp {} flat/ \;
           (cd flat && sha256sum -- * > ../checksums.txt)
           echo "hashes=$(base64 -w0 < checksums.txt)" >> "$GITHUB_OUTPUT"
 
@@ -432,18 +427,10 @@ jobs:
           echo "${MINISIGN_SECRET_KEY_PASSWORD}" | minisign -S -s "$KEY_FILE" -m checksums.txt
           rm -f "$KEY_FILE"
 
-      - name: Create release and upload assets
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3.0.1
-        with:
-          files: |
-            assets/checksums.txt
-            assets/checksums.txt.minisig
-            assets/flat/*
-          generate_release_notes: true
-          fail_on_unmatched_files: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+      - name: Publish verified five-platform draft
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/publish.py ccxiu
 
       - name: Notify the Homebrew tap
         if: ${{ !contains(github.ref_name, '-') }}
