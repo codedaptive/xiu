@@ -1532,7 +1532,9 @@ Ting is told of each path (A4).
   except for its own path uses (see "Path uses"). The
   source loses the same lines, as `remove_symbol_lines` removes lines.
 - **Header lines** are the source file's C2 imports, outside the moved lines, whose names the moved text uses as a
-  whole word. Each keeps its own
+  whole identifier. The planner uses the same identifier boundaries for A2 source-dependency checks: in TypeScript,
+  TSX, JavaScript and JSX, `$helper` and `helper` are distinct; combining marks stay in the identifier. Path uses
+  already handled by the path rewrite remain excluded from the corresponding checks. Each header keeps its own
   lines from the source file, in source order. In a target in another crate, a `crate::` path is spelled `<lib>::`, as
   the Rust import writer spells it; `use crate as c` is spelled `use <lib> as c`. A Rust source import line selected
   for a header is refused as `a use form the writer does not read` when code other than a visibility precedes `use`
