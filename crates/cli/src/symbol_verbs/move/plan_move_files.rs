@@ -1,12 +1,14 @@
 use super::{changed_span, move_error, MoveAnswers, MoveFiles};
 use crate::answer::{Answer, Outcome, RefusalKind};
+use crate::savings::{read_savings_config, savings_paths};
 use crate::symbol_verbs::SymbolWrite;
 use files::{detect_eol, Eol};
-use refactor::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite};
+use refactor::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, TsOptions};
 use ting::ReferencesAnswer;
 
 pub(super) fn plan_move_files(
-    files: &MoveFiles, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
+    files: &MoveFiles<'_>, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
+    env: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Vec<SymbolWrite>, Box<Answer>> {
     let contents = &files.contents;
     let input = MoveInput {
@@ -26,7 +28,25 @@ pub(super) fn plan_move_files(
         siblings_have_init: files.siblings_have_init,
         init_path: files.init_path.clone(),
     };
-    let writes = refactor::plan_move(&input, refs).map_err(move_refusal)?;
+    let writes = match input.language {
+        "typescript" | "tsx" => {
+            let config = savings_paths(env)
+                .map(|(path, _)| read_savings_config(files.disk, &path, &mut |_| {}))
+                .unwrap_or_default();
+            refactor::plan_move_ts(&input, refs, &TsOptions {
+                read_config: &|path| super::read_ts_config(files.disk, files.repo, files.walls, path),
+                allow_aliases: config.ts_allow_aliases.unwrap_or(true),
+                allow_reexports: config.ts_allow_reexports.unwrap_or(true),
+                allow_type_imports: config.ts_allow_type_imports.unwrap_or(true),
+            }).map_err(|mut error| {
+                if let Some(key) = ts_policy_key(&input, &error) {
+                    error.reason = format!("{}; set {key} = true in ~/.config/ccxiu/config.toml", error.reason);
+                }
+                error
+            })
+        }
+        _ => refactor::plan_move(&input, refs),
+    }.map_err(move_refusal)?;
     let eol = detect_eol(&contents[&a.source.file]);
     Ok(writes.into_iter().map(|MoveWrite { path, text }| {
         let original = contents.get(&path);
@@ -37,6 +57,21 @@ pub(super) fn plan_move_files(
         let changed = changed_span(old, &text);
         (path, hash, chars, text.into_bytes(), changed, ending)
     }).collect())
+}
+
+fn ts_policy_key(input: &MoveInput<'_>, error: &MoveRefusal) -> Option<&'static str> {
+    if error.kind != Some(MoveRefusalKind::ImportRefused) { return None; }
+    let (location, reason) = error.reason.rsplit_once(": ")?;
+    if location != input.source.file || reason != "type import disabled" {
+        let (file, line) = location.rsplit_once(": line ")?;
+        if !input.importers.contains(file) || line.parse::<u32>().is_err() { return None; }
+    }
+    match reason {
+        "re-export disabled" => Some("ts_allow_reexports"),
+        "alias disabled" => Some("ts_allow_aliases"),
+        "type import disabled" => Some("ts_allow_type_imports"),
+        _ => None,
+    }
 }
 
 fn move_refusal(error: MoveRefusal) -> Box<Answer> {

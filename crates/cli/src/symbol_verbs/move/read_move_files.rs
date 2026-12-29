@@ -6,12 +6,24 @@ use files::TargetOp::{Create, Write};
 use std::path::Path;
 use ting::ReferencesAnswer;
 
-pub(super) fn read_move_files(
-    disk: &dyn files::Disk,
-    repo: &Path, walls: Option<&str>, kept: &[files::Kept], a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
-) -> Result<MoveFiles, Box<Answer>> {
+pub(super) fn read_move_files<'a>(
+    disk: &'a dyn files::Disk,
+    repo: &'a Path,
+    walls: Option<&'a str>,
+    kept: &[files::Kept],
+    a: &MoveAnswers<'_>,
+    refs: &ReferencesAnswer,
+) -> Result<MoveFiles<'a>, Box<Answer>> {
     let check = |file: &str, op| check_path_target(disk, Verb::Move, repo, walls, kept, file, op);
-    let mut files = MoveFiles::default();
+    let mut files = MoveFiles {
+        disk,
+        repo,
+        walls,
+        contents: Default::default(),
+        folder_has_init: false,
+        siblings_have_init: false,
+        init_path: String::new(),
+    };
     let target = &a.modules[a.target];
     check(&a.source.file, Write)?;
     if target.hash.is_some() {
@@ -56,7 +68,7 @@ fn read_file(
 }
 
 
-fn package_facts(disk: &dyn files::Disk, repo: &Path, target: &str, files: &mut MoveFiles) {
+fn package_facts(disk: &dyn files::Disk, repo: &Path, target: &str, files: &mut MoveFiles<'_>) {
     let init = Path::new(target).with_file_name("__init__.py");
     files.init_path = init.to_string_lossy().into_owned();
     files.folder_has_init = init == Path::new(target) || disk.symlink_metadata(&repo.join(&init)).is_ok();

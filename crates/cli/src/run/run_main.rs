@@ -80,7 +80,7 @@ fn run_command(
     let now_secs = now_secs();
     let mut answer = match read_verb_args(verb, &line.rest)
         .and_then(|call| {
-            answer_call(disk, &call, &settings.repo, settings.walls.as_deref(), ting, host.stop)
+            answer_call(disk, &call, &settings.repo, settings.walls.as_deref(), ting, host.stop, env)
         })
     {
         Ok(answer) => answer,
@@ -112,7 +112,7 @@ fn serve(
             let since = call.args.get("since").and_then(Value::as_str);
             return read_savings_stats(disk, env, now_secs, since).map_err(|message| UsageError { message });
         }
-        let mut answer = answer_call(disk, &call, &settings.repo, settings.walls.as_deref(), ting, host.stop)?;
+        let mut answer = answer_call(disk, &call, &settings.repo, settings.walls.as_deref(), ting, host.stop, env)?;
         settle_savings(disk, &mut answer, true, &settings.repo, env, now_secs, &mut warn);
         pending.replace(Some((answer.clone(), exit_code_for(answer.outcome).number(), now_secs)));
         Ok(answer_json(&answer))

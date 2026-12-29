@@ -13,6 +13,7 @@ pub fn answer_call(
     walls: Option<&str>,
     ting: &dyn ting::Ting,
     stop: Option<&dyn files::StopHook>,
+    env: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Answer, UsageError> {
     let checked = check_call(call, ting)?;
     let scope = WriteScope { disk, repo, walls, stop };
@@ -20,7 +21,7 @@ pub fn answer_call(
     let mut answer = refusal.unwrap_or_else(|| match checked {
         CheckedCall::Edit(request) => run_edit(disk, &request, repo, walls, &records.kept, ting),
         CheckedCall::Rename(request) => run_rename(&request, call, scope, &records.kept, ting),
-        CheckedCall::Move(request) => run_move(&request, call, scope, &records.kept, ting),
+        CheckedCall::Move(request) => run_move(&request, call, scope, &records.kept, ting, env),
         CheckedCall::Inline(request) => run_inline(&request, call, scope, &records.kept, ting),
         CheckedCall::Delete(request) => run_delete(&request, call, scope, &records.kept, ting),
         CheckedCall::EditFile(request) => run_edit_file(disk, &request, repo, walls, ting),
