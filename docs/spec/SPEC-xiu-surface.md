@@ -1103,8 +1103,9 @@ Known reasons are `NotIndexed`, `Unresolved`, `NameOnly`, `Dynamic` and `Stale`.
 
 C1 accepts `rust` and `python`. Other languages give `Unsupported`. `NotFound` means no module path;
 there is no hash for a file not on disk. In a found answer only file and language are required.
-C1 and C2 leave `files` absent until Ting sends it. Proposed package-boundary, import and inline-verdict answers for
-Go, Swift, TypeScript and TSX, updated with Ting's design verdicts, are described in [SPEC-ting-xiu](SPEC-ting-xiu.md#proposed-package-boundaries-and-imports-for-go-swift-and-typescript-not-contracted). They are not yet contracted; implementation awaits approval after Ting's recursive graph proof.
+C1 and C2 leave `files` absent until Ting sends it. For Go, Swift, TypeScript and TSX, implement and test Xiu's
+part against the [M3 answers](SPEC-ting-xiu.md#m3-package-boundaries-imports-and-inline-for-go-swift-and-typescript).
+The language limits here describe live commands, not a hold on independent work.
 
 C2 reports stale separately, never as a field of found imports. Past the time bound it returns only file
 and disk hash (caller answers stale, exit 4). `NotFound` means outside the repo or no readable regular file.
@@ -1282,8 +1283,8 @@ in [Writing](#writing), lines 92–94.
 
 What each operation does today in the five languages parity covers (M3). Each cell is one of:
 - **tested:** it works, and the named `make accept` rows prove it with real Ting;
-- **waits on Ting:** Xiu refuses it, because Ting does not yet give the answer it needs (named, from "Proposed:
-  package boundaries and imports" in SPEC-ting-xiu);
+- **waits on Ting:** the live operation still needs the named answer from Ting. Xiu can implement and test its
+  part with supplied answers in the meantime;
 - **gap:** Xiu's own work still owed.
 
 TypeScript includes TSX unless a cell says otherwise. Evidence is `make accept` at develop 6834d806, macOS. No
@@ -1301,8 +1302,8 @@ Windows acceptance case has run yet.
 | inline | tested: a21, a22 rust | tested: a21, a22 python | waits on Ting: C3 (refusal pinned) | waits on Ting: C3 (refusal pinned) | waits on Ting: C3 (refusal pinned: a23) |
 | batch | tested: a6, a7 | tested: parity_batch_python | tested: parity_batch_swift | tested: parity_batch_typescript | tested: parity_batch_go |
 
-No cell is a gap today; a gap would be Xiu's own parity work, not waiting on Ting. `.pyi` files are refused by every symbol verb until Ting
-indexes them ("A file's language").
+A refusal test proves that the files stay unchanged, not that the operation works. `.pyi` files are refused by
+every symbol verb until Ting indexes them ("A file's language").
 
 ### A file's language
 
