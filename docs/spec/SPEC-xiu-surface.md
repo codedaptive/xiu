@@ -1483,7 +1483,9 @@ TSX move support remains gated by the language checks and Ting answers.
 Only the moved binding counts. For example, moving `X` in `import { X, Y as Z } from './a'` does not need aliases.
 Rewriting `export type { X as Z } from './a'` needs all three permissions. Check re-export, alias, then type-only;
 the first disabled policy refuses the whole move (exit 1, no writes). Name the file, the reason and the key to set
-to `true`. Enabling a form never bypasses ambiguity or safety checks. `as` aliases are not `tsconfig` path aliases.
+to `true`. cli selects that key from the typed `MoveRefusal.policy`, not from the reason's wording; a refusal with
+no policy adds no setting advice. Enabling a form never bypasses ambiguity or safety checks. `as` aliases are not
+`tsconfig` path aliases.
 
 Separately, cli supplies `read_config` for the project's actual `tsconfig.json` files during TypeScript and TSX
 planning, even when all three policies use their defaults. Never use the default no-config reader for a live move.
