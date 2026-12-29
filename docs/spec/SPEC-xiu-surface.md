@@ -826,6 +826,10 @@ exact-use match with unambiguous verified use and verified distinct definition e
 is not that candidate; missing or insufficient evidence does not. `plan_move` passes no dependency answers. This
 planner interface does not itself establish live support.
 
+`has_swift_whole_name(text, name) -> bool` finds an unqualified whole Swift identifier in the supplied text. It
+recognizes names at closed and half-open range endpoints, and excludes longer identifiers, member access, literal
+text and comments. It is a screening helper; exposing it does not itself wire it into cli's candidate selection.
+
 `plan_move_ts(input, refs, options)` is the supplied-answer planner for `typescript` and `tsx`; another language
 returns `Unavailable`. It requires distinct source and target files, matching references, source and target symbol
 answers, and module, existing-file content, import and line-separator answers for source, target and importers.
