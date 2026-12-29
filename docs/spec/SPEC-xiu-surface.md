@@ -820,11 +820,19 @@ hashes, character counts and the batch. What it refuses and writes is as in "Mov
 For supplied Go and Swift module answers, a missing module path is refused before writes are planned. Swift moves
 also check private dependencies and use verified reference evidence when reconciling imports.
 
+`plan_move_swift(input, refs, dependencies)` accepts separate B1 answers for dependencies, apart from `refs` for the
+moved symbol. It returns `Unavailable` for a non-Swift language. For a private or fileprivate member candidate, an
+exact-use match with unambiguous verified use and verified distinct definition evidence can establish that the use
+is not that candidate; missing or insufficient evidence does not. `plan_move` passes no dependency answers. This
+planner interface does not itself establish live support.
+
 `plan_move_ts(input, refs, options)` is the supplied-answer planner for `typescript` and `tsx`; another language
 returns `Unavailable`. It requires distinct source and target files, matching references, source and target symbol
 answers, and module, existing-file content, import and line-separator answers for source, target and importers.
 Verified use and import places must name supplied importers. An import rewrite refusal names the file and has kind
-`ImportRefused`. It returns planned writes, not disk changes; this interface does not itself enable live support.
+`ImportRefused`. `MoveRefusal.policy` identifies the first disabled TypeScript policy as `TsPolicy::ReExport`,
+`Alias` or `TypeImport`, in that order; other refusals carry `None`. Kind and diagnostic reason remain available.
+It returns planned writes, not disk changes; this interface does not itself enable live support.
 
 `TsOptions` supplies `read_config`, a function from a config path to either no config, an error, or the optional
 `extends`, `moduleResolution` and `module` strings; it also has `allow_aliases`, `allow_reexports` and
@@ -975,8 +983,10 @@ the language gate below, `Refused` for everything else.
   - in Swift, TypeScript and TSX, a bare `await` operator introduced by the replacement. C3 call sites supply no
     async context and Xiu does not infer one. In this build always refuse the entire inline in this case (exit 1),
     name `await` and change no file, even with `--delete`.
-    A member named `await` (`x.await`), a longer identifier (`awaited`) and the word in a comment or string literal
-    are not operators. An `await` already outside the call being replaced, as in `await f(x)`, is not introduced by
+    A member or method named `await` (`x.await`), a longer identifier (`awaited`) and the word in a comment,
+    literal text or regex text are not operators. Code inside a Swift string interpolation or TypeScript or TSX
+    template interpolation is checked for operators. An `await` already outside the call being replaced, as in
+    `await f(x)`, is not introduced by
     the replacement. This check never overrides Ting's C3 `defer` refusal for an `async` function.
 - **Shadowing and capture.** In every file, the definition's included:
   - a name the body reads, other than its parameters, that the calling code binds where the call stands (a local, a
@@ -1075,12 +1085,16 @@ rename a qualifier. The planner's safeguards for qualified uses still apply.
   insert after the package clause; refuse if the clause is missing.
 
 These checks also apply when the writer is given only supplied answers. Missing evidence is not permission to
-edit. A refusal names the importing file and reason, exits 1 and leaves the whole move unwritten.
+edit. A verified bare use is not by itself served by an ordinary qualified import; unsafe dot-import changes are
+refused. The public `import_edits` dispatch has no package-name or use evidence and is conservative rather than
+inventing it. A refusal names the importing file and reason, exits 1 and leaves the whole move unwritten.
 
 ### Swift imports
 
 For a move of `X` from module `A` to module `B`, use the C1 module names and C2 import forms in
-`SPEC-ting-xiu.md`. A move within one module needs no change to imports of `X`.
+`SPEC-ting-xiu.md`. A move within one module needs no change to imports of `X`. The public `import_edits` dispatch
+has no verified-use evidence and does not insert an import based on an assumed use; move planning uses its supplied
+reference evidence.
 
 - Never remove or retarget a whole-module `import A` as part of this move, even if `X` is the only known use.
   Keep the entire line, including any attributes, access modifier and comment. This also applies to `@testable import A`.

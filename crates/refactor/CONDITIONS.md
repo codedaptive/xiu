@@ -191,8 +191,8 @@ Conditions: 2444. Test functions: 148. Test files: 86 zut, 53 zit, and 3 that ho
 
 - Rust replaces line 3 with use crate::new::receipt;: `src/imports/import_edits_tests.rs::import_edits_rows` (row: rust)
 - Python replaces line 3 with from pkg.new import receipt: `src/imports/import_edits_tests.rs::import_edits_rows` (row: python)
-- The unsupported language refusal names go: `src/imports/import_edits_tests.rs::import_edits_rows` (row: go)
-- The unsupported language refusal names swift: `src/imports/import_edits_tests.rs::import_edits_rows` (row: swift)
+- Go replaces line 3 with `import h "example.com/m/other"`, preserving alias `h`: `src/imports/import_edits_tests.rs::import_edits_rows` (row: go)
+- Swift replaces line 3 with `@testable import struct Tools.receipt`, preserving the attribute and kind: `src/imports/import_edits_tests.rs::import_edits_rows` (row: swift)
 - Capitalized Rust is refused as an unsupported language with its spelling intact: `src/imports/import_edits_tests.rs::import_edits_rows` (row: Rust)
 - An importing application replaces line 1 with use my_lib::new::receipt; rather than using crate as the prefix: `src/imports/import_edits_tests.rs::import_edits_passes_crates_to_rust`
 - The unsupported language refusal names typescript: `src/imports/import_edits_tests.rs::import_edits_rows` (row: typescript)
