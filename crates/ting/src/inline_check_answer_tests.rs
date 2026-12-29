@@ -16,7 +16,7 @@ const H: &str = "cb85d1c511d7115843c83db9891fad4243bd061d4ccf328248783276c158462
 
 #[test]
 fn inline_check_answer_rows() {
-    let rows = [
+    let mut rows = vec![
         (
             "inlinable, one stale file, a call site of kind use",
             r#"{"id":"src/lib.rs::plus_one","inlinable":true,"body":"x + 1","params":[{"name":"x","text":"x: i32"}],"call_sites":[{"file":"src/lib.rs","line":11,"col":44,"end_col":52,"verified":true,"side_effects":false,"kind":"use"}],"files":[{"file":"src/lib.rs","hash":null,"stale":true}],"completeness":{"complete":false,"reasons":[{"kind":"not-indexed","detail":"1 file not in the index"}]},"indexState":[]}"#.to_string(),
@@ -95,6 +95,48 @@ fn inline_check_answer_rows() {
             None,
         ),
     ];
+    let expected = |id: &str, verdict| Some(InlineCheckAnswer {
+        id: id.into(),
+        verdict,
+        call_sites: vec![],
+        files: vec![],
+        completeness: None,
+    });
+    for (id, receiver, wire_text, expected_text, param, body) in [
+        ("counter.go::add", "c", Some("c *Counter"), "c *Counter", "x int", "c.value + x"),
+        ("counter.rs::add", "self", Some("&self"), "&self", "x: i32", "self.value + x"),
+        ("counter.py::add", "self", Some("self"), "self", "x", "self.value + x"),
+        ("counter.swift::add", "self", None, "", "x: Int", "self.value + x"),
+        ("counter.ts::add", "this", None, "", "x: number", "this.value + x"),
+        ("counter.tsx::add", "this", None, "", "x: number", "this.value + x"),
+    ] {
+        rows.push((
+            id,
+            serde_json::json!({
+                "id": id, "inlinable": true, "body": body,
+                "params": [{"name": receiver, "text": wire_text}, {"name": "x", "text": param}],
+                "call_sites": [], "files": []
+            }).to_string(),
+            expected(id, InlineVerdict::Inlinable {
+                body: body.into(),
+                params: vec![
+                    InlineParam { name: Some(receiver.into()), text: expected_text.into() },
+                    InlineParam { name: Some("x".into()), text: param.into() },
+                ],
+            }),
+        ));
+    }
+    for id in ["counter.go::add", "counter.swift::add", "counter.ts::add", "counter.tsx::add"] {
+        for reason in ["inout", "receiver", "generic", "private-name", "future-Reason"] {
+            rows.push((
+                reason,
+                serde_json::json!({
+                    "id": id, "inlinable": false, "reason": reason, "call_sites": [], "files": []
+                }).to_string(),
+                expected(id, InlineVerdict::Refused { reason: RefusalReason::Other(reason.into()) }),
+            ));
+        }
+    }
     for (name, text, expected) in rows {
         match (parse_answer::<InlineCheckAnswer>(&text), expected) {
             (Ok(answer), Some(expected)) => assert_eq!(answer, expected, "row {name}"),

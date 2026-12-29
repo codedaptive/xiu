@@ -30,7 +30,37 @@ fn not_found(file: &str, hash: Option<&str>, language: &str, message: &str) -> M
 
 #[test]
 fn parse_module_path_rows() {
-    let rows: [(&str, String, Option<ModulePathAnswer>); 11] = [
+    let rows: [(&str, String, Option<ModulePathAnswer>); 17] = [
+        (
+            "go package import path",
+            format!(r#"{{"file":"pkg/item.go","hash":"{H}","language":"go","module_path":"example.com/m/pkg"}}"#),
+            Some(found("pkg/item.go", "go", Some("example.com/m/pkg"), None, None, None)),
+        ),
+        (
+            "go main package",
+            format!(r#"{{"file":"cmd/main.go","hash":"{H}","language":"go","module_path":null,"not_found":"package main is not importable"}}"#),
+            Some(not_found("cmd/main.go", Some(H), "go", "package main is not importable")),
+        ),
+        (
+            "swift target module",
+            format!(r#"{{"file":"Sources/Core/Model/Item.swift","hash":"{H}","language":"swift","module_path":"Core"}}"#),
+            Some(found("Sources/Core/Model/Item.swift", "swift", Some("Core"), None, None, None)),
+        ),
+        (
+            "swift outside a target",
+            format!(r#"{{"file":"Tools/Script.swift","hash":"{H}","language":"swift","module_path":null,"not_found":"no SwiftPM target"}}"#),
+            Some(not_found("Tools/Script.swift", Some(H), "swift", "no SwiftPM target")),
+        ),
+        (
+            "typescript keeps index",
+            format!(r#"{{"file":"a/b/index.ts","hash":"{H}","language":"typescript","module_path":"a/b/index"}}"#),
+            Some(found("a/b/index.ts", "typescript", Some("a/b/index"), None, None, None)),
+        ),
+        (
+            "tsx keeps index",
+            format!(r#"{{"file":"ui/views/index.tsx","hash":"{H}","language":"tsx","module_path":"ui/views/index"}}"#),
+            Some(found("ui/views/index.tsx", "tsx", Some("ui/views/index"), None, None, None)),
+        ),
         ("not found without file", r#"{"language":"rust","not_found":"missing"}"#.to_string(), None),
         ("found without file", r#"{"language":"rust","module_path":"crate"}"#.to_string(), None),
         (

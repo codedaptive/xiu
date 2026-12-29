@@ -46,6 +46,8 @@ mod parse_symbol_tests;
 #[cfg(test)]
 mod parse_symbols_in_tests;
 #[cfg(test)]
+mod raw_verdict_tests;
+#[cfg(test)]
 mod reason_kind_from_string_tests;
 #[cfg(test)]
 mod refusal_reason_from_tests;
