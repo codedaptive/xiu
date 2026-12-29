@@ -1535,7 +1535,11 @@ Ting is told of each path (A4).
   move (exit 1), name the dependency and destination, and change no file. This applies even within one module.
   Do not widen access or guess from a matching name. A private declaration alone is not a dependency.
   - A2 for the source and existing target, supplemented when needed by A1 by name, identifies candidate IDs only.
-    Give `plan_move_swift` the separate B1 answers for those distinct IDs, excluding the moved symbol's own ID.
+    cli's supplied-answer path selects names appearing as substrings of the moved A1 lines from the supplied symbol
+    lists, supplements a name with A1 when it has fewer than two IDs, and excludes the moved symbol's own ID. It
+    passes the separate B1 answers to `plan_move_swift`. Definitions outside the supplied source and existing target,
+    or sharing a name with an unresolved candidate, do not retain verified status for this evidence. This wiring
+    does not by itself enable live Swift move support.
   - An incomplete dependency answer cannot prove a binding. It does not by itself refuse the move for an unrelated
     declaration. If `NameOnly` is the sole reason for `complete: false`, verified places remain eligible; unverified
     places never supply proof. A stale file or mismatched file hash still stops the move with exit 4.
