@@ -828,7 +828,11 @@ planner interface does not itself establish live support.
 
 `has_swift_whole_name(text, name) -> bool` finds an unqualified whole Swift identifier in the supplied text. It
 recognizes names at closed and half-open range endpoints, and excludes longer identifiers, member access, literal
-text and comments. It is a screening helper; exposing it does not itself wire it into cli's candidate selection.
+text and comments. `has_swift_name_token(text, name) -> bool` checks for an exact Swift token, including dotted
+member names, bare names and range endpoints; a substring of a longer token does not match. Unlike the whole-name
+helper it includes members. Exposing these screening helpers does not itself wire them into cli's candidate
+selection. The Swift move planner treats an unqualified range endpoint as a dependency, accounting for local
+shadowing, and refuses an inaccessible private dependency.
 
 `plan_move_ts(input, refs, options)` is the supplied-answer planner for `typescript` and `tsx`; another language
 returns `Unavailable`. It requires distinct source and target files, matching references, source and target symbol
