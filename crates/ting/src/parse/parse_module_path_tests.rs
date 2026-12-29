@@ -14,6 +14,7 @@ fn found(file: &str, language: &str, path: Option<&str>, krate: Option<&str>, pa
         language: language.to_string(),
         module_path: path.map(str::to_string),
         crate_name: krate.map(str::to_string),
+        package_name: None,
         parent: parent.map(str::to_string),
         files,
     })
@@ -30,9 +31,18 @@ fn not_found(file: &str, hash: Option<&str>, language: &str, message: &str) -> M
 
 #[test]
 fn parse_module_path_rows() {
-    let rows: [(&str, String, Option<ModulePathAnswer>); 17] = [
+    let rows: [(&str, String, Option<ModulePathAnswer>); 18] = [
         (
-            "go package import path",
+            "go package name differs from import path",
+            format!(r#"{{"file":"pkg/item.go","hash":"{H}","language":"go","module_path":"example.com/m/pkg","package_name":"tools"}}"#),
+            Some(ModulePathAnswer::Found(FileModulePath {
+                file: "pkg/item.go".into(), hash: Some(H.into()), language: "go".into(),
+                module_path: Some("example.com/m/pkg".into()), package_name: Some("tools".into()),
+                crate_name: None, parent: None, files: None,
+            })),
+        ),
+        (
+            "go package name absent",
             format!(r#"{{"file":"pkg/item.go","hash":"{H}","language":"go","module_path":"example.com/m/pkg"}}"#),
             Some(found("pkg/item.go", "go", Some("example.com/m/pkg"), None, None, None)),
         ),

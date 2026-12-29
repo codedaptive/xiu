@@ -59,7 +59,7 @@ fn ting_contract_accepts_fixture_answers() {
     fake.orphaned_by.insert(vec!["nope_nothing".into()], Ok(Lookup::NotFound { message: "missing".into() }));
     fake.module_paths.insert(("src/other.rs".into(), "rust".into()), Ok(ModulePathAnswer::Found(FileModulePath {
         file: "src/other.rs".into(), hash: Some("def".into()), language: "rust".into(),
-        module_path: Some("crate::other".into()), crate_name: Some("fixture".into()),
+        module_path: Some("crate::other".into()), crate_name: Some("fixture".into()), package_name: None,
         parent: Some("src/lib.rs".into()), files: None,
     })));
     fake.imports.insert("src/lib.rs".into(), Ok(ImportsAnswer::Found(FileImports {

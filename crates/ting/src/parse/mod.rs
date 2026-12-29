@@ -32,6 +32,8 @@ mod not_found_or_candidates_tests;
 #[cfg(test)]
 mod parse_answer_tests;
 #[cfg(test)]
+mod parse_imports_fixtures;
+#[cfg(test)]
 mod parse_imports_tests;
 #[cfg(test)]
 mod parse_inline_check_tests;
