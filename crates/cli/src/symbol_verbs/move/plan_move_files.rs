@@ -8,7 +8,7 @@ use ting::ReferencesAnswer;
 
 pub(super) fn plan_move_files(
     files: &MoveFiles<'_>, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
-    env: &dyn Fn(&str) -> Option<String>,
+    env: &dyn Fn(&str) -> Option<String>, ting: &dyn ting::Ting,
 ) -> Result<Vec<SymbolWrite>, Box<Answer>> {
     let contents = &files.contents;
     let input = MoveInput {
@@ -29,6 +29,7 @@ pub(super) fn plan_move_files(
         init_path: files.init_path.clone(),
     };
     let writes = match input.language {
+        "swift" => refactor::plan_move_swift(&input, refs, &super::swift_move_evidence(files, a, ting)?),
         "typescript" | "tsx" => {
             let config = savings_paths(env)
                 .map(|(path, _)| read_savings_config(files.disk, &path, &mut |_| {}))

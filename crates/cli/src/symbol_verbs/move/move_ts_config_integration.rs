@@ -163,7 +163,7 @@ fn check(row: Row) {
     }
     let answers = move_ting_answers(&scratch.0, &fake, &source, target, row.language, &refs).unwrap();
     let result = read_move_files(&files::RealDisk, &scratch.0, None, &[], &answers, &refs)
-        .and_then(|contents| plan_move_files(&contents, &answers, &refs, &env));
+        .and_then(|contents| plan_move_files(&contents, &answers, &refs, &env, &fake));
     #[cfg(any(unix, windows))]
     drop(denial);
     match row.result {

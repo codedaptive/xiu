@@ -111,7 +111,7 @@ fn check(row: Row) {
         move_completeness(&refs)?;
         let answers = move_ting_answers(root, &ting, &source, TARGET, "go", &refs)?;
         let files = read_move_files(&disk, root, None, &[], &answers, &refs)?;
-        let writes = plan_move_files(&files, &answers, &refs, &|_| None)?;
+        let writes = plan_move_files(&files, &answers, &refs, &|_| None, &ting)?;
         let canonical = symbol_canonical(Verb::Move, &source.id, &Default::default());
         let scope = WriteScope { disk: &disk, repo: root, walls: None, stop: None };
         write_symbol_batch(Verb::Move, &canonical, writes, false, scope, &ting)

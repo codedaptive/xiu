@@ -39,7 +39,7 @@ pub fn run_move(
         move_completeness(&refs)?;
         let answers = move_ting_answers(repo, ting, source, &target, language, &refs)?;
         let files = read_move_files(disk, repo, walls, kept, &answers, &refs)?;
-        let writes = plan_move_files(&files, &answers, &refs, env)?;
+        let writes = plan_move_files(&files, &answers, &refs, env, ting)?;
         let canonical = symbol_canonical(verb, &source.id, &call.args);
         write_symbol_batch(verb, &canonical, writes, request.dry_run, scope, ting)
     };

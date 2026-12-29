@@ -11,6 +11,7 @@ mod read_move_files;
 mod read_ts_config;
 mod run_move;
 mod stale;
+mod swift_move_evidence;
 
 use changed_span::changed_span;
 use move_answers::MoveAnswers;
@@ -25,6 +26,7 @@ use read_move_files::read_move_files;
 use read_ts_config::read_ts_config;
 pub use run_move::run_move;
 use stale::stale;
+use swift_move_evidence::swift_move_evidence;
 
 #[cfg(test)]
 mod changed_span_tests;
@@ -46,3 +48,5 @@ mod plan_move_files_tests;
 mod read_ts_config_tests;
 #[cfg(test)]
 mod stale_tests;
+#[cfg(test)]
+mod swift_move_evidence_tests;
