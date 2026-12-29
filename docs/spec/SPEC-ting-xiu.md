@@ -90,8 +90,9 @@ See [Status](../../README.md#status) for Ting's coverage.
        read, refuses the move, naming the file.
      - Under `node16`, `node18`, `node20` or `nodenext` Xiu writes the emitted extension (`.js` for a `.ts` or `.tsx`
        target, `.mjs` for `.mts`, `.cjs` for `.cts`) and keeps `/index`.
-     - Under `node10` or `bundler`, Xiu drops `/index` when the importer's other relative imports name a folder.
-       The resulting folder specifier takes no extension. Otherwise Xiu keeps `/index`.
+     - Xiu keeps `/index` by default, including when there is no `tsconfig.json` or the resolution mode is not
+       listed here. It drops `/index` only under `node10` or `bundler` and only when the importer's other relative
+       imports name a folder. The resulting folder specifier takes no extension.
      - When neither rule above determines the extension, including with no `tsconfig.json`, Xiu looks only at
        that file's other relative imports, excluding those being rewritten. The styles are emitted (`.js`, `.jsx`,
        `.mjs`, `.cjs`), source (`.ts`, `.tsx`, `.mts`, `.cts`) and omitted. Other suffixes do not count.
