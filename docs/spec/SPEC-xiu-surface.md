@@ -1103,6 +1103,7 @@ Known reasons are `NotIndexed`, `Unresolved`, `NameOnly`, `Dynamic` and `Stale`.
 
 C1 accepts `rust` and `python`. Other languages give `Unsupported`. `NotFound` means no module path;
 there is no hash for a file not on disk. In a found answer only file and language are required.
+`FileModulePath::default()` has empty `file` and `language` strings and `None` for every optional field.
 C1 and C2 leave `files` absent until Ting sends it. For Go, Swift, TypeScript and TSX, implement and test Xiu's
 part against the [M3 answers](SPEC-ting-xiu.md#m3-package-boundaries-imports-and-inline-for-go-swift-and-typescript).
 The language limits here describe live commands, not a hold on independent work.
@@ -1114,8 +1115,11 @@ C2 can also report an unsupported input.
 
 C3 treats ids as opaque. A checked answer uses B's lookup rules. Stale gives only the disk hash (exit 4).
 `Unsupported` has no id for other languages and an id for a symbol other than a function or method.
-An inlinable verdict gives the body and parameters. Rust patterns have no parameter name. Refusal reasons are
-`Defer`, `Spawn`, `Captures`, `MultiReturn`, `SideEffectArg`, `NotSingleStatement` or `Other` for unknown kinds.
+An inlinable verdict gives the body and parameters. Rust patterns have no parameter name. A named first parameter
+with explicit `text: null` is decoded with an empty `InlineParam.text`; written text is preserved. Missing `text`,
+or null text on any other parameter, makes the answer unreadable. Refusal reasons are `Defer`, `Spawn`, `Captures`,
+`MultiReturn`, `SideEffectArg`, `NotSingleStatement` or `Other` for unknown kinds; `Other` preserves the supplied text,
+including `inout`, `receiver`, `generic` and `private-name`.
 Call-site columns span the called name. The kind is absent until Ting sends it. Completeness is optional.
 
 ### Test support
