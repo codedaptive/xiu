@@ -4,6 +4,8 @@ use super::{
 };
 use super::import_changes::go_import_changes;
 use crate::ImportEdit;
+use crate::dollar_language::dollar_language;
+use crate::name_byte::name_byte;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashSet};
 use ting::ImportLine;
@@ -33,7 +35,8 @@ pub(super) fn plan_with_imports(
     let paths = plan_path_uses(input, refs, start..=end)?;
     let rewritten: Vec<_> = paths.moved.iter().map(String::as_str).collect();
     let blanked: Vec<_> = paths.blanked.iter().map(String::as_str).collect();
-    check_move_places(input, refs, moved, start, &words(&blanked), dependencies)?;
+    let dollar = dollar_language(input.language);
+    check_move_places(input, refs, moved, start, &words(&blanked, dollar), dependencies)?;
     let target: Vec<_> = contents.get(input.target).into_iter().flat_map(|s| s.lines()).collect();
     let mut edits = match input.language {
         "go" => go_import_changes(input, refs, start..=end)?,
@@ -50,7 +53,7 @@ pub(super) fn plan_with_imports(
         source_imports: &source_imports,
         target_imports: &target_imports,
         target_symbols: input.symbols.get(input.target).map_or(&[], Vec::as_slice),
-    }, &lines, &target, &words(&rewritten), start..=end).map_err(refused)?;
+    }, &lines, &target, &words(&rewritten, dollar), start..=end).map_err(refused)?;
     edits.entry(source.clone()).or_default().extend((start..=end).map(|line| ImportEdit::Delete { line }));
     if !matches!(input.language, "go" | "swift") {
         for file in input.importers.difference(&paths.path_only) {
@@ -91,6 +94,7 @@ fn header_imports<'a>(
     (source, target)
 }
 
-fn words<'a>(lines: &[&'a str]) -> HashSet<&'a str> {
-    lines.iter().flat_map(|line| line.split(|c| !crate::word_char(c))).collect()
+fn words<'a>(lines: &[&'a str], dollar: bool) -> HashSet<&'a str> {
+    let separates = |c| u8::try_from(c).is_ok_and(|byte| !name_byte(byte, dollar));
+    lines.iter().flat_map(|line| line.split(separates)).collect()
 }
