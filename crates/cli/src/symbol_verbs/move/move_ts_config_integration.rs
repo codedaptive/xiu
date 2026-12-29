@@ -13,6 +13,14 @@ static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 struct Scratch(PathBuf);
 
+#[cfg(unix)]
+struct RestorePermissions(PathBuf, fs::Permissions);
+
+#[cfg(unix)]
+impl Drop for RestorePermissions {
+    fn drop(&mut self) { fs::set_permissions(&self.0, self.1.clone()).unwrap(); }
+}
+
 impl Scratch {
     fn new() -> Self {
         let path = std::env::temp_dir().join(format!("ccxiu-move-ts-{}-{}", std::process::id(),
@@ -87,12 +95,33 @@ fn check(row: Row) {
     for (path, target) in row.links {
         std::os::unix::fs::symlink(target, scratch.0.join(path)).unwrap();
     }
+    #[cfg(windows)]
+    for (path, target) in row.links {
+        std::os::windows::fs::symlink_file(target, scratch.0.join(path))
+            .expect("creating file symlinks requires Windows Developer Mode or symlink privileges");
+    }
     let before = snapshot(&scratch.0);
     #[cfg(unix)]
-    if row.unreadable {
+    let denial = if row.unreadable {
         use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(scratch.0.join("src/tsconfig.json"), fs::Permissions::from_mode(0o0)).unwrap();
-    }
+        let path = scratch.0.join("src/tsconfig.json");
+        let restore = RestorePermissions(path.clone(), fs::metadata(&path).unwrap().permissions());
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o0)).unwrap();
+        assert!(fs::metadata(&path).is_ok(), "mode-zero config metadata must remain available");
+        assert_eq!(fs::read(&path).expect_err("mode-zero test requires an unprivileged user").kind(),
+            std::io::ErrorKind::PermissionDenied, "mode-zero test requires PermissionDenied");
+        Some(restore)
+    } else { None };
+    #[cfg(windows)]
+    let denial = if row.unreadable {
+        use std::os::windows::fs::OpenOptionsExt;
+        let path = scratch.0.join("src/tsconfig.json");
+        let handle = fs::OpenOptions::new().read(true).share_mode(0).open(&path).unwrap();
+        assert!(fs::metadata(&path).is_ok(), "locked config metadata must remain available");
+        assert_eq!(fs::read(&path).expect_err("exclusive handle must deny reads").raw_os_error(),
+            Some(32), "locked config read must fail with ERROR_SHARING_VIOLATION");
+        Some(handle)
+    } else { None };
     let source = SymbolPlace { id: format!("{source_path}::f"), name: "f".into(), kind: "function".into(),
         file: source_path.into(), start_line: 1, end_line: 1, start_byte: 0,
         end_byte: u64::try_from(source_text.trim_end().len()).unwrap(), hash: files::hash_bytes(source_text.as_bytes()) };
@@ -135,11 +164,8 @@ fn check(row: Row) {
     let answers = move_ting_answers(&scratch.0, &fake, &source, target, row.language, &refs).unwrap();
     let result = read_move_files(&files::RealDisk, &scratch.0, None, &[], &answers, &refs)
         .and_then(|contents| plan_move_files(&contents, &answers, &refs, &env));
-    #[cfg(unix)]
-    if row.unreadable {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(scratch.0.join("src/tsconfig.json"), fs::Permissions::from_mode(0o600)).unwrap();
-    }
+    #[cfg(any(unix, windows))]
+    drop(denial);
     match row.result {
         Ok((one, two)) => {
             assert!(result.is_ok(), "expected a move plan, got {:?}", result.as_ref().err());
@@ -194,7 +220,7 @@ row!(mixed_extensions_refused, "typescript", &[], "./other", "../other.js", "imp
 row!(package_extends_refused, "typescript", &[("src/tsconfig.json", r#"{"extends":"shared-config"}"#)], "./other", "../other", "", Err(("src/tsconfig.json", "shared-config")));
 row!(cyclic_extends_refused, "typescript", &[("src/tsconfig.json", r#"{"extends":"../base.json"}"#), ("base.json", r#"{"extends":"./src/tsconfig.json"}"#)], "./other", "../other", "", Err(("base.json", "cycle")));
 row!(root_escape_refused, "typescript", &[("src/tsconfig.json", r#"{"extends":"../../outside.json"}"#)], "./other", "../other", "", Err(("src/tsconfig.json", "root")));
-row!(malformed_inherited_refused, "typescript", &[("src/tsconfig.json", r#"{"extends":"../base.json"}"#), ("base.json", "{ invalid }")], "./other", "../other", "", Err(("base.json", "cannot read")));
+row!(malformed_inherited_refused, "typescript", &[("src/tsconfig.json", r#"{"extends":"../base.json"}"#), ("base.json", "{ invalid }")], "./other", "../other", "", Err(("base.json", "not a strict JSON object")));
 
 macro_rules! policy_row {
     ($name:ident, $form:expr, $config:expr, $result:expr, $key:expr) => {
@@ -220,7 +246,7 @@ policy_row!(policy_precedence_reexport, "export type { f as g }", Some("ts_allow
 policy_row!(policy_precedence_alias, "export type { f as g }", Some("ts_allow_reexports = true\nts_allow_aliases = false\nts_allow_type_imports = false"), Err(("src/consumer.ts", "alias disabled")), Some("ts_allow_aliases"));
 policy_row!(policy_precedence_type, "export type { f as g }", Some("ts_allow_reexports = true\nts_allow_aliases = true\nts_allow_type_imports = false"), Err(("src/consumer.ts", "type import disabled")), Some("ts_allow_type_imports"));
 
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 macro_rules! symlink_row {
     ($name:ident, $configs:expr, $links:expr, $file:expr) => {
         #[test]
@@ -231,16 +257,16 @@ macro_rules! symlink_row {
     };
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 symlink_row!(symlink_tsconfig_refused, &[("src/base.json", "{}")], &[("src/tsconfig.json", "base.json")], "src/tsconfig.json");
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 symlink_row!(dangling_tsconfig_refused, &[], &[("src/tsconfig.json", "missing.json")], "src/tsconfig.json");
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 symlink_row!(symlink_extends_refused, &[("src/tsconfig.json", r#"{"extends":"./base.json"}"#), ("src/real.json", "{}")], &[("src/base.json", "real.json")], "src/base.json");
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 symlink_row!(dangling_extends_refused, &[("src/tsconfig.json", r#"{"extends":"./base.json"}"#)], &[("src/base.json", "missing.json")], "src/base.json");
 
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 #[test]
 fn unreadable_config_refused() {
     check(Row { language: "typescript", configs: &[("src/tsconfig.json", "{}")], links: &[], first_other: "./other",
