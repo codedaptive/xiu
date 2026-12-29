@@ -830,9 +830,9 @@ planner interface does not itself establish live support.
 recognizes names at closed and half-open range endpoints, and excludes longer identifiers, member access, literal
 text and comments. `has_swift_name_token(text, name) -> bool` checks for an exact Swift token, including dotted
 member names, bare names and range endpoints; a substring of a longer token does not match. Unlike the whole-name
-helper it includes members. Exposing these screening helpers does not itself wire them into cli's candidate
-selection. The Swift move planner treats an unqualified range endpoint as a dependency, accounting for local
-shadowing, and refuses an inaccessible private dependency.
+helper it includes members. cli uses the token matcher for Swift dependency candidate selection. The Swift move
+planner treats an unqualified range endpoint as a dependency, accounting for local shadowing, and refuses an
+inaccessible private dependency.
 
 `plan_move_ts(input, refs, options)` is the supplied-answer planner for `typescript` and `tsx`; another language
 returns `Unavailable`. It requires distinct source and target files, matching references, source and target symbol
@@ -1545,8 +1545,9 @@ Ting is told of each path (A4).
   move (exit 1), name the dependency and destination, and change no file. This applies even within one module.
   Do not widen access or guess from a matching name. A private declaration alone is not a dependency.
   - A2 for the source and existing target, supplemented when needed by A1 by name, identifies candidate IDs only.
-    cli's supplied-answer path selects names appearing as substrings of the moved A1 lines from the supplied symbol
-    lists, supplements a name with A1 when it has fewer than two IDs, and excludes the moved symbol's own ID. It
+    cli's supplied-answer path selects names appearing as exact Swift tokens across the moved A1 lines from the
+    supplied symbol lists, including member names and range endpoints, not substrings of longer names. It supplements
+    a name with A1 when it has fewer than two IDs and excludes the moved symbol's own ID. It
     passes the separate B1 answers to `plan_move_swift`. Definitions outside the supplied source and existing target,
     or sharing a name with an unresolved candidate, do not retain verified status for this evidence. This wiring
     does not by itself enable live Swift move support.
