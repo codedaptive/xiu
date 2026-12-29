@@ -37,6 +37,8 @@ mod move_go_refusal_integration;
 #[cfg(test)]
 mod move_refusal_tests;
 #[cfg(test)]
+mod move_swift_evidence_integration;
+#[cfg(test)]
 mod move_ting_answers_integration;
 #[cfg(test)]
 mod move_ting_answers_tests;
