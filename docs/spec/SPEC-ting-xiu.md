@@ -6,8 +6,11 @@ Each answer is a Ting MCP tool and a `ccting` command with `--json`, answered fr
 
 A **symbol id** is `<repo-relative path>::<qualified name>`, for example `crates/receipts/src/receipt/verdict.rs::Verdict` or `pkg/mod.py::Class.method`. The id is stable while the symbol's file and qualified name are unchanged. It is the same id Ting's overlay uses (Ting mission addition 2).
 
-The three parts are built in order. For Xiu's steps 2, 3 and 4, unit tests supply the answers for parts A, B and C
-respectively. Live support waits for the matching answers on Ting's develop. Acceptance uses real Ting.
+The three parts are built in order. In [the mission’s steps](MISSION-xiu.md#steps-one-at-a-time), “no stand-in for
+Ting” applies to live operation and acceptance, not to unit tests.
+
+For steps 2 to 4, build Xiu’s part independently and use supplied Ting answers in unit tests. Only live support
+waits for the matching answers on Ting’s develop. Acceptance uses real Ting.
 
 ## Part A: one symbol (Xiu step 2)
 
