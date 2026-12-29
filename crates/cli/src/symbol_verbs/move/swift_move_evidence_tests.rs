@@ -72,12 +72,16 @@ fn swift_move_evidence_collects_each_candidate_once() {
         ("substring", "func f(_ b: B) {\n b.secret\n b.tag\n}\n", false,
             vec!["Other.swift::E::secret", "Tools.swift::U::tag", "Work.swift::A::secret", "Work.swift::T::tag"]),
         ("range endpoint", "func f(_ b: B) {\n b.secret\n b.tag\n for _ in 1...sec {}\n}\n", true,
-            vec!["Other.swift::E::secret", "Tools.swift::U::tag", "Work.swift::A2::sec", "Work.swift::A::secret", "Work.swift::T::tag"]),
+            vec!["Other.swift::E::sec", "Other.swift::E::secret", "Tools.swift::U::tag", "Work.swift::A2::sec",
+                "Work.swift::A::secret", "Work.swift::T::tag"]),
     ] {
         let mut ting = fake();
         if supply_sec {
-            ting.symbols.insert("sec".into(), Ok(SymbolAnswer::Ambiguous(vec![place(sec)])));
-            ting.references.insert(sec.into(), Ok(Lookup::Answered(answer(sec))));
+            let secs = [sec, "Other.swift::E::sec"];
+            ting.symbols.insert("sec".into(), Ok(SymbolAnswer::Ambiguous(secs.map(place).into())));
+            for id in secs {
+                ting.references.insert(id.into(), Ok(Lookup::Answered(answer(id))));
+            }
         }
         let result = gather(&ting, text, &[sec]);
         assert!(result.is_ok(), "{case}: {result:?}");
