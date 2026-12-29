@@ -828,8 +828,9 @@ Verified use and import places must name supplied importers. An import rewrite r
 
 `TsOptions` supplies `read_config`, a function from a config path to either no config, an error, or the optional
 `extends`, `moduleResolution` and `module` strings; it also has `allow_aliases`, `allow_reexports` and
-`allow_type_imports` switches. Its default enables all three switches and uses a reader that reports no config.
-Callers needing project-specific resolution must supply a reader. For each importer the planner searches upward for
+`allow_type_imports` switches. `TsOptions::default()` enables all three and its `read_config` returns `Ok(None)`
+for every path. This models a supplied case with no project config. Live moves require an explicit reader (see
+[TypeScript move policies](#typescript-move-policies)). For each importer the planner searches upward for
 `tsconfig.json`, follows relative `extends` paths, and refuses unreadable, non-relative, root-escaping or cyclic
 inheritance. The import spelling and mixed-style rules are in `SPEC-ting-xiu.md`, Part C.
 
@@ -971,9 +972,9 @@ the language gate below, `Refused` for everything else.
   - in Python, `dir`, `eval`, `exec`, `globals`, `locals`, `super` and `vars` as built-in names (not after `.`, and
     not where a parameter or keyword argument has that name);
   - in Rust and Python, `await` (including Rust's `x.await`);
-  - in Swift, TypeScript and TSX, a bare `await` operator in the replacement that depends on the caller's context,
-    unless Xiu can establish that `await` is allowed at every site it would replace. If even one site disallows it
-    or its context is unknown, refuse the entire inline (exit 1), name `await` and change no file, even with `--delete`.
+  - in Swift, TypeScript and TSX, a bare `await` operator introduced by the replacement. C3 call sites supply no
+    async context and Xiu does not infer one. In this build always refuse the entire inline in this case (exit 1),
+    name `await` and change no file, even with `--delete`.
     A member named `await` (`x.await`), a longer identifier (`awaited`) and the word in a comment or string literal
     are not operators. An `await` already outside the call being replaced, as in `await f(x)`, is not introduced by
     the replacement. This check never overrides Ting's C3 `defer` refusal for an `async` function.
@@ -1440,6 +1441,27 @@ the whole target if `::` is absent), not from the reason text.
   member. Where a caller lies inside a removed member but Ting names it by its own id, the dry run stops and a real
   run might not: a dry run may stop earlier, never later.
 
+### TypeScript move policies
+
+For M3 live `move` and `xiu_move` on TypeScript and TSX, cli must read three independent top-level booleans from
+`~/.config/ccxiu/config.toml` and pass them to `TsOptions`. These are requirements for live support, not a claim
+that the current cli accepts the keys. Each omitted key defaults to `true`, matching the supplied-answer planner.
+
+| User key | `TsOptions` field | Default | When `false`, refuse a move that needs to… |
+|---|---|---|---|
+| `ts_allow_aliases` | `allow_aliases` | `true` | rewrite the moved binding with an `as` alias in a named import or re-export (`alias disabled`) |
+| `ts_allow_reexports` | `allow_reexports` | `true` | rewrite a named `export … from`, including `export type` (`re-export disabled`) |
+| `ts_allow_type_imports` | `allow_type_imports` | `true` | rewrite `import type`, `export type` or a binding marked `type`, or insert `import type` for a remaining use of a moved interface or type alias (`type import disabled`) |
+
+Only the moved binding counts. For example, moving `X` in `import { X, Y as Z } from './a'` does not need aliases.
+Rewriting `export type { X as Z } from './a'` needs all three permissions. Check re-export, alias, then type-only;
+the first disabled policy refuses the whole move (exit 1, no writes). Name the file, the reason and the key to set
+to `true`. Enabling a form never bypasses ambiguity or safety checks. `as` aliases are not `tsconfig` path aliases.
+
+Separately, cli must supply `read_config` for the project's actual `tsconfig.json` files, even when all three
+policies use their defaults. Only a missing file counts as absent. A read or parse error refuses the move and names
+the file. Never use the default no-config reader for a live move. Project files do not set the user's policies.
+
 ### Move
 
 cli reads the files for `move` and passes them to refactor's `plan_move`; it prepares the returned writes for a files batch.
@@ -1559,8 +1581,10 @@ Calls writing nothing, finished repeats and writes with all files already credit
 
 Recording needs a known home folder: `HOME`, else `USERPROFILE`, reversed on Windows. The log records
 `output_tokens` and `baseline_tokens` separately and uses `folder` for the repository. A link at the log path
-stops the write. The config reader accepts `savings_line` and `moot`. Another key (including `state`) or
-an unreadable or unparseable file means the file is ignored with one stderr warning unless quiet.
+stops the write. The current config reader accepts `savings_line` and `moot`. For live TypeScript and TSX moves,
+the same reader must also accept the three [TypeScript move policies](#typescript-move-policies). Another key
+(including `state`) or an unreadable or unparseable user config means the file is ignored with one stderr warning
+unless quiet. This fallback does not apply to the project's `tsconfig.json`.
 
 `stats` sums both logs. A date starts at UTC midnight. Invalid spans exit 2. An empty log gives exit 0.
 `repos` is ordered by `tokens_saved`, largest first. Text ends with `next:`.
