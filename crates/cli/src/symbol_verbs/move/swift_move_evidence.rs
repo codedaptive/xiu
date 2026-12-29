@@ -39,10 +39,10 @@ pub(super) fn swift_move_evidence(
 fn candidates<'a>(files: &MoveFiles<'_>, a: &'a MoveAnswers<'_>) -> BTreeMap<&'a str, BTreeSet<String>> {
     let first = usize::try_from(a.source.start_line).unwrap_or(usize::MAX);
     let last = usize::try_from(a.source.end_line).unwrap_or(usize::MAX);
-    let moved: Vec<_> = files.contents[&a.source.file].lines().take(last).skip(first.saturating_sub(1)).collect();
+    let moved = files.contents[&a.source.file].lines().take(last).skip(first.saturating_sub(1)).collect::<Vec<_>>().join("\n");
     let mut names = BTreeMap::<&str, BTreeSet<String>>::new();
     for item in a.symbols.values().flatten() {
-        if item.id != a.source.id && moved.iter().any(|line| line.contains(&item.name)) {
+        if item.id != a.source.id && refactor::has_swift_name_token(&moved, &item.name) {
             names.entry(&item.name).or_default().insert(item.id.clone());
         }
     }

@@ -44,20 +44,21 @@ fn fake() -> FakeTing {
     ting
 }
 
-fn gather(ting: &FakeTing) -> Result<Vec<ReferencesAnswer>, Box<Answer>> {
+fn gather(ting: &FakeTing, text: &str, extra: &[&str]) -> Result<Vec<ReferencesAnswer>, Box<Answer>> {
     let disk = MemoryDisk::new();
     let files = MoveFiles {
         disk: &disk, repo: Path::new("/"), walls: None,
-        contents: [("Work.swift".into(), WORK.into())].into(),
+        contents: [("Work.swift".into(), text.into())].into(),
         folder_has_init: false, siblings_have_init: false, init_path: String::new(),
     };
-    let source = place("Work.swift::f");
+    let mut source = place("Work.swift::f");
+    source.end_line = text.lines().count().try_into().unwrap();
     let in_source = ["Work.swift::f", "Work.swift::A::secret", "Work.swift::T::tag", "Work.swift::unused"];
     let a = MoveAnswers {
         source: &source, target: "Tools.swift", language: "swift",
         importers: Default::default(), modules: Default::default(), imports: Default::default(),
         symbols: [
-            ("Work.swift".into(), in_source.map(member).into()),
+            ("Work.swift".into(), in_source.into_iter().chain(extra.iter().copied()).map(member).collect()),
             ("Tools.swift".into(), ["Tools.swift::U::tag"].map(member).into()),
         ].into(),
     };
@@ -66,8 +67,23 @@ fn gather(ting: &FakeTing) -> Result<Vec<ReferencesAnswer>, Box<Answer>> {
 
 #[test]
 fn swift_move_evidence_collects_each_candidate_once() {
-    let ids: Vec<_> = gather(&fake()).unwrap().into_iter().map(|refs| refs.id).collect();
-    assert_eq!(ids, ["Other.swift::E::secret", "Tools.swift::U::tag", "Work.swift::A::secret", "Work.swift::T::tag"]);
+    let sec = "Work.swift::A2::sec";
+    for (case, text, supply_sec, expected) in [
+        ("substring", "func f(_ b: B) {\n b.secret\n b.tag\n}\n", false,
+            vec!["Other.swift::E::secret", "Tools.swift::U::tag", "Work.swift::A::secret", "Work.swift::T::tag"]),
+        ("range endpoint", "func f(_ b: B) {\n b.secret\n b.tag\n for _ in 1...sec {}\n}\n", true,
+            vec!["Other.swift::E::secret", "Tools.swift::U::tag", "Work.swift::A2::sec", "Work.swift::A::secret", "Work.swift::T::tag"]),
+    ] {
+        let mut ting = fake();
+        if supply_sec {
+            ting.symbols.insert("sec".into(), Ok(SymbolAnswer::Ambiguous(vec![place(sec)])));
+            ting.references.insert(sec.into(), Ok(Lookup::Answered(answer(sec))));
+        }
+        let result = gather(&ting, text, &[sec]);
+        assert!(result.is_ok(), "{case}: {result:?}");
+        let ids: Vec<_> = result.unwrap().into_iter().map(|refs| refs.id).collect();
+        assert_eq!(ids, expected, "{case}");
+    }
 }
 
 #[test]
@@ -92,7 +108,7 @@ fn swift_move_evidence_keeps_conflicting_uses_and_limits_verified_definitions() 
         let mut ting = fake();
         for id in [secret, external, tag] { ting.references.insert(id.into(), Ok(binding(id))); }
         ting.references.insert(target.into(), Ok(lookup));
-        let answers = gather(&ting).unwrap();
+        let answers = gather(&ting, WORK, &[]).unwrap();
         let verified: Vec<_> = answers.iter().filter(|r| r.places.iter()
             .any(|p| p.kind == PlaceKind::Definition && p.verified)).map(|r| r.id.as_str()).collect();
         assert_eq!(verified, expected, "{case}");
@@ -121,12 +137,12 @@ fn swift_move_evidence_checks_freshness_and_completeness() {
             reply.completeness = Completeness { complete: false, reasons };
         }
         ting.references.insert(reply.id.clone(), Ok(Lookup::Answered(reply)));
-        let verified = gather(&ting)
+        let verified = gather(&ting, WORK, &[])
             .map(|all| all.iter().find(|r| r.id == "Work.swift::A::secret").unwrap().places[0].verified)
             .map_err(|error| error.outcome);
         assert_eq!(verified, expected, "{name}");
     }
     let mut ting = fake();
     ting.symbols.insert("secret".into(), Ok(SymbolAnswer::Stale { hash: "new".into() }));
-    assert_eq!(gather(&ting).map_err(|error| error.outcome), Err(Outcome::Stale));
+    assert_eq!(gather(&ting, WORK, &[]).map_err(|error| error.outcome), Err(Outcome::Stale));
 }
