@@ -89,6 +89,8 @@ mod import_bound_names_tests;
 #[cfg(test)]
 mod import_changes_tests;
 #[cfg(test)]
+mod module_tests;
+#[cfg(test)]
 mod move_input_tests;
 #[cfg(test)]
 mod path_use_tests;

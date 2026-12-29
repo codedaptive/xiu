@@ -1,7 +1,7 @@
 use super::{ends_in_closed_range::ends_in_closed_range, swift_tokens::swift_tokens};
 
 #[test]
-fn has_swift_whole_name_ends_in_closed_range_rows() {
+fn ends_in_closed_range_rows() {
     let rows = [
         ("closed range operator", "1...", true),
         ("space after the first dot", "1. ..", false),

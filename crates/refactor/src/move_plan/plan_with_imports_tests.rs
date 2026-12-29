@@ -45,8 +45,14 @@ fn plan_move_whole_identifier_a2_rows() {
 #[test]
 fn plan_move_whole_identifier_c2_rows() {
     for (language, used, imported, selected) in WHOLE_IDENTIFIER_ROWS {
-        let header = format!("import {{ {imported} }} from 'pkg';");
-        let moved = format!("function f() {{ {used}(); }}");
+        let (header, moved) = if language == "rust" {
+            (format!("use pkg::{imported};"), format!("fn f() {{ m!({used}); }}"))
+        } else {
+            (
+                format!("import {{ {imported} }} from 'pkg';"),
+                format!("function f() {{ {used}(); }}"),
+            )
+        };
         let text = format!("{header}\n{moved}\n");
         let mut symbol = source();
         placed(&mut symbol, &text);
