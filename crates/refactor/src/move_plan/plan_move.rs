@@ -9,6 +9,11 @@ pub fn plan_move(
     input: &MoveInput<'_>, refs: &ting::ReferencesAnswer,
 ) -> Result<Vec<MoveWrite>, MoveRefusal> {
     let refused = |reason| MoveRefusal { outcome: MoveOutcome::Refused, kind: None, reason };
+    if matches!(input.language, "go" | "swift") {
+        if let Some(module) = input.modules.values().find(|m| m.module_path.is_none()) {
+            return Err(refused(format!("{}: no module path", module.file)));
+        }
+    }
     let contents = &input.contents;
     let source = &input.source.file;
     let a1_start = usize::try_from(input.source.start_line).unwrap_or(usize::MAX);
