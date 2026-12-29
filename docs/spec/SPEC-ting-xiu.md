@@ -47,12 +47,15 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
   - `{inlinable: true, body: "<one statement or expression>", params:[...]}`;
   - or `{inlinable: false, reason: defer|spawn|captures|multi-return|side-effect-arg|not-single-statement}`, together with each call site from B1 and, for each call site, whether any argument has side effects.
 
-## Proposed: package boundaries and imports for Go, Swift and TypeScript (not contracted)
+## M3: package boundaries, imports and inline for Go, Swift and TypeScript
 
-This section is a proposal to team Tessera, reviewed within Xiu's M3 (creator #8058, #8059). Ting has given design
-verdicts on it (creator #8193, `team-xiu/creator/ting-verdicts-20261224.md`), and the text below follows them. It is
-not part of the contract above until Bob approves Ting's spec change, which comes after Ting's recursive graph proof.
-Xiu builds nothing on it before then. Each ask stands on its own.
+For `move` and `inline`, Xiu implements the four items below independently, including TSX. Unit tests supply the
+answers and cover both successful changes and refusals that leave files unchanged. Policy restrictions remain
+configurable. A setting cannot supply a missing Ting answer.
+
+These are Xiu's requirements, not a claim that Ting supplies the answers. Ting's recursive graph work comes first.
+Each live operation waits only for the answers it needs on Ting's develop. Supplied answers do not prove language
+support: acceptance uses real Ting. The two pending C3 cases below do not hold up the other work.
 
 1. **Package boundaries (B1, B2).**
    - A Go module's unit is the folder holding its `go.mod`; a nested `go.mod` makes its own unit. A SwiftPM target's
@@ -115,9 +118,9 @@ Xiu builds nothing on it before then. Each ask stands on its own.
    - `receiver` (new): the call's or the module's context: TypeScript `arguments`, `super`, `this` in a function that
      is not a method, `import.meta` and `new.target`; Swift `#function`, `#line`, `#file` and `#fileID`.
 
-   Open for Bob, as a Ting rule 64 question for every language, Rust and Python included: a body that names the
-   function's own type parameters, or a name private to its own module. Xiu's pick: C3 refuses both, with reason
-   words `generic` and `private-name`, rather than Xiu checking each name at each call site.
+   **Pending agreement with Ting, not required C3 answers:** for all languages, including Rust and Python, Xiu
+   proposes `generic` when the body refers to the function's own type parameter and `private-name` when it refers
+   to a binding private to its module. A generic declaration alone is not the proposed trigger.
 
 ## Xiu's Ting interface
 
