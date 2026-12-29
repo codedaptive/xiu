@@ -52,6 +52,3 @@ fn answers_stop_before_planning() {
     fake.module_paths.insert(("b.rs".into(), "rust".into()), Ok(ModulePathAnswer::Unsupported { reason: "no".into() }));
     assert_eq!(ask(&fake), Some(Outcome::Unavailable));
 }
-
-#[path = "move_ting_answers_integration.rs"]
-mod integration;

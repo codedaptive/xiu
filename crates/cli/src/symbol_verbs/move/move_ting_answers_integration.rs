@@ -1,6 +1,9 @@
 // codechi:test zit
-use super::{move_ting_answers, refs, FakeTing, ModulePathAnswer, Outcome, SymbolPlace};
+use super::move_ting_answers;
+use super::move_ting_answers_tests::refs;
+use crate::answer::Outcome;
 use crate::exit::exit_code_for;
+use ting::{FakeTing, ModulePathAnswer, SymbolPlace};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};

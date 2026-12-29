@@ -27,6 +27,8 @@ mod changed_span_tests;
 #[cfg(test)]
 mod move_completeness_tests;
 #[cfg(test)]
+mod move_ting_answers_integration;
+#[cfg(test)]
 mod move_ting_answers_tests;
 #[cfg(test)]
 mod plan_move_files_tests;
