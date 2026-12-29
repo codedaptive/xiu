@@ -3,8 +3,11 @@ use crate::answer::{Answer, Outcome, RefusalKind};
 use crate::savings::{read_savings_config, savings_paths};
 use crate::symbol_verbs::SymbolWrite;
 use files::{detect_eol, Eol};
-use refactor::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, TsOptions};
+use refactor::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, TsOptions, TsPolicy};
 use ting::ReferencesAnswer;
+
+#[cfg(test)]
+pub(super) const MOVE_REFUSAL: fn(MoveRefusal) -> Box<Answer> = move_refusal;
 
 pub(super) fn plan_move_files(
     files: &MoveFiles<'_>, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
@@ -38,11 +41,6 @@ pub(super) fn plan_move_files(
                 allow_aliases: config.ts_allow_aliases.unwrap_or(true),
                 allow_reexports: config.ts_allow_reexports.unwrap_or(true),
                 allow_type_imports: config.ts_allow_type_imports.unwrap_or(true),
-            }).map_err(|mut error| {
-                if let Some(key) = ts_policy_key(&input, &error) {
-                    error.reason = format!("{}; set {key} = true in ~/.config/ccxiu/config.toml", error.reason);
-                }
-                error
             })
         }
         _ => refactor::plan_move(&input, refs),
@@ -59,27 +57,21 @@ pub(super) fn plan_move_files(
     }).collect())
 }
 
-fn ts_policy_key(input: &MoveInput<'_>, error: &MoveRefusal) -> Option<&'static str> {
-    if error.kind != Some(MoveRefusalKind::ImportRefused) { return None; }
-    let (location, reason) = error.reason.rsplit_once(": ")?;
-    if location != input.source.file || reason != "type import disabled" {
-        let (file, line) = location.rsplit_once(": line ")?;
-        if !input.importers.contains(file) || line.parse::<u32>().is_err() { return None; }
-    }
-    match reason {
-        "re-export disabled" => Some("ts_allow_reexports"),
-        "alias disabled" => Some("ts_allow_aliases"),
-        "type import disabled" => Some("ts_allow_type_imports"),
-        _ => None,
-    }
-}
-
 fn move_refusal(error: MoveRefusal) -> Box<Answer> {
     let outcome = match error.outcome {
         MoveOutcome::Refused => Outcome::Refused,
         MoveOutcome::Unavailable => Outcome::Unavailable,
     };
-    let mut answer = move_error(outcome, error.reason);
+    let key = error.policy.map(|policy| match policy {
+        TsPolicy::Alias => "ts_allow_aliases",
+        TsPolicy::ReExport => "ts_allow_reexports",
+        TsPolicy::TypeImport => "ts_allow_type_imports",
+    });
+    let reason = match key {
+        Some(key) => format!("{}; set {key} = true in ~/.config/ccxiu/config.toml", error.reason),
+        None => error.reason,
+    };
+    let mut answer = move_error(outcome, reason);
     answer.kind = error.kind.map(|kind| match kind {
         MoveRefusalKind::TargetRefused => RefusalKind::TargetRefused,
         MoveRefusalKind::ImportRefused => RefusalKind::ImportRefused,

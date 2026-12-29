@@ -1,8 +1,10 @@
 // codechi:test zut
 use super::move_ting_answers_tests::{answers, refs, source};
+use super::plan_move_files::MOVE_REFUSAL;
 use super::{plan_move_files, MoveAnswers, MoveFiles};
 use crate::answer::{Outcome, RefusalKind};
 use files::{Disk, Eol, MemoryDisk};
+use refactor::{MoveOutcome, MoveRefusal, MoveRefusalKind, TsPolicy};
 use std::path::Path;
 use ting::{FileModulePath, PlaceKind, ReferencePlace, ReferencesAnswer, SymbolPlace};
 
@@ -59,6 +61,29 @@ fn move_refusal_mapping() {
         let error = plan_move_files(&files, &a, &refs(), &|_| None).unwrap_err();
         assert_eq!((error.outcome, error.kind), (outcome, kind), "{language}");
         assert!(error.reason.unwrap().starts_with("b.rs:"), "{language}");
+    }
+}
+
+#[test]
+fn ts_policy_advice_follows_typed_policy() {
+    for (policy, reason, key) in [
+        (Some(TsPolicy::Alias), "a.ts: line 2: re-export disabled", Some("ts_allow_aliases")),
+        (Some(TsPolicy::ReExport), "a.ts: type import disabled", Some("ts_allow_reexports")),
+        (Some(TsPolicy::TypeImport), "a.ts: line 2: alias disabled", Some("ts_allow_type_imports")),
+        (None, "a.ts: line 2: alias disabled", None),
+    ] {
+        let answer = MOVE_REFUSAL(MoveRefusal {
+            outcome: MoveOutcome::Refused, kind: Some(MoveRefusalKind::ImportRefused),
+            policy, reason: reason.into(),
+        });
+        let expected = key.map_or(reason.to_string(), |key| {
+            format!("{reason}; set {key} = true in ~/.config/ccxiu/config.toml")
+        });
+        assert_eq!(
+            (answer.outcome, answer.kind, answer.reason),
+            (Outcome::Refused, Some(RefusalKind::ImportRefused), Some(expected)),
+            "{policy:?}",
+        );
     }
 }
 
