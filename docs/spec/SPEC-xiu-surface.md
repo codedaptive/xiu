@@ -1455,9 +1455,10 @@ the whole target if `::` is absent), not from the reason text.
 
 ### TypeScript move policies
 
-For M3 live `move` and `xiu_move` on TypeScript and TSX, cli must read three independent top-level booleans from
-`~/.config/ccxiu/config.toml` and pass them to `TsOptions`. These are requirements for live support, not a claim
-that the current cli accepts the keys. Each omitted key defaults to `true`, matching the supplied-answer planner.
+For TypeScript and TSX supplied-answer move planning, cli reads three independent top-level booleans from
+`~/.config/ccxiu/config.toml` and passes them to `TsOptions`. Each omitted key defaults to `true`, matching the
+supplied-answer planner. These keys and the project config reader are in place for planning; live TypeScript and
+TSX move support remains gated by the language checks and Ting answers.
 
 | User key | `TsOptions` field | Default | When `false`, refuse a move that needs to… |
 |---|---|---|---|
@@ -1470,9 +1471,9 @@ Rewriting `export type { X as Z } from './a'` needs all three permissions. Check
 the first disabled policy refuses the whole move (exit 1, no writes). Name the file, the reason and the key to set
 to `true`. Enabling a form never bypasses ambiguity or safety checks. `as` aliases are not `tsconfig` path aliases.
 
-Separately, cli must supply `read_config` for the project's actual `tsconfig.json` files, even when all three
-policies use their defaults. Never use the default no-config reader for a live move. Project files do not set the
-user's policies.
+Separately, cli supplies `read_config` for the project's actual `tsconfig.json` files during TypeScript and TSX
+planning, even when all three policies use their defaults. Never use the default no-config reader for a live move.
+Project files do not set the user's policies.
 
 For TypeScript and TSX, apply these checks to each `tsconfig.json` candidate and each relative `extends` file:
 
