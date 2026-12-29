@@ -1517,8 +1517,9 @@ Ting is told of each path (A4).
     file included when the symbol is used there.
   - C1 for the module path and crate of the source file, the target and each importing file.
   - C2 for the imports of the source file, each importing file and an existing target.
-- **Completeness** is judged as for `rename` (see "Rename and delete"). Unverified places are listed in `unverified`
-  and left untouched.
+- **Completeness of the moved symbol's B1** is judged as for `rename` (see "Rename and delete"). Its unverified
+  places are listed in `unverified` and left untouched. Swift dependency answers are separate evidence, not places
+  to rewrite.
 - **The moved text** is the symbol's lines (see "A symbol's lines" under "Rename and delete"), kept as written
   except for its own path uses (see "Path uses"). The
   source loses the same lines, as `remove_symbol_lines` removes lines.
@@ -1533,6 +1534,14 @@ Ting is told of each path (A4).
   left in another file is inaccessible or the planner cannot establish that it resolves there, refuse the whole
   move (exit 1), name the dependency and destination, and change no file. This applies even within one module.
   Do not widen access or guess from a matching name. A private declaration alone is not a dependency.
+  - A2 for the source and existing target, supplemented when needed by A1 by name, identifies candidate IDs only.
+    Give `plan_move_swift` the separate B1 answers for those distinct IDs, excluding the moved symbol's own ID.
+  - An incomplete dependency answer cannot prove a binding. It does not by itself refuse the move for an unrelated
+    declaration. If `NameOnly` is the sole reason for `complete: false`, verified places remain eligible; unverified
+    places never supply proof. A stale file or mismatched file hash still stops the move with exit 4.
+  - To rule out a private member candidate, require one verified use at the exact source span and one verified,
+    distinct definition for the same ID. A competing match at that span still makes the use ambiguous, even if
+    the competing answer cannot supply proof. If a required binding remains unresolved or ambiguous, refuse as above.
 - **Each importing file** with a C2 import that touches the item gets `import_edits`, from the source's module to
   the target's. A file whose only uses are path uses gets their rewrite and no import edits. For Swift, also cover
   verified uses that previously needed no import because the file was in the source module (see "Swift imports").
