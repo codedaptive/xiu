@@ -1164,7 +1164,9 @@ Known reasons are `NotIndexed`, `Unresolved`, `NameOnly`, `Dynamic` and `Stale`.
 
 C1 accepts `rust` and `python`. Other languages give `Unsupported`. `NotFound` means no module path;
 there is no hash for a file not on disk. In a found answer only file and language are required.
-`FileModulePath::default()` has empty `file` and `language` strings and `None` for every optional field.
+`FileModulePath::default()` has empty `file` and `language` strings and `None` for every optional field. A supplied
+found C1 answer retains `package_name` as an optional string independently of `module_path`; an absent or null
+`package_name` is `None`. This typed answer alone does not establish live Go support.
 C1 and C2 leave `files` absent until Ting sends it. For Go, Swift, TypeScript and TSX, implement and test Xiu's
 part against the [M3 answers](SPEC-ting-xiu.md#m3-package-boundaries-imports-and-inline-for-go-swift-and-typescript).
 The language limits here describe live commands, not a hold on independent work.

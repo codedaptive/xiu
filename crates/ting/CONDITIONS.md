@@ -302,6 +302,8 @@ The `tests/` targets also check four pieces of `tests/support`: `ScratchState::d
 
 ## parse_module_path
 
+- A Go package name is retained independently of its import path: `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: go package name differs from import path)
+- An absent Go package name yields None: `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: go package name absent)
 - A module miss without a file gives Unreadable: `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: not found without file)
 - A module path without a file gives Unreadable: `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: found without file)
 - A Python module keeps its dotted path: `src/parse/parse_module_path_tests.rs::parse_module_path_rows` (row: found Python module)
