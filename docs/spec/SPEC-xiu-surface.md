@@ -983,7 +983,9 @@ the language gate below, `Refused` for everything else.
 
 ### Import writers
 
-`import_edits` dispatches `rust` and `python`. Any other language is refused with `ImportRefusal::UnsupportedLanguage`, displayed `not supported for <language> yet`. `crates` is read by the Rust writer only.
+`import_edits` dispatches to the writer for the language. A language without a writer is refused with
+`ImportRefusal::UnsupportedLanguage`, displayed `not supported for <language> yet`. `crates` is read by the Rust
+writer only. A writer tested with supplied answers does not establish live `move` support (see "Language support").
 
 `ImportRefusal` implements `Display`. `UnsafeForm` shows `line N: <form> cannot be rewritten safely; nothing was changed`. `UnsafeMove` refuses the move itself, with no line: `<form> cannot be rewritten safely; nothing was changed`; today it is a move to or from `__future__`.
 
@@ -991,8 +993,8 @@ Line edits refer to the original content. `InsertAfter` at 0 means before the fi
 Writers return edits in ascending line order, `Replace` or `Delete` before `InsertAfter` on the same line.
 The applier works bottom-up.
 
-C2 text starts with `pub`, `use`, `from` or `import`. Lines are joined by `\n` without indentation, trailing comment
-or attribute. `from` is absent for a plain Python import. Otherwise it is Ting's module path.
+For Rust and Python, C2 text starts with `pub`, `use`, `from` or `import`. Lines are joined by `\n` without
+indentation, trailing comment or attribute. `from` is absent for a plain Python import. Otherwise it is Ting's module path.
 C1 gives no crate for Python or a file outside a library's module tree.
 
 ### Rust imports
@@ -1030,6 +1032,21 @@ Python writers are reached only through `import_edits`; they are not refactor's 
   - a glob from `old_module`, a relative import, a `__future__` import, an import inside a block, a backslash continuation, an import form the writer does not read, a moved name that shares its line inside a multi-line parenthesized import;
   - any import binding the name the item is bound by with something else, plain `import x` and `import x as y` included (`a different item of the same name`);
   - a move to or from `__future__`, as `ImportRefusal::UnsafeMove`.
+
+### Swift imports
+
+For a move of `X` from module `A` to module `B`, use the C1 module names and C2 import forms in
+`SPEC-ting-xiu.md`. A move within one module needs no change to imports of `X`.
+
+- Never remove or retarget a whole-module `import A` as part of this move, even if `X` is the only known use.
+  Keep the entire line, including any attributes, access modifier and comment. This also applies to `@testable import A`.
+- A scoped import of the moved item, such as `import struct A.X`, follows `X` to `B`. Change only the module name,
+  keeping the kind, attributes and surrounding text. If the file is in `B` or already has the equivalent scoped
+  import, remove the obsolete scoped import instead. Leave scoped imports of other items alone.
+- In a file outside `B` with a verified use of `X`, add one `import B` if neither an existing import nor a retargeted
+  scoped import makes `X` available. `import B` and `import struct B.X` for the moved struct suffice; `import struct B.Y`
+  does not. Insert after the last import, or before line 1 if there are none. Do not copy attributes from `import A`
+  onto the new line. A file in `B` needs no import of its own module.
 
 ### Creating a move's target file
 
@@ -1413,8 +1430,14 @@ Ting is told of each path (A4).
   the Rust import writer spells it; `use crate as c` is spelled `use <lib> as c`. A Rust source import line selected
   for a header is refused as `a use form the writer does not read` when code other than a visibility precedes `use`
   on it, a same-line attribute included.
+- **Swift private dependencies.** Before writing, the move planner checks that each `private` or `fileprivate`
+  binding the moved text depends on still resolves to the same accessible binding at the destination. If a binding
+  left in another file is inaccessible or the planner cannot establish that it resolves there, refuse the whole
+  move (exit 1), name the dependency and destination, and change no file. This applies even within one module.
+  Do not widen access or guess from a matching name. A private declaration alone is not a dependency.
 - **Each importing file** with a C2 import that touches the item gets `import_edits`, from the source's module to
-  the target's. A file whose only uses are path uses gets their rewrite and no import edits.
+  the target's. A file whose only uses are path uses gets their rewrite and no import edits. For Swift, also cover
+  verified uses that previously needed no import because the file was in the source module (see "Swift imports").
 - **Path uses.** A verified Rust place outside a `use` line whose name is preceded by a path, such as
   `crate::old::name` or `old::name`, is rewritten in its file. The path is read backwards from the place's start
   column over `ident::` segments on the same line, with no space or comment inside it.
