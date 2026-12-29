@@ -1,3 +1,4 @@
+use super::body_operator::body_operator;
 use super::inline_language::InlineLanguage;
 use super::word::word;
 use crate::lexeme::Lexeme;
@@ -8,7 +9,7 @@ pub(super) fn read_body(body: &str, language: InlineLanguage) -> Result<String, 
     let body = body.trim();
     let returns = word(body) == "return";
     let text = if returns { body[6..].trim() } else { body };
-    let text = if returns || language == InlineLanguage::Rust {
+    let text = if returns || language != InlineLanguage::Python {
         text.strip_suffix(';').unwrap_or(text).trim_end()
     } else {
         text
@@ -33,6 +34,22 @@ fn declaration(first: &str, language: InlineLanguage) -> bool {
             first,
             "pass" | "raise" | "del" | "import" | "from" | "assert" | "global" | "nonlocal" | "break"
                 | "continue" | "if" | "for" | "while" | "with" | "def" | "class" | "try"
+        ),
+        InlineLanguage::Go => matches!(
+            first,
+            "var" | "const" | "type" | "if" | "for" | "switch" | "select" | "goto" | "break" | "continue"
+                | "fallthrough" | "go" | "defer"
+        ),
+        InlineLanguage::Swift => matches!(
+            first,
+            "let" | "var" | "func" | "struct" | "class" | "enum" | "typealias" | "import" | "guard" | "if"
+                | "switch" | "for" | "while" | "repeat" | "do" | "throw" | "defer" | "break" | "continue"
+                | "fallthrough"
+        ),
+        InlineLanguage::TypeScript => matches!(
+            first,
+            "var" | "let" | "const" | "function" | "class" | "enum" | "if" | "for" | "while" | "do"
+                | "switch" | "throw" | "try" | "break" | "continue" | "with" | "debugger"
         ),
     }
 }
@@ -66,7 +83,7 @@ fn validate(text: &str, language: InlineLanguage) -> Result<(), String> {
             continue;
         }
         depth = nesting_depth(bytes[at], depth);
-        let width = operator(&bytes[at..], language, depth, &mut pattern)?;
+        let width = body_operator(&text[at..], previous, language, depth, &mut pattern)?;
         if !bytes[at].is_ascii_whitespace() {
             previous = &text[at..at + width];
             if (previous, depth) == (":", 0) {
@@ -115,30 +132,5 @@ fn keyword_separator(token: &str, rest: &str, depth: usize, lambdas: usize) -> u
         rest.len() - after.len() + 1
     } else {
         0
-    }
-}
-
-fn operator(rest: &[u8], language: InlineLanguage, depth: usize, pattern: &mut Option<usize>) -> Result<usize, String> {
-    match (language, rest) {
-        (InlineLanguage::Python, [b'\\', b'\n', ..]) => Ok(2),
-        (InlineLanguage::Python, [b'\\', b'\r', b'\n', ..]) => Ok(3),
-        (_, [b';', ..]) | (InlineLanguage::Python, [b'\r' | b'\n', ..]) if depth == 0 => Err("more than one statement".into()),
-        (InlineLanguage::Rust, [b'?', ..]) => Err("an early return".into()),
-        (InlineLanguage::Python, [b':', b'=', ..]) | (InlineLanguage::Rust, [b'&', b'&', ..]) => Ok(2),
-        (InlineLanguage::Rust, [b'=', ..]) if *pattern == Some(depth) && !rest.starts_with(b"==") => {
-            *pattern = None;
-            Ok(1)
-        }
-        _ => operator_width(rest, language),
-    }
-}
-
-fn operator_width(rest: &[u8], language: InlineLanguage) -> Result<usize, String> {
-    match (language, rest) {
-        (_, [b'<', b'<', b'=', ..] | [b'>', b'>', b'=', ..] | [b'|', b'=', ..]) => Err("an assignment".into()),
-        (_, [b'=' | b'!' | b'<' | b'>', b'=', ..]) | (_, [b'=', b'>', ..]) | (InlineLanguage::Rust, [b'|', b'|', ..]) => Ok(2),
-        (InlineLanguage::Rust, [b'.', b'.', b'=', ..]) => Ok(3),
-        (_, [b'=', ..]) => Err("an assignment".into()),
-        _ => Ok(1),
     }
 }

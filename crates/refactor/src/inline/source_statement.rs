@@ -3,10 +3,11 @@ use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::lexeme_line_code::lexeme_line_code;
 use super::body_error::BodyError;
+use super::c3_statement::c3_statement;
 use super::word::word;
 
-const UNREADABLE: &str = "a definition whose body cannot be read";
-const EMPTY: &str = "an empty body";
+pub(super) const UNREADABLE: &str = "a definition whose body cannot be read";
+pub(super) const EMPTY: &str = "an empty body";
 
 fn definition(mut source: &str, language: InlineLanguage) -> Result<&str, BodyError> {
     for line in source.split_inclusive('\n') {
@@ -26,10 +27,15 @@ fn definition(mut source: &str, language: InlineLanguage) -> Result<&str, BodyEr
 }
 
 pub(super) fn source_statement(source: &str, language: InlineLanguage) -> Result<bool, BodyError> {
-    classify(definition(source, language)?.trim(), language).map_err(BodyError::Unreadable)
+    let tokens = tokens(definition(source, language)?.trim(), language).map_err(BodyError::Unreadable)?;
+    match language {
+        InlineLanguage::Rust => rust_body(&tokens).map_err(BodyError::Unreadable),
+        InlineLanguage::Python => python_body(&tokens).map_err(BodyError::Unreadable),
+        InlineLanguage::Go | InlineLanguage::Swift | InlineLanguage::TypeScript => c3_statement(&tokens, language),
+    }
 }
 
-fn classify(source: &str, language: InlineLanguage) -> Result<bool, String> {
+fn tokens(source: &str, language: InlineLanguage) -> Result<Vec<(usize, &str)>, String> {
     let mut brackets = Vec::new();
     let mut tokens = Vec::new();
     let mut at = 0;
@@ -48,10 +54,7 @@ fn classify(source: &str, language: InlineLanguage) -> Result<bool, String> {
     if !brackets.is_empty() {
         return Err(UNREADABLE.into());
     }
-    match language {
-        InlineLanguage::Rust => rust_body(&tokens),
-        InlineLanguage::Python => python_body(&tokens),
-    }
+    Ok(tokens)
 }
 
 fn pair_bracket(stack: &mut Vec<&'static str>, token: &str) -> Result<(), String> {
@@ -73,7 +76,9 @@ fn significant(token: &str, language: InlineLanguage) -> bool {
         return false;
     }
     match language {
-        InlineLanguage::Rust => !token.trim().is_empty(),
+        InlineLanguage::Rust | InlineLanguage::Go | InlineLanguage::Swift | InlineLanguage::TypeScript => {
+            !token.trim().is_empty()
+        }
         InlineLanguage::Python if matches!(token, "\\\n" | "\\\r\n") => false,
         InlineLanguage::Python => matches!(token, "\n" | "\r") || !token.trim().is_empty(),
     }

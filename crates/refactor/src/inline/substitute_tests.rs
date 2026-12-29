@@ -1,8 +1,27 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::substitute::substitute;
 use super::{python_forms::python_forms, rust_forms::rust_forms};
 use ting::InlineParam;
+
+#[test]
+fn substitute_receiver_and_argument() {
+    for (language, receiver, written, body, argument, expected) in [
+        (Go, "c", "c Counter", "c.x + x + c.c", "n", "item.x + n + item.c"),
+        (Go, "c", "c Counter", "c.read(x, `x`)", "&n", "item.read((&n), `x`)"),
+        (Swift, "self", "", "self.read(x: x) + self.x", "n", "item.read(x: n) + item.x"),
+        (TypeScript, "this", "", "this.x + x", "n as T", "item.x + (n as T)"),
+        (TypeScript, "this", "", "this.x + x.toFixed()", ".5", "item.x + (.5).toFixed()"),
+        (TypeScript, "this", "", "this.read({x: x, other: $x})", "n", "item.read({x: n, other: $x})"),
+    ] {
+        let params = [
+            InlineParam { name: Some(receiver.into()), text: written.into() },
+            InlineParam { name: Some("x".into()), text: "x".into() },
+        ];
+        let args = ["item".into(), argument.into()];
+        assert_eq!(substitute(body, &params, &args, &[], language), Ok(expected.into()), "{body}");
+    }
+}
 
 #[test]
 fn substitute_rows() {

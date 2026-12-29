@@ -5,6 +5,9 @@ impl From<InlineLanguage> for crate::language::Language {
         match language {
             InlineLanguage::Rust => Self::Rust,
             InlineLanguage::Python => Self::Python,
+            InlineLanguage::Go => Self::Go,
+            InlineLanguage::Swift => Self::Swift,
+            InlineLanguage::TypeScript => Self::TypeScript,
         }
     }
 }

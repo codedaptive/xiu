@@ -1,7 +1,6 @@
 use std::ops::Range;
 
-use super::word_len::word_len;
-use crate::identifier_byte::identifier_byte;
+use crate::name_byte::name_byte;
 use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
@@ -27,7 +26,7 @@ pub(super) fn scan_args(
             Ok(Some(_)) | Err(Unclosed::BlockComment(_)) => return Err("a comment".into()),
             Ok(None) => {}
         }
-        if identifier_byte(content[at]) {
+        if name_byte(content[at], language == InlineLanguage::TypeScript) {
             at = check_word(content, at, name, language)?;
             continue;
         }
@@ -61,7 +60,8 @@ fn punctuation(byte: u8, closes: &mut Vec<u8>) -> Result<(), String> {
 }
 
 fn check_word(content: &[u8], start: usize, name: &str, language: InlineLanguage) -> Result<usize, String> {
-    let end = start + word_len(&content[start..]);
+    let dollar = language == InlineLanguage::TypeScript;
+    let end = start + content[start..].iter().take_while(|b| name_byte(**b, dollar)).count();
     let after = content[end..].trim_ascii_start();
     if after.starts_with(b"(") && &content[start..end] == name.as_bytes() {
         return Err(format!("another call of `{name}`"));

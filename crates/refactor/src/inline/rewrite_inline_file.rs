@@ -9,11 +9,12 @@ use super::form::Form;
 use super::inline_body::InlineBody;
 use super::is_atomic::is_atomic;
 use super::match_line_endings::match_line_endings;
+use super::method_receiver::method_receiver;
 use super::read_call::read_call;
 use super::side_effects_reason::side_effects_reason;
 use super::substitute::substitute;
 use super::walrus_refusal::walrus_refusal;
-use super::{CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRewrite};
+use super::{CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRequest, InlineRewrite};
 use ting::InlineParam;
 use crate::line_of::line_of;
 use crate::remove_symbol_lines::remove_symbol_lines;
@@ -21,13 +22,14 @@ use std::ops::Range;
 
 pub(super) fn rewrite_inline_file(
     file: &InlineFile,
-    name: &str,
+    request: &InlineRequest,
     body: &InlineBody,
     params: &[InlineParam],
     language: InlineLanguage,
     is_definition_file: bool,
     delete: Option<DefinitionLines>,
 ) -> Result<InlineRewrite, InlineRefusal> {
+    let name = &request.name;
     let (InlineBody::Value(source) | InlineBody::Statement(source)) = body;
     let forms = body_forms(source, language).map_err(|reason| InlineRefusal {
         kind: super::InlineRefusalKind::Refused, path: Some(file.path.clone()), line: None,
@@ -60,8 +62,9 @@ pub(super) fn rewrite_inline_file(
         let args = text.args.iter().map(|range| std::str::from_utf8(&file.content[range.clone()]))
             .collect::<Result<Vec<_>, _>>()
             .map_err(|_| refuse(line, format!("the call at {site} cannot be read safely: invalid UTF-8")))?;
-        let bound = bind_args(&args, params, language)
-            .map_err(|f| refuse(line, format!("the call at {site} cannot be inlined: {f}")))?;
+        let binding_error = |f: String| refuse(line, format!("the call at {site} cannot be inlined: {f}"));
+        method_receiver(request, params, language, text.start < call.start_byte).map_err(binding_error)?;
+        let bound = bind_args(&args, params, language).map_err(binding_error)?;
         let (content, names) = binds.as_ref().map_err(|f| {
             refuse(line, format!("the calling code in {} cannot be read safely: {f}", file.path))
         })?;

@@ -1,6 +1,6 @@
 // codechi:test zut
 use super::tokenize::tokenize;
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 
 #[test]
 fn tokenize_rows() {
@@ -26,6 +26,15 @@ fn tokenize_rows() {
             vec![0..0, 1..2, 2..2],
         ))),
         (Python, "'a", Err("an unclosed string".to_owned())),
+        (Go, "x := `a`", Ok((
+            vec![("x", 0), (":=", 0), ("\"", 0)], vec![0..1, 2..4, 5..8],
+        ))),
+        (Swift, "{x in x}", Ok((
+            vec![("{", 0), ("x", 1), ("in", 1), ("x", 1), ("}", 0)], vec![0..1, 1..2, 3..5, 6..7, 7..8],
+        ))),
+        (TypeScript, "$v => $v", Ok((
+            vec![("$v", 0), ("=>", 0), ("$v", 0)], vec![0..2, 3..5, 6..8],
+        ))),
     ] {
         assert_eq!(tokenize(text, language), expected, "{text:?}");
     }

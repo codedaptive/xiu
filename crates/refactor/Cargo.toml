@@ -6,3 +6,6 @@ publish.workspace = true
 
 [dependencies]
 ting = { path = "../ting" }
+
+[dev-dependencies]
+ting = { path = "../ting", features = ["test-support"] }

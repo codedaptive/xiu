@@ -3,6 +3,7 @@ use std::ops::Range;
 use super::trailing_word_len::trailing_word_len;
 use super::word_len::word_len;
 use crate::identifier_byte::identifier_byte;
+use crate::name_byte::name_byte;
 use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
@@ -27,8 +28,8 @@ pub(super) fn free_identifiers(text: &str, language: InlineLanguage) -> Result<V
             Ok(Some(_)) | Err(Unclosed::BlockComment(_)) => return Err("a comment".into()),
             Ok(None) => {}
         }
-        if identifier_byte(bytes[at]) {
-            let end = token_end(bytes, at);
+        if name_byte(bytes[at], language == InlineLanguage::TypeScript) {
+            let end = token_end(bytes, at, language);
             if &bytes[at..end] == b"if" && !bytes[..at].ends_with(b"r#") {
                 headers.push(groups.len());
             }
@@ -51,8 +52,13 @@ fn bracket(bytes: &[u8], language: InlineLanguage, groups: &mut Vec<bool>, heade
         headers.pop();
     }
     match byte {
-        b'{' => groups.push(language == InlineLanguage::Rust && !in_header && struct_name(&bytes[..bytes.len() - 1])),
-        b'(' | b'[' => groups.push(false),
+        b'{' => groups.push(match language {
+            InlineLanguage::Rust => !in_header && struct_name(&bytes[..bytes.len() - 1]),
+            InlineLanguage::Go | InlineLanguage::TypeScript => true,
+            _ => false,
+        }),
+        b'(' => groups.push(language == InlineLanguage::Swift),
+        b'[' => groups.push(false),
         b')' | b']' | b'}' => {
             groups.pop();
         }
@@ -60,8 +66,9 @@ fn bracket(bytes: &[u8], language: InlineLanguage, groups: &mut Vec<bool>, heade
     }
 }
 
-fn token_end(bytes: &[u8], at: usize) -> usize {
-    let mut end = at + word_len(&bytes[at..]);
+fn token_end(bytes: &[u8], at: usize, language: InlineLanguage) -> usize {
+    let dollar = language == InlineLanguage::TypeScript;
+    let mut end = at + bytes[at..].iter().take_while(|&&b| name_byte(b, dollar)).count();
     if bytes[at].is_ascii_digit() && matches!(bytes[end..], [b'.', b'0'..=b'9', ..]) {
         end += 1;
         end += word_len(&bytes[end..]);
@@ -101,10 +108,22 @@ fn free(text: &str, at: usize, end: usize, language: InlineLanguage, groups: &[b
         return Ok(false);
     }
     let right = text[end..].trim_start();
+    let keyed = groups.last() == Some(&true);
     match language {
         InlineLanguage::Python => Ok(groups.is_empty() || !right.starts_with('=') || right.starts_with("==")),
-        InlineLanguage::Rust => rust_name(left, right, groups.last() == Some(&true)),
+        InlineLanguage::Rust => rust_name(left, right, keyed),
+        InlineLanguage::Go | InlineLanguage::Swift | InlineLanguage::TypeScript => {
+            c3_name(left, right, keyed, language)
+        }
     }
+}
+
+fn c3_name(left: &str, right: &str, keyed: bool, language: InlineLanguage) -> Result<bool, String> {
+    let key = keyed && left.ends_with(['(', '{', ',']);
+    if language == InlineLanguage::TypeScript && key && right.starts_with([',', '}']) {
+        return Err("an object property shorthand".into());
+    }
+    Ok(!(left.ends_with(".#") || key && right.starts_with(':')))
 }
 
 fn rust_name(left: &str, right: &str, in_struct: bool) -> Result<bool, String> {
@@ -116,6 +135,9 @@ fn rust_name(left: &str, right: &str, in_struct: bool) -> Result<bool, String> {
 
 fn formatted(literal: &[u8], language: InlineLanguage) -> bool {
     match language {
+        InlineLanguage::Go => false,
+        InlineLanguage::Swift => literal.windows(2).any(|w| w == b"\\("),
+        InlineLanguage::TypeScript => literal.starts_with(b"`") && literal.windows(2).any(|w| w == b"${"),
         InlineLanguage::Python => literal.iter().take_while(|b| !matches!(b, b'\'' | b'"'))
             .any(|b| matches!(b, b'f' | b'F')),
         InlineLanguage::Rust => literal.windows(2).any(|w| {

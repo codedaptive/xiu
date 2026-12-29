@@ -1,6 +1,8 @@
 use super::bound_at::bound_at;
 use super::form::Form;
 use super::inline_language::InlineLanguage;
+use crate::lexeme::Lexeme;
+use crate::lexeme_at::lexeme_at;
 use crate::skip_literal::skip_literal;
 use ting::InlineParam;
 
@@ -35,9 +37,52 @@ fn python_builtin(word: &str, before: &str, after: &str, params: &[InlineParam])
         && (!after.starts_with('=') || after.starts_with("=="))
 }
 
+fn code_tokens(body: &str, language: InlineLanguage) -> Option<Vec<&str>> {
+    let mut tokens = Vec::new();
+    let mut at = 0;
+    while at < body.len() {
+        match lexeme_at(body.as_bytes(), at, language.into()).ok()? {
+            Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end)) => at = end,
+            Some(Lexeme::Literal(end)) => {
+                tokens.push(&body[at..end]);
+                at = end;
+            }
+            None => {
+                let rest = &body[at..];
+                let tail = rest.trim_start_matches(|c| word_char(c) || matches!(c, '$' | '#'));
+                let len = match rest.len() - tail.len() {
+                    0 => rest.chars().next()?.len_utf8(),
+                    len => len,
+                };
+                if !rest[..len].trim().is_empty() {
+                    tokens.push(&rest[..len]);
+                }
+                at += len;
+            }
+        }
+    }
+    Some(tokens)
+}
+
+fn bare_await(tokens: &[&str]) -> bool {
+    tokens.iter().enumerate().any(|(i, &token)| {
+        let (before, after) = (&tokens[..i], &tokens[i + 1..]);
+        let member = before.ends_with(&["."]) && !before.ends_with(&[".", "."]);
+        let escaped = before.ends_with(&["`"]) && after.starts_with(&["`"]);
+        token == "await" && !member && !escaped && !matches!(after, [":", ..] | ["?", ":", ..])
+    })
+}
+
 pub(super) fn place_dependent_name(
     body: &str, params: &[InlineParam], forms: &[Form], language: InlineLanguage,
 ) -> Option<String> {
+    match language {
+        InlineLanguage::Go => return None,
+        InlineLanguage::Swift | InlineLanguage::TypeScript => {
+            return bare_await(&code_tokens(body, language)?).then(|| "await".to_owned());
+        }
+        InlineLanguage::Rust | InlineLanguage::Python => {}
+    }
     let mut at = 0;
     while at < body.len() {
         if let Some(end) = skip_literal(body.as_bytes(), at, language.into()).ok()? {
@@ -55,8 +100,8 @@ pub(super) fn place_dependent_name(
         let found = match (language, word) {
             (_, "await") => Some(word.to_owned()),
             (InlineLanguage::Rust, _) => rust_name(word, after),
-            (InlineLanguage::Python, _) => (python_builtin(word, &body[..at], after, params)
-                && !bound_at(forms, word, at)).then(|| word.to_owned()),
+            _ => (python_builtin(word, &body[..at], after, params) && !bound_at(forms, word, at))
+                .then(|| word.to_owned()),
         };
         if found.is_some() {
             return found;

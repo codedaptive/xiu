@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::is_atomic::is_atomic;
 
 #[test]
@@ -52,6 +52,12 @@ fn is_atomic_rows() {
         ("two literals", Python, "'a' 'b'", false),
         ("no try", Python, "x?", false),
         ("no path", Python, "a::b", false),
+        ("go address", Go, "&v", false),
+        ("go raw", Go, "`x + y`", true),
+        ("swift selector", Swift, "self.value", true),
+        ("typescript selector", TypeScript, "$a.$v", true),
+        ("typescript fraction", TypeScript, ".5", true),
+        ("typescript assertion", TypeScript, "v as T", false),
     ] {
         assert_eq!(is_atomic(text, language), expected, "{label}");
     }

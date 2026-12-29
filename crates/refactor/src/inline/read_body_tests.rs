@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::read_body::read_body;
 
 #[test]
@@ -95,5 +95,24 @@ fn read_body_rows() {
         ("open raw", Rust, "r#\"x\"", Err("an unclosed string")),
     ] {
         assert_eq!(read_body(text, language), expected.map_err(String::from), "{label}");
+    }
+}
+
+#[test]
+fn read_body_c3_rows() {
+    let declaration = Err("a declaration or control statement");
+    for (language, text, expected) in [
+        (Go, "return x + 1", Ok("x + 1")),
+        (Swift, "return self.value + x", Ok("self.value + x")),
+        (TypeScript, "return x + 1;", Ok("x + 1")),
+        (TypeScript, "touch(x);", Ok("touch(x)")),
+        (TypeScript, "a === b", Ok("a === b")),
+        (Go, "var a = 1", declaration),
+        (Swift, "guard x else {}", declaration),
+        (TypeScript, "const a = 1;", declaration),
+        (Go, "a := 1", Err("an assignment")),
+        (Go, "a()\nb()", Err("more than one statement")),
+    ] {
+        assert_eq!(read_body(text, language), expected.map(String::from).map_err(String::from), "{language:?} {text:?}");
     }
 }

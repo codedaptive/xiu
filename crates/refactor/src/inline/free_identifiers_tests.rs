@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::free_identifiers::free_identifiers;
 
 #[test]
@@ -46,6 +46,15 @@ fn free_identifiers_rows() {
         ("raw capture", Rust, "r#\"{_x}\"#", Err("a format string")),
         ("formatted", Python, "f'plain'", Err("a format string")),
         ("mixed formatted", Python, "rF'''{xx}'''", Err("a format string")),
+        ("go field", Go, "c.x + x", Ok(vec![0..1, 6..7])),
+        ("go raw", Go, "`c.x`", Ok(vec![])),
+        ("swift label", Swift, "f(v: v)", Ok(vec![0..1, 5..6])),
+        ("swift interpolation", Swift, r#""\(v)""#, Err("a format string")),
+        ("optional field", TypeScript, "x?.x", Ok(vec![0..1; 1])),
+        ("dollar name", TypeScript, "$x.x + x$", Ok(vec![0..2, 7..9])),
+        ("property", TypeScript, "f({v: v})", Ok(vec![0..1, 6..7])),
+        ("conditional", TypeScript, "x ? y : z", Ok(vec![0..1, 4..5, 8..9])),
+        ("template", TypeScript, "`${v}`", Err("a format string")),
     ] {
         assert_eq!(free_identifiers(text, language), expected.map_err(String::from), "{label}");
     }

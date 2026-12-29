@@ -22,8 +22,8 @@ fn import_changes_rows() {
             outcome: MoveOutcome::Refused, kind: Some(MoveRefusalKind::ImportRefused),
             reason: "a.rs: line 2: an attributed use of the new module cannot be rewritten safely; nothing was changed".into(),
         })),
-        ("unsupported language", "go", true, Err(MoveRefusal {
-            outcome: MoveOutcome::Unavailable, kind: None, reason: "a.rs: not supported for go yet".into(),
+        ("unsupported language", "java", true, Err(MoveRefusal {
+            outcome: MoveOutcome::Unavailable, kind: None, reason: "a.rs: not supported for java yet".into(),
         })),
         ("unsupported language typescript", "typescript", true, Err(MoveRefusal {
             outcome: MoveOutcome::Unavailable, kind: None, reason: "a.rs: not supported for typescript yet".into(),

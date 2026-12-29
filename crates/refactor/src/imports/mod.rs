@@ -1,5 +1,6 @@
 mod attribute_lines_above;
 mod bound_name;
+mod go_import_edits;
 mod import_edit;
 mod import_edits;
 mod import_line_number;
@@ -37,11 +38,19 @@ mod rust_target_file;
 mod rust_use;
 mod sort_edits;
 mod spelled;
+mod swift_import_edits;
 mod target_facts;
 mod target_file;
 mod target_refusal;
 mod target_refusal_display;
+mod ts_config;
+mod ts_import_edits;
+mod ts_options;
+mod ts_specifier;
 mod use_rests;
+
+use go_import_edits::go_import_edits;
+pub(crate) use swift_import_edits::swift_import_edits;
 
 pub use import_edit::ImportEdit;
 pub use import_edits::import_edits;
@@ -59,12 +68,18 @@ pub(crate) use spelled::spelled;
 pub use target_facts::TargetFacts;
 pub use target_file::TargetFile;
 pub use target_refusal::TargetRefusal;
+pub(crate) use ts_config::ts_config;
+pub(crate) use ts_import_edits::ts_import_edits;
+pub use ts_options::TsOptions;
+pub(crate) use ts_specifier::ts_specifier;
 pub(crate) use use_rests::use_rests;
 
 #[cfg(test)]
 mod attribute_lines_above_tests;
 #[cfg(test)]
 mod bound_name_tests;
+#[cfg(test)]
+mod go_import_edits_tests;
 #[cfg(test)]
 mod import_edits_tests;
 #[cfg(test)]
@@ -124,6 +139,16 @@ mod sort_edits_tests;
 #[cfg(test)]
 mod spelled_tests;
 #[cfg(test)]
+mod swift_import_edits_tests;
+#[cfg(test)]
 mod target_refusal_display_tests;
+#[cfg(test)]
+mod ts_config_tests;
+#[cfg(test)]
+mod ts_import_edits_tests;
+#[cfg(test)]
+mod ts_options_tests;
+#[cfg(test)]
+mod ts_specifier_tests;
 #[cfg(test)]
 mod use_rests_tests;

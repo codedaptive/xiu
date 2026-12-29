@@ -1,10 +1,30 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift};
 use super::inline_body::InlineBody;
 use super::read_inline_body::read_inline_body;
 use super::rewrite_inline_file::rewrite_inline_file;
-use super::{CallPlace, InlineFile, InlineRefusal, InlineRefusalKind, InlineRewrite};
+use super::{CallPlace, InlineFile, InlineRefusal, InlineRefusalKind, InlineRequest, InlineRewrite};
 use ting::InlineParam;
+
+#[test]
+fn receiver_and_label_are_consumed_only_for_a_method() {
+    for (language, source, input, first, second, output) in [
+        (Swift, "func f(by x: Int) { self.log(x) }", "item.f(by: 2);\n", ("self", ""), ("x", "by x: Int"), Some("item.log(2);\n")),
+        (Go, "func f(c Counter, x int) { c.log(x) }", "item.f(2)\n", ("c", "c Counter"), ("x", "x int"), None),
+    ] {
+        let file = InlineFile {
+            path: "a".into(), content: input.as_bytes().to_vec(),
+            calls: vec![CallPlace { start_byte: 5, end_byte: 6, verified: true, side_effects: false }],
+        };
+        let request = InlineRequest {
+            name: "f".into(), definition_source: source.into(), ..InlineRequest::default()
+        };
+        let params = [first, second].map(|(name, text)| InlineParam { name: Some(name.into()), text: text.into() });
+        let body = InlineBody::Statement(format!("{}.log(x)", first.0));
+        let result = rewrite_inline_file(&file, &request, &body, &params, language, true, None);
+        assert_eq!(result.ok().map(|r| r.content), output.map(|s| s.as_bytes().to_vec()), "{source}");
+    }
+}
 
 #[test]
 fn rewrite_inline_file_rows() {
@@ -114,6 +134,7 @@ fn rewrite_inline_file_rows() {
             unverified: vec![], deleted_lines: None,
         });
         let body = InlineBody::Value(body.into());
-        assert_eq!(rewrite_inline_file(&file, name, &body, params, language, definition, None), expected, "{label}");
+        let request = InlineRequest { name: name.into(), ..InlineRequest::default() };
+        assert_eq!(rewrite_inline_file(&file, &request, &body, params, language, definition, None), expected, "{label}");
     }
 }

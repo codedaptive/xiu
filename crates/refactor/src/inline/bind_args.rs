@@ -1,5 +1,6 @@
 use crate::identifier_byte::identifier_byte;
 use super::inline_language::InlineLanguage;
+use super::word::word;
 use ting::InlineParam;
 
 pub(super) fn bind_args(
@@ -23,7 +24,24 @@ pub(super) fn bind_args(
     if args.len() != params.len() {
         return Err(format!("{} arguments for {} parameters", args.len(), params.len()));
     }
+    if language == InlineLanguage::Swift {
+        for (arg, param) in values.iter_mut().zip(params) {
+            *arg = swift_value(arg, param)?;
+        }
+    }
     Ok(values.into_iter().map(str::to_owned).collect())
+}
+
+fn swift_value<'a>(arg: &'a str, param: &InlineParam) -> Result<&'a str, String> {
+    let expected = word(param.text.trim_start());
+    let label = word(arg);
+    let value = arg[label.len()..].trim_start().strip_prefix(':').map(str::trim_start);
+    match (expected, value) {
+        ("_" | "", None) => Ok(arg),
+        ("_" | "", Some(_)) => Err(format!("unexpected argument label `{label}`")),
+        (_, Some(value)) if label == expected && !value.is_empty() => Ok(value),
+        _ => Err(format!("expected argument label `{expected}`")),
+    }
 }
 
 fn bind_python<'a>(args: &[&'a str], params: &[InlineParam]) -> Result<Vec<&'a str>, String> {

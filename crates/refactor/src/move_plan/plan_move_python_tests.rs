@@ -53,7 +53,7 @@ fn plan_move_python_rows() {
             ("b.py", "pkg.b", target.map(|_| "existing")), ("c.py", "pkg.c", Some("old"))]
             .into_iter().map(|(file, module, hash)| (file.into(), FileModulePath {
                 file: file.into(), hash: hash.map(String::from), language: "python".into(),
-                module_path: Some(module.into()), crate_name: None, parent: None, files: None,
+                module_path: Some(module.into()), ..Default::default()
             })).collect();
         let mut facts = MoveInput {
             source: &source, target: "b.py", language: "python", importers: BTreeSet::new(), modules,

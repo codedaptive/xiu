@@ -30,13 +30,11 @@ fn side_effect_refusal(request: &InlineRequest, reason: &RefusalReason) -> Optio
 }
 
 pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, InlineRefusal> {
-    let language = match request.language.as_str() {
-        "rust" => InlineLanguage::Rust,
-        "python" => InlineLanguage::Python,
-        other => return Err(InlineRefusal {
+    let Some(language) = InlineLanguage::named(&request.language) else {
+        return Err(InlineRefusal {
             kind: InlineRefusalKind::UnsupportedLanguage, path: None, line: None,
-            reason: format!("not supported for {other} yet"),
-        }),
+            reason: format!("not supported for {} yet", request.language),
+        });
     };
     let refuse = |reason| InlineRefusal {
         kind: InlineRefusalKind::Refused, path: Some(request.definition_path.clone()), line: None, reason,
@@ -65,6 +63,6 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
     }
     request.files.iter().map(|file| {
         let definition = file.path == request.definition_path;
-        rewrite_inline_file(file, name, &body, params, language, definition, request.delete.filter(|_| definition))
+        rewrite_inline_file(file, request, &body, params, language, definition, request.delete.filter(|_| definition))
     }).collect()
 }

@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::call_text::CallText;
 use super::read_call::read_call;
 use super::CallPlace;
@@ -7,6 +7,16 @@ use super::CallPlace;
 #[test]
 fn read_call_rows() {
     for (label, language, input, start, end, statement) in [
+        ("go block", Go, "{ f() }", 2, 5, true),
+        ("go next line", Go, "{ g()\n f()\n}", 7, 10, true),
+        ("go value", Go, "n :=\n f()", 6, 9, false),
+        ("swift statement", Swift, "f() // note", 0, 3, true),
+        ("swift continuation", Swift, "f()\n  .value", 0, 3, false),
+        ("typescript block", TypeScript, "{ f(); }", 2, 5, true),
+        ("tsx content", TypeScript, "<p>{f()}</p>", 4, 7, false),
+        ("tsx attribute", TypeScript, "<p n={f()}/>", 6, 9, false),
+        ("typescript group", TypeScript, "x = (\n f()\n)", 7, 10, false),
+        ("typescript continued", TypeScript, "f() // note\n + 2", 0, 3, false),
         ("qualified statement", Rust, "{\n a::b::f () ;", 3, 13, true),
         ("tail value", Rust, "{ f() }", 2, 5, false),
         ("after statement", Rust, "g();\tf();", 5, 8, true),

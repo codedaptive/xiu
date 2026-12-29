@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::place_dependent_name::place_dependent_name;
 use ting::InlineParam;
 
@@ -55,6 +55,21 @@ fn place_dependent_name_rows() {
         (Python, "x.locals + vars() + dir()", Some("vars")),
         (Python, "dict(vars=a)", None),
         (Python, "vars == x", Some("vars")),
+        (Go, "v.await", None),
+        (Go, "value + await", None),
+        (Swift, "self.value", None),
+        (Swift, "await value", Some("await")),
+        (Swift, "value + await fetch()", Some("await")),
+        (Swift, "value.await + awaited", None),
+        (Swift, "value /* await fetch() */ + other", None),
+        (Swift, "\"await fetch()\"", None),
+        (TypeScript, "await value", Some("await")),
+        (TypeScript, "value + await fetch()", Some("await")),
+        (TypeScript, "this.await", None),
+        (TypeScript, "value.await + awaited", None),
+        (TypeScript, "value /* await fetch() */ + other", None),
+        (TypeScript, "\"await fetch()\"", None),
+        (TypeScript, "({ await: value })", None),
     ];
     for (language, body, expected) in rows {
         let forms = super::body_forms::body_forms(body, language).unwrap();

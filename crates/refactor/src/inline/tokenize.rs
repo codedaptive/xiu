@@ -1,4 +1,4 @@
-use super::word::word;
+use crate::name_byte::name_byte;
 use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
@@ -62,13 +62,16 @@ fn python_marker(tail: &str, start: bool) -> Option<&'static str> {
 }
 
 fn next_token(tail: &str, language: InlineLanguage) -> &str {
-    let token = word(tail);
-    if !token.is_empty() {
-        return token;
+    let dollar = language == InlineLanguage::TypeScript;
+    let len = tail.bytes().take_while(|&byte| name_byte(byte, dollar)).count();
+    if len > 0 {
+        return &tail[..len];
     }
     let pair = match language {
         InlineLanguage::Rust => ["::", "=>", "==", "->", ".."],
-        InlineLanguage::Python => [":=", "!=", "==", "<=", ">="],
+        InlineLanguage::Python | InlineLanguage::Go => [":=", "!=", "==", "<=", ">="],
+        InlineLanguage::Swift => ["->", "!=", "==", "<=", ">="],
+        InlineLanguage::TypeScript => ["=>", "!=", "==", "<=", ">="],
     };
     if pair.iter().any(|op| tail.starts_with(op)) {
         return &tail[..2];

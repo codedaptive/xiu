@@ -1,5 +1,5 @@
 // codechi:test zut
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::known_name::known_name;
 
 #[test]
@@ -47,6 +47,13 @@ fn known_name_rows() {
         ("instance", Python, "self", false, false),
         ("rust only", Python, "Some", false, false),
         ("user type", Python, "MyError", false, false),
+        ("go builtin", Go, "len", false, true),
+        ("go package", Go, "fmt", false, false),
+        ("swift literal", Swift, "nil", false, true),
+        ("swift user type", Swift, "Counter", false, false),
+        ("typescript global", TypeScript, "Math", false, true),
+        ("typescript value", TypeScript, "undefined", false, true),
+        ("typescript module", TypeScript, "tools", false, false),
     ] {
         assert_eq!(known_name(name, macro_call, language), expected, "{label}");
     }

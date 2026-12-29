@@ -1,5 +1,5 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Python, Rust, Swift};
 use super::bind_args::bind_args;
 use ting::InlineParam;
 
@@ -8,7 +8,17 @@ fn bind_args_rows() {
     let x = (Some("x"), "x");
     let y = (Some("y"), "y");
     let star = (Some("rest"), "*rest");
+    for (text, arg) in [("x: Int", "1"), ("by x: Int", "x: 1"), ("_ x: Int", "x: 1")] {
+        let params = [InlineParam { name: Some("x".into()), text: text.into() }];
+        assert!(bind_args(&[arg], &params, Swift).is_err(), "{text} with {arg}");
+    }
     for (label, language, params, args, expected) in [
+        (
+            "swift receiver and labels", Swift,
+            vec![(Some("self"), ""), (Some("x"), "_ x: String"), (Some("y"), "by y: Int")],
+            vec!["counter", "\"a:b\"", "by: 2"], Ok(vec!["counter", "\"a:b\"", "2"]),
+        ),
+        ("swift default label", Swift, vec![(Some("x"), "x: Int")], vec!["x: 1"], Ok(vec!["1"])),
         ("rust positional", Rust, vec![x, y], vec![" y=1 ", "*p"], Ok(vec!["y=1", "*p"])),
         ("python positional", Python, vec![x, y], vec![" a == b ", "2"], Ok(vec!["a == b", "2"])),
         ("reordered", Python, vec![x, y], vec!["y = 2 ", "x= 1"], Ok(vec!["1", "2"])),

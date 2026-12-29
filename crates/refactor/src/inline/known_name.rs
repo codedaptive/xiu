@@ -49,10 +49,33 @@ const PYTHON: &[&str] = &[
     "ResourceWarning", "RuntimeWarning", "SyntaxWarning", "UnicodeWarning", "UserWarning",
 ];
 
+const GO: &[&str] = &[
+    "true", "false", "nil", "bool", "byte", "complex64", "complex128", "error", "float32", "float64",
+    "int", "int8", "int16", "int32", "int64", "rune", "string", "uint", "uint8", "uint16", "uint32",
+    "uint64", "uintptr", "any", "comparable", "append", "cap", "clear", "close", "complex", "copy", "delete",
+    "imag", "len", "make", "max", "min", "new", "panic", "print", "println", "real", "recover", "map", "chan",
+];
+
+const SWIFT: &[&str] = &[
+    "true", "false", "nil", "as", "is", "try", "Bool", "Character", "String", "Double", "Float", "Int",
+    "Int8", "Int16", "Int32", "Int64", "UInt", "UInt8", "UInt16", "UInt32", "UInt64", "Array", "Dictionary",
+    "Set", "Optional", "Result", "abs", "min", "max", "print", "debugPrint", "zip", "stride", "type", "Swift",
+];
+
+const TYPESCRIPT: &[&str] = &[
+    "true", "false", "null", "undefined", "as", "is", "new", "typeof", "instanceof", "in", "void", "string",
+    "boolean", "number", "bigint", "symbol", "object", "any", "unknown", "never", "NaN", "Infinity", "Math",
+    "JSON", "Number", "String", "Boolean", "BigInt", "Symbol", "Array", "Object", "Map", "Set", "RegExp",
+    "Error", "Date", "Promise", "parseInt", "parseFloat", "isFinite", "isNaN",
+];
+
 pub(super) fn known_name(name: &str, macro_call: bool, language: InlineLanguage) -> bool {
     match language {
         InlineLanguage::Rust if macro_call => RUST_MACROS.contains(&name),
         InlineLanguage::Rust => RUST.contains(&name),
         InlineLanguage::Python => PYTHON.contains(&name),
+        InlineLanguage::Go => GO.contains(&name),
+        InlineLanguage::Swift => SWIFT.contains(&name),
+        InlineLanguage::TypeScript => TYPESCRIPT.contains(&name),
     }
 }

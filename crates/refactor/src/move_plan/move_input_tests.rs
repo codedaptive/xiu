@@ -36,7 +36,7 @@ pub(super) fn input(source: &SymbolPlace) -> MoveInput<'_> {
         .into_iter().map(|(file, module, hash)| (file.into(), FileModulePath {
             file: file.into(), hash: hash.map(String::from), language: "rust".into(),
             module_path: Some(module.into()), crate_name: Some("lib".into()),
-            parent: Some("lib.rs".into()), files: None,
+            parent: Some("lib.rs".into()), ..Default::default()
         })).collect();
     MoveInput {
         source, target: "b.rs", language: "rust", importers: BTreeSet::new(), modules,

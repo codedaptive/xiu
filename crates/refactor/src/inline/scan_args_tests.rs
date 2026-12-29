@@ -1,10 +1,14 @@
 // codechi:test zit
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::scan_args::scan_args;
 
 #[test]
 fn scan_args_rows() {
     for (label, language, text, open, expected) in [
+        ("go raw string", Go, "(`a,b`, x)", 0, Ok((10, vec![1..6, 8..9]))),
+        ("swift labeled", Swift, "(by: 2)", 0, Ok((7, vec![1..6; 1]))),
+        ("typescript dollar", TypeScript, "($add())", 0, Ok((8, vec![1..7; 1]))),
+        ("nested method", TypeScript, "(item.add(1))", 0, Err("another call of `add`")),
         ("empty", Rust, "()", 0, Ok((2, vec![]))),
         ("only spaces", Python, "( \n )", 0, Ok((5, vec![]))),
         ("absolute bytes", Rust, "add(é, x);", 3, Ok((10, vec![4..6, 8..9]))),

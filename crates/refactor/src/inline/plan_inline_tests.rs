@@ -1,4 +1,7 @@
 // codechi:test zit
+#[path = "plan_inline_c3_tests.rs"]
+mod plan_inline_c3_tests;
+
 use ting::{InlineParam, InlineVerdict, RefusalReason};
 use super::{
     plan_inline, CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRefusalKind,
@@ -143,10 +146,6 @@ fn plan_inline_rows() {
             verdict: InlineVerdict::Refused { reason: RefusalReason::Captures },
             definition_source: "fn add();".into(), ..base.clone()
         }, refused(None, "Ting refuses to inline `add`: captures")),
-        ("language", InlineRequest { language: "go".into(), ..base.clone() }, Err(InlineRefusal {
-            kind: InlineRefusalKind::UnsupportedLanguage, path: None, line: None,
-            reason: "not supported for go yet".into(),
-        })),
         ("empty body", request("add", "", &[], "add();"),
             refused(None, "the body of `add` is not one expression: an empty body")),
         ("format capture", request("log", "println!(\"{x}\");", &[], "log();"),

@@ -15,7 +15,7 @@ type Row = (
 
 #[test]
 fn import_edits_rows() {
-    let rows: [Row; 6] = [
+    let rows: [Row; 8] = [
         (
             "rust",
             "receipt",
@@ -40,9 +40,44 @@ fn import_edits_rows() {
                 text: "from pkg.new import receipt".to_string(),
             }]),
         ),
-        unsupported("go"),
+        (
+            "go",
+            "h",
+            "example.com/m/util",
+            "example.com/m/other",
+            "import h \"example.com/m/util\"",
+            "example.com/m/util",
+            Ok(vec![ImportEdit::Replace {
+                line: 3,
+                text: "import h \"example.com/m/other\"".to_string(),
+            }]),
+        ),
+        (
+            "swift",
+            "receipt",
+            "Core",
+            "Tools",
+            "@testable import struct Core.receipt",
+            "Core",
+            Ok(vec![ImportEdit::Replace {
+                line: 3,
+                text: "@testable import struct Tools.receipt".to_string(),
+            }]),
+        ),
+        (
+            "swift",
+            "receipt",
+            "Core",
+            "Tools",
+            "import struct Other.receipt",
+            "Other",
+            Ok(vec![ImportEdit::InsertAfter {
+                line: 3,
+                text: "import Tools".to_string(),
+            }]),
+        ),
         unsupported("typescript"),
-        unsupported("swift"),
+        unsupported("java"),
         unsupported("Rust"),
     ];
     for (language, item, old, new, text, from, expected) in rows {

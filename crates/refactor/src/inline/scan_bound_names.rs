@@ -12,19 +12,19 @@ pub(super) fn scan(text: &str, language: InlineLanguage, module_items: bool, mar
     let mut seen = HashSet::new();
     let mut names = Vec::new();
     for (i, &(name, _)) in tokens.iter().enumerate() {
-        if (explicit[i] || bound[i]) && identifier(&tokens, i, explicit[i]) && seen.insert(name) {
+        if (explicit[i] || bound[i]) && identifier(&tokens, i, explicit[i], language) && seen.insert(name) {
             names.push(name.to_owned());
         }
     }
     Ok(names)
 }
 
-fn identifier(tokens: &[(&str, usize)], i: usize, explicit: bool) -> bool {
+fn identifier(tokens: &[(&str, usize)], i: usize, explicit: bool, language: InlineLanguage) -> bool {
     if explicit && tokens[i].0 == "*" {
         return true;
     }
     let first = tokens[i].0.as_bytes()[0];
-    if !matches!(first, b'a'..=b'z' | b'A'..=b'Z' | b'_' | 128..) {
+    if first.is_ascii_digit() || !crate::name_byte::name_byte(first, language == InlineLanguage::TypeScript) {
         return false;
     }
     explicit || !matches!(tokens.get(i.wrapping_sub(1)), Some(("." | "::" | "'", _)))
