@@ -29,6 +29,8 @@ mod changed_span_tests;
 #[cfg(test)]
 mod move_completeness_tests;
 #[cfg(test)]
+mod move_go_refusal_integration;
+#[cfg(test)]
 mod move_ting_answers_integration;
 #[cfg(test)]
 mod move_ting_answers_tests;
