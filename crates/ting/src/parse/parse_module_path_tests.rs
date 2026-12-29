@@ -100,8 +100,8 @@ fn parse_module_path_rows() {
         ),
         (
             "unsupported",
-            r#"{"unsupported":"not supported for go yet","indexState":[]}"#.to_string(),
-            Some(ModulePathAnswer::Unsupported { reason: "not supported for go yet".to_string() }),
+            r#"{"unsupported":"unsupported language","indexState":[]}"#.to_string(),
+            Some(ModulePathAnswer::Unsupported { reason: "unsupported language".to_string() }),
         ),
         ("malformed", r#"{"file":"#.to_string(), None),
     ];
