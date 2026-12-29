@@ -29,7 +29,61 @@ fn found(file: &str, hash: Option<&str>, imports: Vec<ImportLine>, not_indexed: 
 
 #[test]
 fn parse_imports_rows() {
-    let rows: [(&str, String, Option<ImportsAnswer>); 13] = [
+    let rows: [(&str, String, Option<ImportsAnswer>); 17] = [
+        (
+            "go package, grouped alias, blank and dot imports",
+            format!(r#"{{"file":"pkg/item.go","hash":"{H}","stale":false,"imports":[
+                {{"line":3,"text":"import \"fmt\"","names":[],"from":"fmt"}},
+                {{"line":4,"text":"import (\n\tj \"encoding/json\"\n)","names":["j"],"from":"encoding/json"}},
+                {{"line":7,"text":"import _ \"net/http/pprof\"","names":["_"],"from":"net/http/pprof"}},
+                {{"line":8,"text":"import . \"math\"","names":["."],"from":"math"}}
+            ]}}"#),
+            Some(found("pkg/item.go", Some(H), vec![
+                line(3, "import \"fmt\"", &[], Some("fmt")),
+                line(4, "import (\n\tj \"encoding/json\"\n)", &["j"], Some("encoding/json")),
+                line(7, "import _ \"net/http/pprof\"", &["_"], Some("net/http/pprof")),
+                line(8, "import . \"math\"", &["."], Some("math")),
+            ], None, None)),
+        ),
+        (
+            "swift module and attributed kind import",
+            format!(r#"{{"file":"Tests/ItemTests.swift","hash":"{H}","stale":false,"imports":[
+                {{"line":1,"text":"import XCTest","names":["XCTest"],"from":null}},
+                {{"line":2,"text":"@testable import struct Core.Item","names":["Item"],"from":"Core"}}
+            ]}}"#),
+            Some(found("Tests/ItemTests.swift", Some(H), vec![
+                line(1, "import XCTest", &["XCTest"], None),
+                line(2, "@testable import struct Core.Item", &["Item"], Some("Core")),
+            ], None, None)),
+        ),
+        (
+            "typescript default, alias, type, side effect and import equals",
+            format!(r#"{{"file":"src/app.ts","hash":"{H}","stale":false,"imports":[
+                {{"line":1,"text":"import d, {{ b as c }} from './lib';","names":["d","b as c"],"from":"./lib"}},
+                {{"line":2,"text":"import type {{ A }} from './types';","names":["type A"],"from":"./types"}},
+                {{"line":3,"text":"import 'setup';","names":[],"from":"setup"}},
+                {{"line":4,"text":"import x = require('x');","names":["x"],"from":"x"}}
+            ]}}"#),
+            Some(found("src/app.ts", Some(H), vec![
+                line(1, "import d, { b as c } from './lib';", &["d", "b as c"], Some("./lib")),
+                line(2, "import type { A } from './types';", &["type A"], Some("./types")),
+                line(3, "import 'setup';", &[], Some("setup")),
+                line(4, "import x = require('x');", &["x"], Some("x")),
+            ], None, None)),
+        ),
+        (
+            "tsx namespace, side effect and re-export",
+            format!(r#"{{"file":"ui/App.tsx","hash":"{H}","stale":false,"imports":[
+                {{"line":1,"text":"import * as n from '../lib';","names":["* as n"],"from":"../lib"}},
+                {{"line":2,"text":"import './theme.css';","names":[],"from":"./theme.css"}},
+                {{"line":3,"text":"export {{ View as Panel }} from './views';","names":["View as Panel"],"from":"./views"}}
+            ]}}"#),
+            Some(found("ui/App.tsx", Some(H), vec![
+                line(1, "import * as n from '../lib';", &["* as n"], Some("../lib")),
+                line(2, "import './theme.css';", &[], Some("./theme.css")),
+                line(3, "export { View as Panel } from './views';", &["View as Panel"], Some("./views")),
+            ], None, None)),
+        ),
         ("not found without file", r#"{"not_found":"missing"}"#.to_string(), None),
         ("stale without file", format!(r#"{{"stale":true,"hash":"{H}"}}"#), None),
         ("found without imports", format!(r#"{{"file":"a.rs","hash":"{H}"}}"#), None),
