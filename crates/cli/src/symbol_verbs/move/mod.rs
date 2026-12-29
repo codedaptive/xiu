@@ -3,6 +3,7 @@ mod move_answers;
 mod move_completeness;
 mod move_error;
 mod move_files;
+mod move_refusal;
 mod move_request;
 mod move_ting_answers;
 mod plan_move_files;
@@ -16,6 +17,7 @@ use move_answers::MoveAnswers;
 use move_completeness::move_completeness;
 use move_error::move_error;
 use move_files::MoveFiles;
+use move_refusal::move_refusal;
 pub use move_request::MoveRequest;
 use move_ting_answers::move_ting_answers;
 use plan_move_files::plan_move_files;
@@ -30,6 +32,8 @@ mod changed_span_tests;
 mod move_completeness_tests;
 #[cfg(test)]
 mod move_go_refusal_integration;
+#[cfg(test)]
+mod move_refusal_tests;
 #[cfg(test)]
 mod move_ting_answers_integration;
 #[cfg(test)]

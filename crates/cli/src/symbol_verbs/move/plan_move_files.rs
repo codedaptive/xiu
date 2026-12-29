@@ -1,13 +1,10 @@
-use super::{changed_span, move_error, MoveAnswers, MoveFiles};
-use crate::answer::{Answer, Outcome, RefusalKind};
+use super::{changed_span, move_refusal, MoveAnswers, MoveFiles};
+use crate::answer::Answer;
 use crate::savings::{read_savings_config, savings_paths};
 use crate::symbol_verbs::SymbolWrite;
 use files::{detect_eol, Eol};
-use refactor::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, TsOptions, TsPolicy};
+use refactor::{MoveInput, MoveWrite, TsOptions};
 use ting::ReferencesAnswer;
-
-#[cfg(test)]
-pub(super) const MOVE_REFUSAL: fn(MoveRefusal) -> Box<Answer> = move_refusal;
 
 pub(super) fn plan_move_files(
     files: &MoveFiles<'_>, a: &MoveAnswers<'_>, refs: &ReferencesAnswer,
@@ -55,26 +52,4 @@ pub(super) fn plan_move_files(
         let changed = changed_span(old, &text);
         (path, hash, chars, text.into_bytes(), changed, ending)
     }).collect())
-}
-
-fn move_refusal(error: MoveRefusal) -> Box<Answer> {
-    let outcome = match error.outcome {
-        MoveOutcome::Refused => Outcome::Refused,
-        MoveOutcome::Unavailable => Outcome::Unavailable,
-    };
-    let key = error.policy.map(|policy| match policy {
-        TsPolicy::Alias => "ts_allow_aliases",
-        TsPolicy::ReExport => "ts_allow_reexports",
-        TsPolicy::TypeImport => "ts_allow_type_imports",
-    });
-    let reason = match key {
-        Some(key) => format!("{}; set {key} = true in ~/.config/ccxiu/config.toml", error.reason),
-        None => error.reason,
-    };
-    let mut answer = move_error(outcome, reason);
-    answer.kind = error.kind.map(|kind| match kind {
-        MoveRefusalKind::TargetRefused => RefusalKind::TargetRefused,
-        MoveRefusalKind::ImportRefused => RefusalKind::ImportRefused,
-    });
-    answer
 }
