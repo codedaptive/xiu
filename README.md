@@ -109,6 +109,9 @@ and refuses an ambiguous name or an incomplete answer.
 
 ## Status
 
+As of 2026-12-29, Ting answers `move` and `inline` queries only for Rust and Python. It does not yet report Go
+module boundaries or SwiftPM target boundaries.
+
 At commit `63d9603`, all 10 acceptance checks for the first release pass: edit chains, stale hashes, line endings,
 dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code, and the tokens-saved records. The
 specification is in `docs/spec/`.

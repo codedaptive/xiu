@@ -6,7 +6,8 @@ Each answer is a Ting MCP tool and a `ccting` command with `--json`, answered fr
 
 A **symbol id** is `<repo-relative path>::<qualified name>`, for example `crates/receipts/src/receipt/verdict.rs::Verdict` or `pkg/mod.py::Class.method`. The id is stable while the symbol's file and qualified name are unchanged. It is the same id Ting's overlay uses (Ting mission addition 2).
 
-The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
+The three parts are built in order. For Xiu's steps 2, 3 and 4, unit tests supply the answers for parts A, B and C
+respectively. Live support waits for the matching answers on Ting's develop. Acceptance uses real Ting.
 
 ## Part A: one symbol (Xiu step 2)
 
@@ -56,9 +57,8 @@ answers and cover both successful changes and refusals that leave files unchange
 configurable. A setting cannot supply a missing Ting answer.
 
 These are Xiu's requirements, not a claim that Ting supplies the answers. Ting's recursive graph work comes first.
-Each live operation waits only for the answers it needs on Ting's develop. Supplied answers do not prove language
-support: acceptance uses real Ting. As of 2026-12-29 Ting answers move and inline queries only for Rust and
-Python and does not yet report Go module or SwiftPM target boundaries.
+Each live operation waits only for the answers it needs. Supplied answers do not prove language support.
+See [Status](../../README.md#status) for Ting's coverage.
 
 1. **Package boundaries (B1, B2).**
    - A Go module's unit is the folder holding its `go.mod`; a nested `go.mod` makes its own unit. A SwiftPM target's
