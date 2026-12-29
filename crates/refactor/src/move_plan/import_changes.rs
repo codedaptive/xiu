@@ -1,6 +1,7 @@
-use super::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind};
+use super::{in_cut, MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind};
+pub(super) use super::{remaining_uses, swift_changes};
 use crate::{ImportEdit, ImportRefusal, ModuleCrates, ModulePath};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::ops::RangeInclusive;
 use ting::{ImportLine, PlaceKind, ReferencePlace, ReferencesAnswer};
 
@@ -19,19 +20,6 @@ pub(crate) fn import_changes(
         facts.language, &facts.source.name, &module(facts, &facts.source.file)?, &module(facts, facts.target)?,
         &crates, imports, lines,
     ).map_err(|error| refusal(path, error))
-}
-
-fn in_cut(place: &ReferencePlace, source: &str, moved: &RangeInclusive<usize>) -> bool {
-    let line = usize::try_from(place.line).unwrap_or(usize::MAX);
-    place.file == source && moved.contains(&line)
-}
-
-pub(super) fn remaining_uses<'a>(
-    facts: &MoveInput<'_>, refs: &'a ReferencesAnswer, moved: RangeInclusive<usize>,
-) -> HashSet<&'a str> {
-    refs.places.iter().filter(|place| {
-        place.verified && place.kind == PlaceKind::Use && !in_cut(place, &facts.source.file, &moved)
-    }).map(|place| place.file.as_str()).collect()
 }
 
 fn go_uses<'a>(
@@ -82,23 +70,13 @@ pub(super) fn go_import_changes(
     Ok(edits)
 }
 
-pub(super) fn swift_changes(
-    facts: &MoveInput<'_>, path: &str, imports: &[ImportLine], lines: &[&str], verified_use: bool,
-) -> Result<Vec<ImportEdit>, MoveRefusal> {
-    let new = module(facts, facts.target)?;
-    crate::imports::swift_import_edits(
-        &facts.source.name, &module(facts, &facts.source.file)?, &new,
-        imports, lines, module(facts, path)? == new, verified_use,
-    ).map_err(|error| refusal(path, error))
-}
-
-fn module(facts: &MoveInput<'_>, path: &str) -> Result<ModulePath, MoveRefusal> {
+pub(super) fn module(facts: &MoveInput<'_>, path: &str) -> Result<ModulePath, MoveRefusal> {
     facts.modules.get(path).and_then(|m| m.module_path.clone()).map(ModulePath).ok_or_else(|| MoveRefusal {
         outcome: MoveOutcome::Refused, kind: None, policy: None, reason: format!("{path}: no module path"),
     })
 }
 
-fn refusal(path: &str, error: ImportRefusal) -> MoveRefusal {
+pub(super) fn refusal(path: &str, error: ImportRefusal) -> MoveRefusal {
     let (outcome, kind) = match error {
         ImportRefusal::UnsupportedLanguage { .. } => (MoveOutcome::Unavailable, None),
         _ => (MoveOutcome::Refused, Some(MoveRefusalKind::ImportRefused)),

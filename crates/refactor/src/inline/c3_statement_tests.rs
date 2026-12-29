@@ -1,24 +1,21 @@
-// codechi:test zit
-use super::inline_language::InlineLanguage::{Go, Swift, TypeScript};
-use super::source_statement_tests::assert_statement_rows;
+use super::body_error::BodyError;
+use super::c3_statement::c3_statement;
+use super::inline_language::InlineLanguage::{self, Go, Swift, TypeScript};
 
 #[test]
 fn c3_statement_rows() {
-    assert_statement_rows(&[
-        (Go, "func add(x int) int { return x + 1 }", Ok(false)),
-        (Go, "func add[T any](x int) int { return x + 1 }", Ok(false)),
-        (Go, "func show(x int) { touch(x) }", Ok(true)),
-        (Go, "func show(x int) { }", Err("an empty body")),
-        (Swift, "func add(_ x: Int) -> Int { x + 1 }", Ok(false)),
-        (Swift, "func show(_ x: Int) { touch(x) }", Ok(true)),
-        (Swift, "func show(_ x: Int) -> Void { touch(x) }", Ok(true)),
-        (Swift, "func show(_ x: Int) -> () { touch(x) }", Ok(true)),
-        (Swift, "func show(_ f: () -> Int) { f() }", Ok(true)),
-        (Swift, "@MainActor func f() { g() }", Err("a decorated definition")),
-        (TypeScript, "function add(x: number): number { return x + 1; }", Ok(false)),
-        (TypeScript, "function f(): { a: number } { return g(); }", Ok(false)),
-        (TypeScript, "show(x: number): void { this.log(x); }", Ok(true)),
-        (TypeScript, "/**\n * doc\n */\n@log\nadd() { return 1; }", Err("a decorated definition")),
-        (TypeScript, "const f = (x: number) => x", Err("a definition whose body cannot be read")),
-    ]);
+    let rows: [(InlineLanguage, &[(usize, &str)], Result<bool, BodyError>); 9] = [
+        (Go, &[(0, "func"), (0, "add"), (0, "("), (1, "x"), (1, "int"), (1, ")"), (0, "int"), (0, "{"), (1, "return"), (1, "x"), (1, "+"), (1, "1"), (1, "}")], Ok(false)),
+        (Go, &[(0, "func"), (0, "show"), (0, "("), (1, "x"), (1, "int"), (1, ")"), (0, "{"), (1, "touch"), (1, "("), (2, "x"), (2, ")"), (1, "}")], Ok(true)),
+        (Go, &[(0, "func"), (0, "show"), (0, "("), (1, "x"), (1, "int"), (1, ")"), (0, "{"), (1, "}")], Err(BodyError::Unreadable("an empty body".into()))),
+        (Swift, &[(0, "func"), (0, "add"), (0, "("), (1, "_"), (1, "x"), (1, ":"), (1, "Int"), (1, ")"), (0, "-"), (0, ">"), (0, "Int"), (0, "{"), (1, "x"), (1, "+"), (1, "1"), (1, "}")], Ok(false)),
+        (Swift, &[(0, "func"), (0, "show"), (0, "("), (1, "_"), (1, "x"), (1, ":"), (1, "Int"), (1, ")"), (0, "{"), (1, "touch"), (1, "("), (2, "x"), (2, ")"), (1, "}")], Ok(true)),
+        (Swift, &[(0, "func"), (0, "show"), (0, "("), (1, "_"), (1, "x"), (1, ":"), (1, "Int"), (1, ")"), (0, "-"), (0, ">"), (0, "Void"), (0, "{"), (1, "touch"), (1, "("), (2, "x"), (2, ")"), (1, "}")], Ok(true)),
+        (Swift, &[(0, "func"), (0, "show"), (0, "("), (1, "_"), (1, "x"), (1, ":"), (1, "Int"), (1, ")"), (0, "-"), (0, ">"), (0, "("), (1, ")"), (0, "{"), (1, "touch"), (1, "("), (2, "x"), (2, ")"), (1, "}")], Ok(true)),
+        (TypeScript, &[(0, "function"), (0, "add"), (0, "("), (1, "x"), (1, ":"), (1, "number"), (1, ")"), (0, ":"), (0, "number"), (0, "{"), (1, "return"), (1, "x"), (1, "+"), (1, "1"), (1, ";"), (1, "}")], Ok(false)),
+        (TypeScript, &[(0, "show"), (0, "("), (1, "x"), (1, ":"), (1, "number"), (1, ")"), (0, ":"), (0, "void"), (0, "{"), (1, "this"), (1, "."), (1, "log"), (1, "("), (2, "x"), (2, ")"), (1, ";"), (1, "}")], Ok(true)),
+    ];
+    for (language, tokens, expected) in rows {
+        assert_eq!(c3_statement(tokens, language), expected, "{language:?} {tokens:?}");
+    }
 }

@@ -84,7 +84,8 @@ pub use inline::{
     InlineRequest, InlineRewrite, plan_inline,
 };
 pub use move_plan::{
-    MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move, plan_move_swift, plan_move_ts,
+    MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, has_swift_whole_name, plan_move,
+    plan_move_swift, plan_move_ts,
 };
 
 #[cfg(test)] mod after_outer_attributes_tests;

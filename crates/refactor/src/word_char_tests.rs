@@ -2,7 +2,7 @@
 use crate::word_char;
 
 #[test]
-fn word_char_rows() {
+fn word_char_classifies_unicode_alphanumerics_and_underscore_not_identifier_bytes() {
     for (c, expected) in [
         ('a', true),
         ('Z', true),

@@ -151,11 +151,12 @@ fn plan_move_go_obsolete_import_requires_equivalent_safe_binding() {
     for (case, old_line, new_line, old_alias, new_alias, body, expected) in [
         ("equivalent unaliased", "import \"example.com/m/util\"", "import \"example.com/m/lib\"",
             None::<&str>, None::<&str>, "func Call() { helpers.F() }",
-            Some("package client\nimport \"example.com/m/lib\"\nfunc Call() { helpers.F() }\n")),
+            Ok("package client\nimport \"example.com/m/lib\"\nfunc Call() { helpers.F() }\n")),
         ("shared line", "import \"example.com/m/util\"; var X = 1", "import \"example.com/m/lib\"",
-            None, None, "func Call() { helpers.F() }", None),
+            None, None, "func Call() { helpers.F() }", Err("an import line shared with other code")),
         ("old binding remains in use", "import \"example.com/m/util\"", "import \"example.com/m/lib\"",
-            None, None, "func Call() { helpers.F(); helpers.Keep() }", None),
+            None, None, "func Call() { helpers.F(); helpers.Keep() }",
+            Err("an import with another use of the old package")),
     ] {
         let client = format!("package client\n{old_line}\n{new_line}\n{body}\n");
         let mut facts = go_facts(&symbol, old, "package helpers\n", &client, "example.com/m/util", "example.com/m/lib");
@@ -168,19 +169,18 @@ fn plan_move_go_obsolete_import_requires_equivalent_safe_binding() {
         ]);
         let answer = ReferencesAnswer { id: symbol.id.clone(), ..refs() };
         match expected {
-            Some(text) => assert_eq!(plan_move(&facts, &answer), Ok(vec![
+            Ok(text) => assert_eq!(plan_move(&facts, &answer), Ok(vec![
                 MoveWrite { path: "client/use.go".into(), text: text.into() },
                 MoveWrite { path: "lib/f.go".into(), text: "package helpers\n\nfunc F() {}\n".into() },
                 MoveWrite { path: "util/f.go".into(), text: "package helpers\n".into() },
             ]), "{case}"),
-            None => {
+            Err(reason) => {
                 let error = plan_move(&facts, &answer).expect_err(case);
                 assert_eq!(error.outcome, MoveOutcome::Refused, "{case}");
                 assert_eq!(error.kind, Some(MoveRefusalKind::ImportRefused), "{case}");
-                let reason = error.reason.to_lowercase();
-                assert!(reason.starts_with("client/use.go:") && if case == "shared line" {
-                    reason.contains("line")
-                } else { reason.contains("use") }, "{case}: {error:?}");
+                let located = error.reason.strip_prefix("client/use.go: ").expect(case);
+                let detail = located.strip_prefix("line 2: ").expect(case);
+                assert_eq!(detail, format!("{reason} cannot be rewritten safely; nothing was changed"), "{case}");
             }
         }
     }

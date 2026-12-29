@@ -43,12 +43,6 @@ fn await_method_name_rows() {
         (TypeScript, "[y, await (x)]", true),
         (TypeScript, "c ? y * await (x) : z", true),
         (Swift, "run { await (x) { y } }", true),
-    ]);
-}
-
-#[test]
-fn await_enclosing_brace_rows() {
-    check(&[
         (TypeScript, "if (a) { await (x)\n{ y; } }", true),
         (TypeScript, "f(); a: b: { g(); await (x)\n{ y } }", true),
         (TypeScript, "({ case: 1, b: { await(x) {} } })", false),

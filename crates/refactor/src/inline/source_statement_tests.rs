@@ -1,7 +1,7 @@
 // codechi:test zit
 use super::body_error::BodyError;
 use super::decorated::DECORATED;
-use super::inline_language::InlineLanguage::{self, Python, Rust};
+use super::inline_language::InlineLanguage::{self, Go, Python, Rust, Swift, TypeScript};
 use super::source_statement::source_statement;
 
 #[test]
@@ -59,10 +59,16 @@ fn source_statement_rows() {
         (Python, "def f():\n    # return\n\n    f() # ;", Ok(true)),
         (Python, "def f(): # return", Err("an empty body")),
         (Rust, "/* c */ #[inline] fn f() { x }", Err("a decorated definition")),
+        (Go, "func add[T any](x int) int { return x + 1 }", Ok(false)),
+        (Swift, "func show(_ f: () -> Int) { f() }", Ok(true)),
+        (Swift, "@MainActor func f() { g() }", Err("a decorated definition")),
+        (TypeScript, "function f(): { a: number } { return g(); }", Ok(false)),
+        (TypeScript, "/**\n * doc\n */\n@log\nadd() { return 1; }", Err("a decorated definition")),
+        (TypeScript, "const f = (x: number) => x", Err("a definition whose body cannot be read")),
     ]);
 }
 
-pub(super) fn assert_statement_rows(rows: &[(InlineLanguage, &str, Result<bool, &str>)]) {
+fn assert_statement_rows(rows: &[(InlineLanguage, &str, Result<bool, &str>)]) {
     for &(language, source, expected) in rows {
         assert_eq!(
             source_statement(source, language).map_err(|e| match e {

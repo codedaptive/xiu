@@ -1,7 +1,6 @@
 use super::inline_language::InlineLanguage;
 use super::raw_token::raw_token;
-use crate::lexeme::Lexeme;
-use crate::lexeme_at::lexeme_at;
+use super::scan_token::scan_token;
 
 #[derive(Clone, Copy)]
 enum Frame {
@@ -111,15 +110,14 @@ fn code_step<'a>(
 fn token_step<'a>(
     text: &'a str, at: usize, language: InlineLanguage, tokens: &mut Vec<&'a str>,
 ) -> Option<Step> {
-    let end = match lexeme_at(text.as_bytes(), at, language.into()).ok()? {
-        Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end)) => return Some(Step::Next(end)),
-        Some(Lexeme::Literal(end)) => end,
-        None if language == InlineLanguage::Swift => return Some(Step::Next(at + 1)),
-        None => at + raw_token(&text[at..], tokens, language).len(),
-    };
-    let token = &text[at..end];
-    if !token.trim().is_empty() {
-        tokens.push(token);
+    let (token, end) = scan_token(text, at, language, |rest| {
+        if language == InlineLanguage::Swift { "" } else { raw_token(rest, tokens, language) }
+    }).ok()?;
+    if token == Some("") {
+        return Some(Step::Next(text.ceil_char_boundary(at + 1)));
+    }
+    if token.is_some() && !text[at..end].trim().is_empty() {
+        tokens.push(&text[at..end]);
     }
     Some(Step::Next(end))
 }
