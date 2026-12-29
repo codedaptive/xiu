@@ -985,9 +985,10 @@ the language gate below, `Refused` for everything else.
     name `await` and change no file, even with `--delete`.
     A member or method named `await` (`x.await`), a longer identifier (`awaited`) and the word in a comment,
     literal text or regex text are not operators. Code inside a Swift string interpolation or TypeScript or TSX
-    template interpolation is checked for operators. An `await` already outside the call being replaced, as in
-    `await f(x)`, is not introduced by
-    the replacement. This check never overrides Ting's C3 `defer` refusal for an `async` function.
+    template interpolation is checked for operators, including after a regex within the interpolation. A separate
+    block following an `await` expression does not by itself make it a method declaration. An `await` already outside
+    the call being replaced, as in `await f(x)`, is not introduced by the replacement. This check never overrides
+    Ting's C3 `defer` refusal for an `async` function.
 - **Shadowing and capture.** In every file, the definition's included:
   - a name the body reads, other than its parameters, that the calling code binds where the call stands (a local, a
     parameter of the calling function, a closure, lambda or loop variable) is refused, since the body would read the
@@ -1078,11 +1079,13 @@ rename a qualifier. The planner's safeguards for qualified uses still apply.
   a package name from a path, even if the last segments match.
 - Keep an explicit alias and the surrounding spelling when replacing a matching path. Delete an obsolete line
   only if an equivalent destination import already supplies the same binding and the line shares no other code.
-  Refuse if the edit would break a remaining use of the old package.
+  When several imports bind the old package, check verified moved-item uses against their bindings together. Refuse
+  if an edit would break a remaining use of an old binding.
 - Insert an import only for a verified B1 `use` of the moved item that remains in that file outside the destination
   package and needs the new binding. An import entry, a name-only match or a use moving with the definition is
-  not evidence. Refuse an insertion without that evidence. Do not insert a duplicate or a self-import. If needed,
-  insert after the package clause; refuse if the clause is missing.
+  not evidence. If the only source-file uses are verified recursive calls inside the cut and the source has no old
+  import, the planner skips a speculative source import. Refuse an insertion without remaining-use evidence. Do not
+  insert a duplicate or a self-import. If needed, insert after the package clause; refuse if the clause is missing.
 
 These checks also apply when the writer is given only supplied answers. Missing evidence is not permission to
 edit. A verified bare use is not by itself served by an ordinary qualified import; unsafe dot-import changes are
