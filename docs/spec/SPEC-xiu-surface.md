@@ -952,7 +952,13 @@ the language gate below, `Refused` for everything else.
     `todo!`, `unimplemented!`, `unreachable!` and `dbg!`, and `Location::caller`;
   - in Python, `dir`, `eval`, `exec`, `globals`, `locals`, `super` and `vars` as built-in names (not after `.`, and
     not where a parameter or keyword argument has that name);
-  - in either language, `await`.
+  - in Rust and Python, `await` (including Rust's `x.await`);
+  - in Swift, TypeScript and TSX, a bare `await` operator in the replacement that depends on the caller's context,
+    unless Xiu can establish that `await` is allowed at every site it would replace. If even one site disallows it
+    or its context is unknown, refuse the entire inline (exit 1), name `await` and change no file, even with `--delete`.
+    A member named `await` (`x.await`), a longer identifier (`awaited`) and the word in a comment or string literal
+    are not operators. An `await` already outside the call being replaced, as in `await f(x)`, is not introduced by
+    the replacement. This check never overrides Ting's C3 `defer` refusal for an `async` function.
 - **Shadowing and capture.** In every file, the definition's included:
   - a name the body reads, other than its parameters, that the calling code binds where the call stands (a local, a
     parameter of the calling function, a closure, lambda or loop variable) is refused, since the body would read the
