@@ -1060,12 +1060,22 @@ Python writers are reached only through `import_edits`; they are not refactor's 
 
 ### Go imports
 
-For supplied Go C1 and C2 answers, `import_edits` replaces an old module path with the new path in matching import
-lines, preserving the surrounding spelling and alias. An equivalent new import with the same alias lets it delete
-the old line, provided that line does not share other code; otherwise it refuses. If no old import was edited and no
-usable new import exists, it inserts a new import after the package clause; a missing package clause is refused.
-Matching modules need no edits. The planner's safeguards for qualified uses still apply; rewriting a path alone
-does not rename a package qualifier.
+Matching package paths need no import edits. For a move between packages, changing an import path does not
+rename a qualifier. The planner's safeguards for qualified uses still apply.
+
+- Before replacing or deleting an unaliased import, require both the old and new C1 `package_name` values to be
+  known, nonempty and equal. Otherwise refuse. Two empty C2 `names` lists do not establish equality. Never infer
+  a package name from a path, even if the last segments match.
+- Keep an explicit alias and the surrounding spelling when replacing a matching path. Delete an obsolete line
+  only if an equivalent destination import already supplies the same binding and the line shares no other code.
+  Refuse if the edit would break a remaining use of the old package.
+- Insert an import only for a verified B1 `use` of the moved item that remains in that file outside the destination
+  package and needs the new binding. An import entry, a name-only match or a use moving with the definition is
+  not evidence. Refuse an insertion without that evidence. Do not insert a duplicate or a self-import. If needed,
+  insert after the package clause; refuse if the clause is missing.
+
+These checks also apply when the writer is given only supplied answers. Missing evidence is not permission to
+edit. A refusal names the importing file and reason, exits 1 and leaves the whole move unwritten.
 
 ### Swift imports
 
@@ -1459,8 +1469,19 @@ the first disabled policy refuses the whole move (exit 1, no writes). Name the f
 to `true`. Enabling a form never bypasses ambiguity or safety checks. `as` aliases are not `tsconfig` path aliases.
 
 Separately, cli must supply `read_config` for the project's actual `tsconfig.json` files, even when all three
-policies use their defaults. Only a missing file counts as absent. A read or parse error refuses the move and names
-the file. Never use the default no-config reader for a live move. Project files do not set the user's policies.
+policies use their defaults. Never use the default no-config reader for a live move. Project files do not set the
+user's policies.
+
+For TypeScript and TSX, apply these checks to each `tsconfig.json` candidate and each relative `extends` file:
+
+- Check the repository root and walls through the files interface. If the final path component is a symlink,
+  refuse without following it, even if its target is inside the root or the link is dangling. A `None` from
+  `read_within` alone does not prove absence (see the files read contract).
+- Only a genuinely absent candidate permits the search to continue. A required `extends` base that cannot be
+  found is an error. A present config must be a readable regular file containing a strict JSON object. This build
+  does not accept JSONC comments or trailing commas. Comment markers inside JSON strings are ordinary text.
+- A link refusal, read error or parse error refuses the whole move (exit 1). Name the config path and reason,
+  write nothing and do not fall back to another config or to the no-config case.
 
 ### Move
 
