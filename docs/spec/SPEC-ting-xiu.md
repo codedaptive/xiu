@@ -45,7 +45,9 @@ The three parts are built in order. Xiu's steps 2, 3 and 4 wait for each one.
 - **C2 `imports <file>`** answers each import in the file: `{line, text, names[], from}`. Xiu edits imports by line, using this.
 - **C3 `inline-check <id>`** answers whether a function is a candidate for inlining:
   - `{inlinable: true, body: "<one statement or expression>", params:[...]}`;
-  - or `{inlinable: false, reason: defer|spawn|captures|multi-return|side-effect-arg|not-single-statement}`, together with each call site from B1 and, for each call site, whether any argument has side effects.
+  - or `{inlinable: false, reason}`, together with each call site from B1 and, for each call site, whether any argument has side effects.
+    The base reasons are `defer`, `spawn`, `captures`, `multi-return`, `side-effect-arg` and `not-single-statement`.
+    The M3 section below gives the additional reasons and their triggers.
 
 ## M3: package boundaries, imports and inline for Go, Swift and TypeScript
 
@@ -55,7 +57,8 @@ configurable. A setting cannot supply a missing Ting answer.
 
 These are Xiu's requirements, not a claim that Ting supplies the answers. Ting's recursive graph work comes first.
 Each live operation waits only for the answers it needs on Ting's develop. Supplied answers do not prove language
-support: acceptance uses real Ting. The two pending C3 cases below do not hold up the other work.
+support: acceptance uses real Ting. As of 2026-12-29 Ting answers move and inline queries only for Rust and
+Python and does not yet report Go module or SwiftPM target boundaries.
 
 1. **Package boundaries (B1, B2).**
    - A Go module's unit is the folder holding its `go.mod`; a nested `go.mod` makes its own unit. A SwiftPM target's
@@ -65,14 +68,15 @@ support: acceptance uses real Ting. The two pending C3 cases below do not hold u
      cannot read that way gives no unit, so no crossing is claimed there. A file outside every SwiftPM target is in
      no unit.
    - `from_outside` is true when a caller is in another unit.
-   - Inside a Go module, a package-level function, type, var or const named directly (`F()` in its own package,
-     `pkg.F()` from another package of the module) binds by Go's package scope and import path and comes back
-     verified. A method called through a value or an interface may still bind by name only and comes back
-     `verified: false`. B1 reports completeness with its `complete` flag; nothing is promised beyond it.
+   - B1 and B2 report `completeness: {complete, reasons}`. Read `completeness.complete` and the reasons, not a
+     top-level flag. Go package scope alone guarantees neither verification nor completeness. For `F()` in the
+     same package, `pkg.F()` across packages and method calls alike, use each B1 place's `verified` value.
+     A verified place does not make an incomplete answer complete.
 2. **C1 module path.**
-   - `go`: the package import path, the `module` line of the nearest `go.mod` joined with the file's folder relative
-     to it (`example.com/m/pkg`), with the package clause's name beside it. Every file in a folder answers the same
-     path. A `main` package, an external `_test` package, or a file in no module answers `null` with `not_found`.
+   - `go`: a found answer gives `module_path` and `package_name` side by side. `module_path` joins the `module`
+     line of the nearest `go.mod` to the folder relative to it. `package_name` is the declared name: a file at
+     `example.com/m/pkg` with `package tools` gives `package_name: "tools"`, not `"pkg"`. A `main` package, an
+     external `_test` package or a file in no module answers `null` with `not_found`.
    - `swift`: the module name of the SwiftPM target holding the file; a file in no target answers `null` with
      `not_found`.
    - `typescript` and `tsx`: the file's path relative to the index root, without its extension. An `index` file is
@@ -97,9 +101,10 @@ support: acceptance uses real Ting. The two pending C3 cases below do not hold u
      (`names: []`), re-exports (`export ... from "x"`) and `import x = require("x")`. `names` gives each binding as
      written: `d`, `b as c`, `* as n`, `type A`. A `require()` call or a dynamic `import()` is not a statement and is
      not listed.
-4. **C3 inline verdict** for `go`, `swift`, `typescript` and `tsx`, with the fields above. A method's implicit receiver
-   (TypeScript `this`, Swift `self`, Go's receiver) leads `params` as `{name, text: null}`, as for Rust and Python
-   `self`, and Xiu substitutes the call's receiver. Each language's triggers, under the six reasons and two new words:
+4. **C3 inline verdict** for `go`, `swift`, `typescript` and `tsx`, with the fields above. A method's receiver
+   leads `params` and Xiu substitutes the call's receiver. Keep the `text` of a written receiver, including a Go
+   receiver and Rust or Python `self`. Only an implicit receiver with no written parameter, such as TypeScript
+   `this` or Swift `self`, has `{name, text: null}`. Missing `text` is not `null`. The refusal reasons are:
    - `defer`: Go `defer` and `recover`; Swift `defer`; `async` functions in Swift and TypeScript; TypeScript
      generators (`function*`).
    - `spawn`: Go a `go` statement.
@@ -118,9 +123,11 @@ support: acceptance uses real Ting. The two pending C3 cases below do not hold u
    - `receiver` (new): the call's or the module's context: TypeScript `arguments`, `super`, `this` in a function that
      is not a method, `import.meta` and `new.target`; Swift `#function`, `#line`, `#file` and `#fileID`.
 
-   **Pending agreement with Ting, not required C3 answers:** for all languages, including Rust and Python, Xiu
-   proposes `generic` when the body refers to the function's own type parameter and `private-name` when it refers
-   to a binding private to its module. A generic declaration alone is not the proposed trigger.
+   Two further C3 refusals apply in every language, including Rust and Python, only for actual uses in the body:
+   - `generic`: the body uses the function's own type parameter, for example `T::default()`. Declaring `T` or
+     using it only in the signature does not trigger this refusal.
+   - `private-name`: the body uses a binding private to its module. A private declaration alone, or a reference
+     to a different binding with the same spelling, does not trigger this refusal.
 
 ## Xiu's Ting interface
 
