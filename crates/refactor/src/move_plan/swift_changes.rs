@@ -1,5 +1,4 @@
-use super::import_changes::{module, refusal};
-use super::{MoveInput, MoveRefusal};
+use super::{module, refusal, MoveInput, MoveRefusal};
 use crate::ImportEdit;
 use ting::ImportLine;
 

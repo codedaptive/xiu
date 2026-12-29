@@ -1,5 +1,4 @@
-use super::import_changes::{remaining_uses, swift_changes};
-use super::{MoveInput, MoveRefusal};
+use super::{remaining_uses, swift_changes, MoveInput, MoveRefusal};
 use crate::ImportEdit;
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;

@@ -1,11 +1,14 @@
 mod apply_line_edits;
 mod check_move_places;
+mod ends_in_closed_range;
+mod has_swift_name_token;
 mod has_swift_whole_name;
 mod header_facts;
 mod header_lines;
 mod import_bound_names;
 mod import_changes;
 mod in_cut;
+mod module;
 mod move_input;
 mod move_outcome;
 mod move_refusal;
@@ -20,6 +23,7 @@ mod plan_move_ts;
 mod plan_path_uses;
 mod plan_with_imports;
 mod python_import;
+mod refusal;
 mod relative_import;
 mod remaining_uses;
 mod respell_crate;
@@ -34,12 +38,14 @@ mod top_level;
 
 pub(crate) use apply_line_edits::apply_line_edits;
 pub(crate) use check_move_places::check_move_places;
+pub use has_swift_name_token::has_swift_name_token;
 pub use has_swift_whole_name::has_swift_whole_name;
 pub(crate) use header_facts::HeaderFacts;
 pub(crate) use header_lines::header_lines;
 pub(crate) use import_bound_names::import_bound_names;
 pub(crate) use import_changes::import_changes;
 use in_cut::in_cut;
+use module::module;
 pub use move_input::MoveInput;
 pub use move_outcome::MoveOutcome;
 pub use move_refusal::MoveRefusal;
@@ -55,6 +61,7 @@ pub(crate) use plan_path_uses::plan_path_uses;
 use plan_with_imports::plan_with_imports;
 pub(crate) use python_import::python_import;
 pub(crate) use relative_import::relative_import;
+use refusal::refusal;
 use remaining_uses::remaining_uses;
 pub(crate) use respell_crate::respell_crate;
 pub(crate) use rust_code::rust_code;
@@ -69,6 +76,10 @@ pub(crate) use top_level::top_level;
 mod apply_line_edits_tests;
 #[cfg(test)]
 mod check_move_places_tests;
+#[cfg(test)]
+mod ends_in_closed_range_tests;
+#[cfg(test)]
+mod has_swift_name_token_tests;
 #[cfg(test)]
 mod has_swift_whole_name_tests;
 #[cfg(test)]

@@ -1,6 +1,5 @@
-use super::{in_cut, MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind};
-pub(super) use super::{remaining_uses, swift_changes};
-use crate::{ImportEdit, ImportRefusal, ModuleCrates, ModulePath};
+use super::{in_cut, module, refusal, swift_changes, MoveInput, MoveRefusal};
+use crate::{ImportEdit, ModuleCrates};
 use std::collections::{BTreeMap, HashMap};
 use std::ops::RangeInclusive;
 use ting::{ImportLine, PlaceKind, ReferencePlace, ReferencesAnswer};
@@ -68,18 +67,4 @@ pub(super) fn go_import_changes(
         }
     }
     Ok(edits)
-}
-
-pub(super) fn module(facts: &MoveInput<'_>, path: &str) -> Result<ModulePath, MoveRefusal> {
-    facts.modules.get(path).and_then(|m| m.module_path.clone()).map(ModulePath).ok_or_else(|| MoveRefusal {
-        outcome: MoveOutcome::Refused, kind: None, policy: None, reason: format!("{path}: no module path"),
-    })
-}
-
-pub(super) fn refusal(path: &str, error: ImportRefusal) -> MoveRefusal {
-    let (outcome, kind) = match error {
-        ImportRefusal::UnsupportedLanguage { .. } => (MoveOutcome::Unavailable, None),
-        _ => (MoveOutcome::Refused, Some(MoveRefusalKind::ImportRefused)),
-    };
-    MoveRefusal { outcome, kind, policy: None, reason: format!("{path}: {error}") }
 }

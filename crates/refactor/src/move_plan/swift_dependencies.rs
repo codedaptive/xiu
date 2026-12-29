@@ -1,3 +1,4 @@
+use super::ends_in_closed_range::ends_in_closed_range;
 use crate::identifier_byte::identifier_byte;
 use std::ops::Range;
 
@@ -10,7 +11,7 @@ pub(super) fn swift_dependencies<'a>(code: &Code<'a>) -> Vec<(&'a str, Option<&'
     for (i, &(word, _)) in code.iter().enumerate() {
         if !identifier_byte(word.as_bytes()[0]) || label(code, i) { continue; }
         let receiver = match &code[..i] {
-            [.., (name, _), (".", _)] => Some(*name),
+            [.., (name, _), (".", _)] if !ends_in_closed_range(&code[..i]) => Some(*name),
             _ if locals.iter().any(|(name, scope)| *name == word && scope.contains(&i)) => continue,
             _ => None,
         };

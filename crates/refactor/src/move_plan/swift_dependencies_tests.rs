@@ -1,4 +1,4 @@
-use super::swift_dependencies;
+use super::{swift_dependencies, swift_tokens};
 
 #[test]
 fn swift_dependencies_preserve_same_line_occurrences() {
@@ -31,10 +31,17 @@ fn swift_dependencies_respect_the_binding_scope() {
         ("func f ( ) { values . map { helper in helper + 1 } }", false, false),
         ("func f ( ) { values . map { helper in helper } ; return helper }", true, false),
         ("func f ( ) { let helper = 1 ; return other . helper }", false, true),
+        ("func f() { print(1...helper) }", true, false),
+        ("func f() { print(1..<helper) }", true, false),
+        ("func f() { print(1...other.helper) }", false, true),
+        ("func f() { let helper = 4; print(1...helper) }", false, false),
+        ("func f() { let helper = 4; print(1..<helper) }", false, false),
+        ("func f() { do { let helper = 4; print(helper) }; print(1...helper) }", true, false),
     ] {
-        let tokens: Vec<_> = code.split_ascii_whitespace().map(|s| (s, 1)).collect();
+        let tokens = swift_tokens(code);
         let uses = swift_dependencies(&tokens);
         assert_eq!(uses.contains(&("helper", None)), free, "{code}");
         assert_eq!(uses.contains(&("helper", Some("other"))), member, "{code}");
+        assert!(!uses.contains(&("helper", Some("."))), "{code}");
     }
 }

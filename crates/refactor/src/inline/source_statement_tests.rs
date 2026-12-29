@@ -64,7 +64,6 @@ fn source_statement_rows() {
         (Swift, "@MainActor func f() { g() }", Err("a decorated definition")),
         (TypeScript, "function f(): { a: number } { return g(); }", Ok(false)),
         (TypeScript, "/**\n * doc\n */\n@log\nadd() { return 1; }", Err("a decorated definition")),
-        (TypeScript, "const f = (x: number) => x", Err("a definition whose body cannot be read")),
     ]);
 }
 

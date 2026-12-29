@@ -79,6 +79,38 @@ fn check_move_places_swift_source_evidence() {
 }
 
 #[test]
+fn check_move_places_swift_verified_top_level_range_dependency() {
+    for moved in ["func f() { print(1...secret) }", "func f() { print(1..<secret) }"] {
+        let text = format!("private let secret = 4\n{moved}\n");
+        let mut symbol = SymbolPlace { file: "Old.swift".into(), id: "Old.swift::f".into(), ..source() };
+        placed(&mut symbol, &text);
+        let mut facts = same_module(&symbol, text);
+        facts.symbols.insert(symbol.file.clone(), vec![FileSymbol {
+            id: "Old.swift::secret".into(), name: "secret".into(), kind: "variable".into(),
+            start_line: 1, end_line: 1, start_byte: 0, end_byte: 22,
+        }]);
+        let mut dependency = refs();
+        dependency.id = "Old.swift::secret".into();
+        dependency.places = vec![
+            ReferencePlace {
+                file: symbol.file.clone(), line: 1, col: 12, end_col: 18,
+                kind: PlaceKind::Definition, verified: true,
+            },
+            ReferencePlace {
+                file: symbol.file.clone(), line: 2, col: 21, end_col: 27,
+                kind: PlaceKind::Use, verified: true,
+            },
+        ];
+        let error = check_move_places(&facts, &refs(), &[moved], 2, &HashSet::new(), &[dependency])
+            .unwrap_err();
+        assert_eq!(error.outcome, MoveOutcome::Refused, "{moved}");
+        for token in ["Old.swift:1", "secret", "New.swift"] {
+            assert!(error.reason.contains(token), "{moved}: {error:?}");
+        }
+    }
+}
+
+#[test]
 fn check_move_places_swift_checks_each_use_against_each_private_member() {
     let moved = "func f(_ b: B) -> Int { b.secret + b.secret }";
     let both: &[u32] = &[26, 37];

@@ -31,7 +31,7 @@ fn await_regex_literal_rows() {
 }
 
 #[test]
-fn await_method_name_rows() {
+fn await_classification_rows() {
     check(&[
         (TypeScript, "({ async await(a = (1)) { return a; } })", false),
         (TypeScript, "({ a: 1, *await(): number { return 1; } })", false),
