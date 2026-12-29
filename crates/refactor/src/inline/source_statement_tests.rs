@@ -1,14 +1,13 @@
 // codechi:test zit
 use super::body_error::BodyError;
-use super::c3_statement_tests::C3_ROWS;
 use super::decorated::DECORATED;
-use super::inline_language::InlineLanguage::{Python, Rust};
+use super::inline_language::InlineLanguage::{self, Python, Rust};
 use super::source_statement::source_statement;
 
 #[test]
 fn source_statement_rows() {
     let unreadable = Err("a definition whose body cannot be read");
-    for &(language, source, expected) in [
+    assert_statement_rows(&[
         (Rust, "fn f(x: i32) -> i32 { x + 1 }", Ok(false)),
         (Rust, "#[inline]\nfn f(x: i32) -> i32 { x + 1 }", Err("a decorated definition")),
         (Rust, "#[inline] fn f() { x }", Err("a decorated definition")),
@@ -60,10 +59,11 @@ fn source_statement_rows() {
         (Python, "def f():\n    # return\n\n    f() # ;", Ok(true)),
         (Python, "def f(): # return", Err("an empty body")),
         (Rust, "/* c */ #[inline] fn f() { x }", Err("a decorated definition")),
-    ]
-    .iter()
-    .chain(C3_ROWS)
-    {
+    ]);
+}
+
+pub(super) fn assert_statement_rows(rows: &[(InlineLanguage, &str, Result<bool, &str>)]) {
+    for &(language, source, expected) in rows {
         assert_eq!(
             source_statement(source, language).map_err(|e| match e {
                 BodyError::Decorated => DECORATED.into(),

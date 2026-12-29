@@ -2,8 +2,8 @@ use super::await_operator::await_operator;
 use super::bound_at::bound_at;
 use super::form::Form;
 use super::inline_language::InlineLanguage;
-use super::word_char::word_char;
 use crate::skip_literal::skip_literal;
+use crate::word_char;
 use ting::InlineParam;
 
 const RUST: &[&str] = &[

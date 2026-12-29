@@ -92,7 +92,5 @@ fn header_imports<'a>(
 }
 
 fn words<'a>(lines: &[&'a str]) -> HashSet<&'a str> {
-    lines.iter().flat_map(|line| {
-        line.split(|c: char| !c.is_alphanumeric() && c != '_')
-    }).collect()
+    lines.iter().flat_map(|line| line.split(|c| !crate::word_char(c))).collect()
 }

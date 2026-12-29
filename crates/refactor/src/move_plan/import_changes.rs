@@ -4,10 +4,6 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ops::RangeInclusive;
 use ting::{ImportLine, PlaceKind, ReferencePlace, ReferencesAnswer};
 
-#[path = "swift_import_changes.rs"]
-mod swift_import_changes;
-pub(super) use swift_import_changes::swift_import_changes;
-
 pub(crate) fn import_changes(
     facts: &MoveInput<'_>, path: &str, imports: &[ImportLine], lines: &[&str],
 ) -> Result<Vec<ImportEdit>, MoveRefusal> {
@@ -25,16 +21,37 @@ pub(crate) fn import_changes(
     ).map_err(|error| refusal(path, error))
 }
 
-fn is_remaining_use(place: &ReferencePlace, source: &str, moved: &RangeInclusive<usize>) -> bool {
+fn in_cut(place: &ReferencePlace, source: &str, moved: &RangeInclusive<usize>) -> bool {
     let line = usize::try_from(place.line).unwrap_or(usize::MAX);
-    place.verified && place.kind == PlaceKind::Use && !(place.file == source && moved.contains(&line))
+    place.file == source && moved.contains(&line)
 }
 
-fn remaining_uses<'a>(
+pub(super) fn remaining_uses<'a>(
     facts: &MoveInput<'_>, refs: &'a ReferencesAnswer, moved: RangeInclusive<usize>,
 ) -> HashSet<&'a str> {
-    refs.places.iter().filter(|place| is_remaining_use(place, &facts.source.file, &moved))
-        .map(|place| place.file.as_str()).collect()
+    refs.places.iter().filter(|place| {
+        place.verified && place.kind == PlaceKind::Use && !in_cut(place, &facts.source.file, &moved)
+    }).map(|place| place.file.as_str()).collect()
+}
+
+fn go_uses<'a>(
+    facts: &MoveInput<'_>, refs: &'a ReferencesAnswer, moved: RangeInclusive<usize>,
+) -> (HashMap<&'a str, Vec<&'a ReferencePlace>>, bool) {
+    let mut uses = HashMap::<_, Vec<_>>::new();
+    if refs.id != facts.source.id { return (uses, false); }
+    let mut recursive = false;
+    let mut remaining_in_source = false;
+    for place in refs.places.iter().filter(|place| place.kind == PlaceKind::Use) {
+        if in_cut(place, &facts.source.file, &moved) {
+            recursive |= place.verified;
+            continue;
+        }
+        remaining_in_source |= place.file == facts.source.file;
+        if place.verified {
+            uses.entry(place.file.as_str()).or_default().push(place);
+        }
+    }
+    (uses, recursive && !remaining_in_source)
 }
 
 pub(super) fn go_import_changes(
@@ -45,17 +62,17 @@ pub(super) fn go_import_changes(
     let mut edits = BTreeMap::new();
     if old == new { return Ok(edits); }
     let names = [facts.source.file.as_str(), facts.target].map(|file| facts.modules[file].package_name.as_deref());
-    let mut uses = HashMap::<_, Vec<_>>::new();
-    if refs.id == facts.source.id {
-        for place in refs.places.iter().filter(|place| is_remaining_use(place, &facts.source.file, &moved)) {
-            uses.entry(place.file.as_str()).or_default().push(place);
-        }
-    }
+    let (uses, recursive_only) = go_uses(facts, refs, moved);
     for path in &facts.importers {
         if module(facts, path)? == new { continue; }
+        let imports = &facts.imports[path];
+        if recursive_only && path == &facts.source.file
+            && !imports.iter().any(|import| import.from.as_ref() == Some(&old.0)) {
+            continue;
+        }
         let lines: Vec<_> = facts.contents[path].lines().collect();
         let changes = crate::imports::go_import_edits(
-            &facts.source.name, &old, &new, &facts.imports[path], &lines, names,
+            &facts.source.name, &old, &new, imports, &lines, names,
             uses.get(path.as_str()).map_or(&[], Vec::as_slice),
         ).map_err(|error| refusal(path, error))?;
         if !changes.is_empty() {
@@ -65,7 +82,7 @@ pub(super) fn go_import_changes(
     Ok(edits)
 }
 
-fn swift_changes(
+pub(super) fn swift_changes(
     facts: &MoveInput<'_>, path: &str, imports: &[ImportLine], lines: &[&str], verified_use: bool,
 ) -> Result<Vec<ImportEdit>, MoveRefusal> {
     let new = module(facts, facts.target)?;

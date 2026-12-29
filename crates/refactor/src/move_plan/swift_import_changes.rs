@@ -1,10 +1,11 @@
-use super::{MoveInput, MoveRefusal, remaining_uses, swift_changes};
+use super::import_changes::{remaining_uses, swift_changes};
+use super::{MoveInput, MoveRefusal};
 use crate::ImportEdit;
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 use ting::ReferencesAnswer;
 
-pub(in crate::move_plan) fn swift_import_changes(
+pub(super) fn swift_import_changes(
     facts: &MoveInput<'_>, refs: &ReferencesAnswer, moved: RangeInclusive<usize>,
 ) -> Result<BTreeMap<String, Vec<ImportEdit>>, MoveRefusal> {
     let old = &facts.modules[&facts.source.file].module_path;

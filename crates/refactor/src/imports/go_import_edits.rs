@@ -22,11 +22,24 @@ pub(crate) fn go_import_edits(
     let (old, new) = (old_module.0.as_str(), new_module.0.as_str());
     let names = names.map(|name| name.filter(|name| !name.is_empty()));
     let news: Vec<&ImportLine> = imports.iter().filter(|import| import.from.as_deref() == Some(new)).collect();
-    let mut edits = (imports.iter().filter(|import| import.from.as_deref() == Some(old)))
-        .map(|import| old_import_edit(import, item, [old, new], &news, names, file_lines, uses))
-        .collect::<Result<Vec<_>, _>>()?;
-    if edits.is_empty() {
+    let mut old_imports = Vec::new();
+    let mut bindings = Vec::new();
+    for import in imports.iter().filter(|import| import.from.as_deref() == Some(old)) {
+        let path = old_path_line(import, old, file_lines)?;
+        let alias = import.names.first().map(String::as_str);
+        let binding = old_binding(alias, names, path.0, uses)?;
+        if binding != "_" {
+            bindings.push(binding);
+        }
+        old_imports.push((path, alias, binding));
+    }
+    if old_imports.is_empty() {
         return destination_edits(item, new, &news, names[1], file_lines, uses);
+    }
+    let used = go_binding_used(file_lines, &bindings, item, uses)?;
+    let mut edits = Vec::with_capacity(old_imports.len());
+    for (path, alias, binding) in old_imports {
+        edits.push(old_import_edit(path, alias, binding, used, new, &news, names[1])?);
     }
     sort_edits(&mut edits);
     Ok(edits)
@@ -42,21 +55,20 @@ fn destination_edits(
 ) -> Result<Vec<ImportEdit>, ImportRefusal> {
     let existing = news.iter().map(|import| import.names.first().map(String::as_str))
         .find(|alias| *alias != Some("_"));
-    let binding = match existing {
-        Some(Some(".")) => return Ok(Vec::new()),
-        Some(_) if uses.is_empty() => return Ok(Vec::new()),
-        Some(alias) => alias.or(package),
-        None if uses.is_empty() => {
+    let binding = match (existing, uses.is_empty()) {
+        (Some(Some(".")), _) | (Some(_), true) => return Ok(Vec::new()),
+        (Some(alias), false) => alias.or(package),
+        (None, true) => {
             return Err(ImportRefusal::UnsafeMove { form: "an import insertion without a verified use" });
         }
-        None => {
+        (None, false) => {
             if let Some(blank) = news.first() {
                 return Err(ImportRefusal::UnsafeForm { line: import_line_number(blank), form: OTHER_NAME });
             }
             package
         }
     }.ok_or(ImportRefusal::UnsafeMove { form: "an import without a known destination package name" })?;
-    go_binding_used(file_lines, binding, item, uses)?;
+    go_binding_used(file_lines, &[binding], item, uses)?;
     if existing.is_some() {
         return Ok(Vec::new());
     }
@@ -65,23 +77,20 @@ fn destination_edits(
 }
 
 fn old_import_edit(
-    import: &ImportLine,
-    item: &str,
-    [old, new]: [&str; 2],
+    (line, before, after): (usize, &str, &str),
+    alias: Option<&str>,
+    binding: &str,
+    used: Option<&str>,
+    new: &str,
     news: &[&ImportLine],
-    names: [Option<&str>; 2],
-    file_lines: &[&str],
-    uses: &[&ReferencePlace],
+    package: Option<&str>,
 ) -> Result<ImportEdit, ImportRefusal> {
-    let (line, before, after) = old_path_line(import, old, file_lines)?;
     let refuse = |form: &'static str| ImportRefusal::UnsafeForm { line, form };
-    let alias = import.names.first().map(String::as_str);
-    let binding = old_binding(alias, names, line, uses)?;
-    if binding != "_" && go_binding_used(file_lines, binding, item, uses)? {
+    if used == Some(binding) {
         return Err(refuse("an import with another use of the old package"));
     }
     let mut existing = (news.iter())
-        .map(|other| other.names.first().map(String::as_str).or(names[1]))
+        .map(|other| other.names.first().map(String::as_str).or(package))
         .filter(|&other| binding == "_" || other != Some("_"))
         .peekable();
     if existing.peek().is_none() {

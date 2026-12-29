@@ -1,4 +1,5 @@
 use super::inline_language::InlineLanguage;
+use super::raw_token::raw_token;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 
@@ -18,12 +19,13 @@ pub(super) fn await_interpolation(text: &str, language: InlineLanguage) -> Optio
     let bytes = text.as_bytes();
     let (literal, mut at) = opening(bytes, language)?;
     let mut stack = vec![literal];
+    let mut tokens = Vec::new();
     let mut slices = Vec::new();
     let mut start = 0;
     while let Some(&frame) = stack.last() {
         let step = match frame {
             Frame::Literal { hashes, quote } => literal_step(bytes, at, hashes, quote)?,
-            Frame::Code(close) => code_step(bytes, at, close, language)?,
+            Frame::Code(close) => code_step(text, at, close, language, &mut tokens)?,
         };
         at = match step {
             Step::Next(next) => next,
@@ -31,6 +33,7 @@ pub(super) fn await_interpolation(text: &str, language: InlineLanguage) -> Optio
                 if stack.len() == 1 {
                     start = next;
                 }
+                tokens.clear();
                 stack.push(frame);
                 next
             }
@@ -38,6 +41,10 @@ pub(super) fn await_interpolation(text: &str, language: InlineLanguage) -> Optio
                 stack.pop();
                 if stack.len() == 1 {
                     slices.push(&text[start..at]);
+                }
+                if language == InlineLanguage::TypeScript && matches!(stack.last(), Some(Frame::Code(_))) {
+                    tokens.clear();
+                    tokens.push(&text[at..next]);
                 }
                 next
             }
@@ -84,8 +91,10 @@ fn literal_step(bytes: &[u8], at: usize, hashes: usize, quote: &[u8]) -> Option<
     }
 }
 
-fn code_step(bytes: &[u8], at: usize, close: u8, language: InlineLanguage) -> Option<Step> {
-    let tail = bytes.get(at..)?;
+fn code_step<'a>(
+    text: &'a str, at: usize, close: u8, language: InlineLanguage, tokens: &mut Vec<&'a str>,
+) -> Option<Step> {
+    let tail = text.as_bytes().get(at..)?;
     if let Some((literal, width)) = opening(tail, language) {
         return Some(Step::Push(at + width, literal));
     }
@@ -95,9 +104,22 @@ fn code_step(bytes: &[u8], at: usize, close: u8, language: InlineLanguage) -> Op
         b'[' => Some(Step::Push(at + 1, Frame::Code(b']'))),
         b'{' => Some(Step::Push(at + 1, Frame::Code(b'}'))),
         b')' | b']' | b'}' => None,
-        _ => Some(Step::Next(match lexeme_at(bytes, at, language.into()).ok()? {
-            Some(Lexeme::Literal(end) | Lexeme::LineComment(end) | Lexeme::BlockComment(end)) => end,
-            None => at + 1,
-        })),
+        _ => token_step(text, at, language, tokens),
     }
+}
+
+fn token_step<'a>(
+    text: &'a str, at: usize, language: InlineLanguage, tokens: &mut Vec<&'a str>,
+) -> Option<Step> {
+    let end = match lexeme_at(text.as_bytes(), at, language.into()).ok()? {
+        Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end)) => return Some(Step::Next(end)),
+        Some(Lexeme::Literal(end)) => end,
+        None if language == InlineLanguage::Swift => return Some(Step::Next(at + 1)),
+        None => at + raw_token(&text[at..], tokens, language).len(),
+    };
+    let token = &text[at..end];
+    if !token.trim().is_empty() {
+        tokens.push(token);
+    }
+    Some(Step::Next(end))
 }

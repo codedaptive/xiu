@@ -1,43 +1,7 @@
 // codechi:test zit
-use super::code_tokens::code_tokens;
 use super::inline_language::InlineLanguage::{Go, Python, Rust, Swift, TypeScript};
 use super::place_dependent_name::place_dependent_name;
 use ting::InlineParam;
-
-#[test]
-fn place_dependent_name_interpolation_rows() {
-    for (language, body, expected) in [
-        (Swift, r##"#"\#(await fetch())"#"##, Some("await")),
-        (Swift, r##"#"await fetch()"#"##, None),
-        (Swift, r###"##"\#(await fetch())"##"###, None),
-        (Swift, r##"#"\#(value.await) \#("\(await fetch())")"#"##, Some("await")),
-        (Swift, r#""\(`await`) \(call(await: 1)) \(value.await)""#, None),
-        (Swift, r#""\(show("await fetch()")) \(awaited)""#, None),
-        (TypeScript, "`before ${value.await} ${`nested ${await fetch()}`}`", Some("await")),
-        (TypeScript, "`${await fetch()} ${value.await}`", Some("await")),
-        (TypeScript, "`await ${value./* gap */await} ${{await: awaited}}`", None),
-        (TypeScript, "`${`await fetch()`} ${'await'} ${/* await */ value}`", None),
-        (TypeScript, r"`\${await fetch()} ${item.await}`", None),
-    ] {
-        assert_eq!(place_dependent_name(body, &[], &[], language).as_deref(), expected, "{body}");
-    }
-}
-
-#[test]
-fn code_tokens_rows() {
-    for (language, body, expected, expressions) in [
-        (Swift, "$await #await é\u{2003}await", Some(vec!["$await", "#await", "é", "await"]), vec![]),
-        (Swift, r#"`await` + "\(v)""#, Some(vec!["`", "await", "`", "+", r#""\(v)""#]), vec!["v"]),
-        (TypeScript, "$await #await `x${v}`", Some(vec!["$await", "#await", "`x${v}`"]), vec!["v"]),
-        (TypeScript, "x /* skip */ => 'await'", Some(vec!["x", "=", ">", "'await'"]), vec![]),
-        (TypeScript, "x => /[/]await/g", Some(vec!["x", "=", ">", "/[/]await/", "g"]), vec![]),
-        (TypeScript, "await /*", None, vec![]),
-    ] {
-        let mut pending = Vec::new();
-        assert_eq!(code_tokens(body, language, &mut pending), expected, "{body:?}");
-        assert_eq!(pending, expressions, "{body:?}");
-    }
-}
 
 #[test]
 fn place_dependent_name_rows() {
@@ -116,20 +80,4 @@ fn place_dependent_name_rows() {
         let forms = super::body_forms::body_forms(body, Python).unwrap();
         assert_eq!(place_dependent_name(body, &params, &forms, Python).as_deref(), expected, "{body}");
     }
-}
-
-macro_rules! place_dependent_name_typescript_rows {
-    ($( $test:ident: $body:expr ),+ $(,)?) => {
-        $(
-            #[test]
-            fn $test() {
-                assert_eq!(place_dependent_name($body, &[], &[], TypeScript), None, "{}", $body);
-            }
-        )+
-    };
-}
-
-place_dependent_name_typescript_rows! {
-    place_dependent_name_regression_regex_await: "/await/",
-    place_dependent_name_regression_method_await: "({ await() { return 1; } })",
 }

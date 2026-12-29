@@ -7,6 +7,7 @@ use crate::language::Language;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
 use crate::unclosed::Unclosed;
+use crate::word_char;
 
 pub(crate) const UNREADABLE: &str = "a use form the writer does not read";
 
@@ -100,5 +101,5 @@ fn read_name(entry: &str, line: usize) -> Result<ImportName, &'static str> {
 
 fn is_ident(word: &str) -> bool {
     word.chars().next().is_some_and(|c| c.is_alphabetic() || c == '_')
-        && word.chars().all(|c| c.is_alphanumeric() || c == '_')
+        && word.chars().all(word_char)
 }

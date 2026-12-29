@@ -17,6 +17,7 @@ mod identifier_byte;
 mod imports;
 mod inline;
 mod language;
+mod language_named;
 mod lexeme;
 mod lexeme_at;
 mod lexeme_line_code;
@@ -54,6 +55,7 @@ mod symbol_lines_refusal_reason;
 mod symbol_run;
 mod symbol_text;
 mod unclosed;
+mod word_char;
 
 pub use {
     after_outer_attributes::after_outer_attributes, byte_column::byte_column,
@@ -67,6 +69,7 @@ pub use {
     symbol_lines_refusal::SymbolLinesRefusal, symbol_text::symbol_text,
 };
 pub(crate) use after_swift_attributes::after_swift_attributes;
+pub(crate) use word_char::word_char;
 pub use delete::{
     Caller, CallerKind, CascadeMode, CascadeOutcome, Decision, ReachAnswers, Reachability, decide_delete,
     delete_cascade, shift_members,
@@ -95,6 +98,7 @@ pub use move_plan::{
 #[cfg(test)] mod dollar_language_tests;
 #[cfg(test)] mod has_whole_name_tests;
 #[cfg(test)] mod identifier_byte_tests;
+#[cfg(test)] mod language_named_tests;
 #[cfg(test)] mod lexeme_at_tests;
 #[cfg(test)] mod lexeme_line_code_tests;
 #[cfg(test)] mod line_comment_start_tests;
@@ -119,3 +123,4 @@ pub use move_plan::{
 #[cfg(test)] mod symbol_lines_refusal_reason_tests;
 #[cfg(test)] mod symbol_lines_tests;
 #[cfg(test)] mod symbol_text_tests;
+#[cfg(test)] mod word_char_tests;

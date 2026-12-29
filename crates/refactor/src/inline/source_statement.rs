@@ -4,7 +4,8 @@ use crate::lexeme_at::lexeme_at;
 use crate::lexeme_line_code::lexeme_line_code;
 use super::body_error::BodyError;
 use super::c3_statement::c3_statement;
-use super::statement_errors::{EMPTY, UNREADABLE};
+use super::empty::EMPTY;
+use super::unreadable::UNREADABLE;
 use super::word::word;
 
 fn definition(mut source: &str, language: InlineLanguage) -> Result<&str, BodyError> {

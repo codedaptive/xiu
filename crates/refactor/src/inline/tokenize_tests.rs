@@ -50,7 +50,7 @@ fn tokenize_rows() {
         (TypeScript, "x /* skip */ => 'await'", Ok((
             vec![("x", 0), ("=>", 0), ("\"", 0)], vec![0..1, 13..15, 16..23],
         ))),
-        (TypeScript, "await /*", Ok((vec![("await", 0)], vec![0..5; 1]))),
+        (TypeScript, "await /*", Ok((vec![("await", 0)], std::iter::once(0..5).collect()))),
     ] {
         assert_eq!(tokenize(text, language), expected, "{text:?}");
     }

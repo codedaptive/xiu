@@ -22,7 +22,8 @@ fn go_binding_used_rows() {
         ("s := `h.F()`; r := '\"'; h.Other()", "h", true),
     ] {
         let lines: Vec<_> = source.lines().collect();
-        assert_eq!(go_binding_used(&lines, binding, "F", &[]), Ok(expected), "{source}");
+        let used = go_binding_used(&lines, &[binding], "F", &[]);
+        assert_eq!(used, Ok(expected.then_some(binding)), "{source}");
     }
 
     for (source, places, expected) in [
@@ -48,8 +49,24 @@ fn go_binding_used_rows() {
         let uses: Vec<_> = places.iter().map(|&(line, col, end_col)| ReferencePlace {
             file: "f.go".into(), line, col, end_col, kind: PlaceKind::Use, verified: true,
         }).collect();
-        let actual = go_binding_used(&lines, "h", "F", &uses.iter().collect::<Vec<_>>())
+        let actual = go_binding_used(&lines, &["h"], "F", &uses.iter().collect::<Vec<_>>())
+            .map(|used| used.is_some())
             .map_err(|error| matches!(error, ImportRefusal::UnsafeMove { form } if form.contains("bare")));
         assert_eq!(actual, expected, "{source} {places:?}");
+    }
+    for (source, columns, expected) in [
+        ("a.F(); b.F()", &[2, 9][..], Ok(None)),
+        ("a.F(); b.F(); b.Keep()", &[2, 9], Ok(Some("b"))),
+        ("b.Keep(); a.Keep()", &[], Ok(Some("a"))),
+        ("b.Keep(); /* open", &[], Ok(Some("a"))),
+        ("a.F(); b.F(); c.F()", &[2, 9, 16], Err(())),
+        ("a.b.F()", &[4], Err(())),
+    ] {
+        let uses: Vec<_> = columns.iter().map(|&col| ReferencePlace {
+            file: "f.go".into(), line: 1, col, end_col: col + 1, kind: PlaceKind::Use, verified: true,
+        }).collect();
+        let actual = go_binding_used(&[source], &["a", "b"], "F", &uses.iter().collect::<Vec<_>>())
+            .map_err(drop);
+        assert_eq!(actual, expected, "{source} {columns:?}");
     }
 }

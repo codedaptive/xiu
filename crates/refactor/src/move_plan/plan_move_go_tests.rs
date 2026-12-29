@@ -116,8 +116,8 @@ fn plan_move_go_package_names_and_remaining_uses() {
                 assert_eq!(error.kind, Some(MoveRefusalKind::ImportRefused), "{case}");
                 assert!(error.reason.starts_with("client/use.go:"), "{case}: {error:?}");
                 let reason = error.reason.to_lowercase();
-                assert!(if case == "remaining old use" { reason.contains("use") }
-                    else { reason.contains("package") || reason.contains("name") }, "{case}: {error:?}");
+                assert!(if case == "remaining old use" { reason.contains("another use of the old package") }
+                    else { reason.contains("equal known package names") }, "{case}: {error:?}");
             }
         }
     }
@@ -228,7 +228,7 @@ fn plan_move_go_bare_refusal_existing_destination_and_dot_import() {
                 error.outcome == MoveOutcome::Refused
                     && error.kind == Some(MoveRefusalKind::ImportRefused)
                     && message.starts_with("client/use.go:")
-                    && (message.contains(reason) || message.contains("bare"))
+                    && message.contains(reason)
             }
             Ok(_) => false,
         };
@@ -245,7 +245,6 @@ fn plan_move_go_bare_refusal_insertion_requires_remaining_verified_use() {
     for (case, file, line, col, verified, inserted) in [
         ("remaining verified use", "client/use.go", 2, 14, true, true),
         ("name-only use and unrelated import", "client/use.go", 3, 14, false, false),
-        ("moving use", "util/f.go", 2, 11, true, false),
     ] {
         let client = if !verified {
             "package helpers\nimport \"example.com/m/unrelated\"\nfunc Call() { F() }\n"
@@ -267,7 +266,18 @@ fn plan_move_go_bare_refusal_insertion_requires_remaining_verified_use() {
         assert!(reason.starts_with("client/use.go:") && if inserted {
             reason.contains("bare")
         } else {
-            reason.contains("verified") || reason.contains("evidence")
+            reason.contains("verified use")
         }, "{case}: {error:?}");
     }
+    let mut facts = go_facts(&symbol, old, "package helpers\n", "package helpers\n",
+        "example.com/m/util", "example.com/m/lib");
+    facts.importers.insert("util/f.go".into());
+    let mut answer = ReferencesAnswer { id: symbol.id.clone(), ..refs() };
+    answer.places.push(ReferencePlace {
+        file: "util/f.go".into(), line: 2, col: 11, end_col: 12, kind: PlaceKind::Use, verified: true,
+    });
+    assert_eq!(plan_move(&facts, &answer), Ok(vec![
+        MoveWrite { path: "lib/f.go".into(), text: "package helpers\n\nfunc F() { F() }\n".into() },
+        MoveWrite { path: "util/f.go".into(), text: "package helpers\n".into() },
+    ]), "recursive use moves with source");
 }

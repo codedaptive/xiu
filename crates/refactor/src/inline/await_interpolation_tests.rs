@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::await_interpolation::await_interpolation;
 use super::inline_language::InlineLanguage::{self, Go, Python, Rust, Swift, TypeScript};
 
@@ -27,6 +28,18 @@ fn literal_end_and_expression_slices() {
         (TypeScript, "`${`}${\"`\"}`}`", 14, &["`}${\"`\"}`"]),
         (TypeScript, "`${a /* } */ // }\n}`", 20, &["a /* } */ // }\n"]),
         (TypeScript, "`é ${ü}`", 10, &["ü"]),
+        (TypeScript, "`${/[}]/.test(s) && await fetch()}`", 35, &["/[}]/.test(s) && await fetch()"]),
+        (TypeScript, "`${x}${/é[}]/}`", 16, &["x", "/é[}]/"]),
+        (TypeScript, "`${x => /[}]/}`", 15, &["x => /[}]/"]),
+        (TypeScript, "`${typeof /[}]/}`", 17, &["typeof /[}]/"]),
+        (TypeScript, "`${x ? /*a*/ /[}]/ : y}`", 24, &["x ? /*a*/ /[}]/ : y"]),
+        (TypeScript, "`${a / /[}]/.test(s)}`", 22, &["a / /[}]/.test(s)"]),
+        (TypeScript, "`${ü /*x*/ / y} /`", 19, &["ü /*x*/ / y"]),
+        (TypeScript, "`${obj.return / y} /`", 21, &["obj.return / y"]),
+        (TypeScript, "`${x++ / y} /`", 14, &["x++ / y"]),
+        (TypeScript, "`${(x) / y} /`", 14, &["(x) / y"]),
+        (TypeScript, "`${'x' / y} /`", 14, &["'x' / y"]),
+        (TypeScript, "`${`a${/[}]/}` / y} /`", 22, &["`a${/[}]/}` / y"]),
     ];
     for &(language, text, end, slices) in rows {
         assert_eq!(await_interpolation(text, language), Some((end, slices.to_vec())), "{text}");

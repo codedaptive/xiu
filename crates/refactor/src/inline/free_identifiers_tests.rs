@@ -49,18 +49,10 @@ fn free_identifiers_rows() {
         ("go field", Go, "c.x + x", Ok(vec![0..1, 6..7])),
         ("go raw", Go, "`c.x`", Ok(vec![])),
         ("swift label", Swift, "f(v: v)", Ok(vec![0..1, 5..6])),
-        ("swift interpolation", Swift, r#""\(v)""#, Err("a format string")),
-        ("swift escaped marker", Swift, r#""\\(v)""#, Ok(vec![])),
-        ("swift raw expression", Swift, r##"#"\#(await f())"#"##, Err("a format string")),
-        ("swift raw text", Swift, r##"#"await f()"#"##, Ok(vec![])),
-        ("swift raw capture", Swift, r###"##"\##(v)"##"###, Err("a format string")),
-        ("swift unmatched hashes", Swift, r###"é + ##"水 \#(v)"## + z"###, Ok(vec![0..2, 23..24])),
         ("optional field", TypeScript, "x?.x", Ok(vec![0..1; 1])),
         ("dollar name", TypeScript, "$x.x + x$", Ok(vec![0..2, 7..9])),
         ("property", TypeScript, "f({v: v})", Ok(vec![0..1, 6..7])),
         ("conditional", TypeScript, "x ? y : z", Ok(vec![0..1, 4..5, 8..9])),
-        ("template", TypeScript, "`${v}`", Err("a format string")),
-        ("escaped template marker", TypeScript, r"é + `\${v}` + 水", Ok(vec![0..2, 15..18])),
     ] {
         assert_eq!(free_identifiers(text, language), expected.map_err(String::from), "{label}");
     }

@@ -8,6 +8,7 @@ use crate::lexeme_at::lexeme_at;
 use crate::lexeme_line_code::lexeme_line_code;
 use crate::skip_literal::skip_literal;
 use crate::unclosed::Unclosed;
+use crate::word_char;
 
 pub(crate) fn mod_line_place(name: &str, parent_lines: &[&str]) -> Result<usize, TargetRefusal> {
     let mut depth = 0isize;
@@ -70,7 +71,7 @@ fn mod_declaration(code: &str) -> Option<(&str, bool)> {
         return None;
     }
     let rest = rest.trim_start();
-    let end = rest.find(|c: char| !(c.is_alphanumeric() || c == '_')).unwrap_or(rest.len());
+    let end = rest.find(|c: char| !word_char(c)).unwrap_or(rest.len());
     let (ident, after) = rest.split_at(end);
     match after.trim_start().chars().next() {
         Some(';') if !ident.is_empty() => Some((ident, true)),

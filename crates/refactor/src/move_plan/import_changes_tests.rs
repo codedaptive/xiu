@@ -33,7 +33,6 @@ fn go_import_changes_source_evidence() {
     let id = symbol.id.as_str();
     for (case, item, places, bare) in [
         ("import only", id, vec![ReferencePlace { kind: PlaceKind::Import, ..call(2, 8) }], false),
-        ("recursive call inside cut", id, vec![call(3, 11)], false),
         ("different item", "a.rs::other", vec![call(4, 27)], false),
         ("other file", id, vec![ReferencePlace { file: "b.rs".into(), ..call(4, 27) }], false),
         ("name only", id, vec![ReferencePlace { verified: false, ..call(4, 27) }], false),
@@ -49,7 +48,7 @@ fn go_import_changes_source_evidence() {
         assert!(reason.starts_with("a.rs:") && if bare {
             reason.contains("bare")
         } else {
-            reason.contains("verified") || reason.contains("evidence")
+            reason.contains("verified use")
         }, "{case}: {error:?}");
     }
     facts.contents.insert(symbol.file.clone(), format!("{header}func call() {{ helpers.F() }}\n"));

@@ -260,6 +260,29 @@ fn go_import_edits_rows() {
     }
 }
 
+#[test]
+fn go_import_edits_multiple_old_bindings() {
+    let (old, new) = (ModulePath(OLD.into()), ModulePath(NEW.into()));
+    let imports = [
+        spec(2, "import a \"example.com/m/util\"", &["a"], OLD),
+        spec(3, "import b \"example.com/m/util\"", &["b"], OLD),
+    ];
+    for (case, body, columns, expected) in [
+        ("both aliases covered", "func f() { a.F(); b.F() }", vec![13, 20],
+            Ok(vec![replace(2, "import a \"example.com/m/other\""),
+                replace(3, "import b \"example.com/m/other\"")])),
+        ("uncovered use", "func f() { a.F(); b.F(); c.F() }", vec![13, 20, 27],
+            Err(ImportRefusal::UnsafeMove { form: "a bare, stale or mismatched use of the moved name" })),
+        ("other old member", "func f() { a.F(); b.F(); b.Keep() }", vec![13, 20],
+            Err(ImportRefusal::UnsafeForm { line: 3, form: "an import with another use of the old package" })),
+    ] {
+        let lines = ["package main", imports[0].text.as_str(), imports[1].text.as_str(), body];
+        let places: Vec<_> = columns.into_iter().map(|col| usage(4, col)).collect();
+        let uses: Vec<_> = places.iter().collect();
+        assert_eq!(go_import_edits("F", &old, &new, &imports, &lines, SAME, &uses), expected, "{case}");
+    }
+}
+
 fn usage(line: u32, col: u32) -> ReferencePlace {
     ReferencePlace {
         file: "client.go".into(), line, col, end_col: col + 1, kind: PlaceKind::Use, verified: true,

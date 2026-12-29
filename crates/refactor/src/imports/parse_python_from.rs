@@ -4,6 +4,7 @@ use super::python_code_end::python_code_end;
 use super::python_from::PythonFrom;
 use super::python_from_rest::python_from_rest;
 use super::ImportRefusal;
+use crate::word_char;
 use ting::ImportLine;
 
 pub(crate) fn parse_python_from(import: &ImportLine) -> Result<PythonFrom, ImportRefusal> {
@@ -44,7 +45,7 @@ fn split_comment(line: &str) -> (&str, &str) {
 
 fn head(code: &str) -> Option<(&str, &str)> {
     let rest = python_from_rest(code)?.trim_start();
-    let (word, tail) = rest.split_at(rest.find(|c: char| !(ident_char(c) || c == '.'))?);
+    let (word, tail) = rest.split_at(rest.find(|c: char| !(word_char(c) || c == '.'))?);
     let (module, rest) = match word.strip_suffix("import") {
         Some(dots) if !dots.is_empty() && dots.trim_matches('.').is_empty() => (dots, tail),
         _ => (word, tail.trim_start().strip_prefix("import")?),
@@ -84,9 +85,5 @@ fn name(part: &str, line: usize) -> Option<ImportName> {
 }
 
 fn ident(word: &str) -> bool {
-    !word.is_empty() && word.chars().all(ident_char)
-}
-
-fn ident_char(c: char) -> bool {
-    c.is_alphanumeric() || c == '_'
+    !word.is_empty() && word.chars().all(word_char)
 }

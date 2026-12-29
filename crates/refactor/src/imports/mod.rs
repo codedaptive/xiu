@@ -59,6 +59,7 @@ mod ts_import_error_from_policy;
 mod ts_import_error_from_str;
 mod ts_import_error_from_string;
 mod ts_options;
+mod ts_options_default;
 mod ts_policy;
 mod ts_specifier;
 mod ts_style;
@@ -95,93 +96,49 @@ pub use ts_policy::TsPolicy;
 pub(crate) use ts_specifier::ts_specifier;
 pub(crate) use use_rests::use_rests;
 
-#[cfg(test)]
-mod attribute_lines_above_tests;
-#[cfg(test)]
-mod bound_name_tests;
-#[cfg(test)]
-mod go_binding_used_tests;
-#[cfg(test)]
-mod go_import_edits_tests;
-#[cfg(test)]
-mod go_package_line_tests;
-#[cfg(test)]
-mod import_edits_tests;
-#[cfg(test)]
-mod import_line_number_tests;
-#[cfg(test)]
-mod import_refusal_display_tests;
-#[cfg(test)]
-mod import_text_at_tests;
-#[cfg(test)]
-mod mod_line_place_tests;
-#[cfg(test)]
-mod mod_visibility_tests;
-#[cfg(test)]
-mod parse_python_from_tests;
-#[cfg(test)]
-mod parse_rust_use_tests;
-#[cfg(test)]
-mod plan_target_file_tests;
-#[cfg(test)]
-mod python_code_end_tests;
-#[cfg(test)]
-mod python_from_rest_tests;
-#[cfg(test)]
-mod python_import_edits_tests;
-#[cfg(test)]
-mod python_import_statements_tests;
-#[cfg(test)]
-mod python_insert_after_tests;
-#[cfg(test)]
-mod python_old_import_edits_tests;
-#[cfg(test)]
-mod python_refuse_clash_tests;
-#[cfg(test)]
-mod python_blank_tests;
-#[cfg(test)]
-mod python_statement_body_tests;
-#[cfg(test)]
-mod python_logical_lines_tests;
-#[cfg(test)]
-mod python_statements_tests;
-#[cfg(test)]
-mod python_target_file_tests;
-#[cfg(test)]
-mod relative_path_tests;
-#[cfg(test)]
-mod rust_import_edits_tests;
-#[cfg(test)]
-mod rust_insert_after_tests;
-#[cfg(test)]
-mod rust_old_use_edits_tests;
-#[cfg(test)]
-mod rust_read_touching_tests;
-#[cfg(test)]
-mod rust_refuse_clash_tests;
-#[cfg(test)]
-mod rust_target_file_tests;
-#[cfg(test)]
-mod sort_edits_tests;
-#[cfg(test)]
-mod spelled_tests;
-#[cfg(test)]
-mod swift_import_edits_tests;
-#[cfg(test)]
-mod target_refusal_display_tests;
-#[cfg(test)]
-mod ts_config_tests;
-#[cfg(test)]
-mod ts_import_edits_tests;
-#[cfg(test)]
-mod ts_import_error_from_policy_tests;
-#[cfg(test)]
-mod ts_import_error_from_str_tests;
-#[cfg(test)]
-mod ts_import_error_from_string_tests;
-#[cfg(test)]
-mod ts_options_tests;
-#[cfg(test)]
-mod ts_specifier_tests;
-#[cfg(test)]
-mod use_rests_tests;
+#[cfg(test)] mod attribute_lines_above_tests;
+#[cfg(test)] mod bound_name_tests;
+#[cfg(test)] mod folder_of_tests;
+#[cfg(test)] mod go_binding_used_tests;
+#[cfg(test)] mod go_import_edits_tests;
+#[cfg(test)] mod go_package_line_tests;
+#[cfg(test)] mod import_edits_tests;
+#[cfg(test)] mod import_line_number_tests;
+#[cfg(test)] mod import_refusal_display_tests;
+#[cfg(test)] mod import_text_at_tests;
+#[cfg(test)] mod mod_line_place_tests;
+#[cfg(test)] mod mod_visibility_tests;
+#[cfg(test)] mod parse_python_from_tests;
+#[cfg(test)] mod parse_rust_use_tests;
+#[cfg(test)] mod plan_target_file_tests;
+#[cfg(test)] mod python_code_end_tests;
+#[cfg(test)] mod python_from_rest_tests;
+#[cfg(test)] mod python_import_edits_tests;
+#[cfg(test)] mod python_import_statements_tests;
+#[cfg(test)] mod python_insert_after_tests;
+#[cfg(test)] mod python_old_import_edits_tests;
+#[cfg(test)] mod python_refuse_clash_tests;
+#[cfg(test)] mod python_blank_tests;
+#[cfg(test)] mod python_statement_body_tests;
+#[cfg(test)] mod python_logical_lines_tests;
+#[cfg(test)] mod python_statements_tests;
+#[cfg(test)] mod python_target_file_tests;
+#[cfg(test)] mod relative_path_tests;
+#[cfg(test)] mod rust_import_edits_tests;
+#[cfg(test)] mod rust_insert_after_tests;
+#[cfg(test)] mod rust_old_use_edits_tests;
+#[cfg(test)] mod rust_read_touching_tests;
+#[cfg(test)] mod rust_refuse_clash_tests;
+#[cfg(test)] mod rust_target_file_tests;
+#[cfg(test)] mod sort_edits_tests;
+#[cfg(test)] mod spelled_tests;
+#[cfg(test)] mod swift_import_edits_tests;
+#[cfg(test)] mod target_refusal_display_tests;
+#[cfg(test)] mod ts_config_tests;
+#[cfg(test)] mod ts_import_edits_tests;
+#[cfg(test)] mod ts_import_error_from_policy_tests;
+#[cfg(test)] mod ts_import_error_from_str_tests;
+#[cfg(test)] mod ts_import_error_from_string_tests;
+#[cfg(test)] mod ts_options_default_tests;
+#[cfg(test)] mod ts_specifier_tests;
+#[cfg(test)] mod use_rests_tests;

@@ -1,5 +1,6 @@
 use super::PathForm;
 use crate::place_span;
+use crate::word_char;
 use ting::ReferencePlace;
 
 pub(crate) fn path_use(text: &str, place: &ReferencePlace) -> Option<PathForm> {
@@ -11,7 +12,7 @@ pub(crate) fn path_use(text: &str, place: &ReferencePlace) -> Option<PathForm> {
     let line_start = end - before.len();
     let mut segments = Vec::new();
     while let Some(left) = before.strip_suffix("::") {
-        before = left.trim_end_matches(|c: char| c.is_alphanumeric() || c == '_');
+        before = left.trim_end_matches(word_char);
         let segment = &left[before.len()..];
         if segment.is_empty() || segment.starts_with(char::is_numeric) {
             return Some(PathForm::Unread);
