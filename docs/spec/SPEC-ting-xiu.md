@@ -90,9 +90,15 @@ See [Status](../../README.md#status) for Ting's coverage.
        read, refuses the move, naming the file.
      - Under `node16`, `node18`, `node20` or `nodenext` Xiu writes the emitted extension (`.js` for a `.ts` or `.tsx`
        target, `.mjs` for `.mts`, `.cjs` for `.cts`) and keeps `/index`.
-     - Under any other mode, or with no `tsconfig.json`, Xiu copies the extension style of the importer's other
-       relative imports, and with none writes no extension. Under `node10` or `bundler`, which resolve a folder, it
-       drops `/index` only where its other relative imports name a folder; under any other mode it keeps `/index`.
+     - Under `node10` or `bundler`, Xiu drops `/index` when the importer's other relative imports name a folder.
+       The resulting folder specifier takes no extension. Otherwise Xiu keeps `/index`.
+     - When neither rule above determines the extension, including with no `tsconfig.json`, Xiu looks only at
+       that file's other relative imports, excluding those being rewritten. The styles are emitted (`.js`, `.jsx`,
+       `.mjs`, `.cjs`), source (`.ts`, `.tsx`, `.mts`, `.cts`) and omitted. Other suffixes do not count.
+       With one style, use it for the target; with none, omit the extension.
+       If Xiu finds more than one style in that importer (for example `./a.js` and `./b`), it refuses the whole
+       move before writing (exit 1), naming the importing file and reporting `ambiguous relative import extensions`.
+       Different importers may use different styles.
      - tsconfig `paths` and `baseUrl` aliases and package `exports` are not C1's.
 3. **C2 imports.** Each import statement as written and unresolved, in the shape `{line, text, names[], from}`;
    `line` is the first line of a statement over several lines:
