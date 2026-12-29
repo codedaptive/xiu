@@ -4,10 +4,8 @@ use crate::lexeme_at::lexeme_at;
 use crate::lexeme_line_code::lexeme_line_code;
 use super::body_error::BodyError;
 use super::c3_statement::c3_statement;
+use super::statement_errors::{EMPTY, UNREADABLE};
 use super::word::word;
-
-pub(super) const UNREADABLE: &str = "a definition whose body cannot be read";
-pub(super) const EMPTY: &str = "an empty body";
 
 fn definition(mut source: &str, language: InlineLanguage) -> Result<&str, BodyError> {
     for line in source.split_inclusive('\n') {

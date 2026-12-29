@@ -9,13 +9,14 @@ pub(crate) enum InlineLanguage {
 
 impl InlineLanguage {
     pub(crate) fn named(name: &str) -> Option<Self> {
-        match name {
-            "rust" => Some(Self::Rust),
-            "python" => Some(Self::Python),
-            "go" => Some(Self::Go),
-            "swift" => Some(Self::Swift),
-            "typescript" | "tsx" => Some(Self::TypeScript),
-            _ => None,
-        }
+        use crate::language::Language;
+
+        Some(match Language::named(name)? {
+            Language::Rust => Self::Rust,
+            Language::Python => Self::Python,
+            Language::Go => Self::Go,
+            Language::Swift => Self::Swift,
+            Language::TypeScript => Self::TypeScript,
+        })
     }
 }

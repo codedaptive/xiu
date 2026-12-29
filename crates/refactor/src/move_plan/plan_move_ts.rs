@@ -1,5 +1,4 @@
-use super::plan_move::plan_with_imports;
-use super::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite};
+use super::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_with_imports};
 use crate::imports::ts_import_edits;
 use ting::{PlaceKind, ReferencesAnswer};
 
@@ -8,17 +7,17 @@ pub fn plan_move_ts(
 ) -> Result<Vec<MoveWrite>, MoveRefusal> {
     if !matches!(input.language, "typescript" | "tsx") {
         return Err(MoveRefusal {
-            outcome: MoveOutcome::Unavailable, kind: None,
+            outcome: MoveOutcome::Unavailable, kind: None, policy: None,
             reason: format!("TypeScript moves are not supported for {}", input.language),
         });
     }
     check_answers(input, refs).map_err(|reason| MoveRefusal {
-        outcome: MoveOutcome::Refused, kind: None, reason,
+        outcome: MoveOutcome::Refused, kind: None, policy: None, reason,
     })?;
-    plan_with_imports(input, refs, |file| {
-        ts_import_edits(input, file, options).map_err(|why| MoveRefusal {
+    plan_with_imports(input, refs, &[], |file| {
+        ts_import_edits(input, file, options).map_err(|error| MoveRefusal {
             outcome: MoveOutcome::Refused, kind: Some(MoveRefusalKind::ImportRefused),
-            reason: format!("{file}: {why}"),
+            policy: error.policy, reason: format!("{file}: {}", error.reason),
         })
     })
 }

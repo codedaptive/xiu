@@ -73,7 +73,7 @@ fn plan_path_uses_rows() {
         if mode == "two" || mode == "bare" { answer.places.push(place(2, 10, PlaceKind::Use)); }
         if mode == "import" { answer.places.push(place(1, 14, PlaceKind::Import)); }
         let expected = if mode.starts_with("a ") || mode == "cannot rewrite a qualified use" {
-            Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None, reason: format!("{file}:2: {mode}") })
+            Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None, policy: None, reason: format!("{file}:2: {mode}") })
         } else {
             let outside = replacement.filter(|_| !in_moved);
             let edits = outside.map_or_else(BTreeMap::new, |text| BTreeMap::from([

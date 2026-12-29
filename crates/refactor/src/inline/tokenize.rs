@@ -1,7 +1,6 @@
-use crate::name_byte::name_byte;
+use super::identifier_len::identifier_len;
 use super::inline_language::InlineLanguage;
-use crate::lexeme::Lexeme;
-use crate::lexeme_at::lexeme_at;
+use super::scan_token::scan_token;
 use crate::unclosed::Unclosed;
 use std::ops::Range;
 
@@ -26,29 +25,20 @@ pub(super) fn tokenize(text: &str, language: InlineLanguage) -> Result<Tokens<'_
             at += len;
             continue;
         }
-        match lexeme_at(text.as_bytes(), at, language.into()) {
-            Ok(Some(Lexeme::Literal(end))) => {
-                tokens.push(("\"", depth));
-                spans.push(at..end);
-                at = end;
-                continue;
-            }
-            Ok(Some(Lexeme::LineComment(end) | Lexeme::BlockComment(end))) => {
-                at = end;
-                continue;
-            }
+        let (token, end) = match scan_token(text, at, language, |rest| next_token(rest, language)) {
+            Ok(item) => item,
             Err(Unclosed::BlockComment(_)) => break,
             Err(Unclosed::Literal) => return Err("an unclosed string".into()),
-            Ok(None) => {}
+        };
+        if let Some(token) = token {
+            if matches!(token, ")" | "]" | "}") {
+                depth = depth.saturating_sub(1);
+            }
+            tokens.push((token, depth));
+            depth += usize::from(matches!(token, "(" | "[" | "{"));
+            spans.push(at..end);
         }
-        let token = next_token(tail, language);
-        if matches!(token, ")" | "]" | "}") {
-            depth = depth.saturating_sub(1);
-        }
-        tokens.push((token, depth));
-        depth += usize::from(matches!(token, "(" | "[" | "{"));
-        spans.push(at..at + token.len());
-        at += token.len();
+        at = end;
     }
     Ok((tokens, spans))
 }
@@ -62,8 +52,7 @@ fn python_marker(tail: &str, start: bool) -> Option<&'static str> {
 }
 
 fn next_token(tail: &str, language: InlineLanguage) -> &str {
-    let dollar = language == InlineLanguage::TypeScript;
-    let len = tail.bytes().take_while(|&byte| name_byte(byte, dollar)).count();
+    let len = identifier_len(tail.as_bytes(), language);
     if len > 0 {
         return &tail[..len];
     }

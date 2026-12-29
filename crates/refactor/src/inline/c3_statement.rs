@@ -1,6 +1,6 @@
 use super::body_error::BodyError;
 use super::inline_language::InlineLanguage;
-use super::source_statement::{EMPTY, UNREADABLE};
+use super::statement_errors::{EMPTY, UNREADABLE};
 
 pub(super) fn c3_statement(tokens: &[(usize, &str)], language: InlineLanguage) -> Result<bool, BodyError> {
     if tokens.contains(&(0, "@")) {

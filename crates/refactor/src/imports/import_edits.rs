@@ -16,8 +16,8 @@ pub fn import_edits(
     match language {
         "rust" => rust_import_edits(item, old_module, new_module, crates, imports, file_lines),
         "python" => python_import_edits(item, old_module, new_module, imports, file_lines),
-        "go" => go_import_edits(old_module, new_module, imports, file_lines),
-        "swift" => swift_import_edits(item, old_module, new_module, imports, file_lines, false, true),
+        "go" => go_import_edits(item, old_module, new_module, imports, file_lines, [None, None], &[]),
+        "swift" => swift_import_edits(item, old_module, new_module, imports, file_lines, false, false),
         _ => Err(ImportRefusal::UnsupportedLanguage {
             language: language.to_string(),
         }),

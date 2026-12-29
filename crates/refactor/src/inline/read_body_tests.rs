@@ -93,26 +93,17 @@ fn read_body_rows() {
         ("unclosed block", Rust, "x /* y", Err("a comment")),
         ("unfinished", Python, "return 'x", Err("an unclosed string")),
         ("open raw", Rust, "r#\"x\"", Err("an unclosed string")),
+        ("go return", Go, "return x + 1", Ok("x + 1".into())),
+        ("swift return", Swift, "return self.value + x", Ok("self.value + x".into())),
+        ("typescript return", TypeScript, "return x + 1;", Ok("x + 1".into())),
+        ("typescript statement", TypeScript, "touch(x);", Ok("touch(x)".into())),
+        ("typescript strict equal", TypeScript, "a === b", Ok("a === b".into())),
+        ("go var", Go, "var a = 1", Err("a declaration or control statement")),
+        ("swift guard", Swift, "guard x else {}", Err("a declaration or control statement")),
+        ("typescript const", TypeScript, "const a = 1;", Err("a declaration or control statement")),
+        ("go short declaration", Go, "a := 1", Err("an assignment")),
+        ("go two calls", Go, "a()\nb()", Err("more than one statement")),
     ] {
         assert_eq!(read_body(text, language), expected.map_err(String::from), "{label}");
-    }
-}
-
-#[test]
-fn read_body_c3_rows() {
-    let declaration = Err("a declaration or control statement");
-    for (language, text, expected) in [
-        (Go, "return x + 1", Ok("x + 1")),
-        (Swift, "return self.value + x", Ok("self.value + x")),
-        (TypeScript, "return x + 1;", Ok("x + 1")),
-        (TypeScript, "touch(x);", Ok("touch(x)")),
-        (TypeScript, "a === b", Ok("a === b")),
-        (Go, "var a = 1", declaration),
-        (Swift, "guard x else {}", declaration),
-        (TypeScript, "const a = 1;", declaration),
-        (Go, "a := 1", Err("an assignment")),
-        (Go, "a()\nb()", Err("more than one statement")),
-    ] {
-        assert_eq!(read_body(text, language), expected.map(String::from).map_err(String::from), "{language:?} {text:?}");
     }
 }

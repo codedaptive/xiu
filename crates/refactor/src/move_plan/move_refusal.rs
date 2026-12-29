@@ -4,5 +4,6 @@ use super::{MoveOutcome, MoveRefusalKind};
 pub struct MoveRefusal {
     pub outcome: MoveOutcome,
     pub kind: Option<MoveRefusalKind>,
+    pub policy: Option<crate::TsPolicy>,
     pub reason: String,
 }

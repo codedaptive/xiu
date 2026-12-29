@@ -1,4 +1,5 @@
 use super::{import_changes, MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind};
+use crate::imports::go_package_line;
 use crate::{ImportEdit, ModulePath, ReferenceSite, TargetFacts, TargetFile, TargetRefusal};
 use std::collections::BTreeMap;
 
@@ -22,13 +23,19 @@ pub(crate) fn target_changes(
 }
 
 fn header_position(facts: &MoveInput<'_>, lines: &[&str]) -> Result<usize, MoveRefusal> {
-    if lines.is_empty() { return Ok(0); }
     let last = facts.imports.get(facts.target).into_iter().flatten().filter_map(|i| {
         let index = usize::try_from(i.line).ok()?.checked_sub(1)?;
         let line = lines.get(index)?;
         (!line.starts_with(char::is_whitespace)).then(|| index + i.text.lines().count())
     }).max();
     if let Some(line) = last { return Ok(line); }
+    if facts.language == "go" {
+        return go_package_line(lines).map_err(|error| MoveRefusal {
+            outcome: MoveOutcome::Refused, kind: Some(MoveRefusalKind::ImportRefused),
+            policy: None, reason: format!("{}: {error}", facts.target),
+        });
+    }
+    if lines.is_empty() { return Ok(0); }
     let changes = import_changes(facts, facts.target, &[], lines)?;
     Ok(changes.iter().find_map(|edit| match edit {
         ImportEdit::InsertAfter { line, .. } => Some(*line),
@@ -47,7 +54,7 @@ fn new_target(
         file: file.clone(), crate_name: facts.modules[file].crate_name.clone(),
     }).collect();
     let module = new.module_path.clone().ok_or_else(|| MoveRefusal {
-        outcome: MoveOutcome::Refused, kind: None, reason: format!("{}: no module path", facts.target),
+        outcome: MoveOutcome::Refused, kind: None, policy: None, reason: format!("{}: no module path", facts.target),
     })?;
     let target_facts = TargetFacts {
         module: &ModulePath(module), parent, crate_name: new.crate_name.as_deref(),
@@ -69,7 +76,7 @@ fn new_target(
                 TargetRefusal::UnsupportedLanguage { .. } => (MoveOutcome::Unavailable, None),
                 _ => (MoveOutcome::Refused, Some(MoveRefusalKind::TargetRefused)),
             };
-            Err(MoveRefusal { outcome, kind, reason: format!("{path}: {e}") })
+            Err(MoveRefusal { outcome, kind, policy: None, reason: format!("{path}: {e}") })
         }
     }
 }

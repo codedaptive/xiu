@@ -35,6 +35,22 @@ fn tokenize_rows() {
         (TypeScript, "$v => $v", Ok((
             vec![("$v", 0), ("=>", 0), ("$v", 0)], vec![0..2, 3..5, 6..8],
         ))),
+        (Rust, "r#if", Ok((vec![("r", 0), ("#", 0), ("if", 0)], vec![0..1, 1..2, 2..4]))),
+        (Swift, "$await #await é\u{2003}await", Ok((
+            vec![("$", 0), ("await", 0), ("#", 0), ("await", 0), ("é\u{2003}await", 0)],
+            vec![0..1, 1..6, 7..8, 8..13, 14..24],
+        ))),
+        (Swift, r#"`await` + "\(v)""#, Ok((
+            vec![("`", 0), ("await", 0), ("`", 0), ("+", 0), ("\"", 0)],
+            vec![0..1, 1..6, 6..7, 8..9, 10..16],
+        ))),
+        (TypeScript, "$await #await `x${v}`", Ok((
+            vec![("$await", 0), ("#", 0), ("await", 0), ("\"", 0)], vec![0..6, 7..8, 8..13, 14..21],
+        ))),
+        (TypeScript, "x /* skip */ => 'await'", Ok((
+            vec![("x", 0), ("=>", 0), ("\"", 0)], vec![0..1, 13..15, 16..23],
+        ))),
+        (TypeScript, "await /*", Ok((vec![("await", 0)], vec![0..5; 1]))),
     ] {
         assert_eq!(tokenize(text, language), expected, "{text:?}");
     }

@@ -1,13 +1,12 @@
 use crate::identifier_byte::identifier_byte;
-use std::collections::HashSet;
 use std::ops::Range;
 
 type Code<'a> = [(&'a str, u32)];
 type Locals<'a> = Vec<(&'a str, Range<usize>)>;
 
-pub(super) fn swift_dependencies<'a>(code: &Code<'a>) -> HashSet<(&'a str, Option<&'a str>)> {
+pub(super) fn swift_dependencies<'a>(code: &Code<'a>) -> Vec<(&'a str, Option<&'a str>)> {
     let locals = bindings(code);
-    let mut uses = HashSet::new();
+    let mut uses = Vec::new();
     for (i, &(word, _)) in code.iter().enumerate() {
         if !identifier_byte(word.as_bytes()[0]) || label(code, i) { continue; }
         let receiver = match &code[..i] {
@@ -15,7 +14,7 @@ pub(super) fn swift_dependencies<'a>(code: &Code<'a>) -> HashSet<(&'a str, Optio
             _ if locals.iter().any(|(name, scope)| *name == word && scope.contains(&i)) => continue,
             _ => None,
         };
-        uses.insert((word, receiver));
+        uses.push((word, receiver));
     }
     uses
 }

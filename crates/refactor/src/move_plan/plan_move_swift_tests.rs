@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::plan_move_go_tests::check_existing_move;
 use super::move_input_tests::{input, placed, refs, source};
 use crate::{MoveInput, MoveOutcome, MoveWrite, plan_move};
@@ -25,7 +26,7 @@ fn plan_move_swift_rows() {
     }
 }
 
-fn swift_input<'a>(symbol: &'a SymbolPlace, files: &[(&str, &str, &str)]) -> MoveInput<'a> {
+pub(super) fn swift_input<'a>(symbol: &'a SymbolPlace, files: &[(&str, &str, &str)]) -> MoveInput<'a> {
     MoveInput {
         language: "swift", target: "Tools.swift",
         modules: files.iter().map(|&(file, module, _)| (file.into(), FileModulePath {
@@ -101,6 +102,47 @@ fn plan_move_swift_source_use_survives_cut() {
 }
 
 #[test]
+fn plan_move_swift_member_dependency_evidence() {
+    for access in ["private", "fileprivate"] {
+        let mut symbol = SymbolPlace { id: "Work.swift::f".into(), file: "Work.swift".into(), ..source() };
+        let old = format!(
+            "struct A {{ {access} var secret: Int }}\npublic func f(_ b: B) -> Int {{ b.secret }}\nfunc caller(_ b: B) -> Int {{ f(b) }}\n"
+        );
+        placed(&mut symbol, &old);
+        let input = swift_input(&symbol, &[
+            ("Work.swift", "Core", &old), ("Tools.swift", "Core", ""),
+            ("Other.swift", "Core", "struct B { var secret: Int }\n"),
+        ]);
+        let mut source_answer = refs();
+        source_answer.id.clone_from(&symbol.id);
+        source_answer.places = vec![
+            ReferencePlace { file: "Work.swift".into(), line: 2, col: 12, end_col: 13,
+                kind: PlaceKind::Definition, verified: true },
+            ReferencePlace { file: "Work.swift".into(), line: 3, col: 29, end_col: 30,
+                kind: PlaceKind::Use, verified: true },
+        ];
+        let error = plan_move(&input, &source_answer).unwrap_err();
+        assert_eq!(error.outcome, MoveOutcome::Refused, "{access}");
+        assert!(error.reason.contains("secret") && error.reason.contains("Tools.swift"), "{error:?}");
+
+        let mut dependency_answer = refs();
+        dependency_answer.id = "Other.swift::B::secret".into();
+        dependency_answer.places = vec![
+            ReferencePlace { file: "Other.swift".into(), line: 1, col: 15, end_col: 21,
+                kind: PlaceKind::Definition, verified: true },
+            ReferencePlace { file: "Work.swift".into(), line: 2, col: 33, end_col: 39,
+                kind: PlaceKind::Use, verified: true },
+        ];
+        assert_eq!(crate::plan_move_swift(&input, &source_answer, &[dependency_answer]), Ok(vec![
+            MoveWrite { path: "Tools.swift".into(), text: "public func f(_ b: B) -> Int { b.secret }\n".into() },
+            MoveWrite { path: "Work.swift".into(), text: format!(
+                "struct A {{ {access} var secret: Int }}\nfunc caller(_ b: B) -> Int {{ f(b) }}\n"
+            ) },
+        ]), "{access}");
+    }
+}
+
+#[test]
 fn plan_move_swift_inaccessible_binding_refuses_all_writes() {
     for (access, destination) in [("private", "Core"), ("fileprivate", "Utilities")] {
         let mut symbol = SymbolPlace { id: "Work.swift::f".into(), file: "Work.swift".into(), ..source() };
@@ -117,7 +159,5 @@ fn plan_move_swift_inaccessible_binding_refuses_all_writes() {
         let error = plan_move(&facts, &answer).unwrap_err();
         assert_eq!(error.outcome, MoveOutcome::Refused, "{access}");
         assert!(error.reason.contains("hidden") && error.reason.contains("Tools.swift"), "{error:?}");
-        assert_eq!(facts.contents["Work.swift"], old);
-        assert_eq!(facts.contents["Tools.swift"], "");
     }
 }

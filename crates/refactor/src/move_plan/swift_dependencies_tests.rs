@@ -1,6 +1,16 @@
 use super::swift_dependencies;
 
 #[test]
+fn swift_dependencies_preserve_same_line_occurrences() {
+    let code = "b . secret + b . secret";
+    let tokens: Vec<_> = code.split_ascii_whitespace().map(|s| (s, 1)).collect();
+    let uses = swift_dependencies(&tokens);
+    assert_eq!(uses, [("b", None), ("secret", Some("b")), ("b", None), ("secret", Some("b"))]);
+    assert!(std::ptr::eq(uses[1].0, &code[4..10]));
+    assert!(std::ptr::eq(uses[3].0, &code[17..23]));
+}
+
+#[test]
 fn swift_dependencies_respect_the_binding_scope() {
     for (code, free, member) in [
         ("func f ( ) { helper ( ) }", true, false),

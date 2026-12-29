@@ -1,35 +1,20 @@
 use std::ops::Range;
 
-use super::trailing_word_len::trailing_word_len;
-use super::word_len::word_len;
+use super::{await_interpolation::await_interpolation, identifier_len::identifier_len};
+use super::{inline_language::InlineLanguage, trailing_word_len::trailing_word_len, word_len::word_len};
 use crate::identifier_byte::identifier_byte;
-use crate::name_byte::name_byte;
-use super::inline_language::InlineLanguage;
-use crate::lexeme::Lexeme;
-use crate::lexeme_at::lexeme_at;
-use crate::unclosed::Unclosed;
+use crate::{lexeme::Lexeme, lexeme_at::lexeme_at, unclosed::Unclosed};
 
 pub(super) fn free_identifiers(text: &str, language: InlineLanguage) -> Result<Vec<Range<usize>>, String> {
     let bytes = text.as_bytes();
-    let mut names = Vec::new();
-    let mut groups = Vec::new();
-    let mut headers = Vec::new();
+    let (mut names, mut groups, mut headers) = (Vec::new(), Vec::new(), Vec::new());
     let mut at = 0;
     while at < bytes.len() {
-        match lexeme_at(bytes, at, language.into()) {
-            Ok(Some(Lexeme::Literal(end))) if formatted(&bytes[at..end], language) => {
-                return Err("a format string".into());
-            }
-            Ok(Some(Lexeme::Literal(end))) => {
-                at = end;
-                continue;
-            }
-            Err(Unclosed::Literal) => return Err("an unclosed string".into()),
-            Ok(Some(_)) | Err(Unclosed::BlockComment(_)) => return Err("a comment".into()),
-            Ok(None) => {}
+        if let Some(end) = literal_end(text, at, language)? {
+            at = end;
+            continue;
         }
-        if name_byte(bytes[at], language == InlineLanguage::TypeScript) {
-            let end = token_end(bytes, at, language);
+        if let Some(end) = token_end(bytes, at, language) {
             if &bytes[at..end] == b"if" && !bytes[..at].ends_with(b"r#") {
                 headers.push(groups.len());
             }
@@ -66,14 +51,13 @@ fn bracket(bytes: &[u8], language: InlineLanguage, groups: &mut Vec<bool>, heade
     }
 }
 
-fn token_end(bytes: &[u8], at: usize, language: InlineLanguage) -> usize {
-    let dollar = language == InlineLanguage::TypeScript;
-    let mut end = at + bytes[at..].iter().take_while(|&&b| name_byte(b, dollar)).count();
+fn token_end(bytes: &[u8], at: usize, language: InlineLanguage) -> Option<usize> {
+    let mut end = at + identifier_len(&bytes[at..], language);
     if bytes[at].is_ascii_digit() && matches!(bytes[end..], [b'.', b'0'..=b'9', ..]) {
         end += 1;
         end += word_len(&bytes[end..]);
     }
-    end
+    (end > at).then_some(end)
 }
 
 fn struct_name(prefix: &[u8]) -> bool {
@@ -133,11 +117,28 @@ fn rust_name(left: &str, right: &str, in_struct: bool) -> Result<bool, String> {
     Ok(!right.starts_with(':') || right.starts_with("::"))
 }
 
+fn literal_end(text: &str, at: usize, language: InlineLanguage) -> Result<Option<usize>, &'static str> {
+    let bytes = text.as_bytes();
+    let tail = &text[at..];
+    let (end, has_fields) = if (language == InlineLanguage::Swift && tail.trim_start_matches('#').starts_with('"'))
+        || (language == InlineLanguage::TypeScript && tail.starts_with('`'))
+    {
+        let (len, parts) = await_interpolation(tail, language).ok_or("an unclosed string")?;
+        (at + len, !parts.is_empty())
+    } else {
+        match lexeme_at(bytes, at, language.into()) {
+            Ok(Some(Lexeme::Literal(end))) => (end, formatted(&bytes[at..end], language)),
+            Err(Unclosed::Literal) => return Err("an unclosed string"),
+            Ok(Some(_)) | Err(Unclosed::BlockComment(_)) => return Err("a comment"),
+            Ok(None) => return Ok(None),
+        }
+    };
+    if has_fields { Err("a format string") } else { Ok(Some(end)) }
+}
+
 fn formatted(literal: &[u8], language: InlineLanguage) -> bool {
     match language {
-        InlineLanguage::Go => false,
-        InlineLanguage::Swift => literal.windows(2).any(|w| w == b"\\("),
-        InlineLanguage::TypeScript => literal.starts_with(b"`") && literal.windows(2).any(|w| w == b"${"),
+        InlineLanguage::Go | InlineLanguage::Swift | InlineLanguage::TypeScript => false,
         InlineLanguage::Python => literal.iter().take_while(|b| !matches!(b, b'\'' | b'"'))
             .any(|b| matches!(b, b'f' | b'F')),
         InlineLanguage::Rust => literal.windows(2).any(|w| {

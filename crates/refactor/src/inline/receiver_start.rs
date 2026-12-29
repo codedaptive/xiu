@@ -1,7 +1,7 @@
+use super::identifier_len::identifier_len;
 use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
-use crate::name_byte::name_byte;
 use crate::unclosed::Unclosed;
 use std::ops::Range;
 
@@ -26,9 +26,8 @@ pub(super) fn receiver_start(
 }
 
 fn receiver_name(mut left: &[u8], language: InlineLanguage) -> Option<usize> {
-    let dollar = language == InlineLanguage::TypeScript;
     loop {
-        let len = left.iter().rev().take_while(|b| name_byte(**b, dollar)).count();
+        let len = identifier_len(left.iter().rev(), language);
         let start = left.len() - len;
         if len == 0 || left[start].is_ascii_digit() || (language != InlineLanguage::Go && &left[start..] == b"super") {
             return None;

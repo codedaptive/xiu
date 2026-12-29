@@ -1,4 +1,5 @@
-use ting::{InlineVerdict, RefusalReason};
+use ting::{InlineParam, InlineVerdict, RefusalReason};
+use super::form::Form;
 use super::inline_language::InlineLanguage;
 use super::body_forms::body_forms;
 use super::body_refusal::body_refusal;
@@ -29,6 +30,31 @@ fn side_effect_refusal(request: &InlineRequest, reason: &RefusalReason) -> Optio
     })
 }
 
+fn checked_body(
+    request: &InlineRequest, body: &str, params: &[InlineParam], language: InlineLanguage,
+) -> Result<InlineBody, String> {
+    let name = &request.name;
+    let check_place = |text: &str, forms: &[Form]| {
+        if let Some(found) = place_dependent_name(text, params, forms, language) {
+            return Err(format!("the body of `{name}` uses `{found}`, whose value depends on where it is written"));
+        }
+        Ok(())
+    };
+    let check_await_first = matches!(language, InlineLanguage::Swift | InlineLanguage::TypeScript);
+    if check_await_first {
+        check_place(body, &[])?;
+    }
+    let body = read_inline_body(&request.definition_source, body, language).map_err(|e| body_refusal(name, e))?;
+    let (InlineBody::Value(text) | InlineBody::Statement(text)) = &body;
+    let unreadable = |f: String| format!("the body of `{name}` cannot be read safely: {f}");
+    let forms = body_forms(text, language).map_err(unreadable)?;
+    if !check_await_first {
+        check_place(text, &forms)?;
+    }
+    free_identifiers(text, language).map_err(unreadable)?;
+    Ok(body)
+}
+
 pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, InlineRefusal> {
     let Some(language) = InlineLanguage::named(&request.language) else {
         return Err(InlineRefusal {
@@ -45,16 +71,7 @@ pub fn plan_inline(request: &InlineRequest) -> Result<Vec<InlineRewrite>, Inline
             .unwrap_or_else(|| refuse(format!("Ting refuses to inline `{name}`: {}", refusal_reason_text(reason))))),
         InlineVerdict::Inlinable { body, params } => (body, params),
     };
-    let body = read_inline_body(&request.definition_source, body, language)
-        .map_err(|e| refuse(body_refusal(name, e)))?;
-    let (InlineBody::Value(text) | InlineBody::Statement(text)) = &body;
-    let forms = body_forms(text, language)
-        .map_err(|f| refuse(format!("the body of `{name}` cannot be read safely: {f}")))?;
-    if let Some(found) = place_dependent_name(text, params, &forms, language) {
-        return Err(refuse(format!("the body of `{name}` uses `{found}`, whose value depends on where it is written")));
-    }
-    free_identifiers(text, language)
-        .map_err(|f| refuse(format!("the body of `{name}` cannot be read safely: {f}")))?;
+    let body = checked_body(request, body, params, language).map_err(refuse)?;
     if request.delete.is_some() && !request.files.iter().any(|file| file.path == request.definition_path) {
         return Err(refuse(format!("the definition file {} was not given", request.definition_path)));
     }

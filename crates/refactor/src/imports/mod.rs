@@ -1,6 +1,11 @@
 mod attribute_lines_above;
 mod bound_name;
+mod check_module;
+mod emitted;
+mod folder_of;
+mod go_binding_used;
 mod go_import_edits;
+mod go_package_line;
 mod import_edit;
 mod import_edits;
 mod import_line_number;
@@ -8,6 +13,7 @@ mod import_name;
 mod import_text_at;
 mod import_refusal;
 mod import_refusal_display;
+mod matches_module;
 mod mod_line_place;
 mod mod_visibility;
 mod module_crates;
@@ -29,6 +35,8 @@ mod python_logical_lines;
 mod python_statements;
 mod python_target_file;
 mod reference_site;
+mod relative_path;
+mod resolve;
 mod rust_import_edits;
 mod rust_insert_after;
 mod rust_old_use_edits;
@@ -44,12 +52,23 @@ mod target_file;
 mod target_refusal;
 mod target_refusal_display;
 mod ts_config;
+mod ts_extension;
 mod ts_import_edits;
+mod ts_import_error;
+mod ts_import_error_from_policy;
+mod ts_import_error_from_str;
+mod ts_import_error_from_string;
 mod ts_options;
+mod ts_policy;
 mod ts_specifier;
+mod ts_style;
+mod ts_style_extension;
+mod ts_style_observe;
+mod ts_style_read;
 mod use_rests;
 
-use go_import_edits::go_import_edits;
+pub(crate) use go_import_edits::go_import_edits;
+pub(crate) use go_package_line::go_package_line;
 pub(crate) use swift_import_edits::swift_import_edits;
 
 pub use import_edit::ImportEdit;
@@ -70,7 +89,9 @@ pub use target_file::TargetFile;
 pub use target_refusal::TargetRefusal;
 pub(crate) use ts_config::ts_config;
 pub(crate) use ts_import_edits::ts_import_edits;
+pub(crate) use ts_import_error::TsImportError;
 pub use ts_options::TsOptions;
+pub use ts_policy::TsPolicy;
 pub(crate) use ts_specifier::ts_specifier;
 pub(crate) use use_rests::use_rests;
 
@@ -79,7 +100,11 @@ mod attribute_lines_above_tests;
 #[cfg(test)]
 mod bound_name_tests;
 #[cfg(test)]
+mod go_binding_used_tests;
+#[cfg(test)]
 mod go_import_edits_tests;
+#[cfg(test)]
+mod go_package_line_tests;
 #[cfg(test)]
 mod import_edits_tests;
 #[cfg(test)]
@@ -123,6 +148,8 @@ mod python_statements_tests;
 #[cfg(test)]
 mod python_target_file_tests;
 #[cfg(test)]
+mod relative_path_tests;
+#[cfg(test)]
 mod rust_import_edits_tests;
 #[cfg(test)]
 mod rust_insert_after_tests;
@@ -146,6 +173,12 @@ mod target_refusal_display_tests;
 mod ts_config_tests;
 #[cfg(test)]
 mod ts_import_edits_tests;
+#[cfg(test)]
+mod ts_import_error_from_policy_tests;
+#[cfg(test)]
+mod ts_import_error_from_str_tests;
+#[cfg(test)]
+mod ts_import_error_from_string_tests;
 #[cfg(test)]
 mod ts_options_tests;
 #[cfg(test)]

@@ -18,7 +18,9 @@ fn resolve(importer: &str, configs: &[Config]) -> Result<String, String> {
         importer,
         &TsOptions {
             read_config: &read_config,
-            ..Default::default()
+            allow_aliases: true,
+            allow_reexports: true,
+            allow_type_imports: true,
         },
     )
 }

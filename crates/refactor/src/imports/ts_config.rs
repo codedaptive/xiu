@@ -1,4 +1,5 @@
 use super::TsOptions;
+use super::relative_path::relative_path;
 use super::ts_options::ConfigFields;
 use std::collections::BTreeSet;
 
@@ -49,7 +50,8 @@ fn extended(
     if !(base.starts_with("./") || base.starts_with("../")) {
         return Err(format!("{config}: extends `{base}` is not a relative path"));
     }
-    let path = from_root(config, base)?;
+    let path = relative_path(config, base)
+        .ok_or_else(|| format!("{config}: extends `{base}` leaves the root"))?;
     if let Some(fields) = read(&path, options)? {
         return Ok((path, fields));
     }
@@ -60,21 +62,4 @@ fn extended(
         }
     }
     Err(format!("{config}: extends `{base}`, cannot read {path}"))
-}
-
-fn from_root(config: &str, relative: &str) -> Result<String, String> {
-    let mut parts: Vec<&str> = config.split('/').collect();
-    parts.pop();
-    for part in relative.split('/') {
-        match part {
-            "" | "." => {}
-            ".." => {
-                parts
-                    .pop()
-                    .ok_or_else(|| format!("{config}: extends `{relative}` leaves the root"))?;
-            }
-            name => parts.push(name),
-        }
-    }
-    Ok(parts.join("/"))
 }

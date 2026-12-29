@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use crate::name_byte::name_byte;
+use super::identifier_len::identifier_len;
 use super::inline_language::InlineLanguage;
 use crate::lexeme::Lexeme;
 use crate::lexeme_at::lexeme_at;
@@ -26,8 +26,10 @@ pub(super) fn scan_args(
             Ok(Some(_)) | Err(Unclosed::BlockComment(_)) => return Err("a comment".into()),
             Ok(None) => {}
         }
-        if name_byte(content[at], language == InlineLanguage::TypeScript) {
-            at = check_word(content, at, name, language)?;
+        let end = at + identifier_len(&content[at..], language);
+        if end > at {
+            check_word(&content[at..end], &content[end..], name, language)?;
+            at = end;
             continue;
         }
         punctuation(content[at], &mut closes)?;
@@ -59,19 +61,17 @@ fn punctuation(byte: u8, closes: &mut Vec<u8>) -> Result<(), String> {
     Ok(())
 }
 
-fn check_word(content: &[u8], start: usize, name: &str, language: InlineLanguage) -> Result<usize, String> {
-    let dollar = language == InlineLanguage::TypeScript;
-    let end = start + content[start..].iter().take_while(|b| name_byte(**b, dollar)).count();
-    let after = content[end..].trim_ascii_start();
-    if after.starts_with(b"(") && &content[start..end] == name.as_bytes() {
+fn check_word(word: &[u8], after: &[u8], name: &str, language: InlineLanguage) -> Result<(), String> {
+    let after = after.trim_ascii_start();
+    if after.starts_with(b"(") && word == name.as_bytes() {
         return Err(format!("another call of `{name}`"));
     }
-    if language == InlineLanguage::Rust && !content[start].is_ascii_digit()
+    if language == InlineLanguage::Rust && !word[0].is_ascii_digit()
         && after.starts_with(b"!") && !after.starts_with(b"!=")
     {
         return Err("a macro".into());
     }
-    Ok(end)
+    Ok(())
 }
 
 fn trimmed(content: &[u8], start: usize, end: usize) -> Option<Range<usize>> {

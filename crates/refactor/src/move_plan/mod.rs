@@ -13,13 +13,17 @@ mod path_form;
 mod path_use;
 mod path_use_edits;
 mod plan_move;
+mod plan_move_swift;
 mod plan_move_ts;
 mod plan_path_uses;
+mod plan_with_imports;
 mod python_import;
 mod relative_import;
 mod respell_crate;
 mod rust_code;
 mod swift_dependencies;
+mod swift_distinct_binding;
+mod swift_tokens;
 mod target_changes;
 mod top_level;
 
@@ -29,6 +33,7 @@ pub(crate) use header_facts::HeaderFacts;
 pub(crate) use header_lines::header_lines;
 pub(crate) use import_bound_names::import_bound_names;
 pub(crate) use import_changes::import_changes;
+use import_changes::swift_import_changes;
 pub use move_input::MoveInput;
 pub use move_outcome::MoveOutcome;
 pub use move_refusal::MoveRefusal;
@@ -38,13 +43,16 @@ pub(crate) use path_form::PathForm;
 pub(crate) use path_use::path_use;
 pub(crate) use path_use_edits::PathUseEdits;
 pub use plan_move::plan_move;
+pub use plan_move_swift::plan_move_swift;
 pub use plan_move_ts::plan_move_ts;
 pub(crate) use plan_path_uses::plan_path_uses;
+use plan_with_imports::plan_with_imports;
 pub(crate) use python_import::python_import;
 pub(crate) use relative_import::relative_import;
 pub(crate) use respell_crate::respell_crate;
 pub(crate) use rust_code::rust_code;
 use swift_dependencies::swift_dependencies;
+use swift_tokens::swift_tokens;
 pub(crate) use target_changes::target_changes;
 pub(crate) use top_level::top_level;
 
@@ -75,6 +83,8 @@ mod plan_move_ts_tests;
 #[cfg(test)]
 mod plan_path_uses_tests;
 #[cfg(test)]
+mod plan_with_imports_tests;
+#[cfg(test)]
 mod python_import_tests;
 #[cfg(test)]
 mod relative_import_tests;
@@ -84,6 +94,12 @@ mod respell_crate_tests;
 mod rust_code_tests;
 #[cfg(test)]
 mod swift_dependencies_tests;
+#[cfg(test)]
+mod swift_distinct_binding_tests;
+#[cfg(test)]
+mod swift_import_changes_tests;
+#[cfg(test)]
+mod swift_tokens_tests;
 #[cfg(test)]
 mod target_changes_tests;
 #[cfg(test)]

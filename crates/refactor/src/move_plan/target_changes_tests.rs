@@ -14,13 +14,19 @@ fn target_changes_rows() {
     let rows = [
         ("rust crate root", "rust", true, "", false, Err(MoveRefusal {
             outcome: MoveOutcome::Refused, kind: Some(MoveRefusalKind::TargetRefused),
-            reason: "b.rs: the target is a crate root, which has no parent module to declare it in; nothing was changed".into(),
+            policy: None, reason: "b.rs: the target is a crate root, which has no parent module to declare it in; nothing was changed".into(),
         })),
         ("go crate root", "go", true, "", false, Err(MoveRefusal {
-            outcome: MoveOutcome::Unavailable, kind: None, reason: "b.rs: not supported for go yet".into(),
+            outcome: MoveOutcome::Unavailable, kind: None, policy: None, reason: "b.rs: not supported for go yet".into(),
         })),
         ("typescript crate root", "typescript", true, "", false, Err(MoveRefusal {
-            outcome: MoveOutcome::Unavailable, kind: None, reason: "b.rs: not supported for typescript yet".into(),
+            outcome: MoveOutcome::Unavailable, kind: None, policy: None, reason: "b.rs: not supported for typescript yet".into(),
+        })),
+        ("go insert after package clause", "go", false, "// package no\r\npackage b\r\nfunc g() {}", false,
+            Ok("// package no\r\npackage b\r\nuse x;\r\nfunc g() {}\r\n\r\npub fn f() {}\r\n")),
+        ("go empty file has no package clause", "go", false, "", false, Err(MoveRefusal {
+            outcome: MoveOutcome::Refused, kind: Some(MoveRefusalKind::ImportRefused),
+            policy: None, reason: "b.rs: a Go file with no package clause cannot be rewritten safely; nothing was changed".into(),
         })),
         ("insert after docs", "rust", false, "//! docs\r\nfn g() {}", false,
             Ok("//! docs\r\nuse x;\r\nfn g() {}\r\n\r\npub fn f() {}\r\n")),

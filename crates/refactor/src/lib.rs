@@ -74,13 +74,15 @@ pub use delete::{
 pub(crate) use imports::spelled;
 pub use imports::{
     ImportEdit, ImportRefusal, ModuleCrates, ModulePath, ReferenceSite, TargetFacts, TargetFile,
-    TargetRefusal, TsOptions, import_edits, plan_target_file,
+    TargetRefusal, TsOptions, TsPolicy, import_edits, plan_target_file,
 };
 pub use inline::{
     CallPlace, DefinitionLines, InlineFile, InlineRefusal, InlineRefusalKind,
     InlineRequest, InlineRewrite, plan_inline,
 };
-pub use move_plan::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move, plan_move_ts};
+pub use move_plan::{
+    MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, MoveWrite, plan_move, plan_move_swift, plan_move_ts,
+};
 
 #[cfg(test)] mod after_outer_attributes_tests;
 #[cfg(test)] mod after_swift_attributes_tests;

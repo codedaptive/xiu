@@ -1,4 +1,4 @@
-use crate::name_byte::name_byte;
+use super::identifier_len::identifier_len;
 use super::inline_language::InlineLanguage;
 use crate::skip_literal::skip_literal;
 
@@ -47,8 +47,7 @@ fn identifier(bytes: &[u8], at: usize, language: InlineLanguage) -> Option<usize
     if bytes.get(at)?.is_ascii_digit() {
         return None;
     }
-    let dollar = language == InlineLanguage::TypeScript;
-    let len = bytes[at..].iter().take_while(|&&b| name_byte(b, dollar)).count();
+    let len = identifier_len(&bytes[at..], language);
     (len > 0).then_some(at + len)
 }
 

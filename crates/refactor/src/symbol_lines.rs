@@ -29,14 +29,7 @@ pub fn symbol_lines(
     let end_col = crate::lossy_column(raw_line(end_line), end_col);
     let hash_comment = matches!(language, "ruby" | "r" | "yaml" | "properties");
     let dollar = dollar_language(language);
-    let language = match language {
-        "rust" => Some(Language::Rust),
-        "python" => Some(Language::Python),
-        "swift" => Some(Language::Swift),
-        "typescript" | "tsx" => Some(Language::TypeScript),
-        "go" => Some(Language::Go),
-        _ => None,
-    };
+    let language = Language::named(language);
     if !only_modifiers(lines[start_line - 1], start_col, language, hash_comment, dollar) {
         return Err(SymbolLinesRefusal::OtherCode { line: start_line });
     }

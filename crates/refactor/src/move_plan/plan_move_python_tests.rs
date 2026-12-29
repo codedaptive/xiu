@@ -31,13 +31,13 @@ fn plan_move_python_rows() {
             "parted decorator run", "@cache\n\ndef f():\n    pass\n", "\n",
             "f", 3, 4, None, None, None,
             Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.py:1: an attribute, decorator or doc line parted from the symbol".into() }),
+                policy: None, reason: "a.py:1: an attribute, decorator or doc line parted from the symbol".into() }),
         ),
         (
             "leading code shares symbol line", "def g():\n    pass\nx = 1; def f():\n    pass\n", "\n",
             "f", 3, 4, None, None, Some(25),
             Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.py:3: other code shares the symbol's line".into() }),
+                policy: None, reason: "a.py:3: other code shares the symbol's line".into() }),
         ),
     ];
     for (name, source_text, source_eol, symbol_name, start, end, target, importer_eol, start_byte, expected) in rows {

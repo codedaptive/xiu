@@ -71,10 +71,7 @@ fn import_edits_rows() {
             "Tools",
             "import struct Other.receipt",
             "Other",
-            Ok(vec![ImportEdit::InsertAfter {
-                line: 3,
-                text: "import Tools".to_string(),
-            }]),
+            Ok(vec![]),
         ),
         unsupported("typescript"),
         unsupported("java"),
@@ -126,6 +123,48 @@ fn import_edits_passes_crates_to_rust() {
         line: 1,
         text: "use my_lib::new::receipt;".to_string(),
     }]));
+}
+
+#[test]
+fn import_edits_gives_go_no_package_names_or_use_evidence() {
+    let unaliased = ImportLine {
+        line: 2,
+        text: "import \"example.com/m/util\"".to_string(),
+        names: vec![],
+        from: Some("example.com/m/util".to_string()),
+    };
+    let rows = [
+        (vec![unaliased], ImportRefusal::UnsafeForm {
+            line: 2,
+            form: "an unaliased import without equal known package names",
+        }),
+        (vec![], ImportRefusal::UnsafeMove { form: "an import insertion without a verified use" }),
+    ];
+    for (imports, expected) in rows {
+        let answer = import_edits(
+            "go",
+            "F",
+            &ModulePath("example.com/m/util".to_string()),
+            &ModulePath("example.com/m/other".to_string()),
+            &ModuleCrates::default(),
+            &imports,
+            &["package main", "import \"example.com/m/util\""],
+        );
+        assert_eq!(answer, Err(expected));
+    }
+}
+
+#[test]
+fn import_edits_refuses_go_dot_import_without_use_evidence() {
+    let lines = ["package main", "import . \"example.com/m/util\"", "func f() { F(); Keep() }"];
+    let dot = ImportLine {
+        line: 2, text: lines[1].into(), names: vec![".".into()], from: Some("example.com/m/util".into()),
+    };
+    let answer = import_edits(
+        "go", "F", &ModulePath("example.com/m/util".into()), &ModulePath("example.com/m/other".into()),
+        &ModuleCrates::default(), &[dot], &lines,
+    );
+    assert!(matches!(answer, Err(ImportRefusal::UnsafeForm { line: 2, form }) if form.contains("dot")));
 }
 
 fn unsupported(language: &'static str) -> Row {

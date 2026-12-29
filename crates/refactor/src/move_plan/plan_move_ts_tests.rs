@@ -1,11 +1,62 @@
 use super::move_input_tests::{placed, refs};
-use crate::{MoveInput, MoveOutcome, TsOptions, plan_move_ts};
+use crate::{MoveInput, MoveOutcome, MoveRefusal, MoveRefusalKind, TsOptions, TsPolicy, plan_move_ts};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use ting::{
     FakeTing, FileHash, FileImports, FileModulePath, ImportLine, ImportsAnswer, ModulePathAnswer,
     PlaceKind, ReferencePlace, SymbolPlace, Ting,
 };
+
+#[test]
+fn plan_move_ts_import_refusals() {
+    let mut source = SymbolPlace {
+        id: "old.ts::X".into(), name: "X".into(), kind: "interface".into(), file: "old.ts".into(),
+        start_line: 1, end_line: 1, start_byte: 0, end_byte: 0, hash: "old".into(),
+    };
+    let declaration = "export interface X {}\n";
+    placed(&mut source, declaration);
+    let combined = "export type { X as Z } from './old';";
+    for (text, binding, allow_reexports, allow_aliases, policy, reason) in [
+        (combined, Some("type X as Z"), false, false, Some(TsPolicy::ReExport), "view.ts: line 2: re-export disabled"),
+        (combined, Some("type X as Z"), true, false, Some(TsPolicy::Alias), "view.ts: line 2: alias disabled"),
+        (combined, Some("type X as Z"), true, true, Some(TsPolicy::TypeImport), "view.ts: line 2: type import disabled"),
+        ("import X from './old';", Some("X"), false, false, None, "view.ts: line 2: expected named bindings"),
+        ("type Y = X;", None, false, false, Some(TsPolicy::TypeImport), "old.ts: type import disabled"),
+    ] {
+        let files = [("old.ts", "old"), ("new.ts", "new"), ("view.ts", "view")];
+        let mut facts = MoveInput {
+            source: &source, target: "new.ts", language: "typescript", importers: BTreeSet::new(),
+            modules: files.map(|(file, module)| (file.into(), FileModulePath {
+                file: file.into(), hash: Some("old".into()), language: "typescript".into(),
+                module_path: Some(module.into()), ..Default::default()
+            })).into(),
+            imports: files.map(|(file, _)| (file.into(), vec![])).into(),
+            symbols: files.map(|(file, _)| (file.into(), vec![])).into(),
+            separators: files.map(|(file, _)| (file.into(), "\n".into())).into(),
+            contents: BTreeMap::from([("old.ts".into(), declaration.into()), ("new.ts".into(), String::new())]),
+            folder_has_init: false, siblings_have_init: false, init_path: String::new(),
+        };
+        let (file, kind) = if let Some(name) = binding {
+            facts.contents.insert("view.ts".into(), format!("\n{text}\n"));
+            facts.imports.insert("view.ts".into(), vec![ImportLine {
+                line: 2, text: text.into(), names: vec![name.into()], from: Some("./old".into()),
+            }]);
+            ("view.ts", PlaceKind::Import)
+        } else {
+            facts.contents.insert("old.ts".into(), format!("{declaration}{text}\n"));
+            ("old.ts", PlaceKind::Use)
+        };
+        facts.importers.insert(file.into());
+        let mut answer = refs();
+        answer.id.clone_from(&source.id);
+        let col = u32::try_from(text.find('X').unwrap()).unwrap();
+        answer.places.push(ReferencePlace { file: file.into(), line: 2, col, end_col: col + 1, kind, verified: true });
+        let options = TsOptions { allow_reexports, allow_aliases, allow_type_imports: false, ..Default::default() };
+        assert_eq!(plan_move_ts(&facts, &answer, &options), Err(MoveRefusal {
+            outcome: MoveOutcome::Refused, kind: Some(MoveRefusalKind::ImportRefused), policy, reason: reason.into(),
+        }), "{text}: {reason}");
+    }
+}
 
 #[test]
 fn plan_move_ts_rows() {
@@ -127,7 +178,12 @@ fn plan_move_ts_rows() {
             if path == "base.json" && inherit { return Ok(Some((None, Some("node16".into()), None))); }
             Ok(None)
         };
-        let result = plan_move_ts(&facts, &answer, &TsOptions { read_config: &read_config, ..Default::default() });
+        let result = plan_move_ts(&facts, &answer, &TsOptions {
+            read_config: &read_config,
+            allow_aliases: true,
+            allow_reexports: true,
+            allow_type_imports: true,
+        });
         match (first, second) {
             (Some(first), Some(second)) => {
                 let writes = result.unwrap_or_else(|error| panic!("{name}: {error:?}"));
@@ -140,6 +196,7 @@ fn plan_move_ts_rows() {
             (_, path) => {
                 let error = result.unwrap_err();
                 assert_eq!(error.outcome, MoveOutcome::Refused, "{name}");
+                assert_eq!(error.policy, None, "{name}");
                 if name == "mixed styles refused" {
                     assert_eq!(error.reason, "src/deep/consumer.ts: ambiguous relative import extensions", "{name}");
                 } else {

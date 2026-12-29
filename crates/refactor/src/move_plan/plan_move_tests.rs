@@ -34,20 +34,20 @@ fn plan_move_rows() {
             "parted run", "#[inline]\n\npub fn f() {}\n", None, "\n", "\n", "f", 3,
             Err(MoveRefusal {
                 outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.rs:1: an attribute, decorator or doc line parted from the symbol".into(),
+                policy: None, reason: "a.rs:1: an attribute, decorator or doc line parted from the symbol".into(),
             }),
         ),
         (
             "name not in range", "fn g() {}\npub fn f() {}\n", None, "\n", "\n", "zz", 2,
             Err(MoveRefusal {
-                outcome: MoveOutcome::Refused, kind: None, reason: "a.rs: `zz` is not on lines 2 to 2".into(),
+                outcome: MoveOutcome::Refused, kind: None, policy: None, reason: "a.rs: `zz` is not on lines 2 to 2".into(),
             }),
         ),
         (
             "outside file", "fn g() {}\npub fn f() {}\n", None, "\n", "\n", "f", 9,
             Err(MoveRefusal {
                 outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.rs: lines 9 to 9 are outside the file of 2 lines".into(),
+                policy: None, reason: "a.rs: lines 9 to 9 are outside the file of 2 lines".into(),
             }),
         ),
     ];
@@ -89,11 +89,11 @@ fn plan_move_path_use_rows() {
             Ok(("fn g() {}\n", "pub fn f() {\n    use crate::b::f;\n}\n", None))),
         ("moved relative import", "fn g() {}\npub fn f() {\n    use super::a::x;\n    x(); }\n", None, None,
             Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.rs:3: relative import".into() })),
+                policy: None, reason: "a.rs:3: relative import".into() })),
         ("moved relative import of the moved symbol",
             "fn g() {}\npub fn f() {\n    use super::a::f;\n}\n", None, None,
             Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.rs:3: relative import".into() })),
+                policy: None, reason: "a.rs:3: relative import".into() })),
         ("moved text names a source item like the target module",
             "fn b() {}\npub fn f() { crate::a::f(); }\n", None, Some("b"),
             Ok(("fn b() {}\n", "pub fn f() { crate::b::f(); }\n", None))),
@@ -103,7 +103,7 @@ fn plan_move_path_use_rows() {
         ("moved text uses a source item named like the source module",
             "fn a() {}\npub fn f() { crate::a::f(); a(); }\n", None, Some("a"),
             Err(MoveRefusal { outcome: MoveOutcome::Refused, kind: None,
-                reason: "a.rs:1: moved text uses a".into() })),
+                policy: None, reason: "a.rs:1: moved text uses a".into() })),
         ("moved body naming the source module through a use", "use crate::a as m;\npub fn f() { m::f(); }\n", None,
             None, Ok(("use crate::a as m;\n", "pub fn f() { crate::b::f(); }\n", None))),
     ];

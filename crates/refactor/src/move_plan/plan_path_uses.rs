@@ -23,7 +23,7 @@ pub(crate) fn plan_path_uses(
                 let changes = lines.entry((file, line, inside)).or_default();
                 let destination = if inside { facts.target } else { file };
                 !plan_use(facts, place, destination, changes).map_err(|reason| MoveRefusal {
-                    outcome: MoveOutcome::Refused, kind: None, reason: format!("{file}:{line}: {reason}"),
+                    outcome: MoveOutcome::Refused, kind: None, policy: None, reason: format!("{file}:{line}: {reason}"),
                 })?
             }
             _ => false,
