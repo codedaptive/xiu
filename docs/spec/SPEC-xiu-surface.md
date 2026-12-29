@@ -817,6 +817,21 @@ It returns the whole new text of every file it changes, as `MoveWrite`s in path 
 says `Refused` or `Unavailable`, its kind (`TargetRefused`, `ImportRefused` or none) and its reason; a refused
 symbol range reads `file:line: reason`. It reads nothing from disk and writes nothing: the cli keeps the reads,
 hashes, character counts and the batch. What it refuses and writes is as in "Move" under "Zone promises: cli".
+For supplied Go and Swift module answers, a missing module path is refused before writes are planned. Swift moves
+also check private dependencies and use verified reference evidence when reconciling imports.
+
+`plan_move_ts(input, refs, options)` is the supplied-answer planner for `typescript` and `tsx`; another language
+returns `Unavailable`. It requires distinct source and target files, matching references, source and target symbol
+answers, and module, existing-file content, import and line-separator answers for source, target and importers.
+Verified use and import places must name supplied importers. An import rewrite refusal names the file and has kind
+`ImportRefused`. It returns planned writes, not disk changes; this interface does not itself enable live support.
+
+`TsOptions` supplies `read_config`, a function from a config path to either no config, an error, or the optional
+`extends`, `moduleResolution` and `module` strings; it also has `allow_aliases`, `allow_reexports` and
+`allow_type_imports` switches. Its default enables all three switches and uses a reader that reports no config.
+Callers needing project-specific resolution must supply a reader. For each importer the planner searches upward for
+`tsconfig.json`, follows relative `extends` paths, and refuses unreadable, non-relative, root-escaping or cyclic
+inheritance. The import spelling and mixed-style rules are in `SPEC-ting-xiu.md`, Part C.
 
 ### Place span
 
@@ -875,17 +890,20 @@ the language gate below, `Refused` for everything else.
 `Refused` verdict with `ting::RefusalReason::Other` containing an empty string, an empty `files` list and no
 `delete` lines.
 
-- **The language.** Rust and Python only. Any other is refused `not supported for <language> yet`. The cli answers
-  that, and Ting's C3 `Unsupported` for a language, with exit 3: Ting does not answer the question the command needs
-  (exit table, A23). A symbol that is not a function (C3 `Unsupported` with an id) is refused.
+- **The language.** The refactor planner accepts supplied answers for Rust, Python, Go, Swift, TypeScript and TSX;
+  TSX uses the TypeScript inline rules. Any other language is refused `not supported for <language> yet`. This
+  supplied-answer support does not by itself establish live Ting support. The cli answers an unsupported language
+  and Ting's C3 `Unsupported` for a language with exit 3 (exit table, A23). A symbol that is not a function (C3
+  `Unsupported` with an id) is refused.
 - **Ting's verdict.** `Refused` is refused with Ting's reason as Ting gives it (`Drop` order or `finally` under
   defer, spawn, captures, multi-return), except for `side-effect-arg` when a call is flagged with `side_effects`.
   In that case the refusal names the flagged call's file and line: the first file in request order with a flagged
   call, and the call with the lowest start byte in that file, whether verified or not. The reason is `the call at
   FILE line N has side effects in its arguments`. If no call is flagged, Ting's reason stands and the refusal names
   the definition's file, with no line. A call site with `side_effects` is also refused when processing an inlinable
-  verdict, naming its file and line. A parameter with no single name (a Rust pattern) is refused. A method called on
-  a receiver (`x.f(a)`, `self.f(a)`) is refused in this build.
+  verdict, naming its file and line. A parameter with no single name (a Rust pattern) is refused. For Rust and
+  Python, a method called on a receiver (`x.f(a)`, `self.f(a)`) is refused. For Go, Swift and TypeScript, receiver
+  binding must match the definition and the supplied parameters; a mismatch is refused.
 - **A decorated definition.** A definition's source holding a Python decorator (`@`) or a Rust outer attribute (`#[`)
   before its `def` or `fn`, on a line of its own or on the same line, is refused in this build: the inlined body would lose what the decorator or attribute does,
   and an attribute macro rewrites the body as a decorator does. The refusal reason is `a decorated definition`.
@@ -1038,6 +1056,15 @@ Python writers are reached only through `import_edits`; they are not refactor's 
   - a glob from `old_module`, a relative import, a `__future__` import, an import inside a block, a backslash continuation, an import form the writer does not read, a moved name that shares its line inside a multi-line parenthesized import;
   - any import binding the name the item is bound by with something else, plain `import x` and `import x as y` included (`a different item of the same name`);
   - a move to or from `__future__`, as `ImportRefusal::UnsafeMove`.
+
+### Go imports
+
+For supplied Go C1 and C2 answers, `import_edits` replaces an old module path with the new path in matching import
+lines, preserving the surrounding spelling and alias. An equivalent new import with the same alias lets it delete
+the old line, provided that line does not share other code; otherwise it refuses. If no old import was edited and no
+usable new import exists, it inserts a new import after the package clause; a missing package clause is refused.
+Matching modules need no edits. The planner's safeguards for qualified uses still apply; rewriting a path alone
+does not rename a package qualifier.
 
 ### Swift imports
 
