@@ -43,7 +43,7 @@ jobs:
   build-macos:
     name: Build macOS ${{ matrix.arch }}
     if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || startsWith(github.event.inputs.platform, 'macos') }}
-    runs-on: macos-latest
+    runs-on: blacksmith-12vcpu-macos-27
     permissions:
       contents: read
     strategy:
@@ -87,7 +87,7 @@ jobs:
     name: Sign macOS ${{ matrix.arch }}
     if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
     needs: build-macos
-    runs-on: macos-latest
+    runs-on: blacksmith-12vcpu-macos-27
     environment: release
     permissions:
       contents: read
@@ -201,9 +201,9 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: ubuntu-22.04
+            runner: blacksmith-16vcpu-ubuntu-2204
           - arch: arm64
-            runner: ubuntu-22.04-arm
+            runner: blacksmith-16vcpu-ubuntu-2204-arm
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
@@ -251,7 +251,7 @@ jobs:
       matrix:
         include:
           - arch: x64
-            runner: windows-latest
+            runner: blacksmith-16vcpu-windows-2025
             target: x86_64-pc-windows-msvc
           - arch: arm64
             runner: windows-11-arm
@@ -355,6 +355,11 @@ jobs:
           }
           $asset = "$($env:PROG)-$version-windows-${{ matrix.arch }}.zip"
           Compress-Archive -Path ccxiu.exe, LICENSE, README.md -DestinationPath $asset
+          $check = Join-Path $env:RUNNER_TEMP "signed-archive"
+          Expand-Archive -Path $asset -DestinationPath $check -Force
+          $binary = Join-Path $check "ccxiu.exe"
+          $signature = Get-AuthenticodeSignature -FilePath $binary
+          if ($signature.Status -ne 'Valid') { throw "Invalid Windows signature on ccxiu.exe" }
           "ASSET=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Upload asset
@@ -416,8 +421,8 @@ jobs:
           MINISIGN_SECRET_KEY_PASSWORD: ${{ secrets.MINISIGN_SECRET_KEY_PASSWORD }}
         run: |
           if [ -z "${MINISIGN_SECRET_KEY}" ]; then
-            echo "::error::MINISIGN_SECRET_KEY not set: publishing without checksums.txt.minisig; install.sh refuses an unsigned release until it is added and the release re-run." >&2
-            exit 0
+            echo "::error::Minisign signing configuration is incomplete"
+            exit 1
           fi
           sudo apt-get update
           sudo apt-get install -y minisign
