@@ -4,112 +4,140 @@
 
 # Code Chi Xiu
 
-### Change a file without reading it first: `edit-file`, `write`, `batch` and `undo`.
+### Edit the text you know or the symbol you name.
 
-[First run](#first-run) · [Why not the harness's own edit](#why-not-the-harnesss-own-edit) · [What it needs and what it touches](#what-it-needs-and-what-it-touches) · [What ships first](#what-ships-first) · [Status](#status) · [Contribute](#contribute)
-
-**Current workspace version: 1.1.0.**
+[Install](#install) · [Try an edit](#try-an-edit) · [Choose a command](#choose-a-command) · [Safety](#safety) · [MCP](#mcp) · [Part of Code Chi](#part-of-code-chi)
 
 [![release](https://img.shields.io/github/v/release/codedaptive/xiu?label=release&color=success)](https://github.com/codedaptive/xiu/releases)
-![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-blue)
+![platforms](https://img.shields.io/badge/platforms-macOS%20arm64%20%7C%20Linux%20%7C%20Windows-blue)
 ![license](https://img.shields.io/badge/license-MIT-success)
 
 </div>
 
-To change ten lines, a coding agent reads the whole file, edits it, often reads it again, and the file then sits in
-its context on every later turn. Code Chi Xiu (`ccxiu`) takes the change and the file's last hash instead, checks
-that a source file still parses, writes the change whole or not at all, and returns the new hash so the next edit
-needs no read. It also edits, renames, deletes, moves and inlines code by name across files.
+Code Chi Xiu (`ccxiu`) lets you or a coding agent change a few lines without loading the whole file into the
+conversation. Give it the text to replace, or use [Code Chi Ting](https://github.com/codedaptive/ting) to find
+code by name. Xiu returns a hash for each file it writes. Pass that hash back to protect the next edit against
+intervening changes.
 
-## First run
+## Install
 
-Build it from source on the `develop` branch with a stable Rust toolchain. The parse check uses [Code Chi Ting](https://github.com/codedaptive/ting):
-install `ccting` and run `ccting init` once in your repository.
+**Homebrew**
 
 ```sh
-git clone -b develop https://github.com/codedaptive/xiu
-cd xiu
-cargo build -p cli --bins        # the binary is target/debug/ccxiu
+brew tap codedaptive/codechi
+brew install codedaptive/codechi/ccxiu
+ccxiu --version
 ```
 
-One real task: bump a version string without reading the file. This is the output of the build at commit `63d9603`,
-in a fresh git repository indexed with `ccting init` (Code Chi Ting 0.1.0):
+To remove the Homebrew installation, run `brew uninstall codedaptive/codechi/ccxiu`.
 
-```text
-$ ccxiu edit-file src/lib.rs --old-string '"0.1.0"' --new-string '"0.2.0"' --dry-run
-edit-file: planned
-file src/lib.rs d2458269255fcdf8f0eafe6438f32c7dd56d83b233c9c04d08256fad4e420f2f
-next: run it again without --dry-run to write it
+**Manual installation**
 
-$ ccxiu edit-file src/lib.rs --old-string '"0.1.0"' --new-string '"0.2.0"'
-edit-file: written
-file src/lib.rs d2458269255fcdf8f0eafe6438f32c7dd56d83b233c9c04d08256fad4e420f2f
-next: pass new_hash as base_hash on your next change to this file
+1. Choose the latest stable [Xiu release](https://github.com/codedaptive/xiu/releases). Download the archive
+   for your system, `checksums.txt` and `checksums.txt.minisig`. On an Apple Silicon Mac, choose macOS arm64
+   even if your shell runs under Rosetta.
+2. Use Minisign and [the release key](distribution/minisign.pub) to verify the signature on `checksums.txt`.
+   Compare the archive's SHA-256 with its entry in that file. Stop if either check fails.
+3. Extract the archive into an empty folder. Put `ccxiu` (`ccxiu.exe` on Windows) in a directory on your `PATH`.
+   Open a new terminal and run `ccxiu --version` to check which version your shell finds.
 
-$ ccxiu edit-file src/lib.rs --old-string "VERSION" --new-string "V" --base-hash 0000…0000
-edit-file: stale
-reason: The file's hash is d2458269255fcdf8f0eafe6438f32c7dd56d83b233c9c04d08256fad4e420f2f, not the base_hash 0000…0000 that was given.
-next: read the file again and pass its new hash as base_hash; nothing was written
+To remove a manual installation, delete just the executable you placed on `PATH`. Keep your repositories and
+their undo records.
+
+## Try an edit
+
+This example needs a POSIX shell, Git, `mktemp` and `jq` (to read the hash from JSON). It creates a disposable
+repository and never changes your working directory. You don't need Ting for this text edit.
+
+```sh
+(
+  set -eu
+  repo=$(mktemp -d)
+  printf 'Example repository: %s\n' "$repo"
+  git init -q "$repo"
+  printf 'hello world\n' > "$repo/a.txt"
+
+  ccxiu --repo "$repo" edit-file a.txt --old-string hello --new-string howdy --dry-run
+  cat "$repo/a.txt"
+
+  result=$(ccxiu --json --repo "$repo" edit-file a.txt --old-string hello --new-string howdy)
+  hash=$(printf '%s\n' "$result" | jq -er '.files[0].new_hash')
+  ccxiu --repo "$repo" edit-file a.txt --old-string world --new-string there --base-hash "$hash"
+
+  code=0
+  ccxiu --repo "$repo" edit-file a.txt --old-string there --new-string friend --base-hash "$hash" || code=$?
+  printf 'Exit: %s\n' "$code"
+  cat "$repo/a.txt"
+)
 ```
 
-The first call writes nothing and shows the hash the file would have; the second writes it and passes the parse
-check; the third is refused with exit 4, because the hash it was given is not the file's, and nothing is written. An
-edit that would leave the file unparseable is refused the same way (exit 1). Add `--json` for one JSON answer.
+The preview leaves `hello world` on disk. The first write gives you the hash of `howdy world`. The second
+uses that hash and changes the file to `howdy there`. The last edit deliberately reuses the old hash. Even
+though `there` still matches, Xiu reports `stale`, exits **4** and leaves `howdy there` unchanged. Remove the
+printed temporary directory when you're done.
 
-To remove it, delete the `xiu` folder, and `~/.local/state/ccxiu` if you want its records gone too.
+## Choose a command
 
-## Why not the harness's own edit
+**By file:** paths are relative to the repository. Use `--repo <path>` before the command to select it explicitly.
 
-A harness's built-in edit tool makes the agent read the file first. Measured on a 415-line, 20,742-byte Rust file
-(`crates/cli/tests/surface/file_verbs.rs` from this repository at commit `bc0ea6d`, copied into a throwaway
-repository) for a one-line change, with the `ccxiu` built at commit `63d9603`:
-
-| | Bytes the agent takes in |
+| Command | Effect |
 |---|---|
-| Read the file, then the harness's edit | 20,742 for the read, then the edit's reply |
-| `ccxiu edit-file` with no read | 166, the whole answer |
+| `edit-file <path> --old-string <old> --new-string <new>` | Replaces one match and preserves line endings. Use `--replace-all` to change every match. |
+| `write <path> --content <text>` | Creates or replaces the **whole file**. To create only, pass the literal `--base-hash absent`. Omitting the flag allows overwrite. |
+| `batch --items <json>` | Groups edits, file moves and file deletions into one change with an undo record. Symbol edits in a batch still need Ting. |
+| `undo <batch_id>` | Restores a recorded batch, not an arbitrary earlier edit. |
 
-The edit request itself is the same size either way. With the returned hash, the next change to that file needs no
-read either.
+**By symbol:** put `ccting` on `PATH` and run `ccting init` in the repository root to index it. Xiu asks Ting
+for definitions and references. An indexed file alone does not guarantee that Ting can answer every operation.
 
-## What it needs and what it touches
-
-- **Platforms:** macOS | Linux | Windows.
-- **Required tools:** a stable Rust toolchain to build it. [Code Chi Ting](https://github.com/codedaptive/ting)
-  (`ccting` on the `PATH`) for the parse check and for commands that work by name. Without it, `edit-file`,
-  `write`, `batch`, `undo` and `stats` still work and say in their answer that the parse check was not run.
-- **Files it writes:** only the files you name, inside the repository; each write is atomic. A batch keeps its undo
-  record in `.xiu/batches/` in the repository, and writes `.xiu/.gitignore` (containing `*`) so git ignores the
-  folder.
-- **Network use:** none. It runs `ccting` on the same machine.
-- **Local records it keeps:** one line per call in `~/.local/state/ccxiu/savings.jsonl` (an estimate of the tokens
-  saved, summed by `ccxiu stats`). Its settings, if you make any, are in `~/.config/ccxiu/config.toml`.
-
-## What ships first
-
-The workspace carries these file-editing commands:
-
-| Command | What it does |
+| Command | Effect |
 |---|---|
-| `ccxiu edit-file <path>` | Replaces an exact string in any file, with no read first |
-| `ccxiu write <path>` | Creates or overwrites a whole file |
-| `ccxiu batch --items <json>` | Applies several changes as one: all of them or none, with an undo record |
-| `ccxiu undo <batch_id>` | Restores every file of a finished batch |
-| `ccxiu stats` | Sums the recorded tokens-saved estimates per repository |
-| `ccxiu serve --mcp` | The same commands as MCP tools, prefixed `xiu_` |
+| `edit <symbol> --old-source <old> --new-source <new>` | Replaces the expected source within the named symbol. |
+| `rename <symbol> <new_name>` | Updates the definition, verified references and matching test names. Review `unverified` for uses left unchanged. |
+| `delete <symbol>` | Removes an unused symbol. Use `--cascade preview` to see what else becomes unused before choosing `--cascade apply`. |
+| `move <symbol> <target_path>` | Moves a definition and adjusts references and imports. It can create a module and update other files. |
+| `inline <symbol>` | Replaces eligible calls with the function body. Add `--delete` to request removal of the definition. |
 
-Every command takes `--dry-run`, which writes nothing and answers as a real run would. Exit codes: 0 done, 1 refused,
-2 the command could not be read, 3 Ting is not available, 4 stale, 5 the disk failed with nothing left half-written.
+Use `move` and `inline` with Rust or Python. Preview cross-file edits and review the changed paths before applying them.
 
-The symbol commands are `edit <symbol>` (one function or type by name), `rename`,
-`delete --cascade`, `move` and `inline`. Each changes only the references Ting verifies, lists name-only places without changing them,
-and refuses an ambiguous name or an incomplete answer.
+## Safety
 
-## Status
+- **Preview and guard are different.** `--dry-run` previews a change without applying it. It does not lock the
+  file. For a guarded edit, pass the last **written** `new_hash` as `--base-hash`. If it is stale, inspect what
+  changed before retrying.
+- **Check the parse result.** Ting provides syntax checks. A reported parse error stops the edit, even when
+  Ting gives no line number. A text edit or whole-file write can proceed with a note that the parse check was
+  not run. That is not a successful check. Parsing does not replace a build or tests.
+- **Keep the batch record.** Xiu replaces files atomically and uses `.xiu/batches/` for undo and recovery after
+  an interruption. These records can contain previous file contents. Xiu writes `.xiu/.gitignore` to keep them
+  out of Git. Let recovery finish before making further changes.
+- **Local records are separate from project changes.** `ccxiu stats` sums token-saving estimates from
+  `~/.local/state/ccxiu/savings.jsonl`. Even previews can record a call. Optional settings live in
+  `~/.config/ccxiu/config.toml`.
 
-At commit `63d9603`, all 10 acceptance checks for the first release pass: edit chains, stale hashes, line endings,
-dry runs, all-or-nothing batches, recovery after a kill, undo, every exit code, and the tokens-saved records. The
-specification is in `docs/spec/`.
+Use `ccxiu --help` for arguments or put `--json` before a command for a structured answer. Exit codes: **0** done
+or planned, **1** refused, **2** invalid arguments, **3** required Ting support unavailable, **4** stale input,
+**5** filesystem error.
+
+## MCP
+
+Configure your MCP client to launch `ccxiu serve --mcp` over standard input and output in the repository root.
+Use `ccxiu` as the command and `["serve", "--mcp"]` as the arguments. The client process needs the same `PATH`
+as your shell, including `ccting` for symbol operations.
+
+For example, with `a.txt` containing `hello world`, call `xiu_edit_file` with these arguments to preview a change:
+
+```json
+{
+  "path": "a.txt",
+  "old_string": "hello",
+  "new_string": "howdy",
+  "dry_run": true
+}
+```
+
+Inspect the result before omitting `dry_run` to write. Use `tools/list` to discover the other `xiu_` tools and
+[the command reference](docs/spec/SPEC-xiu-surface.md#commands) for their inputs.
 
 ## Part of Code Chi
 
@@ -121,18 +149,14 @@ Xiu is one of the [Code Chi](https://code-chi.ai) tools for teams of coding agen
 | [Code Chi Tao](https://github.com/codedaptive/tao) | `cctao` | Checks the code for lint against standards |
 | [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Skips tests that already passed on the same inputs, with a receipt for each run |
 | [Code Chi Wuji](https://github.com/codedaptive/wuji) | `ccwuji` | Keeps agents apart and lands their work in plain git |
-| **Code Chi Xiu** | `ccxiu` | Edits code across files, checked before it writes |
-| [Code Chi Dan](https://github.com/codedaptive/dan) | `codeteam2` (`ccdan` is coming) | Runs a standing team of agents |
+| **Code Chi Xiu** | `ccxiu` | Edits files and refactors code by name |
+| [Code Chi Dan](https://github.com/codedaptive/dan) | `ccdan` | Runs a standing team of agents |
 | [ccvcslib](https://github.com/codedaptive/ccvcslib) | a library | The git library |
 
-Xiu needs Ting; Dan needs Wuji.
-
-Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
+Xiu uses Ting for symbol operations and parse checks. Dan uses Wuji. Xiu also works with
+[MOOT](https://github.com/codedaptive/mootx01-ce).
 
 ## Contribute
 
-The specification is in `docs/spec/`, and `docs/spec/CHARTER-xiu.md` wins where any file disagrees. Type-check with
-`make check`, run the unit tests with `make test`, and open an issue or a pull request.
-The tested conditions and their tests are listed in [`crates/ting/CONDITIONS.md`](crates/ting/CONDITIONS.md),
-[`crates/refactor/CONDITIONS.md`](crates/refactor/CONDITIONS.md) and
-[`crates/cli/CONDITIONS.md`](crates/cli/CONDITIONS.md).
+See the [contributing guide](CONTRIBUTING.md), [charter](docs/spec/CHARTER-xiu.md) and
+[acceptance criteria](docs/spec/ACCEPT-xiu.md). For security issues, follow the [security policy](SECURITY.md).
