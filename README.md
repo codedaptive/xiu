@@ -1,4 +1,4 @@
-<img src="docs/assets/xiu-hero.png" alt="Code Chi Xiu. Edit a symbol by name." width="100%">
+<img src="docs/assets/xiu-hero.png" alt="Code Chi Xiu. Edit by text or symbol." width="100%">
 
 <div align="center">
 
