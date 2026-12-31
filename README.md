@@ -21,6 +21,11 @@ intervening changes.
 
 ## Install
 
+**Signed releases.** Codedaptive signs Xiu's macOS binaries with Apple Developer ID and its Windows binaries
+with Microsoft Authenticode. Apple also notarizes the macOS binaries. On macOS, Windows and Linux, you can
+verify the Minisign signature on `checksums.txt` with [Codedaptive's public key](distribution/minisign.pub),
+then compare your download's SHA-256 hash with the signed list.
+
 **Homebrew**
 
 ```sh
